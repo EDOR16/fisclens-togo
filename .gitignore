@@ -1,0 +1,36 @@
+﻿node_modules/
+.next/
+.env
+.env.local
+.env*.local
+*.log
+dist/
+build/
+coverage/
+
+# Backups
+*.bak
+*.bak.*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Vercel
+.vercel/
+
+# Next.js
+next-env.d.ts
+
+# Prisma dev DB (ne pas commiter)
+prisma/dev.db
+prisma/dev.db-journal
+
+# TypeScript build cache
+*.tsbuildinfo
+
+# Excel sample data files
+*.xlsx
+.env*
+
+.vercel

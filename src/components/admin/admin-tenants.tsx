@@ -132,7 +132,7 @@ export function AdminTenants() {
           size="sm"
           onClick={fetchTenants}
           disabled={loading}
-          className="bg-white/80 border-[#C8BEA8] text-[#0B3D2E] hover:bg-white text-xs self-start"
+          className="bg-card/80 border-[#C8BEA8] text-[#0B3D2E] hover:bg-white text-xs self-start"
         >
           <RefreshCw className={cn("h-3.5 w-3.5 mr-1.5", loading && "animate-spin")} />
           Actualiser
@@ -178,13 +178,13 @@ export function AdminTenants() {
             placeholder="Rechercher par nom, NIF, ville..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-xs font-mono rounded border border-[#C8BEA8] bg-white/80 focus:outline-none focus:ring-1 focus:ring-[#157A46]"
+            className="w-full pl-9 pr-4 py-2 text-xs font-mono rounded border border-[#C8BEA8] bg-card/80 focus:outline-none focus:ring-1 focus:ring-[#157A46]"
           />
         </div>
         {filterPlan && (
           <button
             onClick={() => setFilterPlan("")}
-            className="text-xs font-mono text-[#B3261E] hover:underline px-3 py-2 bg-white/80 rounded border border-[#C8BEA8]"
+            className="text-xs font-mono text-[#B3261E] hover:underline px-3 py-2 bg-card/80 rounded border border-[#C8BEA8]"
           >
             × Filtre {filterPlan}
           </button>
@@ -250,7 +250,7 @@ export function AdminTenants() {
                           </div>
                         </td>
                         <td className="py-3 px-3">
-                          <span className="inline-block bg-white border border-[#E6DEC8] px-2 py-0.5 rounded text-[11px] font-mono">
+                          <span className="inline-block bg-card border border-[#E6DEC8] px-2 py-0.5 rounded text-[11px] font-mono">
                             {t.regime}
                           </span>
                         </td>

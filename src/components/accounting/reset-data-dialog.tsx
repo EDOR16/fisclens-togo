@@ -106,7 +106,7 @@ export function ResetDataDialog({ onSuccess }: ResetDataDialogProps) {
         variant="outline"
         size="sm"
         onClick={handleOpen}
-        className="border-red-200 text-red-600 hover:bg-red-50 hover:border-red-400 text-xs gap-1.5"
+        className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:border-destructive/60 text-xs gap-1.5"
       >
         <Trash2 className="h-3.5 w-3.5" />
         Réinitialiser les données
@@ -115,17 +115,17 @@ export function ResetDataDialog({ onSuccess }: ResetDataDialogProps) {
       {/* Modal */}
       {isOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className="max-w-2xl w-full border-red-300 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <CardHeader className="border-b bg-red-50/50">
+          <Card className="max-w-2xl w-full border-destructive/30 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <CardHeader className="border-b bg-destructive/10">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-red-100">
-                  <ShieldAlert className="h-6 w-6 text-red-600" />
+                <div className="p-2 rounded-lg bg-destructive/15">
+                  <ShieldAlert className="h-6 w-6 text-destructive" />
                 </div>
                 <div className="flex-1">
-                  <CardTitle className="text-lg text-red-900">
+                  <CardTitle className="text-lg text-destructive">
                     Réinitialisation des données comptables
                   </CardTitle>
-                  <CardDescription className="text-xs text-red-700">
+                  <CardDescription className="text-xs text-destructive">
                     ⚠️ Cette action est <strong>irréversible</strong>. Toutes les écritures sélectionnées
                     seront définitivement supprimées avec leurs pièces jointes et anomalies.
                   </CardDescription>
@@ -146,8 +146,8 @@ export function ResetDataDialog({ onSuccess }: ResetDataDialogProps) {
                     className={cn(
                       "p-3 rounded-lg border-2 text-left transition-colors text-xs",
                       scope === "ALL"
-                        ? "border-red-500 bg-red-50"
-                        : "border-border hover:border-red-300"
+                        ? "border-destructive/60 bg-destructive/10"
+                        : "border-border hover:border-destructive/30"
                     )}
                   >
                     <p className="font-semibold text-foreground">Tout le dossier</p>
@@ -161,8 +161,8 @@ export function ResetDataDialog({ onSuccess }: ResetDataDialogProps) {
                     className={cn(
                       "p-3 rounded-lg border-2 text-left transition-colors text-xs",
                       scope === "JOURNAL"
-                        ? "border-red-500 bg-red-50"
-                        : "border-border hover:border-red-300"
+                        ? "border-destructive/60 bg-destructive/10"
+                        : "border-border hover:border-destructive/30"
                     )}
                   >
                     <p className="font-semibold text-foreground">Par journal</p>
@@ -176,8 +176,8 @@ export function ResetDataDialog({ onSuccess }: ResetDataDialogProps) {
                     className={cn(
                       "p-3 rounded-lg border-2 text-left transition-colors text-xs",
                       scope === "DATE_RANGE"
-                        ? "border-red-500 bg-red-50"
-                        : "border-border hover:border-red-300"
+                        ? "border-destructive/60 bg-destructive/10"
+                        : "border-border hover:border-destructive/30"
                     )}
                   >
                     <p className="font-semibold text-foreground">Par période</p>
@@ -200,8 +200,8 @@ export function ResetDataDialog({ onSuccess }: ResetDataDialogProps) {
                         className={cn(
                           "px-3 py-1.5 rounded-full text-xs font-mono border transition-colors",
                           journal === j
-                            ? "bg-red-500 text-white border-red-500"
-                            : "bg-background hover:bg-red-50 border-border"
+                            ? "bg-destructive text-destructive-foreground border-destructive/60"
+                            : "bg-background hover:bg-destructive/10 border-border"
                         )}
                       >
                         {j}
@@ -237,12 +237,12 @@ export function ResetDataDialog({ onSuccess }: ResetDataDialogProps) {
               )}
 
               {/* Confirmation forte */}
-              <div className="space-y-2 p-4 rounded-lg bg-red-50 border border-red-200">
+              <div className="space-y-2 p-4 rounded-lg bg-destructive/10 border border-destructive/30">
                 <div className="flex items-start gap-2">
-                  <AlertTriangle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+                  <AlertTriangle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
                   <div className="flex-1">
-                    <p className="text-xs font-semibold text-red-900">
-                      Tapez <code className="px-1.5 py-0.5 rounded bg-red-100 font-mono">EFFACER</code> pour
+                    <p className="text-xs font-semibold text-destructive">
+                      Tapez <code className="px-1.5 py-0.5 rounded bg-destructive/15 font-mono">EFFACER</code> pour
                       débloquer le bouton de confirmation
                     </p>
                     <Input
@@ -250,7 +250,7 @@ export function ResetDataDialog({ onSuccess }: ResetDataDialogProps) {
                       onChange={(e) => setConfirmation(e.target.value.toUpperCase())}
                       placeholder="EFFACER"
                       disabled={isSubmitting}
-                      className="mt-2 font-mono text-center text-base tracking-widest border-red-300 focus:border-red-500"
+                      className="mt-2 font-mono text-center text-base tracking-widest border-destructive/30 focus:border-destructive/60"
                     />
                   </div>
                 </div>
@@ -258,24 +258,24 @@ export function ResetDataDialog({ onSuccess }: ResetDataDialogProps) {
 
               {/* Résultat */}
               {result && (
-                <div className="p-4 rounded-lg bg-green-50 border border-green-200 space-y-2">
-                  <p className="text-sm font-semibold text-green-900">
+                <div className="p-4 rounded-lg bg-success/10 border border-success/30 space-y-2">
+                  <p className="text-sm font-semibold text-success">
                     ✅ {result.message}
                   </p>
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="p-2 rounded bg-white">
+                    <div className="p-2 rounded bg-card">
                       <span className="text-muted-foreground">Écritures :</span>
                       <span className="ml-2 font-mono font-bold">{result.deleted.ecritures}</span>
                     </div>
-                    <div className="p-2 rounded bg-white">
+                    <div className="p-2 rounded bg-card">
                       <span className="text-muted-foreground">Lignes :</span>
                       <span className="ml-2 font-mono font-bold">{result.deleted.lignes}</span>
                     </div>
-                    <div className="p-2 rounded bg-white">
+                    <div className="p-2 rounded bg-card">
                       <span className="text-muted-foreground">Anomalies :</span>
                       <span className="ml-2 font-mono font-bold">{result.deleted.anomalies}</span>
                     </div>
-                    <div className="p-2 rounded bg-white">
+                    <div className="p-2 rounded bg-card">
                       <span className="text-muted-foreground">Hashes :</span>
                       <span className="ml-2 font-mono font-bold">{result.deleted.hashes}</span>
                     </div>

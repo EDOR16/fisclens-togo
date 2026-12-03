@@ -120,22 +120,22 @@ export default function CalendrierPage() {
       </div>
 
       <div className="grid sm:grid-cols-3 gap-4">
-        <Card className="border-amber-200 bg-amber-50/40">
+        <Card className="border-warning/30 bg-warning/10">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs uppercase font-semibold text-amber-900">Échéances du mois</CardDescription>
-            <CardTitle className="text-2xl font-mono text-amber-700">2 déclarations</CardTitle>
+            <CardDescription className="text-xs uppercase font-semibold text-warning">Échéances du mois</CardDescription>
+            <CardTitle className="text-2xl font-mono text-warning">2 déclarations</CardTitle>
           </CardHeader>
         </Card>
-        <Card className="border-blue-200 bg-blue-50/40">
+        <Card className="border-info/30 bg-info/10">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs uppercase font-semibold text-blue-900">Prochaine date limite</CardDescription>
-            <CardTitle className="text-lg font-mono text-blue-950">15 du mois</CardTitle>
+            <CardDescription className="text-xs uppercase font-semibold text-info">Prochaine date limite</CardDescription>
+            <CardTitle className="text-lg font-mono text-info">15 du mois</CardTitle>
           </CardHeader>
         </Card>
-        <Card className="border-emerald-200 bg-emerald-50/40">
+        <Card className="border-success/30 bg-success/10">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs uppercase font-semibold text-emerald-900">Régime fiscal actif</CardDescription>
-            <CardTitle className="text-lg font-mono text-emerald-800">RÉEL NORMAL</CardTitle>
+            <CardDescription className="text-xs uppercase font-semibold text-success">Régime fiscal actif</CardDescription>
+            <CardTitle className="text-lg font-mono text-success">RÉEL NORMAL</CardTitle>
           </CardHeader>
         </Card>
       </div>

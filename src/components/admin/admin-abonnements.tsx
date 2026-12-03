@@ -130,7 +130,7 @@ export function AdminAbonnements() {
           size="sm"
           onClick={fetchData}
           disabled={loading}
-          className="bg-white/80 border-[#C8BEA8] text-[#0B3D2E] hover:bg-white text-xs self-start"
+          className="bg-card/80 border-[#C8BEA8] text-[#0B3D2E] hover:bg-white text-xs self-start"
         >
           <RefreshCw className={cn("h-3.5 w-3.5 mr-1.5", loading && "animate-spin")} />
           Actualiser

@@ -3,70 +3,94 @@
 @tailwind utilities;
 
 @layer base {
+  /* =======================================================================
+     DESIGN TOKENS — « Grand Livre »
+     Papier (clair, défaut) : ivoire, encre vert Togo, or, rouge de marge.
+     Encre (sombre)         : vert profond, texte ivoire, mêmes accents.
+     Toutes les pages consomment ces variables via les classes Tailwind
+     (bg-card, text-muted-foreground, border, ...).
+     ======================================================================= */
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 142.1 76.2% 36.3%;      /* brand-600 */
-    --primary-foreground: 355.7 100% 97.3%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 142.1 76.2% 36.3%;
-    --radius: 0.75rem;
+    --background: 44 50% 94%;          /* ivoire de fond (#F8F3E6) */
+    --foreground: 162 69% 14%;         /* encre vert Togo (#0B3D2E) */
+    --card: 45 75% 98%;                /* feuille (#FEFCF6) */
+    --card-foreground: 162 69% 14%;
+    --popover: 45 75% 98%;
+    --popover-foreground: 162 69% 14%;
+    --primary: 149 71% 28%;            /* vert tampon (#157A46) */
+    --primary-foreground: 45 75% 97%;
+    --secondary: 43 42% 89%;
+    --secondary-foreground: 162 69% 14%;
+    --muted: 43 42% 90%;
+    --muted-foreground: 158 12% 36%;
+    --accent: 44 45% 87%;
+    --accent-foreground: 162 69% 14%;
+    --destructive: 3 71% 41%;          /* rouge de marge (#B3261E) */
+    --destructive-foreground: 45 75% 97%;
+    --border: 43 36% 82%;
+    --input: 43 30% 78%;
+    --ring: 149 71% 28%;
+    --radius: 0.625rem;
+
+    /* Sémantique étendue */
+    --gold: 49 97% 54%;                /* or Togo (#FCD116) */
+    --gold-foreground: 162 69% 14%;
+    --success: 149 71% 28%;
+    --success-foreground: 45 75% 97%;
+    --warning: 33 78% 38%;
+    --warning-foreground: 45 75% 97%;
+    --info: 207 52% 36%;
+    --info-foreground: 45 75% 97%;
+
+    /* Barre latérale — reliure en encre verte dans les deux modes */
+    --sidebar: 162 69% 14%;
+    --sidebar-foreground: 45 60% 93%;
+    --sidebar-muted: 150 20% 72%;
+    --sidebar-accent: 162 50% 20%;
+    --sidebar-border: 162 40% 22%;
+    --sidebar-primary: 49 97% 54%;
+
+    --shadow-color: 162 69% 14%;
   }
 
   .dark {
-    --background: 224 71% 4%;
-    --foreground: 210 40% 98%;
-    --card: 224 65% 6%;
-    --card-foreground: 210 40% 98%;
-    --popover: 224 65% 6%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 142.1 70.6% 45.3%;
-    --primary-foreground: 144.9 80.4% 10%;
-    --secondary: 217.2 32.6% 14%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 14%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 14%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 40%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 15%;
-    --input: 217.2 32.6% 15%;
-    --ring: 142.4 71.8% 35%;
-  }
+    --background: 163 70% 8%;          /* encre profonde (#062419) */
+    --foreground: 45 60% 93%;          /* ivoire */
+    --card: 162 60% 11%;
+    --card-foreground: 45 60% 93%;
+    --popover: 162 58% 13%;
+    --popover-foreground: 45 60% 93%;
+    --primary: 149 52% 50%;            /* vert lumineux (#3DC27D) */
+    --primary-foreground: 163 70% 7%;
+    --secondary: 162 42% 16%;
+    --secondary-foreground: 45 60% 93%;
+    --muted: 162 42% 15%;
+    --muted-foreground: 150 16% 68%;
+    --accent: 162 42% 18%;
+    --accent-foreground: 45 60% 93%;
+    --destructive: 4 72% 58%;
+    --destructive-foreground: 163 70% 7%;
+    --border: 162 36% 19%;
+    --input: 162 34% 23%;
+    --ring: 149 52% 50%;
 
-  .theme-midnight {
-    --background: 226 70% 5%;
-    --foreground: 210 40% 98%;
-    --card: 226 60% 8%;
-    --card-foreground: 210 40% 98%;
-    --card-foreground: 210 90% 5%;
-    --border: 226 40% 16%;
-    --primary: 199 89% 48%;
-    --primary-foreground: 220 90% 5%;
-  }
+    --gold: 49 97% 56%;
+    --gold-foreground: 163 70% 7%;
+    --success: 149 52% 50%;
+    --success-foreground: 163 70% 7%;
+    --warning: 38 85% 58%;
+    --warning-foreground: 163 70% 7%;
+    --info: 205 65% 64%;
+    --info-foreground: 163 70% 7%;
 
-  .theme-emerald {
-    --background: 160 50% 6%;
-    --foreground: 140 40% 98%;
-    --card: 160 45% 9%;
-    --card-foreground: 140 40% 98%;
-    --border: 160 30% 18%;
-    --primary: 152 76% 45%;
-    --primary-foreground: 160 90% 5%;
+    --sidebar: 164 72% 6%;
+    --sidebar-foreground: 45 60% 93%;
+    --sidebar-muted: 150 16% 64%;
+    --sidebar-accent: 162 45% 13%;
+    --sidebar-border: 162 40% 14%;
+    --sidebar-primary: 49 97% 56%;
+
+    --shadow-color: 0 0% 0%;
   }
 }
 
@@ -254,10 +278,8 @@
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid rgba(255, 255, 255, 0.3);
   }
-  .dark .glass-card,
-  .theme-midnight .glass-card,
-  .theme-emerald .glass-card {
-    background: rgba(15, 23, 42, 0.65);
+  .dark .glass-card {
+    background: hsl(var(--card) / 0.7);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -269,7 +291,7 @@
     border: 1px solid rgba(255, 255, 255, 0.4);
   }
   .dark .glass-pill {
-    background: rgba(30, 41, 59, 0.5);
+    background: hsl(var(--card) / 0.5);
     backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.1);
   }
@@ -336,109 +358,114 @@
 }
 
 /* =========================================================================
-   CAHIER / GRAND LIVRE — Design System complet pour l'interface app
-   Étend le style cahier de la landing à TOUT l'espace de travail.
+   CAHIER / GRAND LIVRE — Design system de l'espace de travail
+   Tout passe par les tokens : les deux modes (Papier / Encre) suivent.
    ========================================================================= */
 
-/* ── Sidebar cahier ────────────────────────────────────────────────────── */
+/* ── Typographie ───────────────────────────────────────────────────────── */
+@layer base {
+  h1, h2, h3 {
+    letter-spacing: -0.01em;
+  }
+  /* Titres des pages de l'application : serif éditoriale */
+  main h1,
+  main h2 {
+    font-family: var(--font-display), Georgia, serif;
+    letter-spacing: -0.015em;
+  }
+}
+
+@layer components {
+  /* Titre de page — serif éditoriale */
+  .page-title {
+    font-family: var(--font-display), Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: hsl(var(--foreground));
+  }
+
+  /* Sur-titre / libellé de section — mono en capitales */
+  .eyebrow {
+    font-family: var(--font-mono), monospace;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: hsl(var(--muted-foreground));
+  }
+
+  /* Montants — chiffres alignés */
+  .num {
+    font-family: var(--font-mono), monospace;
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: "tnum" on, "lnum" on;
+  }
+
+  /* Ombre papier, douce et teintée */
+  .shadow-paper {
+    box-shadow:
+      0 1px 2px hsl(var(--shadow-color) / 0.05),
+      0 4px 14px -6px hsl(var(--shadow-color) / 0.12);
+  }
+  .shadow-paper-lg {
+    box-shadow:
+      0 2px 4px hsl(var(--shadow-color) / 0.05),
+      0 18px 40px -16px hsl(var(--shadow-color) / 0.22);
+  }
+}
+
+/* ── Sidebar — reliure encre verte ─────────────────────────────────────── */
 .sidebar-ledger {
-  background-color: #FBF7EC;
+  background-color: hsl(var(--sidebar));
+  color: hsl(var(--sidebar-foreground));
   background-image:
-    /* marge rouge à droite de la sidebar */
-    linear-gradient(270deg, transparent 0px, #B3261E 1px, #B3261E 2px, transparent 3px),
-    /* lignes horizontales du grand livre */
-    repeating-linear-gradient(
-      transparent, transparent 31px,
-      #E6DEC8 31px, #E6DEC8 32px
-    );
-  border-right: 2px solid #E6DEC8;
+    linear-gradient(270deg, hsl(var(--sidebar-primary) / 0.55) 0, hsl(var(--sidebar-primary) / 0.55) 2px, transparent 2px),
+    repeating-linear-gradient(transparent, transparent 31px, hsl(var(--sidebar-foreground) / 0.035) 31px, hsl(var(--sidebar-foreground) / 0.035) 32px);
 }
 
-.dark .sidebar-ledger,
-.theme-midnight .sidebar-ledger,
-.theme-emerald .sidebar-ledger {
-  background-color: #0B3D2E;
-  background-image:
-    linear-gradient(270deg, transparent 0px, #FCD116 1px, #FCD116 2px, transparent 3px),
-    repeating-linear-gradient(
-      transparent, transparent 31px,
-      rgba(251,247,236,.08) 31px, rgba(251,247,236,.08) 32px
-    );
-  border-right: 2px solid rgba(251,247,236,.12);
-}
-
-/* ── Nav item actif — onglet à encoche cahier ──────────────────────────── */
+/* ── Nav item actif — onglet intercalaire or ───────────────────────────── */
 .nav-ledger-active {
   position: relative;
-  background: rgba(21, 122, 70, 0.12);
-  color: #157A46;
+  background: hsl(var(--sidebar-accent));
+  color: hsl(var(--sidebar-foreground));
   font-weight: 600;
-  border-radius: 0 6px 6px 0;
-  margin-right: 8px;
 }
-
 .nav-ledger-active::before {
   content: "";
   position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
+  left: -8px;
+  top: 6px;
+  bottom: 6px;
   width: 3px;
-  background: #157A46;
-  border-radius: 0 2px 2px 0;
-}
-
-.dark .nav-ledger-active,
-.theme-midnight .nav-ledger-active,
-.theme-emerald .nav-ledger-active {
-  background: rgba(34, 197, 94, 0.15);
-  color: #22c55e;
-}
-
-.dark .nav-ledger-active::before,
-.theme-midnight .nav-ledger-active::before,
-.theme-emerald .nav-ledger-active::before {
-  background: #22c55e;
+  background: hsl(var(--sidebar-primary));
+  border-radius: 0 3px 3px 0;
 }
 
 /* ── Card grand livre (lignes + marge) ─────────────────────────────────── */
 .card-ledger {
   position: relative;
-  background-color: #FDFAF1;
+  background-color: hsl(var(--card));
   background-image:
-    linear-gradient(90deg, transparent 28px, #B3261E 28px, #B3261E 29px, transparent 30px),
-    repeating-linear-gradient(
-      transparent, transparent 27px,
-      #EDE8D9 27px, #EDE8D9 28px
-    );
-  border: 1px solid #E6DEC8;
-  box-shadow: 0 2px 8px rgba(11, 61, 46, 0.06), 0 1px 3px rgba(11, 61, 46, 0.04);
+    linear-gradient(90deg, transparent 28px, hsl(var(--destructive) / 0.55) 28px, hsl(var(--destructive) / 0.55) 29px, transparent 29px),
+    repeating-linear-gradient(transparent, transparent 27px, hsl(var(--border) / 0.6) 27px, hsl(var(--border) / 0.6) 28px);
+  border: 1px solid hsl(var(--border));
+  box-shadow:
+    0 1px 2px hsl(var(--shadow-color) / 0.05),
+    0 4px 14px -6px hsl(var(--shadow-color) / 0.12);
 }
 
-.dark .card-ledger,
-.theme-midnight .card-ledger,
-.theme-emerald .card-ledger {
-  background-color: rgba(11, 61, 46, 0.6);
-  background-image:
-    linear-gradient(90deg, transparent 28px, #FCD116 28px, #FCD116 29px, transparent 30px),
-    repeating-linear-gradient(
-      transparent, transparent 27px,
-      rgba(251,247,236,.06) 27px, rgba(251,247,236,.06) 28px
-    );
-  border: 1px solid rgba(251,247,236,.10);
-  box-shadow: 0 2px 12px rgba(0,0,0,.25);
-}
-
-/* ── KPI card — reçu style grand livre ────────────────────────────────── */
+/* ── KPI card — reçu ───────────────────────────────────────────────────── */
 .card-kpi-ledger {
   position: relative;
-  background: #FDFAF1;
-  border: 1px solid #E2D9C2;
-  border-top: 3px solid #157A46;
-  box-shadow: 0 4px 16px -4px rgba(11, 61, 46, 0.15);
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-top: 3px solid hsl(var(--primary));
+  box-shadow:
+    0 1px 2px hsl(var(--shadow-color) / 0.05),
+    0 4px 14px -6px hsl(var(--shadow-color) / 0.12);
   overflow: visible;
 }
-
 .card-kpi-ledger::after {
   content: "";
   position: absolute;
@@ -446,31 +473,18 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: repeating-linear-gradient(
-    90deg,
-    transparent 0, transparent 4px,
-    #E2D9C2 4px, #E2D9C2 8px
-  );
-}
-
-.dark .card-kpi-ledger,
-.theme-midnight .card-kpi-ledger,
-.theme-emerald .card-kpi-ledger {
-  background: rgba(11, 61, 46, 0.7);
-  border-color: rgba(251,247,236,.12);
-  border-top-color: #22c55e;
-  box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.35);
+  background: repeating-linear-gradient(90deg, transparent 0, transparent 4px, hsl(var(--border)) 4px, hsl(var(--border)) 8px);
 }
 
 /* ── En-tête de section "chapitre" ─────────────────────────────────────── */
 .chapter-heading {
   position: relative;
   padding-bottom: 8px;
-  border-bottom: 2px solid #B3261E;
-  font-family: var(--font-hand), cursive;
-  color: #0B3D2E;
+  border-bottom: 2px solid hsl(var(--destructive));
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 600;
+  color: hsl(var(--foreground));
 }
-
 .chapter-heading::after {
   content: "";
   position: absolute;
@@ -478,35 +492,26 @@
   left: 0;
   right: 0;
   height: 1px;
-  background: #E6DEC8;
+  background: hsl(var(--border));
+}
+.dark .chapter-heading {
+  border-bottom-color: hsl(var(--gold));
 }
 
-.dark .chapter-heading,
-.theme-midnight .chapter-heading,
-.theme-emerald .chapter-heading {
-  color: #FBF7EC;
-  border-bottom-color: #FCD116;
-}
-
-/* ── Tableau lignes grand livre (alternance ivoire/crème) ──────────────── */
-.table-ledger tbody tr:nth-child(odd)  { background-color: #FDFAF1; }
-.table-ledger tbody tr:nth-child(even) { background-color: #F5F0E4; }
-.table-ledger tbody tr:hover           { background-color: #EDE8D9; }
+/* ── Tableau grand livre ───────────────────────────────────────────────── */
+.table-ledger tbody tr:nth-child(odd)  { background-color: hsl(var(--card)); }
+.table-ledger tbody tr:nth-child(even) { background-color: hsl(var(--muted) / 0.55); }
+.table-ledger tbody tr:hover           { background-color: hsl(var(--accent)); }
 .table-ledger th {
-  background: #0B3D2E;
-  color: #FBF7EC;
+  background: hsl(var(--sidebar));
+  color: hsl(var(--sidebar-foreground));
   font-family: var(--font-mono), monospace;
   font-size: 0.7rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
-.dark .table-ledger tbody tr:nth-child(odd)  { background-color: rgba(11,61,46,.6); }
-.dark .table-ledger tbody tr:nth-child(even) { background-color: rgba(11,61,46,.4); }
-.dark .table-ledger tbody tr:hover           { background-color: rgba(34,197,94,.10); }
-.dark .table-ledger th { background: rgba(11,61,46,.9); }
-
-/* ── Onglet-cahier (tab indicator style intercalaire) ──────────────────── */
+/* ── Onglet-cahier (intercalaire) ──────────────────────────────────────── */
 .tab-cahier {
   position: relative;
   font-family: var(--font-mono), monospace;
@@ -515,49 +520,44 @@
   letter-spacing: 0.1em;
   border-radius: 4px 4px 0 0;
   padding: 6px 16px;
-  border: 1px solid #E6DEC8;
+  border: 1px solid hsl(var(--border));
   border-bottom: none;
-  background: #F5F0E4;
-  color: #33604C;
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
   transition: background 0.15s, color 0.15s;
 }
-
 .tab-cahier[data-state="active"] {
-  background: #FDFAF1;
-  color: #0B3D2E;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
   font-weight: 700;
-  border-color: #E2D9C2;
-  box-shadow: 0 -2px 0 #157A46 inset;
+  box-shadow: 0 -2px 0 hsl(var(--primary)) inset;
 }
 
-/* ── Badge status comptable ────────────────────────────────────────────── */
-.badge-debit {
-  background: rgba(179, 38, 30, 0.10);
-  color: #B3261E;
-  border: 1px solid rgba(179, 38, 30, 0.25);
-  font-family: var(--font-mono), monospace;
-  font-size: 0.7rem;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-weight: 700;
-}
-
+/* ── Badges débit / crédit ─────────────────────────────────────────────── */
+.badge-debit,
 .badge-credit {
-  background: rgba(21, 122, 70, 0.10);
-  color: #157A46;
-  border: 1px solid rgba(21, 122, 70, 0.25);
   font-family: var(--font-mono), monospace;
   font-size: 0.7rem;
   padding: 2px 8px;
   border-radius: 4px;
   font-weight: 700;
+}
+.badge-debit {
+  background: hsl(var(--destructive) / 0.1);
+  color: hsl(var(--destructive));
+  border: 1px solid hsl(var(--destructive) / 0.25);
+}
+.badge-credit {
+  background: hsl(var(--success) / 0.1);
+  color: hsl(var(--success));
+  border: 1px solid hsl(var(--success) / 0.25);
 }
 
 /* ── Numéro de ligne grand livre ───────────────────────────────────────── */
 .ledger-line-num {
   font-family: var(--font-mono), monospace;
   font-size: 0.6rem;
-  color: #B3261E;
+  color: hsl(var(--destructive));
   opacity: 0.6;
   user-select: none;
   min-width: 2.5rem;
@@ -569,30 +569,23 @@
 .margin-note {
   font-family: var(--font-hand), cursive;
   font-size: 0.8rem;
-  color: #B3261E;
+  color: hsl(var(--destructive));
   transform: rotate(-2deg);
   display: inline-block;
   opacity: 0.85;
 }
 
-/* ── Fond global app — papier réglé ─────────────────────────────────────  */
+/* ── Fond global app — papier réglé très discret ───────────────────────── */
 .app-paper-bg {
-  background-color: #F5F0E4;
-  background-image:
-    repeating-linear-gradient(
-      transparent, transparent 31px,
-      #E6DEC8 31px, #E6DEC8 32px
-    );
-  min-height: 100vh;
+  background-color: hsl(var(--background));
+  background-image: repeating-linear-gradient(transparent, transparent 31px, hsl(var(--border) / 0.45) 31px, hsl(var(--border) / 0.45) 32px);
 }
 
-.dark .app-paper-bg,
-.theme-midnight .app-paper-bg,
-.theme-emerald .app-paper-bg {
-  background-color: #0a1628;
-  background-image:
-    repeating-linear-gradient(
-      transparent, transparent 31px,
-      rgba(255,255,255,.03) 31px, rgba(255,255,255,.03) 32px
-    );
+/* ── Accessibilité : réduire les animations si demandé ─────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

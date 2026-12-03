@@ -56,27 +56,27 @@ const formatCFA = (val: number | undefined | null) => {
 
 const insightIcon = (type: string) => {
   switch (type) {
-    case "warning": return <AlertTriangle className="h-3.5 w-3.5 text-amber-500 shrink-0" />;
-    case "opportunity": return <Lightbulb className="h-3.5 w-3.5 text-blue-500 shrink-0" />;
-    case "success": return <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />;
-    default: return <Info className="h-3.5 w-3.5 text-indigo-500 shrink-0" />;
+    case "warning": return <AlertTriangle className="h-3.5 w-3.5 text-warning shrink-0" />;
+    case "opportunity": return <Lightbulb className="h-3.5 w-3.5 text-info shrink-0" />;
+    case "success": return <CheckCircle2 className="h-3.5 w-3.5 text-success shrink-0" />;
+    default: return <Info className="h-3.5 w-3.5 text-info shrink-0" />;
   }
 };
 
 const insightClasses = (type: string) => {
   switch (type) {
-    case "warning": return "bg-amber-50/70 border-amber-200 text-amber-950";
-    case "opportunity": return "bg-blue-50/70 border-blue-200 text-blue-950";
-    case "success": return "bg-emerald-50/70 border-emerald-200 text-emerald-950";
-    default: return "bg-indigo-50/70 border-indigo-200 text-indigo-950";
+    case "warning": return "bg-warning/10 border-warning/30 text-warning";
+    case "opportunity": return "bg-info/10 border-info/30 text-info";
+    case "success": return "bg-success/10 border-success/30 text-success";
+    default: return "bg-info/10 border-info/30 text-info";
   }
 };
 
 const priorityBadge = (priority: string) => {
   const map: Record<string, string> = {
-    high: "bg-red-100 text-red-700",
-    medium: "bg-amber-100 text-amber-700",
-    low: "bg-slate-100 text-slate-600",
+    high: "bg-destructive/15 text-destructive",
+    medium: "bg-warning/15 text-warning",
+    low: "bg-muted text-muted-foreground",
   };
   const labels: Record<string, string> = { high: "Urgent", medium: "Moyen", low: "Info" };
   return (
@@ -353,7 +353,7 @@ export default function WorkspaceBIPage() {
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between border-b pb-5">
         <div>
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-emerald-700/10 text-emerald-800">
+            <div className="p-2 rounded-lg bg-success/10 text-success">
               <BarChart3 className="h-6 w-6" />
             </div>
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
@@ -361,9 +361,9 @@ export default function WorkspaceBIPage() {
             </h1>
             <Badge
               variant="outline"
-              className="ml-2 border-emerald-600 text-emerald-800 bg-emerald-50 text-[11px] flex items-center gap-1 font-mono"
+              className="ml-2 border-success text-success bg-success/10 text-[11px] flex items-center gap-1 font-mono"
             >
-              <Database className="h-3 w-3 text-emerald-600" /> Moteur SQL Backend
+              <Database className="h-3 w-3 text-success" /> Moteur SQL Backend
             </Badge>
           </div>
           <p className="text-sm md:text-base text-muted-foreground mt-1">
@@ -375,7 +375,7 @@ export default function WorkspaceBIPage() {
           <Button
             size="sm"
             onClick={() => setActiveTab("rapport-integre")}
-            className="bg-[#0B3D2E] hover:bg-[#0B3D2E]/90 text-white flex items-center gap-1.5 text-xs font-semibold shadow-sm cursor-pointer"
+            className="bg-sidebar hover:bg-sidebar/90 text-white flex items-center gap-1.5 text-xs font-semibold shadow-sm cursor-pointer"
           >
             <FileText className="h-3.5 w-3.5" />
             <span>Rapport 360° Dirigeant</span>
@@ -406,7 +406,7 @@ export default function WorkspaceBIPage() {
             size="sm"
             onClick={() => fileInputRef.current?.click()}
             disabled={isImporting}
-            className="bg-[#0B3D2E] hover:bg-[#0B3D2E]/90 text-white flex items-center gap-1.5 text-xs font-semibold cursor-pointer shadow-xs"
+            className="bg-sidebar hover:bg-sidebar/90 text-white flex items-center gap-1.5 text-xs font-semibold cursor-pointer shadow-xs"
           >
             {isImporting ? (
               <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -420,7 +420,7 @@ export default function WorkspaceBIPage() {
             variant="outline"
             onClick={handleResetBI}
             disabled={isResetting || isImporting}
-            className="flex items-center gap-1.5 text-xs font-semibold border-red-300 text-red-600 hover:bg-red-50 cursor-pointer"
+            className="flex items-center gap-1.5 text-xs font-semibold border-destructive/30 text-destructive hover:bg-destructive/10 cursor-pointer"
             title="Supprimer toutes les données BI et repartir de zéro"
           >
             {isResetting ? (
@@ -436,7 +436,7 @@ export default function WorkspaceBIPage() {
       {/* ─── Onglets ─── */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-6">
         <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 h-auto p-1 bg-muted/60 rounded-xl">
-          <TabsTrigger value="rapport-integre" className="flex items-center gap-2 py-2.5 text-xs font-semibold text-emerald-800 dark:text-emerald-400">
+          <TabsTrigger value="rapport-integre" className="flex items-center gap-2 py-2.5 text-xs font-semibold text-success dark:text-emerald-400">
             <FileText className="h-4 w-4" /><span>Rapport 360°</span>
           </TabsTrigger>
           <TabsTrigger value="overview" className="flex items-center gap-2 py-2.5 text-xs font-medium">
@@ -453,7 +453,7 @@ export default function WorkspaceBIPage() {
           </TabsTrigger>
           <TabsTrigger
             value="ai"
-            className="flex items-center gap-2 py-2.5 text-xs font-medium text-emerald-800 dark:text-emerald-400"
+            className="flex items-center gap-2 py-2.5 text-xs font-medium text-success dark:text-emerald-400"
           >
             <Sparkles className="h-4 w-4" /><span>Analyse IA</span>
           </TabsTrigger>
@@ -466,26 +466,26 @@ export default function WorkspaceBIPage() {
         <TabsContent value="overview" className="space-y-6">
           {/* Bannière Intégrité SQL & Réconciliation */}
           {overviewData?.sqlIntegrity && (
-            <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/50 text-xs shadow-xs">
-              <div className="flex flex-wrap items-center gap-2 text-emerald-950 font-medium">
-                <span className="flex items-center gap-1 text-emerald-800 font-semibold">
-                  <Database className="h-4 w-4 text-emerald-700" />
+            <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border border-success/30 bg-success/10 text-xs shadow-xs">
+              <div className="flex flex-wrap items-center gap-2 text-success font-medium">
+                <span className="flex items-center gap-1 text-success font-semibold">
+                  <Database className="h-4 w-4 text-success" />
                   Consolidation SQL Certifiée :
                 </span>
-                <span className="font-mono font-bold text-emerald-800">
+                <span className="font-mono font-bold text-success">
                   {overviewData.sqlIntegrity.salesCount.toLocaleString()} lignes de ventes
                 </span>
-                <span className="text-emerald-400">•</span>
-                <span className="font-mono text-emerald-800">
+                <span className="text-success">•</span>
+                <span className="font-mono text-success">
                   {overviewData.sqlIntegrity.productsCount} articles
                 </span>
-                <span className="text-emerald-400">•</span>
-                <span className="font-mono text-emerald-800">
+                <span className="text-success">•</span>
+                <span className="font-mono text-success">
                   {overviewData.sqlIntegrity.clientsCount} clients
                 </span>
               </div>
-              <div className="flex items-center gap-2 text-[11px] text-emerald-800 font-mono">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+              <div className="flex items-center gap-2 text-[11px] text-success font-mono">
+                <ShieldCheck className="h-3.5 w-3.5 text-success" />
                 <span>Exactitude Mathématique 100% (SQL Natif)</span>
               </div>
             </div>
@@ -498,14 +498,14 @@ export default function WorkspaceBIPage() {
                 <CardTitle className="text-xs font-medium text-muted-foreground uppercase">
                   Chiffre d&apos;Affaires
                 </CardTitle>
-                <DollarSign className="h-4 w-4 text-emerald-600" />
+                <DollarSign className="h-4 w-4 text-success" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold font-mono text-foreground">
                   {formatCFA(overviewData?.ca)}
                 </div>
                 <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                  <ArrowUpRight className="h-3 w-3 text-emerald-600" /> Ventes réconciliées
+                  <ArrowUpRight className="h-3 w-3 text-success" /> Ventes réconciliées
                 </p>
               </CardContent>
             </Card>
@@ -515,13 +515,13 @@ export default function WorkspaceBIPage() {
                 <CardTitle className="text-xs font-medium text-muted-foreground uppercase">
                   Marge Brute
                 </CardTitle>
-                <Target className="h-4 w-4 text-blue-600" />
+                <Target className="h-4 w-4 text-info" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold font-mono text-foreground">
                   {formatCFA(overviewData?.margeBrute)}
                 </div>
-                <Badge variant="secondary" className="bg-blue-50 text-blue-700 text-[10px] font-mono mt-1">
+                <Badge variant="secondary" className="bg-info/10 text-info text-[10px] font-mono mt-1">
                   {overviewData?.margePercent ?? 0}% de marge
                 </Badge>
               </CardContent>
@@ -547,7 +547,7 @@ export default function WorkspaceBIPage() {
                 <CardTitle className="text-xs font-medium text-muted-foreground uppercase">
                   Trésorerie Estimée
                 </CardTitle>
-                <ShieldCheck className="h-4 w-4 text-amber-600" />
+                <ShieldCheck className="h-4 w-4 text-warning" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold font-mono text-foreground">
@@ -563,7 +563,7 @@ export default function WorkspaceBIPage() {
             <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <CardTitle className="text-base font-semibold flex items-center gap-2">
-                  <TrendingUp className="h-4 w-4 text-emerald-600" />
+                  <TrendingUp className="h-4 w-4 text-success" />
                   Évolution du CA & Achats
                 </CardTitle>
                 <CardDescription>Basé sur vos ventes et achats réels enregistrés</CardDescription>
@@ -624,18 +624,18 @@ export default function WorkspaceBIPage() {
                 : "Vos données de ventes reflètent une rentabilité saine. Pour maximiser la marge, focalisez vos efforts sur les produits à plus forte marge et étendez la distribution dans les régions à fort potentiel.";
 
               return (
-                <Card className={isNegative ? "border-amber-300 bg-amber-50/20" : ""}>
+                <Card className={isNegative ? "border-warning/30 bg-warning/10" : ""}>
                   <CardHeader>
                     <CardTitle className="text-base font-semibold flex items-center gap-2">
-                      <Sparkles className={`h-4 w-4 ${isNegative ? "text-amber-600" : "text-emerald-600"}`} /> Synthèse Flash IA
+                      <Sparkles className={`h-4 w-4 ${isNegative ? "text-warning" : "text-success"}`} /> Synthèse Flash IA
                     </CardTitle>
                     <CardDescription>Diagnostic instantané via Qwen AI</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <div
                       className={`rounded-lg p-3.5 text-xs leading-relaxed border ${isNegative
-                          ? "bg-amber-50 border-amber-300 text-amber-950 font-medium"
-                          : "bg-emerald-50 border-emerald-200 text-emerald-900"
+                          ? "bg-warning/10 border-warning/30 text-warning font-medium"
+                          : "bg-success/10 border-success/30 text-success"
                         }`}
                     >
                       <strong>État de santé commerciale :</strong>{" "}
@@ -643,7 +643,7 @@ export default function WorkspaceBIPage() {
                     </div>
                     <div className="flex items-center justify-between text-xs pt-2 border-t text-muted-foreground">
                       <span>Conformité OTR & Déclarations</span>
-                      <span className="text-emerald-700 font-semibold flex items-center gap-1">
+                      <span className="text-success font-semibold flex items-center gap-1">
                         <CheckCircle2 className="h-3.5 w-3.5" /> TVA 18% & SYSCOHADA synchronisés
                       </span>
                     </div>
@@ -655,7 +655,7 @@ export default function WorkspaceBIPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-base font-semibold flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-amber-600" /> Actions Rapides
+                  <Zap className="h-4 w-4 text-warning" /> Actions Rapides
                 </CardTitle>
                 <CardDescription>Optimisations recommandées par le système</CardDescription>
               </CardHeader>
@@ -676,10 +676,10 @@ export default function WorkspaceBIPage() {
                 </button>
                 <button
                   onClick={() => setActiveTab("ai")}
-                  className="w-full text-left p-2.5 rounded-lg border border-emerald-200 bg-emerald-50/50 hover:bg-emerald-100/50 transition flex items-center justify-between text-xs text-emerald-900"
+                  className="w-full text-left p-2.5 rounded-lg border border-success/30 bg-success/10 hover:bg-success/15 transition flex items-center justify-between text-xs text-success"
                 >
                   <span className="font-semibold">Consulter le rapport complet Qwen AI</span>
-                  <Sparkles className="h-4 w-4 text-emerald-600" />
+                  <Sparkles className="h-4 w-4 text-success" />
                 </button>
               </CardContent>
             </Card>
@@ -711,18 +711,18 @@ export default function WorkspaceBIPage() {
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Taux marge contributive :</span>
-                        <span className={`font-mono font-semibold ${marginPct < 0 ? "text-red-600" : ""}`}>
+                        <span className={`font-mono font-semibold ${marginPct < 0 ? "text-destructive" : ""}`}>
                           {marginPct}%
                         </span>
                       </div>
                       <div className="flex justify-between border-t pt-2 text-foreground font-bold">
                         <span>Seuil de rentabilité :</span>
                         {isAchievable ? (
-                          <span className="font-mono text-emerald-700">
+                          <span className="font-mono text-success">
                             {formatCFA(breakEven)}
                           </span>
                         ) : (
-                          <span className="font-mono text-red-600 font-bold bg-red-50 px-2 py-0.5 rounded border border-red-200">
+                          <span className="font-mono text-destructive font-bold bg-destructive/10 px-2 py-0.5 rounded border border-destructive/30">
                             Non atteignable
                           </span>
                         )}
@@ -733,7 +733,7 @@ export default function WorkspaceBIPage() {
                         Dès que votre CA dépasse ce montant, votre entreprise couvre ses charges fixes et génère du bénéfice net.
                       </p>
                     ) : (
-                      <p className="text-[11px] text-red-600/90 leading-normal font-medium">
+                      <p className="text-[11px] text-destructive leading-normal font-medium">
                         Marge contributive négative ({marginPct}%) : chaque vente génère une perte avant couverture des coûts fixes. Seuil non atteignable sans redressement des marges.
                       </p>
                     )}
@@ -773,7 +773,7 @@ export default function WorkspaceBIPage() {
             <Card className="lg:col-span-2">
               <CardHeader>
                 <CardTitle className="text-base font-semibold flex items-center gap-2">
-                  <TrendingUp className="h-4 w-4 text-emerald-600" /> Projections CA 30 jours
+                  <TrendingUp className="h-4 w-4 text-success" /> Projections CA 30 jours
                 </CardTitle>
                 <CardDescription>
                   Modélisation prédictive avec intervalle de confiance (lissage exponentiel)
@@ -793,7 +793,7 @@ export default function WorkspaceBIPage() {
                         )
                       )}
                     </p>
-                    <p className="text-[11px] text-emerald-700 mt-1">
+                    <p className="text-[11px] text-success mt-1">
                       Précision MAPE : {forecastData?.caForecast?.mape ?? 5.0}%
                     </p>
                   </div>
@@ -801,7 +801,7 @@ export default function WorkspaceBIPage() {
                     <p className="text-xs text-muted-foreground uppercase font-medium">
                       Trésorerie Prévisionnelle (90j)
                     </p>
-                    <p className="text-2xl font-bold font-mono text-emerald-700 mt-1">
+                    <p className="text-2xl font-bold font-mono text-success mt-1">
                       {formatCFA(
                         forecastData?.treasuryForecast?.projections?.slice(-1)[0]?.projectedBalance ??
                         forecastData?.treasuryForecast?.projections?.slice(-1)[0]?.value ??
@@ -823,10 +823,10 @@ export default function WorkspaceBIPage() {
             </Card>
 
             {/* Simulateur What-If */}
-            <Card className="border-emerald-200">
+            <Card className="border-success/30">
               <CardHeader>
                 <CardTitle className="text-base font-semibold flex items-center gap-2">
-                  <Target className="h-4 w-4 text-emerald-700" /> Simulateur What-If
+                  <Target className="h-4 w-4 text-success" /> Simulateur What-If
                 </CardTitle>
                 <CardDescription>
                   Estimez l&apos;impact de vos décisions de prix et volume
@@ -836,7 +836,7 @@ export default function WorkspaceBIPage() {
                 <div className="space-y-2">
                   <div className="flex justify-between">
                     <Label>Variation de Prix (%)</Label>
-                    <span className="font-mono font-bold text-emerald-700">
+                    <span className="font-mono font-bold text-success">
                       {simPriceChange > 0 ? `+${simPriceChange}` : simPriceChange}%
                     </span>
                   </div>
@@ -853,7 +853,7 @@ export default function WorkspaceBIPage() {
                 <div className="space-y-2">
                   <div className="flex justify-between">
                     <Label>Variation de Volume (%)</Label>
-                    <span className="font-mono font-bold text-emerald-700">
+                    <span className="font-mono font-bold text-success">
                       {simVolumeChange > 0 ? `+${simVolumeChange}` : simVolumeChange}%
                     </span>
                   </div>
@@ -867,9 +867,9 @@ export default function WorkspaceBIPage() {
                   />
                 </div>
 
-                <div className="p-3.5 bg-emerald-50 rounded-xl border border-emerald-200 space-y-2">
-                  <p className="font-semibold text-emerald-950">Impact Estimé :</p>
-                  <p className="text-sm font-mono font-bold text-emerald-800">
+                <div className="p-3.5 bg-success/10 rounded-xl border border-success/30 space-y-2">
+                  <p className="font-semibold text-success">Impact Estimé :</p>
+                  <p className="text-sm font-mono font-bold text-success">
                     {formatCFA(
                       ((overviewData?.ca ?? 1_000_000) *
                         (1 + simPriceChange / 100) *
@@ -877,7 +877,7 @@ export default function WorkspaceBIPage() {
                       (overviewData?.ca ?? 1_000_000)
                     )}
                   </p>
-                  <p className={`text-[10px] flex items-center gap-1 ${(simPriceChange + simVolumeChange) >= 0 ? "text-emerald-700" : "text-red-600"}`}>
+                  <p className={`text-[10px] flex items-center gap-1 ${(simPriceChange + simVolumeChange) >= 0 ? "text-success" : "text-destructive"}`}>
                     {(simPriceChange + simVolumeChange) >= 0
                       ? <ArrowUpRight className="h-3 w-3" />
                       : <TrendingDown className="h-3 w-3" />}
@@ -895,7 +895,7 @@ export default function WorkspaceBIPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-base font-semibold flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-emerald-600" /> Répartition par Région & Ville
+                  <MapPin className="h-4 w-4 text-success" /> Répartition par Région & Ville
                 </CardTitle>
                 <CardDescription>
                   Part du chiffre d&apos;affaires par zone territoriale au Togo
@@ -920,7 +920,7 @@ export default function WorkspaceBIPage() {
                           </div>
                           <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
                             <div
-                              className="bg-[#0B3D2E] h-2 rounded-full transition-all duration-700"
+                              className="bg-sidebar h-2 rounded-full transition-all duration-700"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -940,7 +940,7 @@ export default function WorkspaceBIPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-base font-semibold flex items-center gap-2">
-                  <Building2 className="h-4 w-4 text-blue-600" /> Pôles Économiques (Togo)
+                  <Building2 className="h-4 w-4 text-info" /> Pôles Économiques (Togo)
                 </CardTitle>
                 <CardDescription>Recommandations d&apos;implantation et logistique</CardDescription>
               </CardHeader>
@@ -977,11 +977,11 @@ export default function WorkspaceBIPage() {
 
         {/* ─── 5. ANALYSE IA (QWEN) ─── */}
         <TabsContent value="ai" className="space-y-6">
-          <Card className="border-emerald-300 bg-gradient-to-br from-emerald-50/60 via-white to-emerald-50/20 shadow-sm">
+          <Card className="border-success/30 bg-gradient-to-br from-success/10 via-white to-success/10 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between pb-3 border-b">
               <div className="space-y-1">
-                <CardTitle className="text-lg font-bold flex items-center gap-2 text-emerald-950">
-                  <Sparkles className="h-5 w-5 text-emerald-600" />
+                <CardTitle className="text-lg font-bold flex items-center gap-2 text-success">
+                  <Sparkles className="h-5 w-5 text-success" />
                   Rapport d&apos;Intelligence Stratégique & Financière
                 </CardTitle>
                 <CardDescription>
@@ -1000,9 +1000,9 @@ export default function WorkspaceBIPage() {
 
             <CardContent className="pt-5 space-y-6">
               {/* Diagnostic exécutif */}
-              <div className="rounded-xl bg-white border border-emerald-200 p-4 shadow-sm">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-900 mb-1.5 flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-emerald-600" /> Diagnostic Exécutif
+              <div className="rounded-xl bg-card border border-success/30 p-4 shadow-sm">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-success mb-1.5 flex items-center gap-1.5">
+                  <ShieldCheck className="h-4 w-4 text-success" /> Diagnostic Exécutif
                 </h3>
                 <p className="text-xs text-foreground/90 leading-relaxed">
                   {aiData?.summary ?? "Chargement de la synthèse analytique Qwen..."}
@@ -1011,14 +1011,14 @@ export default function WorkspaceBIPage() {
 
               {/* Alertes fiscales */}
               {aiData?.fiscalAlerts?.length > 0 && (
-                <div className="rounded-xl bg-amber-50 border border-amber-200 p-4">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-amber-900 mb-2 flex items-center gap-1.5">
-                    <AlertTriangle className="h-4 w-4 text-amber-600" /> Alertes Fiscales OTR
+                <div className="rounded-xl bg-warning/10 border border-warning/30 p-4">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-warning mb-2 flex items-center gap-1.5">
+                    <AlertTriangle className="h-4 w-4 text-warning" /> Alertes Fiscales OTR
                   </h3>
                   <ul className="space-y-1">
                     {aiData.fiscalAlerts.map((alert: string, i: number) => (
-                      <li key={i} className="text-xs text-amber-900 flex items-start gap-2">
-                        <span className="text-amber-500 mt-0.5">•</span> {alert}
+                      <li key={i} className="text-xs text-warning flex items-start gap-2">
+                        <span className="text-warning mt-0.5">•</span> {alert}
                       </li>
                     ))}
                   </ul>
@@ -1089,10 +1089,10 @@ export default function WorkspaceBIPage() {
         {/* ─── 6. CHARGEMENT DES DONNÉES ─── */}
         <TabsContent value="import" className="space-y-6">
           {/* Import unique avec 1 seul bouton */}
-          <Card className="p-6 bg-white border border-border shadow-sm space-y-6">
+          <Card className="p-6 bg-card border border-border shadow-sm space-y-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-4">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-blue-600 text-white shadow-xs">
+                <div className="p-2.5 rounded-xl bg-info text-info-foreground shadow-xs">
                   <Upload size={22} />
                 </div>
                 <div>
@@ -1108,9 +1108,9 @@ export default function WorkspaceBIPage() {
                 variant="outline"
                 size="sm"
                 onClick={handleDownloadMasterWorkbook}
-                className="border-emerald-600 text-emerald-800 bg-emerald-50/50 hover:bg-emerald-100/50 flex items-center gap-1.5 text-xs font-semibold shrink-0"
+                className="border-success text-success bg-success/10 hover:bg-success/15 flex items-center gap-1.5 text-xs font-semibold shrink-0"
               >
-                <FileSpreadsheet className="h-4 w-4 text-emerald-700" />
+                <FileSpreadsheet className="h-4 w-4 text-success" />
                 Télécharger le modèle Excel complet (.xlsx)
               </Button>
             </div>
@@ -1139,11 +1139,11 @@ export default function WorkspaceBIPage() {
                 if (!isImporting) fileInputRef.current?.click();
               }}
               className={`cursor-pointer border-2 border-dashed rounded-2xl p-8 text-center transition flex flex-col items-center justify-center space-y-4 ${isDragging
-                  ? "border-emerald-600 bg-emerald-100/50 scale-[1.01]"
-                  : "border-emerald-300 dark:border-emerald-800 bg-emerald-50/20 hover:bg-emerald-50/40"
+                  ? "border-success bg-success/15 scale-[1.01]"
+                  : "border-success/30 dark:border-emerald-800 bg-success/10 hover:bg-success/10"
                 }`}
             >
-              <div className="p-3 bg-emerald-100 rounded-full text-emerald-800">
+              <div className="p-3 bg-success/15 rounded-full text-success">
                 <FileSpreadsheet className="h-8 w-8" />
               </div>
 
@@ -1160,7 +1160,7 @@ export default function WorkspaceBIPage() {
                 <Button
                   type="button"
                   disabled={isImporting}
-                  className="bg-[#0B3D2E] hover:bg-[#0B3D2E]/90 text-white px-5 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-2"
+                  className="bg-sidebar hover:bg-sidebar/90 text-white px-5 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-2"
                 >
                   {isImporting ? (
                     <RefreshCw className="h-4 w-4 animate-spin" />
@@ -1173,9 +1173,9 @@ export default function WorkspaceBIPage() {
             </div>
 
             {importProgress && (
-              <div className="p-4 bg-blue-50 rounded-xl border border-blue-200 shadow-xs flex items-center gap-3">
-                <RefreshCw className="h-5 w-5 animate-spin text-blue-700 shrink-0" />
-                <p className="text-xs font-medium text-blue-950">{importProgress}</p>
+              <div className="p-4 bg-info/10 rounded-xl border border-info/30 shadow-xs flex items-center gap-3">
+                <RefreshCw className="h-5 w-5 animate-spin text-info shrink-0" />
+                <p className="text-xs font-medium text-info">{importProgress}</p>
               </div>
             )}
           </Card>

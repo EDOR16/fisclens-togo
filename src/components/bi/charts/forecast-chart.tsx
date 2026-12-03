@@ -42,11 +42,11 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   const high = payload.find((p: any) => p.dataKey === "upperBound");
 
   return (
-    <div className="bg-white border border-border rounded-xl shadow-lg p-3 text-xs space-y-1.5">
+    <div className="bg-card border border-border rounded-xl shadow-lg p-3 text-xs space-y-1.5">
       <p className="font-semibold text-foreground">{label}</p>
       {proj && (
         <div className="flex justify-between gap-4">
-          <span className="text-emerald-700 font-medium">CA prévu :</span>
+          <span className="text-success font-medium">CA prévu :</span>
           <span className="font-mono font-bold">{proj.value.toLocaleString("fr-FR")} FCFA</span>
         </div>
       )}

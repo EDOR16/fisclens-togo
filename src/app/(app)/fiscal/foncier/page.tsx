@@ -41,7 +41,7 @@ export default function FoncierPage() {
             <h2 className="text-lg font-semibold flex items-center gap-2">
               <Home className="h-5 w-5 text-primary" /> Fiscalité Foncière &amp; Taxe d&apos;Habitation
             </h2>
-            <Badge variant="outline" className="border-orange-400 bg-orange-50 text-orange-800 text-xs">
+            <Badge variant="outline" className="border-warning/60 bg-warning/10 text-warning text-xs">
               CGI art. 258-296
             </Badge>
           </div>
@@ -53,13 +53,13 @@ export default function FoncierPage() {
 
       <div className="grid lg:grid-cols-3 gap-6">
         {/* 1. TFPB (Propriétés Bâties) */}
-        <Card className="border-orange-200">
-          <CardHeader className="bg-orange-50/50 pb-3">
+        <Card className="border-warning/30">
+          <CardHeader className="bg-warning/10 pb-3">
             <div className="flex items-center justify-between">
-              <Badge variant="outline" className="text-orange-700 border-orange-300">CGI art. 258, 275</Badge>
+              <Badge variant="outline" className="text-warning border-warning/30">CGI art. 258, 275</Badge>
               <span className="text-xs text-muted-foreground">Taux effectif : 3,75%</span>
             </div>
-            <CardTitle className="text-base text-orange-900">
+            <CardTitle className="text-base text-warning">
               TFPB — Propriétés Bâties
             </CardTitle>
             <CardDescription className="text-xs">
@@ -108,12 +108,12 @@ export default function FoncierPage() {
                 <span>Abattement forfaitaire de gestion 50% :</span>
                 <span>-{formatAmount(resTFPB.abattementGestionFrais)} FCFA</span>
               </div>
-              <div className="flex justify-between text-orange-900 font-bold text-sm pt-1 border-t">
+              <div className="flex justify-between text-warning font-bold text-sm pt-1 border-t">
                 <span>Taxe TFPB exigible :</span>
                 <span className="font-mono text-base">{formatAmount(resTFPB.montantTaxe)} FCFA</span>
               </div>
               {resTFPB.exoneration && (
-                <div className="p-2 rounded bg-emerald-100 text-emerald-800 text-[11px] font-semibold flex items-center gap-1">
+                <div className="p-2 rounded bg-success/15 text-success text-[11px] font-semibold flex items-center gap-1">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" /> {resTFPB.motifExoneration}
                 </div>
               )}
@@ -122,13 +122,13 @@ export default function FoncierPage() {
         </Card>
 
         {/* 2. TFPNB (Propriétés Non Bâties) */}
-        <Card className="border-teal-200">
-          <CardHeader className="bg-teal-50/50 pb-3">
+        <Card className="border-success/30">
+          <CardHeader className="bg-success/10 pb-3">
             <div className="flex items-center justify-between">
-              <Badge variant="outline" className="text-teal-700 border-teal-300">CGI art. 259, 276</Badge>
+              <Badge variant="outline" className="text-success border-success/30">CGI art. 259, 276</Badge>
               <span className="text-xs text-muted-foreground">Taux : 0,5%</span>
             </div>
-            <CardTitle className="text-base text-teal-900">
+            <CardTitle className="text-base text-success">
               TFPNB — Propriétés Non Bâties
             </CardTitle>
             <CardDescription className="text-xs">
@@ -151,7 +151,7 @@ export default function FoncierPage() {
                 <span>Taux légal d&apos;imposition :</span>
                 <strong>0,5%</strong>
               </div>
-              <div className="flex justify-between text-teal-900 font-bold text-sm pt-1 border-t">
+              <div className="flex justify-between text-success font-bold text-sm pt-1 border-t">
                 <span>Taxe TFPNB exigible :</span>
                 <span className="font-mono text-base">{formatAmount(resTFPNB.montantTaxe)} FCFA</span>
               </div>
@@ -163,13 +163,13 @@ export default function FoncierPage() {
         </Card>
 
         {/* 3. Taxe d'Habitation */}
-        <Card className="border-rose-200">
-          <CardHeader className="bg-rose-50/50 pb-3">
+        <Card className="border-destructive/30">
+          <CardHeader className="bg-destructive/10 pb-3">
             <div className="flex items-center justify-between">
-              <Badge variant="outline" className="text-rose-700 border-rose-300">CGI art. 296</Badge>
+              <Badge variant="outline" className="text-destructive border-destructive/30">CGI art. 296</Badge>
               <span className="text-xs text-muted-foreground">Tarif annuel fixe</span>
             </div>
-            <CardTitle className="text-base text-rose-900">
+            <CardTitle className="text-base text-destructive">
               Taxe d&apos;Habitation Communale
             </CardTitle>
             <CardDescription className="text-xs">
@@ -204,7 +204,7 @@ export default function FoncierPage() {
             </div>
 
             <div className="bg-muted/30 p-3 rounded-lg space-y-2 text-xs">
-              <div className="flex justify-between text-rose-900 font-bold text-sm pt-1 border-t">
+              <div className="flex justify-between text-destructive font-bold text-sm pt-1 border-t">
                 <span>Montant Taxe d&apos;Habitation :</span>
                 <span className="font-mono text-base">{formatAmount(resHabitation)} FCFA</span>
               </div>
@@ -217,9 +217,9 @@ export default function FoncierPage() {
       </div>
 
       {/* Échéances OTR */}
-      <Card className="border-amber-200 bg-amber-50/40">
-        <CardContent className="pt-4 flex gap-3 text-xs text-amber-900">
-          <AlertCircle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" />
+      <Card className="border-warning/30 bg-warning/10">
+        <CardContent className="pt-4 flex gap-3 text-xs text-warning">
+          <AlertCircle className="h-5 w-5 shrink-0 text-warning mt-0.5" />
           <div>
             <p className="font-bold">Délais de Déclaration et Paiement des Impôts Locaux (LPF art. 83 &amp; 84)</p>
             <p className="mt-0.5 leading-relaxed">

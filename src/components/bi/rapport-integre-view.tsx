@@ -202,7 +202,7 @@ export function RapportIntegreView() {
             </div>
             <div>Régime : {activeTenant?.regime || "RÉEL NORMAL"}</div>
             <div>Édité le {new Date().toLocaleDateString("fr-FR")} à {new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</div>
-            <div className="text-[10px] text-emerald-600 font-bold">SHA-256 CERTIFIED #TG-2026</div>
+            <div className="text-[10px] text-success font-bold">SHA-256 CERTIFIED #TG-2026</div>
           </div>
         </div>
 
@@ -217,16 +217,16 @@ export function RapportIntegreView() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Carte CSP OTR */}
-            <Card className="border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20">
+            <Card className="border-success/30 bg-success/10 dark:bg-emerald-950/20">
               <CardContent className="p-4 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-300">Conformité Fiscale OTR</span>
-                  <Badge className="bg-emerald-600 text-white text-[10px]">Grade {gradeCSP}</Badge>
+                  <span className="text-xs font-semibold text-success dark:text-emerald-300">Conformité Fiscale OTR</span>
+                  <Badge className="bg-success text-success-foreground text-[10px]">Grade {gradeCSP}</Badge>
                 </div>
-                <div className="text-3xl font-extrabold text-emerald-800 dark:text-emerald-400 font-mono">
+                <div className="text-3xl font-extrabold text-success dark:text-emerald-400 font-mono">
                   {scoreCSP} / 100
                 </div>
-                <p className="text-xs text-emerald-900/80 dark:text-emerald-300/80 leading-snug">
+                <p className="text-xs text-success dark:text-emerald-300/80 leading-snug">
                   {scoreCSP >= 80
                     ? "Excellente conformité. Faible probabilité de contrôle contraignant de l'OTR."
                     : "Vigilance requise : certaines déclarations comportent des anomalies à régulariser."}
@@ -235,34 +235,34 @@ export function RapportIntegreView() {
             </Card>
 
             {/* Carte Santé Financière */}
-            <Card className="border-blue-200 bg-blue-50/50 dark:bg-blue-950/20">
+            <Card className="border-info/30 bg-info/10 dark:bg-blue-950/20">
               <CardContent className="p-4 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-blue-900 dark:text-blue-300">Santé Financière Nette</span>
-                  <Badge className={resultatNet >= 0 ? "bg-blue-600 text-white text-[10px]" : "bg-red-600 text-white text-[10px]"}>
+                  <span className="text-xs font-semibold text-info dark:text-blue-300">Santé Financière Nette</span>
+                  <Badge className={resultatNet >= 0 ? "bg-info text-info-foreground text-[10px]" : "bg-destructive text-info-foreground text-[10px]"}>
                     {resultatNet >= 0 ? "Bénéficiaire" : "Déficitaire"}
                   </Badge>
                 </div>
-                <div className="text-2xl font-extrabold text-blue-900 dark:text-blue-300 font-mono">
+                <div className="text-2xl font-extrabold text-info dark:text-blue-300 font-mono">
                   {formatShortFCFA(resultatNet)}
                 </div>
-                <p className="text-xs text-blue-900/80 dark:text-blue-300/80 leading-snug">
+                <p className="text-xs text-info dark:text-blue-300/80 leading-snug">
                   Marge nette d&apos;exploitation estimée à <strong className="font-bold">{tauxMarge}%</strong> du chiffre d&apos;affaires.
                 </p>
               </CardContent>
             </Card>
 
             {/* Carte Trésorerie & Autonomie */}
-            <Card className="border-amber-200 bg-amber-50/50 dark:bg-amber-950/20">
+            <Card className="border-warning/30 bg-warning/10 dark:bg-amber-950/20">
               <CardContent className="p-4 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-amber-900 dark:text-amber-300">Autonomie de Trésorerie</span>
-                  <Badge className="bg-amber-600 text-white text-[10px]">Disponible</Badge>
+                  <span className="text-xs font-semibold text-warning dark:text-amber-300">Autonomie de Trésorerie</span>
+                  <Badge className="bg-warning text-warning-foreground text-[10px]">Disponible</Badge>
                 </div>
-                <div className="text-2xl font-extrabold text-amber-900 dark:text-amber-300 font-mono">
+                <div className="text-2xl font-extrabold text-warning dark:text-amber-300 font-mono">
                   {formatShortFCFA(tresorerie)}
                 </div>
-                <p className="text-xs text-amber-900/80 dark:text-amber-300/80 leading-snug">
+                <p className="text-xs text-warning dark:text-amber-300/80 leading-snug">
                   Couvre environ <strong className="font-bold">{moisTresorerie} mois</strong> de dépenses d&apos;exploitation sans nouvelles recettes.
                 </p>
               </CardContent>
@@ -305,7 +305,7 @@ export function RapportIntegreView() {
             {/* Explication du Résultat */}
             <div className="p-4 rounded-xl border border-border bg-card space-y-3">
               <h4 className="text-sm font-bold text-foreground flex items-center gap-1.5">
-                <Scale className="h-4 w-4 text-emerald-600" />
+                <Scale className="h-4 w-4 text-success" />
                 <span>La Cascade des Résultats (P&amp;L Vulgarisé)</span>
               </h4>
 
@@ -317,24 +317,24 @@ export function RapportIntegreView() {
 
                 <div className="flex justify-between items-center py-1 border-b border-border/50">
                   <span className="text-muted-foreground">2. Moins les Achats de marchandises &amp; matières :</span>
-                  <span className="font-mono text-red-600 dark:text-red-400">- {formatShortFCFA(charges * 0.55)} (estim.)</span>
+                  <span className="font-mono text-destructive dark:text-red-400">- {formatShortFCFA(charges * 0.55)} (estim.)</span>
                 </div>
 
                 <div className="flex justify-between items-center py-1 border-b border-border/50">
                   <span className="text-muted-foreground">3. Moins les Frais généraux, loyers, salaires &amp; impôts :</span>
-                  <span className="font-mono text-red-600 dark:text-red-400">- {formatShortFCFA(charges * 0.45)} (estim.)</span>
+                  <span className="font-mono text-destructive dark:text-red-400">- {formatShortFCFA(charges * 0.45)} (estim.)</span>
                 </div>
 
                 <div className="flex justify-between items-center py-2 bg-muted/60 px-2 rounded-lg font-bold">
                   <span className="text-foreground">Ce qu&apos;il vous reste réellement en bénéfice :</span>
-                  <span className={`font-mono text-sm ${resultatNet >= 0 ? "text-emerald-600" : "text-red-600"}`}>
+                  <span className={`font-mono text-sm ${resultatNet >= 0 ? "text-success" : "text-destructive"}`}>
                     {formatFCFA(resultatNet)}
                   </span>
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/30 text-[11px] text-emerald-900 dark:text-emerald-200 flex items-start gap-2">
-                <HelpCircle className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+              <div className="p-2.5 rounded-lg bg-success/10 dark:bg-emerald-950/30 text-[11px] text-success dark:text-emerald-200 flex items-start gap-2">
+                <HelpCircle className="h-4 w-4 text-success shrink-0 mt-0.5" />
                 <span>
                   <strong>Ce que cela signifie :</strong> Pour 100 FCFA que votre entreprise encaisse, il lui reste environ <strong>{tauxMarge} FCFA</strong> après paiement de toutes les charges.
                 </span>
@@ -344,40 +344,40 @@ export function RapportIntegreView() {
             {/* Explication du Bilan / Trésorerie */}
             <div className="p-4 rounded-xl border border-border bg-card space-y-3">
               <h4 className="text-sm font-bold text-foreground flex items-center gap-1.5">
-                <DollarSign className="h-4 w-4 text-amber-600" />
+                <DollarSign className="h-4 w-4 text-warning" />
                 <span>La Santé du Bilan : Trésorerie &amp; Engagements</span>
               </h4>
 
               <div className="space-y-2 text-xs">
                 <div className="flex justify-between items-center py-1 border-b border-border/50">
                   <span className="text-muted-foreground">Argent disponible immédiatement (Banque + Caisse) :</span>
-                  <span className="font-mono font-bold text-emerald-600">{formatFCFA(tresorerie)}</span>
+                  <span className="font-mono font-bold text-success">{formatFCFA(tresorerie)}</span>
                 </div>
 
                 <div className="flex justify-between items-center py-1 border-b border-border/50">
                   <span className="text-muted-foreground">Argent dehors chez les clients (Créances à recouvrer) :</span>
-                  <span className="font-mono font-bold text-blue-600">{formatFCFA(clientsEncours)}</span>
+                  <span className="font-mono font-bold text-info">{formatFCFA(clientsEncours)}</span>
                 </div>
 
                 <div className="flex justify-between items-center py-1 border-b border-border/50">
                   <span className="text-muted-foreground">Factures reçues à payer aux fournisseurs :</span>
-                  <span className="font-mono font-bold text-amber-600">{formatFCFA(fournisseursEncours)}</span>
+                  <span className="font-mono font-bold text-warning">{formatFCFA(fournisseursEncours)}</span>
                 </div>
 
                 <div className="flex justify-between items-center py-2 bg-muted/60 px-2 rounded-lg font-bold">
                   <span className="text-foreground">Équilibre Client vs Fournisseur :</span>
                   <span className="font-mono text-sm text-foreground">
                     {clientsEncours >= fournisseursEncours ? (
-                      <span className="text-emerald-600">Favorable (+{formatShortFCFA(clientsEncours - fournisseursEncours)})</span>
+                      <span className="text-success">Favorable (+{formatShortFCFA(clientsEncours - fournisseursEncours)})</span>
                     ) : (
-                      <span className="text-amber-600">Déficit de créances (-{formatShortFCFA(fournisseursEncours - clientsEncours)})</span>
+                      <span className="text-warning">Déficit de créances (-{formatShortFCFA(fournisseursEncours - clientsEncours)})</span>
                     )}
                   </span>
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-blue-50/70 dark:bg-blue-950/30 text-[11px] text-blue-900 dark:text-blue-200 flex items-start gap-2">
-                <HelpCircle className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
+              <div className="p-2.5 rounded-lg bg-info/10 dark:bg-blue-950/30 text-[11px] text-info dark:text-blue-200 flex items-start gap-2">
+                <HelpCircle className="h-4 w-4 text-info shrink-0 mt-0.5" />
                 <span>
                   <strong>Conseil de gestion :</strong> Si vous encaissez plus vite vos clients ({formatShortFCFA(clientsEncours)}), votre trésorerie augmente immédiatement sans avoir besoin d&apos;emprunt bancaire.
                 </span>
@@ -404,9 +404,9 @@ export function RapportIntegreView() {
               <span className="text-xs font-semibold text-muted-foreground">Position TVA OTR</span>
               <div className="text-xl font-bold font-mono text-foreground">
                 {tvaADeclarer > 0 ? (
-                  <span className="text-amber-600">{formatFCFA(tvaADeclarer)} (À payer)</span>
+                  <span className="text-warning">{formatFCFA(tvaADeclarer)} (À payer)</span>
                 ) : (
-                  <span className="text-emerald-600">{formatFCFA(creditTva)} (Crédit TVA)</span>
+                  <span className="text-success">{formatFCFA(creditTva)} (Crédit TVA)</span>
                 )}
               </div>
               <p className="text-[11px] text-muted-foreground">
@@ -429,8 +429,8 @@ export function RapportIntegreView() {
             {/* Score CSP & Bouclier */}
             <div className="p-4 rounded-xl border border-border bg-card space-y-2">
               <span className="text-xs font-semibold text-muted-foreground">Statut Audit OTR</span>
-              <div className="text-lg font-bold text-emerald-600 flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-emerald-600" />
+              <div className="text-lg font-bold text-success flex items-center gap-1.5">
+                <ShieldCheck className="h-4 w-4 text-success" />
                 <span>{anomaliesBloquantes === 0 ? "Bouclier Actif" : `${anomaliesBloquantes} Anomalie(s) à corriger`}</span>
               </div>
               <p className="text-[11px] text-muted-foreground">
@@ -441,15 +441,15 @@ export function RapportIntegreView() {
 
           {/* Tableau des anomalies expliquées en français simple */}
           {anomaliesData.length > 0 ? (
-            <div className="p-4 rounded-xl border border-amber-200 bg-amber-50/40 dark:bg-amber-950/20 space-y-3">
+            <div className="p-4 rounded-xl border border-warning/30 bg-warning/10 dark:bg-amber-950/20 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <AlertTriangle className="h-4 w-4 text-amber-600" />
-                  <span className="text-xs font-bold text-amber-900 dark:text-amber-200 uppercase tracking-wider">
+                  <AlertTriangle className="h-4 w-4 text-warning" />
+                  <span className="text-xs font-bold text-warning dark:text-amber-200 uppercase tracking-wider">
                     Points Détectés pouvant alerter l&apos;inspecteur des impôts :
                   </span>
                 </div>
-                <Badge variant="outline" className="text-[10px] border-amber-400 text-amber-800">
+                <Badge variant="outline" className="text-[10px] border-warning/60 text-warning">
                   {anomaliesData.length} observation(s)
                 </Badge>
               </div>
@@ -460,7 +460,7 @@ export function RapportIntegreView() {
                     <div className="space-y-0.5">
                       <div className="font-semibold text-foreground flex items-center gap-2">
                         <span>{anomalie.regle || anomalie.titre || `Règle #${idx + 1}`}</span>
-                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">
+                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-warning/15 text-warning dark:bg-amber-900/50 dark:text-amber-200">
                           {anomalie.severite || "Avertissement"}
                         </span>
                       </div>
@@ -469,7 +469,7 @@ export function RapportIntegreView() {
                       </p>
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="text-[10px] font-bold text-red-600 block">Risque de rejet</span>
+                      <span className="text-[10px] font-bold text-destructive block">Risque de rejet</span>
                       <span className="text-[10px] text-muted-foreground">À justifier</span>
                     </div>
                   </div>
@@ -477,8 +477,8 @@ export function RapportIntegreView() {
               </div>
             </div>
           ) : (
-            <div className="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20 text-xs text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+            <div className="p-3.5 rounded-xl border border-success/30 bg-success/10 dark:bg-emerald-950/20 text-xs text-success dark:text-emerald-200 flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-success shrink-0" />
               <span>
                 <strong>Dossier Impeccable :</strong> Aucune anomalie comptable ou fiscale majeure détectée sur la période en cours.
               </span>
@@ -539,7 +539,7 @@ export function RapportIntegreView() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div className="p-3 rounded-lg bg-card border border-border space-y-1">
-                <div className="font-bold text-foreground flex items-center gap-1 text-emerald-600">
+                <div className="font-bold text-foreground flex items-center gap-1 text-success">
                   <ArrowRight className="h-3 w-3" />
                   <span>Sécuriser le Top 5 Clients</span>
                 </div>
@@ -549,7 +549,7 @@ export function RapportIntegreView() {
               </div>
 
               <div className="p-3 rounded-lg bg-card border border-border space-y-1">
-                <div className="font-bold text-foreground flex items-center gap-1 text-blue-600">
+                <div className="font-bold text-foreground flex items-center gap-1 text-info">
                   <ArrowRight className="h-3 w-3" />
                   <span>Accélérer les Recouvrements</span>
                 </div>
@@ -559,7 +559,7 @@ export function RapportIntegreView() {
               </div>
 
               <div className="p-3 rounded-lg bg-card border border-border space-y-1">
-                <div className="font-bold text-foreground flex items-center gap-1 text-amber-600">
+                <div className="font-bold text-foreground flex items-center gap-1 text-warning">
                   <ArrowRight className="h-3 w-3" />
                   <span>Bouclier Fiscal OTR</span>
                 </div>

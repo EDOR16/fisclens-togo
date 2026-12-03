@@ -5,7 +5,9 @@ export default defineConfig({
   test: {
     environment: "node",
     globals: true,
-  testTimeout: 30000},
+    testTimeout: 30000,
+    setupFiles: ["./src/tests/setup-db.ts"],
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

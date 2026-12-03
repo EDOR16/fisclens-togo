@@ -35,8 +35,11 @@ export function AppThemeProvider({ children }: { children: React.ReactNode }) {
     } else {
       // Aucune préférence enregistrée : respecter le thème système de l'utilisateur
       // plutôt que d'imposer le sombre par défaut.
-      const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
-      const initial: ThemeMode = prefersLight ? "light" : "dark";
+      // (ou le choix fait sur la vitrine, stocké dans fl-theme)
+      const landing = localStorage.getItem("fl-theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const initial: ThemeMode =
+        landing === "ink" ? "dark" : landing === "paper" ? "light" : prefersDark ? "dark" : "light";
       setThemeState(initial);
       applyThemeToDoc(initial);
     }
@@ -65,6 +68,10 @@ export function AppThemeProvider({ children }: { children: React.ReactNode }) {
         root.classList.add("dark"); // Pour que les styles dark Tailwind s'appliquent aussi aux sous-thèmes
       }
     }
+    // Synchronise le thème de la vitrine (data-theme papier / encre)
+    const landing = t === "light" ? "paper" : "ink";
+    root.dataset.theme = landing;
+    localStorage.setItem("fl-theme", landing);
   }
 
   function setTheme(t: ThemeMode) {
@@ -100,8 +107,9 @@ export function AppThemeProvider({ children }: { children: React.ReactNode }) {
   }
 
   function toggleTheme() {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
+    // Lit l'état réel du document : la vitrine a pu changer le thème entre-temps
+    const isDark = document.documentElement.classList.contains("dark");
+    setTheme(isDark ? "light" : "dark");
   }
 
   return (

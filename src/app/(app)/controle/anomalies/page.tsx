@@ -83,26 +83,26 @@ export default function AnomaliesPage() {
 
       {/* Cartes de synthèse */}
       <div className="grid sm:grid-cols-3 gap-4">
-        <Card className="border-red-200 bg-red-50/40">
+        <Card className="border-destructive/30 bg-destructive/10">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs uppercase font-semibold text-red-900">Gravité Haute (Bloquante)</CardDescription>
-            <CardTitle className="text-2xl font-mono text-red-600">
+            <CardDescription className="text-xs uppercase font-semibold text-destructive">Gravité Haute (Bloquante)</CardDescription>
+            <CardTitle className="text-2xl font-mono text-destructive">
               {anomalies.filter((a) => a.gravite === "HAUTE" && a.statut !== "RESOLU").length}
             </CardTitle>
           </CardHeader>
         </Card>
-        <Card className="border-amber-200 bg-amber-50/40">
+        <Card className="border-warning/30 bg-warning/10">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs uppercase font-semibold text-amber-900">Gravité Moyenne / Avertissement</CardDescription>
-            <CardTitle className="text-2xl font-mono text-amber-600">
+            <CardDescription className="text-xs uppercase font-semibold text-warning">Gravité Moyenne / Avertissement</CardDescription>
+            <CardTitle className="text-2xl font-mono text-warning">
               {anomalies.filter((a) => a.gravite === "MOYENNE" && a.statut !== "RESOLU").length}
             </CardTitle>
           </CardHeader>
         </Card>
-        <Card className="border-green-200 bg-green-50/40">
+        <Card className="border-success/30 bg-success/10">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs uppercase font-semibold text-green-900">Anomalies Résolues</CardDescription>
-            <CardTitle className="text-2xl font-mono text-green-700">
+            <CardDescription className="text-xs uppercase font-semibold text-success">Anomalies Résolues</CardDescription>
+            <CardTitle className="text-2xl font-mono text-success">
               {resolues}
             </CardTitle>
           </CardHeader>
@@ -126,7 +126,7 @@ export default function AnomaliesPage() {
             </div>
           ) : activeAnomalies.length === 0 ? (
             <div className="rounded-md border border-dashed border-border bg-muted/20 m-6 p-8 text-center">
-              <CheckCircle2 className="h-8 w-8 text-emerald-600 mx-auto mb-2" />
+              <CheckCircle2 className="h-8 w-8 text-success mx-auto mb-2" />
               <p className="font-semibold">Aucune anomalie détectée</p>
               <p className="text-xs text-muted-foreground mt-1">
                 Toutes les pièces, équilibres de balance et ventilations sont parfaitement conformes.
@@ -157,7 +157,7 @@ export default function AnomaliesPage() {
                     <TableCell>
                       <Badge
                         variant={a.gravite === "HAUTE" ? "destructive" : "outline"}
-                        className={cn("text-[10px]", a.gravite === "MOYENNE" && "border-amber-400 bg-amber-50 text-amber-800")}
+                        className={cn("text-[10px]", a.gravite === "MOYENNE" && "border-warning/60 bg-warning/10 text-warning")}
                       >
                         {a.gravite}
                       </Badge>

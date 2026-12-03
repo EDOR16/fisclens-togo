@@ -82,10 +82,10 @@ export function LoiFinances2026Panel() {
 
   return (
     <div className="space-y-6">
-      <Card className="border-emerald-200 bg-emerald-50/30">
+      <Card className="border-success/30 bg-success/10">
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-emerald-600" />
+            <ShieldCheck className="h-5 w-5 text-success" />
             <CardTitle className="text-base">
               Loi de Finances 2026 — Dispositions applicables
             </CardTitle>
@@ -103,7 +103,7 @@ export function LoiFinances2026Panel() {
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
-            <Receipt className="h-4 w-4 text-blue-600" />
+            <Receipt className="h-4 w-4 text-info" />
             <CardTitle className="text-base">Art. 13 — Précompte TVA à la source</CardTitle>
             <Badge variant="outline" className="text-[10px]">Nouveau 2026</Badge>
           </div>
@@ -144,7 +144,7 @@ export function LoiFinances2026Panel() {
               <span>TVA facturée (18%) :</span>
               <span className="font-mono">{formatAmount(rPrecompte.tvaFacturee)} FCFA</span>
             </div>
-            <div className="flex justify-between text-blue-700 font-semibold border-t pt-2">
+            <div className="flex justify-between text-info font-semibold border-t pt-2">
               <span>TVA précomptée :</span>
               <span className="font-mono">{formatAmount(rPrecompte.tvaPrecomptee)} FCFA</span>
             </div>
@@ -162,7 +162,7 @@ export function LoiFinances2026Panel() {
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
-            <Truck className="h-4 w-4 text-amber-600" />
+            <Truck className="h-4 w-4 text-warning" />
             <CardTitle className="text-base">Art. 14 — Suspension TVM véhicules commerciaux</CardTitle>
           </div>
           <CardDescription className="text-xs">
@@ -185,20 +185,20 @@ export function LoiFinances2026Panel() {
           <div
             className={`p-3 rounded-lg border-2 ${
               rTvm.suspendue
-                ? "border-emerald-300 bg-emerald-50"
-                : "border-amber-300 bg-amber-50"
+                ? "border-success/30 bg-success/10"
+                : "border-warning/30 bg-warning/10"
             }`}
           >
             <div className="flex items-center gap-2 text-sm font-bold">
               {rTvm.suspendue ? (
                 <>
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  <span className="text-emerald-800">TVM suspendue pour 2026</span>
+                  <CheckCircle2 className="h-4 w-4 text-success" />
+                  <span className="text-success">TVM suspendue pour 2026</span>
                 </>
               ) : (
                 <>
-                  <AlertTriangle className="h-4 w-4 text-amber-600" />
-                  <span className="text-amber-800">TVM de droit commun applicable</span>
+                  <AlertTriangle className="h-4 w-4 text-warning" />
+                  <span className="text-warning">TVM de droit commun applicable</span>
                 </>
               )}
             </div>
@@ -214,7 +214,7 @@ export function LoiFinances2026Panel() {
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
-            <Sprout className="h-4 w-4 text-green-600" />
+            <Sprout className="h-4 w-4 text-success" />
             <CardTitle className="text-base">Art. 18 — Exonération TVA provendes & élevage</CardTitle>
           </div>
           <CardDescription className="text-xs">
@@ -251,20 +251,20 @@ export function LoiFinances2026Panel() {
           <div
             className={`p-3 rounded-lg border-2 ${
               rElevage.exonere
-                ? "border-emerald-300 bg-emerald-50"
-                : "border-gray-300 bg-gray-50"
+                ? "border-success/30 bg-success/10"
+                : "border-border bg-muted"
             }`}
           >
             <div className="flex items-center gap-2 text-sm font-bold">
               {rElevage.exonere ? (
                 <>
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  <span className="text-emerald-800">Exonéré de TVA (LF 2026)</span>
+                  <CheckCircle2 className="h-4 w-4 text-success" />
+                  <span className="text-success">Exonéré de TVA (LF 2026)</span>
                 </>
               ) : (
                 <>
-                  <XCircle className="h-4 w-4 text-gray-500" />
-                  <span className="text-gray-700">Non exonéré</span>
+                  <XCircle className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-foreground">Non exonéré</span>
                 </>
               )}
             </div>
@@ -336,7 +336,7 @@ export function LoiFinances2026Panel() {
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
-            <FileCheck className="h-4 w-4 text-indigo-600" />
+            <FileCheck className="h-4 w-4 text-info" />
             <CardTitle className="text-base">Art. 62 LPF — Conformité facture</CardTitle>
           </div>
           <CardDescription className="text-xs">
@@ -396,20 +396,20 @@ export function LoiFinances2026Panel() {
           <div
             className={`p-3 rounded-lg border-2 ${
               rFacture.conforme
-                ? "border-emerald-300 bg-emerald-50"
-                : "border-red-300 bg-red-50"
+                ? "border-success/30 bg-success/10"
+                : "border-destructive/30 bg-destructive/10"
             }`}
           >
             <div className="flex items-center gap-2 text-sm font-bold">
               {rFacture.conforme ? (
                 <>
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  <span className="text-emerald-800">Facture conforme</span>
+                  <CheckCircle2 className="h-4 w-4 text-success" />
+                  <span className="text-success">Facture conforme</span>
                 </>
               ) : (
                 <>
-                  <XCircle className="h-4 w-4 text-red-600" />
-                  <span className="text-red-800">
+                  <XCircle className="h-4 w-4 text-destructive" />
+                  <span className="text-destructive">
                     {rFacture.erreurs.length} non-conformité(s)
                   </span>
                 </>
@@ -418,7 +418,7 @@ export function LoiFinances2026Panel() {
             {rFacture.erreurs.length > 0 && (
               <ul className="mt-2 space-y-1">
                 {rFacture.erreurs.map((err, i) => (
-                  <li key={i} className="text-xs text-red-700 flex items-start gap-1">
+                  <li key={i} className="text-xs text-destructive flex items-start gap-1">
                     <span>•</span> {err}
                   </li>
                 ))}

@@ -239,10 +239,10 @@ export default function EtatsFinanciersPage() {
             <div className="space-y-6">
               {/* Summary Cards */}
               <div className="grid sm:grid-cols-3 gap-4">
-                <Card className="border-blue-200 bg-blue-50/40">
+                <Card className="border-info/30 bg-info/10">
                   <CardHeader className="pb-2">
-                    <CardDescription className="text-xs uppercase font-semibold text-blue-900">Total Actif Net</CardDescription>
-                    <CardTitle className="text-2xl font-mono text-blue-950">
+                    <CardDescription className="text-xs uppercase font-semibold text-info">Total Actif Net</CardDescription>
+                    <CardTitle className="text-2xl font-mono text-info">
                       {formatAmount(data.bilan.totalActif)}
                     </CardTitle>
                   </CardHeader>
@@ -258,23 +258,23 @@ export default function EtatsFinanciersPage() {
                 </Card>
 
                 <Card className={cn(
-                  "border-emerald-200 bg-emerald-50/40",
-                  !data.bilan.equilibre && "border-amber-200 bg-amber-50/40"
+                  "border-success/30 bg-success/10",
+                  !data.bilan.equilibre && "border-warning/30 bg-warning/10"
                 )}>
                   <CardHeader className="pb-2">
-                    <CardDescription className="text-xs uppercase font-semibold text-emerald-900">
+                    <CardDescription className="text-xs uppercase font-semibold text-success">
                       Équilibre Bilan (Actif = Passif)
                     </CardDescription>
                     <CardTitle className="text-xl font-medium flex items-center gap-2">
                       {data.bilan.equilibre ? (
                         <>
-                          <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-                          <span className="text-emerald-700">Bilan Parfaitement Équilibré</span>
+                          <CheckCircle2 className="h-5 w-5 text-success" />
+                          <span className="text-success">Bilan Parfaitement Équilibré</span>
                         </>
                       ) : (
                         <>
-                          <AlertCircle className="h-5 w-5 text-amber-600" />
-                          <span className="text-amber-700">
+                          <AlertCircle className="h-5 w-5 text-warning" />
+                          <span className="text-warning">
                             Écart: {formatAmount(Math.abs(data.bilan.totalActif - data.bilan.totalPassif))}
                           </span>
                         </>
@@ -291,9 +291,9 @@ export default function EtatsFinanciersPage() {
                   <CardHeader className="bg-muted/30 border-b pb-3">
                     <div className="flex items-center justify-between">
                       <CardTitle className="text-base flex items-center gap-2">
-                        <Building2 className="h-4 w-4 text-blue-600" /> ACTIF (Emplois)
+                        <Building2 className="h-4 w-4 text-info" /> ACTIF (Emplois)
                       </CardTitle>
-                      <Badge variant="outline" className="bg-blue-50 text-blue-800 font-mono">
+                      <Badge variant="outline" className="bg-info/10 text-info font-mono">
                         Total: {formatAmount(data.bilan.totalActif)}
                       </Badge>
                     </div>
@@ -386,21 +386,21 @@ export default function EtatsFinanciersPage() {
             <div className="space-y-6">
               {/* CR KPIs */}
               <div className="grid sm:grid-cols-3 gap-4">
-                <Card className="border-green-200 bg-green-50/40">
+                <Card className="border-success/30 bg-success/10">
                   <CardHeader className="pb-2">
-                    <CardDescription className="text-xs uppercase font-semibold text-green-900">Total Produits (Classe 7)</CardDescription>
-                    <CardTitle className="text-2xl font-mono text-green-950 flex items-center gap-2">
-                      <TrendingUp className="h-5 w-5 text-green-600" />
+                    <CardDescription className="text-xs uppercase font-semibold text-success">Total Produits (Classe 7)</CardDescription>
+                    <CardTitle className="text-2xl font-mono text-success flex items-center gap-2">
+                      <TrendingUp className="h-5 w-5 text-success" />
                       {formatAmount(data.compteResultat.totalProduits)}
                     </CardTitle>
                   </CardHeader>
                 </Card>
 
-                <Card className="border-red-200 bg-red-50/40">
+                <Card className="border-destructive/30 bg-destructive/10">
                   <CardHeader className="pb-2">
-                    <CardDescription className="text-xs uppercase font-semibold text-red-900">Total Charges (Classe 6)</CardDescription>
-                    <CardTitle className="text-2xl font-mono text-red-950 flex items-center gap-2">
-                      <TrendingDown className="h-5 w-5 text-red-600" />
+                    <CardDescription className="text-xs uppercase font-semibold text-destructive">Total Charges (Classe 6)</CardDescription>
+                    <CardTitle className="text-2xl font-mono text-destructive flex items-center gap-2">
+                      <TrendingDown className="h-5 w-5 text-destructive" />
                       {formatAmount(data.compteResultat.totalCharges)}
                     </CardTitle>
                   </CardHeader>
@@ -409,8 +409,8 @@ export default function EtatsFinanciersPage() {
                 <Card className={cn(
                   "border-border",
                   data.compteResultat.resultatNet >= 0
-                    ? "border-emerald-300 bg-emerald-50/50"
-                    : "border-rose-300 bg-rose-50/50"
+                    ? "border-success/30 bg-success/10"
+                    : "border-destructive/30 bg-destructive/10"
                 )}>
                   <CardHeader className="pb-2">
                     <CardDescription className="text-xs uppercase font-semibold">
@@ -418,7 +418,7 @@ export default function EtatsFinanciersPage() {
                     </CardDescription>
                     <CardTitle className={cn(
                       "text-2xl font-mono font-bold",
-                      data.compteResultat.resultatNet >= 0 ? "text-emerald-700" : "text-rose-700"
+                      data.compteResultat.resultatNet >= 0 ? "text-success" : "text-destructive"
                     )}>
                       {formatAmount(data.compteResultat.resultatNet)}
                     </CardTitle>
@@ -430,12 +430,12 @@ export default function EtatsFinanciersPage() {
               <div className="grid lg:grid-cols-2 gap-6">
                 {/* CHARGES */}
                 <Card className="border-border">
-                  <CardHeader className="bg-rose-50/40 border-b pb-3">
+                  <CardHeader className="bg-destructive/10 border-b pb-3">
                     <div className="flex items-center justify-between">
-                      <CardTitle className="text-base flex items-center gap-2 text-rose-950">
-                        <TrendingDown className="h-4 w-4 text-rose-600" /> CHARGES (Classe 6)
+                      <CardTitle className="text-base flex items-center gap-2 text-destructive">
+                        <TrendingDown className="h-4 w-4 text-destructive" /> CHARGES (Classe 6)
                       </CardTitle>
-                      <Badge variant="outline" className="bg-rose-100/60 text-rose-900 font-mono">
+                      <Badge variant="outline" className="bg-destructive/15 text-destructive font-mono">
                         {formatAmount(data.compteResultat.totalCharges)}
                       </Badge>
                     </div>
@@ -461,7 +461,7 @@ export default function EtatsFinanciersPage() {
                             <TableBody>
                               {sec.lignes.map((l, lIdx) => (
                                 <TableRow key={lIdx} className="text-xs">
-                                  <TableCell className="font-mono font-medium text-rose-600">{l.code}</TableCell>
+                                  <TableCell className="font-mono font-medium text-destructive">{l.code}</TableCell>
                                   <TableCell>{l.libelle}</TableCell>
                                   <TableCell className="text-right font-mono font-semibold">{formatAmount(l.montantNet)}</TableCell>
                                 </TableRow>
@@ -476,12 +476,12 @@ export default function EtatsFinanciersPage() {
 
                 {/* PRODUITS */}
                 <Card className="border-border">
-                  <CardHeader className="bg-emerald-50/40 border-b pb-3">
+                  <CardHeader className="bg-success/10 border-b pb-3">
                     <div className="flex items-center justify-between">
-                      <CardTitle className="text-base flex items-center gap-2 text-emerald-950">
-                        <TrendingUp className="h-4 w-4 text-emerald-600" /> PRODUITS (Classe 7)
+                      <CardTitle className="text-base flex items-center gap-2 text-success">
+                        <TrendingUp className="h-4 w-4 text-success" /> PRODUITS (Classe 7)
                       </CardTitle>
-                      <Badge variant="outline" className="bg-emerald-100/60 text-emerald-900 font-mono">
+                      <Badge variant="outline" className="bg-success/15 text-success font-mono">
                         {formatAmount(data.compteResultat.totalProduits)}
                       </Badge>
                     </div>
@@ -507,7 +507,7 @@ export default function EtatsFinanciersPage() {
                             <TableBody>
                               {sec.lignes.map((l, lIdx) => (
                                 <TableRow key={lIdx} className="text-xs">
-                                  <TableCell className="font-mono font-medium text-emerald-600">{l.code}</TableCell>
+                                  <TableCell className="font-mono font-medium text-success">{l.code}</TableCell>
                                   <TableCell>{l.libelle}</TableCell>
                                   <TableCell className="text-right font-mono font-semibold">{formatAmount(l.montantNet)}</TableCell>
                                 </TableRow>

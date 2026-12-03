@@ -111,7 +111,7 @@ export function AdminDashboard() {
             size="sm"
             onClick={fetchAdminStats}
             disabled={loading}
-            className="bg-white/80 border-[#C8BEA8] text-[#0B3D2E] hover:bg-white text-xs"
+            className="bg-card/80 border-[#C8BEA8] text-[#0B3D2E] hover:bg-white text-xs"
           >
             <RefreshCw className={cn("h-3.5 w-3.5 mr-1.5", loading && "animate-spin")} />
             Actualiser
@@ -267,17 +267,17 @@ export function AdminDashboard() {
                     const isCurrent = t.id === currentTenantId;
 
                     return (
-                      <tr key={t.id} className={cn("hover:bg-black/5 transition-colors", isCurrent && "bg-emerald-50/50")}>
+                      <tr key={t.id} className={cn("hover:bg-black/5 transition-colors", isCurrent && "bg-success/10")}>
                         <td className="py-3 pr-3">
                           <div className="font-semibold text-sm text-[#0B3D2E] flex items-center gap-2">
                             {t.name}
                             {isAdminTenant && (
-                              <span className="text-[9px] font-mono bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded border border-emerald-300">
+                              <span className="text-[9px] font-mono bg-success/15 text-success px-1.5 py-0.5 rounded border border-success/30">
                                 Administration
                               </span>
                             )}
                             {isCurrent && (
-                              <span className="text-[9px] font-mono bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded">
+                              <span className="text-[9px] font-mono bg-info/15 text-info px-1.5 py-0.5 rounded">
                                 Actif
                               </span>
                             )}
@@ -287,7 +287,7 @@ export function AdminDashboard() {
                           </div>
                         </td>
                         <td className="py-3 px-3 font-mono">
-                          <span className="inline-block bg-white border border-[#E6DEC8] px-2 py-0.5 rounded text-[11px]">
+                          <span className="inline-block bg-card border border-[#E6DEC8] px-2 py-0.5 rounded text-[11px]">
                             {t.regime}
                           </span>
                         </td>
@@ -302,9 +302,9 @@ export function AdminDashboard() {
                         </td>
                         <td className="py-3 px-3 text-center font-mono">
                           {t.exerciceOuvert ? (
-                            <span className="text-emerald-700 font-medium">Ouvert ✓</span>
+                            <span className="text-success font-medium">Ouvert ✓</span>
                           ) : (
-                            <span className="text-red-700 font-medium">Clôturé 🔒</span>
+                            <span className="text-destructive font-medium">Clôturé 🔒</span>
                           )}
                         </td>
                         <td className="py-3 pl-3 text-right">
@@ -359,7 +359,7 @@ export function AdminDashboard() {
                     <p className="text-[11px] text-muted-foreground font-mono truncate">{u.email}</p>
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="font-mono text-[10px] bg-white border border-[#E6DEC8] px-2 py-0.5 rounded font-semibold text-[#0B3D2E]">
+                    <span className="font-mono text-[10px] bg-card border border-[#E6DEC8] px-2 py-0.5 rounded font-semibold text-[#0B3D2E]">
                       {u.role}
                     </span>
                     <p className="text-[10px] text-[#33604C] font-mono mt-0.5">{u.tenantName}</p>
@@ -385,7 +385,7 @@ export function AdminDashboard() {
           <div className="p-4 sm:p-5 space-y-3">
             <Link
               href="/parametres/parametres-fiscaux"
-              className="flex items-center justify-between p-3 rounded-lg border border-[#E6DEC8] bg-white/70 hover:bg-white transition-colors group"
+              className="flex items-center justify-between p-3 rounded-lg border border-[#E6DEC8] bg-card/70 hover:bg-white transition-colors group"
             >
               <div>
                 <p className="font-semibold text-sm text-[#0B3D2E] group-hover:text-[#157A46] transition-colors">
@@ -400,7 +400,7 @@ export function AdminDashboard() {
 
             <Link
               href="/parametres/audit-logs"
-              className="flex items-center justify-between p-3 rounded-lg border border-[#E6DEC8] bg-white/70 hover:bg-white transition-colors group"
+              className="flex items-center justify-between p-3 rounded-lg border border-[#E6DEC8] bg-card/70 hover:bg-white transition-colors group"
             >
               <div>
                 <p className="font-semibold text-sm text-[#0B3D2E] group-hover:text-[#157A46] transition-colors">
@@ -415,7 +415,7 @@ export function AdminDashboard() {
 
             <Link
               href="/parametres/plan-comptes"
-              className="flex items-center justify-between p-3 rounded-lg border border-[#E6DEC8] bg-white/70 hover:bg-white transition-colors group"
+              className="flex items-center justify-between p-3 rounded-lg border border-[#E6DEC8] bg-card/70 hover:bg-white transition-colors group"
             >
               <div>
                 <p className="font-semibold text-sm text-[#0B3D2E] group-hover:text-[#157A46] transition-colors">

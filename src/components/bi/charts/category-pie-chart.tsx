@@ -53,7 +53,7 @@ const CustomTooltip = ({ active, payload }: any) => {
   if (!active || !payload?.length) return null;
   const d = payload[0].payload as CategoryPoint;
   return (
-    <div className="bg-white border border-border rounded-xl shadow-lg p-3 text-xs space-y-1">
+    <div className="bg-card border border-border rounded-xl shadow-lg p-3 text-xs space-y-1">
       <p className="font-semibold text-foreground">{d.category}</p>
       <div className="flex justify-between gap-4">
         <span className="text-muted-foreground">CA :</span>
@@ -61,7 +61,7 @@ const CustomTooltip = ({ active, payload }: any) => {
       </div>
       <div className="flex justify-between gap-4">
         <span className="text-muted-foreground">Marge :</span>
-        <span className={`font-mono font-bold ${d.margePercent >= 25 ? "text-emerald-700" : "text-amber-600"}`}>
+        <span className={`font-mono font-bold ${d.margePercent >= 25 ? "text-success" : "text-warning"}`}>
           {d.margePercent}%
         </span>
       </div>

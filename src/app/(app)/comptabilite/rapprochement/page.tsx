@@ -71,10 +71,10 @@ export default function RapprochementPage() {
             <CardTitle className="text-xl font-mono">0 FCFA</CardTitle>
           </CardHeader>
         </Card>
-        <Card className="border-green-300 bg-green-50/50">
+        <Card className="border-success/30 bg-success/10">
           <CardHeader className="pb-2">
             <CardDescription className="text-xs uppercase font-semibold">Écart à justifier</CardDescription>
-            <CardTitle className="text-xl font-mono text-amber-700">0 FCFA</CardTitle>
+            <CardTitle className="text-xl font-mono text-warning">0 FCFA</CardTitle>
           </CardHeader>
         </Card>
       </div>

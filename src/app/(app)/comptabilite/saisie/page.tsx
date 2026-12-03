@@ -96,7 +96,7 @@ function BalanceControl({ lines }: { lines: EntryFormValues["lines"] }) {
     <div
       className={cn(
         "flex items-center justify-between rounded-md px-4 py-3 text-sm font-medium",
-        balanced ? "bg-green-50 text-green-800 dark:bg-green-950/40 dark:text-green-300" : "bg-yellow-50 text-yellow-800 dark:bg-yellow-950/40 dark:text-yellow-300"
+        balanced ? "bg-success/10 text-success dark:bg-green-950/40 dark:text-green-300" : "bg-warning/10 text-warning dark:bg-yellow-950/40 dark:text-yellow-300"
       )}
     >
       <div className="flex items-center gap-2">
@@ -546,13 +546,13 @@ if (foundPreferred) {
           className={cn(
             "flex items-center gap-2 pb-3 text-sm font-semibold border-b-2 transition-colors",
             activeTab === "OCR"
-              ? "border-emerald-600 text-emerald-700 dark:text-emerald-400 font-bold"
+              ? "border-success text-success dark:text-emerald-400 font-bold"
               : "border-transparent text-muted-foreground hover:text-foreground"
           )}
         >
-          <Sparkles className="h-4 w-4 text-emerald-600" />
+          <Sparkles className="h-4 w-4 text-success" />
           Scanner Facture (OCR + IA)
-          <span className="ml-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+          <span className="ml-1 rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-bold text-success dark:bg-emerald-950 dark:text-emerald-300">
             Nouveau
           </span>
         </button>
@@ -698,7 +698,7 @@ if (foundPreferred) {
                 {attachedFile ? (
                   <div className="flex items-center justify-between bg-card p-3 rounded-md border border-border">
                     <div className="flex items-center gap-3">
-                      <FileCheck className="h-5 w-5 text-emerald-600" />
+                      <FileCheck className="h-5 w-5 text-success" />
                       <div>
                         <p className="text-xs font-semibold text-foreground truncate max-w-[280px] sm:max-w-md">
                           {attachedFile.name}
@@ -785,7 +785,7 @@ if (foundPreferred) {
                   variant="default"
                   size="sm"
                   onClick={downloadFullMonthTestFile}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-sm flex items-center gap-1.5"
+                  className="bg-success hover:bg-success text-success-foreground font-medium shadow-sm flex items-center gap-1.5"
                 >
                   <Download className="h-4 w-4" />
                   Télécharger Jeu d&apos;Essai 1 Mois (.xlsx)
@@ -868,8 +868,8 @@ if (foundPreferred) {
                         className={cn(
                           "text-xs px-2.5 py-0.5 rounded-full font-semibold flex items-center gap-1",
                           entry.isBalanced
-                            ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300"
-                            : "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"
+                            ? "bg-success/15 text-success dark:bg-green-950 dark:text-green-300"
+                            : "bg-destructive/15 text-destructive dark:bg-red-950 dark:text-red-300"
                         )}
                       >
                         {entry.isBalanced ? "✓ Équilibrée" : "✗ Déséquilibrée"}

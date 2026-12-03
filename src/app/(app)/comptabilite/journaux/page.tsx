@@ -26,12 +26,12 @@ const JOURNAL_LABELS: Record<Journal, string> = {
 };
 
 const JOURNAL_BADGE_STYLES: Record<Journal, string> = {
-  ACHATS: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300",
-  VENTES: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+  ACHATS: "bg-info/15 text-info dark:bg-blue-950 dark:text-blue-300",
+  VENTES: "bg-success/15 text-success dark:bg-emerald-950 dark:text-emerald-300",
   BANQUE: "bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300",
-  CAISSE: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
-  OD: "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300",
-  PAIE: "bg-pink-100 text-pink-800 dark:bg-pink-950 dark:text-pink-300",
+  CAISSE: "bg-warning/15 text-warning dark:bg-amber-950 dark:text-amber-300",
+  OD: "bg-muted text-foreground  ",
+  PAIE: "bg-destructive/15 text-destructive dark:bg-pink-950 dark:text-pink-300",
 };
 
 type JournalRow = {
@@ -287,14 +287,14 @@ function JournauxContent() {
                       </TableCell>
                       <TableCell className="text-right tabular-nums font-mono text-xs font-semibold">
                         {r.debit > 0 ? (
-                          <span className="text-red-700 dark:text-red-400">{formatAmount(r.debit)}</span>
+                          <span className="text-destructive dark:text-red-400">{formatAmount(r.debit)}</span>
                         ) : (
                           "—"
                         )}
                       </TableCell>
                       <TableCell className="text-right tabular-nums font-mono text-xs font-semibold">
                         {r.credit > 0 ? (
-                          <span className="text-emerald-700 dark:text-emerald-400">{formatAmount(r.credit)}</span>
+                          <span className="text-success dark:text-emerald-400">{formatAmount(r.credit)}</span>
                         ) : (
                           "—"
                         )}
@@ -305,10 +305,10 @@ function JournauxContent() {
                 <TableFooter>
                   <TableRow className="font-bold text-sm bg-muted/80">
                     <TableCell colSpan={6}>TOTAL ({filteredRows.length} lignes)</TableCell>
-                    <TableCell className="text-right tabular-nums font-mono text-red-700 dark:text-red-400">
+                    <TableCell className="text-right tabular-nums font-mono text-destructive dark:text-red-400">
                       {formatAmount(totalDebit)}
                     </TableCell>
-                    <TableCell className="text-right tabular-nums font-mono text-emerald-700 dark:text-emerald-400">
+                    <TableCell className="text-right tabular-nums font-mono text-success dark:text-emerald-400">
                       {formatAmount(totalCredit)}
                     </TableCell>
                   </TableRow>

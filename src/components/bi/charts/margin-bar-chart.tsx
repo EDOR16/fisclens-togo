@@ -43,7 +43,7 @@ const CustomTooltip = ({ active, payload }: any) => {
   if (!active || !payload?.length) return null;
   const d = payload[0].payload as ProductMarginPoint;
   return (
-    <div className="bg-white border border-border rounded-xl shadow-lg p-3 text-xs space-y-1.5 max-w-[220px]">
+    <div className="bg-card border border-border rounded-xl shadow-lg p-3 text-xs space-y-1.5 max-w-[220px]">
       <p className="font-semibold text-foreground truncate">{d.name}</p>
       <div className="flex justify-between gap-4">
         <span className="text-muted-foreground">CA HT :</span>
@@ -51,13 +51,13 @@ const CustomTooltip = ({ active, payload }: any) => {
       </div>
       <div className="flex justify-between gap-4">
         <span className="text-muted-foreground">Marge nette :</span>
-        <span className="font-mono font-bold text-emerald-700">{d.marge.toLocaleString("fr-FR")} FCFA</span>
+        <span className="font-mono font-bold text-success">{d.marge.toLocaleString("fr-FR")} FCFA</span>
       </div>
       <div className="flex justify-between gap-4">
         <span className="text-muted-foreground">Taux :</span>
         <span
           className={`font-mono font-bold ${
-            d.margePercent >= 25 ? "text-emerald-700" : "text-amber-600"
+            d.margePercent >= 25 ? "text-success" : "text-warning"
           }`}
         >
           {d.margePercent}%

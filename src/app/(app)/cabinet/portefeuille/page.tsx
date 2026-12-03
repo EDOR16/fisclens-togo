@@ -66,17 +66,17 @@ const REGIME_CONFIG: Record<
 > = {
   REEL_NORMAL: {
     label: "Réel Normal",
-    badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300",
+    badgeClass: "bg-success/15 text-success border-success/30 dark:bg-emerald-950 dark:text-emerald-300",
     desc: "TVA 18% mensuelle + Bilan SYSCOHADA & Liasse OTR",
   },
   RSI: {
     label: "RSI",
-    badgeClass: "bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950 dark:text-blue-300",
+    badgeClass: "bg-info/15 text-info border-info/30 dark:bg-blue-950 dark:text-blue-300",
     desc: "Régime Synthétique d'Imposition (PME intermédiaires)",
   },
   TPU: {
     label: "TPU",
-    badgeClass: "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950 dark:text-amber-300",
+    badgeClass: "bg-warning/15 text-warning border-warning/30 dark:bg-amber-950 dark:text-amber-300",
     desc: "Taxe Professionnelle Unique (TPE / Artisans)",
   },
 };
@@ -212,10 +212,10 @@ export default function CabinetPortefeuillePage() {
   return (
     <div className="space-y-6">
       {/* 1. Header du Portefeuille */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-[#E6DEC8] dark:border-[rgba(251,247,236,.12)] pb-5">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-border dark:border-[rgba(251,247,236,.12)] pb-5">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-[#157A46]/10 text-[#157A46] border border-[#157A46]/20">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-primary/10 text-primary border border-primary/20">
               <ShieldCheck className="h-3.5 w-3.5" />
               Espace Cabinet & Expertise Comptable
             </span>
@@ -223,7 +223,7 @@ export default function CabinetPortefeuillePage() {
               Multi-Dossiers Illimité
             </Badge>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0B3D2E] dark:text-[#FBF7EC] font-serif">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground dark:text-sidebar-foreground font-serif">
             Portefeuille Clients
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
@@ -246,7 +246,7 @@ export default function CabinetPortefeuillePage() {
           <Button
             size="sm"
             onClick={() => setIsModalOpen(true)}
-            className="bg-[#0B3D2E] hover:bg-[#157A46] text-[#FBF7EC] font-mono text-xs shadow-md"
+            className="bg-sidebar hover:bg-primary text-sidebar-foreground font-mono text-xs shadow-md"
           >
             <Plus className="h-4 w-4 mr-1.5" />
             Nouveau Dossier Client
@@ -256,15 +256,15 @@ export default function CabinetPortefeuillePage() {
 
       {/* 2. Indicateurs Clés Consolidés */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <Card className="border-[#E6DEC8] dark:border-[rgba(251,247,236,.12)] shadow-sm">
+        <Card className="border-border dark:border-[rgba(251,247,236,.12)] shadow-sm">
           <CardHeader className="pb-2 pt-4 px-4">
             <CardTitle className="text-xs font-mono font-medium text-muted-foreground flex items-center justify-between">
               <span>Dossiers Clients</span>
-              <Building2 className="h-4 w-4 text-[#157A46]" />
+              <Building2 className="h-4 w-4 text-primary" />
             </CardTitle>
           </CardHeader>
           <CardContent className="px-4 pb-4">
-            <div className="text-2xl font-bold font-mono text-[#0B3D2E] dark:text-[#FBF7EC]">
+            <div className="text-2xl font-bold font-mono text-foreground dark:text-sidebar-foreground">
               {stats.totalDossiers}
             </div>
             <p className="text-[11px] text-muted-foreground mt-1">
@@ -273,15 +273,15 @@ export default function CabinetPortefeuillePage() {
           </CardContent>
         </Card>
 
-        <Card className="border-[#E6DEC8] dark:border-[rgba(251,247,236,.12)] shadow-sm">
+        <Card className="border-border dark:border-[rgba(251,247,236,.12)] shadow-sm">
           <CardHeader className="pb-2 pt-4 px-4">
             <CardTitle className="text-xs font-mono font-medium text-muted-foreground flex items-center justify-between">
               <span>Réel Normal (OTR)</span>
-              <FileSpreadsheet className="h-4 w-4 text-emerald-600" />
+              <FileSpreadsheet className="h-4 w-4 text-success" />
             </CardTitle>
           </CardHeader>
           <CardContent className="px-4 pb-4">
-            <div className="text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-400">
+            <div className="text-2xl font-bold font-mono text-success dark:text-emerald-400">
               {stats.reelNormalCount}
             </div>
             <p className="text-[11px] text-muted-foreground mt-1">
@@ -290,15 +290,15 @@ export default function CabinetPortefeuillePage() {
           </CardContent>
         </Card>
 
-        <Card className="border-[#E6DEC8] dark:border-[rgba(251,247,236,.12)] shadow-sm">
+        <Card className="border-border dark:border-[rgba(251,247,236,.12)] shadow-sm">
           <CardHeader className="pb-2 pt-4 px-4">
             <CardTitle className="text-xs font-mono font-medium text-muted-foreground flex items-center justify-between">
               <span>RSI & TPU</span>
-              <Layers className="h-4 w-4 text-blue-600" />
+              <Layers className="h-4 w-4 text-info" />
             </CardTitle>
           </CardHeader>
           <CardContent className="px-4 pb-4">
-            <div className="text-2xl font-bold font-mono text-blue-700 dark:text-blue-400">
+            <div className="text-2xl font-bold font-mono text-info dark:text-blue-400">
               {stats.rsiCount + stats.tpuCount}
             </div>
             <p className="text-[11px] text-muted-foreground mt-1">
@@ -307,25 +307,25 @@ export default function CabinetPortefeuillePage() {
           </CardContent>
         </Card>
 
-        <Card className="border-[#E6DEC8] dark:border-[rgba(251,247,236,.12)] shadow-sm">
+        <Card className="border-border dark:border-[rgba(251,247,236,.12)] shadow-sm">
           <CardHeader className="pb-2 pt-4 px-4">
             <CardTitle className="text-xs font-mono font-medium text-muted-foreground flex items-center justify-between">
               <span>Écritures & Audit</span>
-              <BookOpen className="h-4 w-4 text-amber-600" />
+              <BookOpen className="h-4 w-4 text-warning" />
             </CardTitle>
           </CardHeader>
           <CardContent className="px-4 pb-4">
-            <div className="text-2xl font-bold font-mono text-[#0B3D2E] dark:text-[#FBF7EC]">
+            <div className="text-2xl font-bold font-mono text-foreground dark:text-sidebar-foreground">
               {stats.totalEcritures.toLocaleString("fr-FR")}
             </div>
             <div className="flex items-center gap-1.5 text-[11px] mt-1">
               {stats.totalAnomalies > 0 ? (
-                <span className="text-amber-600 dark:text-amber-400 flex items-center gap-1 font-medium">
+                <span className="text-warning dark:text-amber-400 flex items-center gap-1 font-medium">
                   <AlertTriangle className="h-3 w-3" />
                   {stats.totalAnomalies} anomalie{stats.totalAnomalies > 1 ? "s" : ""} à auditer
                 </span>
               ) : (
-                <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                <span className="text-success dark:text-emerald-400 flex items-center gap-1">
                   <CheckCircle2 className="h-3 w-3" />
                   Audit régulier
                 </span>
@@ -336,7 +336,7 @@ export default function CabinetPortefeuillePage() {
       </div>
 
       {/* 3. Filtres & Recherche */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-muted/40 p-3 rounded-lg border border-[#E6DEC8] dark:border-[rgba(251,247,236,.12)]">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-muted/40 p-3 rounded-lg border border-border dark:border-[rgba(251,247,236,.12)]">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <input
@@ -344,7 +344,7 @@ export default function CabinetPortefeuillePage() {
             placeholder="Rechercher par nom de client, NIF, ville ou centre fiscal..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-background border border-[#E6DEC8] dark:border-[rgba(251,247,236,.2)] rounded-md focus:outline-none focus:ring-1 focus:ring-primary font-mono"
+            className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-background border border-border dark:border-[rgba(251,247,236,.2)] rounded-md focus:outline-none focus:ring-1 focus:ring-primary font-mono"
           />
         </div>
 
@@ -353,7 +353,7 @@ export default function CabinetPortefeuillePage() {
           <select
             value={selectedRegime}
             onChange={(e) => setSelectedRegime(e.target.value)}
-            className="text-xs bg-background border border-[#E6DEC8] dark:border-[rgba(251,247,236,.2)] rounded-md px-3 py-2 font-mono focus:outline-none focus:ring-1 focus:ring-primary"
+            className="text-xs bg-background border border-border dark:border-[rgba(251,247,236,.2)] rounded-md px-3 py-2 font-mono focus:outline-none focus:ring-1 focus:ring-primary"
           >
             <option value="ALL">Tous les régimes</option>
             <option value="REEL_NORMAL">Réel Normal (TVA 18%)</option>
@@ -366,16 +366,16 @@ export default function CabinetPortefeuillePage() {
       {/* 4. Grille des Dossiers Clients */}
       {loading ? (
         <div className="py-20 text-center space-y-3">
-          <RefreshCw className="h-8 w-8 animate-spin mx-auto text-[#157A46]" />
+          <RefreshCw className="h-8 w-8 animate-spin mx-auto text-primary" />
           <p className="text-sm font-mono text-muted-foreground">
             Chargement des dossiers du portefeuille...
           </p>
         </div>
       ) : dossiers.length === 0 ? (
-        <div className="py-16 text-center border-2 border-dashed border-[#E6DEC8] dark:border-[rgba(251,247,236,.15)] rounded-xl p-8 space-y-4">
+        <div className="py-16 text-center border-2 border-dashed border-border dark:border-[rgba(251,247,236,.15)] rounded-xl p-8 space-y-4">
           <Briefcase className="h-12 w-12 mx-auto text-muted-foreground/50" />
           <div>
-            <h3 className="font-serif text-lg font-bold text-[#0B3D2E] dark:text-[#FBF7EC]">
+            <h3 className="font-serif text-lg font-bold text-foreground dark:text-sidebar-foreground">
               Aucun dossier client trouvé
             </h3>
             <p className="text-xs text-muted-foreground max-w-md mx-auto mt-1">
@@ -387,7 +387,7 @@ export default function CabinetPortefeuillePage() {
           <Button
             onClick={() => setIsModalOpen(true)}
             size="sm"
-            className="bg-[#0B3D2E] hover:bg-[#157A46] text-[#FBF7EC] font-mono text-xs"
+            className="bg-sidebar hover:bg-primary text-sidebar-foreground font-mono text-xs"
           >
             <Plus className="h-4 w-4 mr-1.5" />
             Créer un premier dossier
@@ -399,7 +399,7 @@ export default function CabinetPortefeuillePage() {
             const isCurrent = dossier.id === currentTenantId;
             const regimeInfo = REGIME_CONFIG[dossier.regime] || {
               label: dossier.regime,
-              badgeClass: "bg-gray-100 text-gray-800",
+              badgeClass: "bg-muted text-foreground",
               desc: "",
             };
 
@@ -408,8 +408,8 @@ export default function CabinetPortefeuillePage() {
                 key={dossier.id}
                 className={`flex flex-col justify-between transition-all duration-200 hover:shadow-md ${
                   isCurrent
-                    ? "border-2 border-[#157A46] bg-[#157A46]/[0.02]"
-                    : "border-[#E6DEC8] dark:border-[rgba(251,247,236,.12)]"
+                    ? "border-2 border-primary bg-primary/[0.02]"
+                    : "border-border dark:border-[rgba(251,247,236,.12)]"
                 }`}
               >
                 <div>
@@ -427,13 +427,13 @@ export default function CabinetPortefeuillePage() {
                             {regimeInfo.label}
                           </span>
                         </div>
-                        <h3 className="font-bold text-base text-[#0B3D2E] dark:text-[#FBF7EC] truncate">
+                        <h3 className="font-bold text-base text-foreground dark:text-sidebar-foreground truncate">
                           {dossier.name}
                         </h3>
                       </div>
 
                       {isCurrent ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#157A46] text-[#FBF7EC] shadow-sm">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-primary text-sidebar-foreground shadow-sm">
                           <Check className="h-3 w-3" /> Actif
                         </span>
                       ) : null}
@@ -442,7 +442,7 @@ export default function CabinetPortefeuillePage() {
 
                   {/* Corps de carte */}
                   <CardContent className="px-5 pb-4 space-y-3 text-xs font-mono">
-                    <div className="space-y-1.5 text-muted-foreground text-[11px] bg-muted/20 p-2.5 rounded-md border border-[#E6DEC8]/50 dark:border-white/5">
+                    <div className="space-y-1.5 text-muted-foreground text-[11px] bg-muted/20 p-2.5 rounded-md border border-border/50 dark:border-white/5">
                       <div className="flex justify-between">
                         <span>NIF Togo :</span>
                         <span className="font-semibold text-foreground">{dossier.nif}</span>
@@ -458,25 +458,25 @@ export default function CabinetPortefeuillePage() {
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 pt-1">
-                      <div className="bg-background border border-[#E6DEC8] dark:border-[rgba(251,247,236,.1)] p-2 rounded text-center">
+                      <div className="bg-background border border-border dark:border-[rgba(251,247,236,.1)] p-2 rounded text-center">
                         <span className="text-[10px] text-muted-foreground block">
                           Écritures
                         </span>
-                        <span className="text-sm font-bold text-[#0B3D2E] dark:text-[#FBF7EC]">
+                        <span className="text-sm font-bold text-foreground dark:text-sidebar-foreground">
                           {dossier.ecritureCount}
                         </span>
                       </div>
 
-                      <div className="bg-background border border-[#E6DEC8] dark:border-[rgba(251,247,236,.1)] p-2 rounded text-center">
+                      <div className="bg-background border border-border dark:border-[rgba(251,247,236,.1)] p-2 rounded text-center">
                         <span className="text-[10px] text-muted-foreground block">
                           Audit / Anomalies
                         </span>
                         {dossier.unresolvedAnomalies > 0 ? (
-                          <span className="text-xs font-bold text-amber-600 dark:text-amber-400">
+                          <span className="text-xs font-bold text-warning dark:text-amber-400">
                             {dossier.unresolvedAnomalies} en attente
                           </span>
                         ) : (
-                          <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                          <span className="text-xs font-bold text-success dark:text-emerald-400">
                             0 alerte
                           </span>
                         )}
@@ -486,14 +486,14 @@ export default function CabinetPortefeuillePage() {
                 </div>
 
                 {/* Bas de carte & Actions */}
-                <div className="px-5 pb-5 pt-2 border-t border-[#E6DEC8]/60 dark:border-white/5 space-y-2">
+                <div className="px-5 pb-5 pt-2 border-t border-border/60 dark:border-white/5 space-y-2">
                   <Button
                     onClick={() => handleSelectDossier(dossier.id)}
                     disabled={switchingId === dossier.id}
                     className={`w-full font-mono text-xs ${
                       isCurrent
-                        ? "bg-[#157A46] hover:bg-[#0B3D2E] text-white"
-                        : "bg-[#0B3D2E] hover:bg-[#157A46] text-[#FBF7EC]"
+                        ? "bg-primary hover:bg-sidebar text-white"
+                        : "bg-sidebar hover:bg-primary text-sidebar-foreground"
                     }`}
                   >
                     {switchingId === dossier.id ? (
@@ -509,7 +509,7 @@ export default function CabinetPortefeuillePage() {
                     <button
                       type="button"
                       onClick={() => handleSelectDossier(dossier.id, "/comptabilite/grand-livre")}
-                      className="p-1.5 text-center rounded border border-[#E6DEC8] dark:border-white/10 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors truncate"
+                      className="p-1.5 text-center rounded border border-border dark:border-white/10 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors truncate"
                       title="Accéder directement au Grand Livre"
                     >
                       Comptabilité
@@ -517,7 +517,7 @@ export default function CabinetPortefeuillePage() {
                     <button
                       type="button"
                       onClick={() => handleSelectDossier(dossier.id, "/fiscal/declarations")}
-                      className="p-1.5 text-center rounded border border-[#E6DEC8] dark:border-white/10 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors truncate"
+                      className="p-1.5 text-center rounded border border-border dark:border-white/10 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors truncate"
                       title="Accéder aux déclarations OTR"
                     >
                       Fiscal OTR
@@ -525,7 +525,7 @@ export default function CabinetPortefeuillePage() {
                     <button
                       type="button"
                       onClick={() => handleSelectDossier(dossier.id, "/workspace-bi")}
-                      className="p-1.5 text-center rounded border border-[#E6DEC8] dark:border-white/10 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors truncate"
+                      className="p-1.5 text-center rounded border border-border dark:border-white/10 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors truncate"
                       title="Accéder au Workspace BI"
                     >
                       Analyse BI
@@ -541,7 +541,7 @@ export default function CabinetPortefeuillePage() {
       {/* 5. Modal Création de Dossier Client */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-lg bg-background rounded-xl border border-[#E6DEC8] dark:border-[rgba(251,247,236,.2)] shadow-2xl p-6 relative">
+          <div className="w-full max-w-lg bg-background rounded-xl border border-border dark:border-[rgba(251,247,236,.2)] shadow-2xl p-6 relative">
             <button
               onClick={() => setIsModalOpen(false)}
               className="absolute right-4 top-4 text-muted-foreground hover:text-foreground"
@@ -550,7 +550,7 @@ export default function CabinetPortefeuillePage() {
             </button>
 
             <div className="mb-5">
-              <h2 className="text-xl font-bold font-serif text-[#0B3D2E] dark:text-[#FBF7EC]">
+              <h2 className="text-xl font-bold font-serif text-foreground dark:text-sidebar-foreground">
                 Nouveau Dossier Client
               </h2>
               <p className="text-xs text-muted-foreground mt-1">
@@ -569,7 +569,7 @@ export default function CabinetPortefeuillePage() {
                   placeholder="Ex : Ets AMEGA & Fils, Société KODZO SARL"
                   value={newDossier.name}
                   onChange={(e) => setNewDossier({ ...newDossier, name: e.target.value })}
-                  className="w-full px-3 py-2 bg-background border border-[#E6DEC8] dark:border-white/20 rounded-md focus:outline-none focus:ring-1 focus:ring-primary text-sm"
+                  className="w-full px-3 py-2 bg-background border border-border dark:border-white/20 rounded-md focus:outline-none focus:ring-1 focus:ring-primary text-sm"
                 />
               </div>
 
@@ -581,7 +581,7 @@ export default function CabinetPortefeuillePage() {
                   <select
                     value={newDossier.regime}
                     onChange={(e) => setNewDossier({ ...newDossier, regime: e.target.value })}
-                    className="w-full px-3 py-2 bg-background border border-[#E6DEC8] dark:border-white/20 rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full px-3 py-2 bg-background border border-border dark:border-white/20 rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
                   >
                     <option value="REEL_NORMAL">Réel Normal (TVA 18%)</option>
                     <option value="RSI">RSI (Synthétique)</option>
@@ -596,7 +596,7 @@ export default function CabinetPortefeuillePage() {
                   <select
                     value={newDossier.formeJuridique}
                     onChange={(e) => setNewDossier({ ...newDossier, formeJuridique: e.target.value })}
-                    className="w-full px-3 py-2 bg-background border border-[#E6DEC8] dark:border-white/20 rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full px-3 py-2 bg-background border border-border dark:border-white/20 rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
                   >
                     <option value="SARL">SARL / SARL U</option>
                     <option value="SAS">SAS / SAS U</option>
@@ -617,7 +617,7 @@ export default function CabinetPortefeuillePage() {
                     placeholder="1000..."
                     value={newDossier.nif}
                     onChange={(e) => setNewDossier({ ...newDossier, nif: e.target.value })}
-                    className="w-full px-3 py-2 bg-background border border-[#E6DEC8] dark:border-white/20 rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full px-3 py-2 bg-background border border-border dark:border-white/20 rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
 
@@ -628,7 +628,7 @@ export default function CabinetPortefeuillePage() {
                   <select
                     value={newDossier.centreFiscal}
                     onChange={(e) => setNewDossier({ ...newDossier, centreFiscal: e.target.value })}
-                    className="w-full px-3 py-2 bg-background border border-[#E6DEC8] dark:border-white/20 rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full px-3 py-2 bg-background border border-border dark:border-white/20 rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
                   >
                     <option value="DPME Lomé">DPME Lomé (PME)</option>
                     <option value="DGE">DGE (Grandes Entreprises)</option>
@@ -653,7 +653,7 @@ export default function CabinetPortefeuillePage() {
                     placeholder="Lomé"
                     value={newDossier.city}
                     onChange={(e) => setNewDossier({ ...newDossier, city: e.target.value })}
-                    className="w-full px-3 py-2 bg-background border border-[#E6DEC8] dark:border-white/20 rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full px-3 py-2 bg-background border border-border dark:border-white/20 rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
 
@@ -666,12 +666,12 @@ export default function CabinetPortefeuillePage() {
                     placeholder="+228 90 00 00 00"
                     value={newDossier.phone}
                     onChange={(e) => setNewDossier({ ...newDossier, phone: e.target.value })}
-                    className="w-full px-3 py-2 bg-background border border-[#E6DEC8] dark:border-white/20 rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full px-3 py-2 bg-background border border-border dark:border-white/20 rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E6DEC8] dark:border-white/10">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-border dark:border-white/10">
                 <Button
                   type="button"
                   variant="outline"
@@ -686,7 +686,7 @@ export default function CabinetPortefeuillePage() {
                   type="submit"
                   size="sm"
                   disabled={isCreating}
-                  className="bg-[#0B3D2E] hover:bg-[#157A46] text-[#FBF7EC] font-mono text-xs shadow-md"
+                  className="bg-sidebar hover:bg-primary text-sidebar-foreground font-mono text-xs shadow-md"
                 >
                   {isCreating ? (
                     <>

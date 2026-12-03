@@ -34,7 +34,7 @@ const formatFCFA = (v: number) => formatFcfaCompact(v);
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-white border border-border rounded-xl shadow-lg p-3 text-xs space-y-1">
+    <div className="bg-card border border-border rounded-xl shadow-lg p-3 text-xs space-y-1">
       <p className="font-semibold text-foreground">{label}</p>
       {payload.map((entry: any) => (
         <div key={entry.dataKey} className="flex items-center gap-2">

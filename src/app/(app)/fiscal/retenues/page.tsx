@@ -36,7 +36,7 @@ export default function RetenuesPage() {
             <h2 className="text-lg font-semibold flex items-center gap-2">
               <DollarSign className="h-5 w-5 text-primary" /> Retenues à la Source &amp; Prélèvements Fiscaux
             </h2>
-            <Badge variant="outline" className="border-cyan-400 bg-cyan-50 text-cyan-800 text-xs">
+            <Badge variant="outline" className="border-info/60 bg-info/10 text-info text-xs">
               Livre IV LPF Togo
             </Badge>
           </div>
@@ -48,13 +48,13 @@ export default function RetenuesPage() {
 
       <div className="grid lg:grid-cols-2 gap-6">
         {/* 1. RSR Prestations Résidents */}
-        <Card className="border-blue-200">
-          <CardHeader className="bg-blue-50/50 pb-3">
+        <Card className="border-info/30">
+          <CardHeader className="bg-info/10 pb-3">
             <div className="flex items-center justify-between">
-              <Badge variant="outline" className="text-blue-700 border-blue-300">LPF art. 99</Badge>
+              <Badge variant="outline" className="text-info border-info/30">LPF art. 99</Badge>
               <span className="text-xs text-muted-foreground">Échéance : 15 du mois</span>
             </div>
-            <CardTitle className="text-base text-blue-900">
+            <CardTitle className="text-base text-info">
               RSR — Retenue sur Prestations de Services (Résidents)
             </CardTitle>
             <CardDescription className="text-xs">
@@ -91,11 +91,11 @@ export default function RetenuesPage() {
                 <span>Taux légal de retenue :</span>
                 <strong>{resRSR.tauxPct}%</strong>
               </div>
-              <div className="flex justify-between text-blue-900 font-bold text-sm pt-1 border-t">
+              <div className="flex justify-between text-info font-bold text-sm pt-1 border-t">
                 <span>Montant Retenu à reverser à l&apos;OTR :</span>
                 <span className="font-mono text-base">{formatAmount(resRSR.retenueRSR)} FCFA</span>
               </div>
-              <div className="flex justify-between text-emerald-700 font-semibold">
+              <div className="flex justify-between text-success font-semibold">
                 <span>Net à payer au prestataire :</span>
                 <span className="font-mono">{formatAmount(montantRSR - resRSR.retenueRSR)} FCFA</span>
               </div>
@@ -104,13 +104,13 @@ export default function RetenuesPage() {
         </Card>
 
         {/* 2. Retenue sur Revenus Locatifs */}
-        <Card className="border-indigo-200">
-          <CardHeader className="bg-indigo-50/50 pb-3">
+        <Card className="border-info/30">
+          <CardHeader className="bg-info/10 pb-3">
             <div className="flex items-center justify-between">
-              <Badge variant="outline" className="text-indigo-700 border-indigo-300">LPF art. 100</Badge>
+              <Badge variant="outline" className="text-info border-info/30">LPF art. 100</Badge>
               <span className="text-xs text-muted-foreground">Taux global : 8,75%</span>
             </div>
-            <CardTitle className="text-base text-indigo-900">
+            <CardTitle className="text-base text-info">
               Retenue à la Source sur Loyers
             </CardTitle>
             <CardDescription className="text-xs">
@@ -137,11 +137,11 @@ export default function RetenuesPage() {
                 <span>Part IRPP foncier (5,00%) :</span>
                 <span className="font-mono">{formatAmount(resLoyers.ventilationIrpp)} FCFA</span>
               </div>
-              <div className="flex justify-between text-indigo-900 font-bold text-sm pt-1 border-t">
+              <div className="flex justify-between text-info font-bold text-sm pt-1 border-t">
                 <span>Retenue totale à verser à l&apos;OTR (8,75%) :</span>
                 <span className="font-mono text-base">{formatAmount(resLoyers.retenueTotale)} FCFA</span>
               </div>
-              <div className="flex justify-between text-emerald-700 font-semibold">
+              <div className="flex justify-between text-success font-semibold">
                 <span>Loyer net payé au propriétaire :</span>
                 <span className="font-mono">{formatAmount(montantLoyer - resLoyers.retenueTotale)} FCFA</span>
               </div>
@@ -191,13 +191,13 @@ export default function RetenuesPage() {
         </Card>
 
         {/* 4. Prélèvement BIC Importations & Achats en gros */}
-        <Card className="border-teal-200">
-          <CardHeader className="bg-teal-50/50 pb-3">
+        <Card className="border-success/30">
+          <CardHeader className="bg-success/10 pb-3">
             <div className="flex items-center justify-between">
-              <Badge variant="outline" className="text-teal-700 border-teal-300">LPF art. 102 &amp; 103</Badge>
+              <Badge variant="outline" className="text-success border-success/30">LPF art. 102 &amp; 103</Badge>
               <span className="text-xs text-muted-foreground">Cordon douanier &amp; Gros</span>
             </div>
-            <CardTitle className="text-base text-teal-900">
+            <CardTitle className="text-base text-success">
               Prélèvement BIC (Importations &amp; Achats en Gros)
             </CardTitle>
             <CardDescription className="text-xs">
@@ -234,7 +234,7 @@ export default function RetenuesPage() {
                 <span>Taux de prélèvement BIC :</span>
                 <strong>{resBIC.tauxPct}%</strong>
               </div>
-              <div className="flex justify-between text-teal-900 font-bold text-sm pt-1 border-t">
+              <div className="flex justify-between text-success font-bold text-sm pt-1 border-t">
                 <span>Montant du prélèvement :</span>
                 <span className="font-mono text-base">{formatAmount(resBIC.montantPrelevement)} FCFA</span>
               </div>
@@ -247,9 +247,9 @@ export default function RetenuesPage() {
       </div>
 
       {/* Note OTR */}
-      <Card className="border-amber-200 bg-amber-50/40">
-        <CardContent className="pt-4 flex gap-3 text-xs text-amber-900">
-          <AlertCircle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" />
+      <Card className="border-warning/30 bg-warning/10">
+        <CardContent className="pt-4 flex gap-3 text-xs text-warning">
+          <AlertCircle className="h-5 w-5 shrink-0 text-warning mt-0.5" />
           <div>
             <p className="font-bold">Obligation de Reversement (LPF art. 99 &amp; 131)</p>
             <p className="mt-0.5 leading-relaxed">

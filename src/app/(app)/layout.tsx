@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Application" };
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
-      <div className="flex h-screen overflow-hidden bg-background">
+      <div className="flex h-screen overflow-hidden bg-background text-foreground">
         {/* Sidebar responsive (tiroir sur mobile, fixe sur desktop) */}
         <Sidebar />
 
@@ -28,8 +28,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* Contenu scrollable */}
-          <main className="flex-1 overflow-y-auto p-3 sm:p-4 md:p-6">
-            {children}
+          <main className="app-paper-bg flex-1 overflow-y-auto">
+            <div className="mx-auto w-full max-w-[1440px] p-3 sm:p-5 lg:p-8">{children}</div>
           </main>
         </div>
       </div>

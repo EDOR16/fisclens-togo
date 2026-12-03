@@ -102,7 +102,7 @@ export default function TvaPage() {
               CGI Togo art. 195 — Taux unique 18%
             </Badge>
             {hasApiData && (
-              <Badge className="bg-emerald-600 text-white text-xs gap-1 hover:bg-emerald-600">
+              <Badge className="bg-success text-success-foreground text-xs gap-1 hover:bg-success">
                 <CheckCircle2 className="h-3 w-3" /> Données comptables réelles
               </Badge>
             )}
@@ -146,8 +146,8 @@ export default function TvaPage() {
 
       {/* Bandeau info connexion comptable */}
       {hasApiData && (
-        <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-3 flex items-start gap-3 text-sm text-emerald-800">
-          <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600" />
+        <div className="rounded-lg bg-success/10 border border-success/30 p-3 flex items-start gap-3 text-sm text-success">
+          <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-success" />
           <div>
             <p className="font-semibold">Données chargées depuis vos écritures comptables SYSCOHADA</p>
             <p className="text-xs mt-0.5">
@@ -205,14 +205,14 @@ export default function TvaPage() {
               </div>
 
               {ventesExonerees > 0 && (
-                <div className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800 space-y-1">
+                <div className="rounded-lg bg-warning/10 border border-warning/30 p-3 text-xs text-warning space-y-1">
                   <p className="font-semibold"><Info className="inline h-3.5 w-3.5 mr-1" />Prorata de déduction (CGI art. 205)</p>
                   <div className="mt-2 space-y-1.5">
-                    <Label htmlFor="prorata" className="text-amber-800">Prorata de déduction (%)</Label>
+                    <Label htmlFor="prorata" className="text-warning">Prorata de déduction (%)</Label>
                     <Input id="prorata" type="number" step="1" min={1} max={100} value={prorataPct}
                       onChange={(e) => setProrataPct(Math.min(100, Math.max(1, Number(e.target.value))))}
-                      className="font-mono bg-white" />
-                    <Button type="button" variant="outline" size="sm" className="w-full text-amber-800 border-amber-400"
+                      className="font-mono bg-card" />
+                    <Button type="button" variant="outline" size="sm" className="w-full text-warning border-warning/60"
                       onClick={() => {
                         const total = ventesTaxables + ventesExonerees;
                         if (total > 0) setProrataPct(Math.round((ventesTaxables / total) * 100));
@@ -250,7 +250,7 @@ export default function TvaPage() {
                 <Input id="credit-precedent" type="number" step="10000" min={0} value={creditPrecedent}
                   onChange={(e) => setCreditPrecedent(Math.max(0, Number(e.target.value)))} className="font-mono" />
               </div>
-              <div className="rounded-lg bg-blue-50 border border-blue-200 p-3 text-xs text-blue-800 space-y-1">
+              <div className="rounded-lg bg-info/10 border border-info/30 p-3 text-xs text-info space-y-1">
                 <p className="font-semibold"><Info className="inline h-3.5 w-3.5 mr-1" />Règles CGI Togo (art. 195–209)</p>
                 <p>• Taux unique TVA : <strong>18%</strong></p>
                 <p>• Déduction immédiate sur les achats grevés de TVA</p>
@@ -274,7 +274,7 @@ export default function TvaPage() {
             <CardDescription className="text-xs font-semibold uppercase">
               TVA Déductible{hasProrata ? ` (prorata ${prorataPct}%)` : ""}
             </CardDescription>
-            <CardTitle className="text-xl font-mono text-blue-600">
+            <CardTitle className="text-xl font-mono text-info">
               {formatAmount(result.tvaDeductibleApresProrata)} FCFA
             </CardTitle>
           </CardHeader>
@@ -285,12 +285,12 @@ export default function TvaPage() {
             <CardTitle className="text-xl font-mono text-muted-foreground">{formatAmount(result.creditReportePrecedent)} FCFA</CardTitle>
           </CardHeader>
         </Card>
-        <Card className={result.tvaNetteDue > 0 ? "border-primary bg-primary/5" : "border-blue-400 bg-blue-50"}>
+        <Card className={result.tvaNetteDue > 0 ? "border-primary bg-primary/5" : "border-info/60 bg-info/10"}>
           <CardHeader className="pb-2">
             <CardDescription className="text-xs font-semibold uppercase text-primary">
               {result.tvaNetteDue > 0 ? "TVA Nette à reverser" : "Crédit à reporter"}
             </CardDescription>
-            <CardTitle className={cn("text-xl font-mono", result.tvaNetteDue > 0 ? "text-green-700" : "text-blue-600")}>
+            <CardTitle className={cn("text-xl font-mono", result.tvaNetteDue > 0 ? "text-success" : "text-info")}>
               {formatAmount(result.tvaNetteDue > 0 ? result.tvaNetteDue : result.creditReportable)} FCFA
             </CardTitle>
           </CardHeader>
@@ -381,7 +381,7 @@ export default function TvaPage() {
                 </TableRow>
                 <TableRow className="bg-muted/30 font-semibold">
                   <TableCell colSpan={4}>TOTAL TVA DÉDUCTIBLE (B)</TableCell>
-                  <TableCell className="text-right font-mono text-blue-600">
+                  <TableCell className="text-right font-mono text-info">
                     {formatAmount(result.tvaDeductibleApresProrata + result.creditReportePrecedent)}
                   </TableCell>
                 </TableRow>
@@ -390,12 +390,12 @@ export default function TvaPage() {
                 {result.tvaNetteDue > 0 ? (
                   <TableRow className="bg-primary/10 font-bold text-base">
                     <TableCell colSpan={4}>III. TVA NETTE DUE À L&apos;OTR (A − B)</TableCell>
-                    <TableCell className="text-right font-mono text-green-700">{formatAmount(result.tvaNetteDue)}</TableCell>
+                    <TableCell className="text-right font-mono text-success">{formatAmount(result.tvaNetteDue)}</TableCell>
                   </TableRow>
                 ) : (
-                  <TableRow className="bg-blue-50 font-bold text-base">
+                  <TableRow className="bg-info/10 font-bold text-base">
                     <TableCell colSpan={4}>III. CRÉDIT DE TVA REPORTABLE (B &gt; A)</TableCell>
-                    <TableCell className="text-right font-mono text-blue-600">{formatAmount(result.creditReportable)}</TableCell>
+                    <TableCell className="text-right font-mono text-info">{formatAmount(result.creditReportable)}</TableCell>
                   </TableRow>
                 )}
               </TableBody>

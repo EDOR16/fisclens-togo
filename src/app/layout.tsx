@@ -42,8 +42,14 @@ export const metadata: Metadata = {
 const THEME_INIT_SCRIPT = `
 (function() {
   try {
-    var t = localStorage.getItem('fl_theme_mode') || 'dark';
+    var t = localStorage.getItem('fl_theme_mode');
+    if (!t) {
+      var legacy = localStorage.getItem('fl-theme');
+      t = legacy === 'ink' ? 'dark' : legacy === 'paper' ? 'light'
+        : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    }
     var root = document.documentElement;
+    root.dataset.theme = t === 'light' ? 'paper' : 'ink';
     root.classList.remove('dark', 'light', 'theme-midnight', 'theme-emerald');
     if (t === 'light') {
       root.classList.add('light');

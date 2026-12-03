@@ -14,7 +14,13 @@ import { useAuth, useHasRole, type Role } from "@/lib/auth-context";
 import { useAppTheme } from "@/components/theme/theme-provider";
 import { cn } from "@/lib/utils";
 import { NetworkStatus } from "@/components/offline-badge";
-import { RoleBadge } from "@/components/fiscal-ui";
+const ROLE_SHORT: Record<string, string> = {
+  GERANT: "Gérant",
+  COMPTABLE: "Comptable",
+  LECTURE: "Lecture seule",
+  CABINET: "Cabinet",
+  ADMIN_SYS: "Admin système",
+};
 
 // ---------------------------------------------------------------------------
 // Contexte d'état responsive de la Sidebar (Tiroir Mobile)
@@ -189,16 +195,21 @@ function NavLink({ item, depth = 0 }: { item: NavItem; depth?: number }) {
           close();
         }
       }}
+      aria-current={isActive ? "page" : undefined}
       className={cn(
-        "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-        depth > 0 ? "ml-6 text-xs" : "",
+        "relative flex items-center gap-2.5 rounded-md px-3 transition-colors",
+        depth > 0
+          ? "ml-[22px] border-l border-sidebar-border py-1.5 pl-3 text-[13px] rounded-l-none"
+          : "py-2 text-sm font-medium",
         isActive
-          ? "bg-primary/10 text-primary font-semibold"
-          : "text-muted-foreground hover:bg-accent hover:text-foreground"
+          ? "nav-ledger-active"
+          : "text-sidebar-muted hover:bg-sidebar-accent/70 hover:text-sidebar-foreground"
       )}
     >
-      <Icon className="h-4 w-4 shrink-0" />
-      {item.label}
+      {depth === 0 || item.icon !== ChevronRight ? (
+        <Icon className={cn("shrink-0", depth > 0 ? "h-3.5 w-3.5" : "h-4 w-4")} />
+      ) : null}
+      <span className="truncate">{item.label}</span>
     </Link>
   );
 }
@@ -239,14 +250,15 @@ function NavSection({ item }: { item: NavItem }) {
       <button
         type="button"
         onClick={handleClick}
+        aria-expanded={hasChildren ? isExpanded : undefined}
         className={cn(
           "w-full flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors",
           isGroupActive
-            ? "bg-primary/10 text-primary font-semibold"
-            : "text-muted-foreground hover:bg-accent hover:text-foreground"
+            ? "text-sidebar-foreground"
+            : "text-sidebar-muted hover:bg-sidebar-accent/70 hover:text-sidebar-foreground"
         )}
       >
-        <Icon className="h-4 w-4 shrink-0" />
+        <Icon className={cn("h-4 w-4 shrink-0", isGroupActive && "text-sidebar-primary")} />
         <span className="flex-1 text-left">{item.label}</span>
         {hasChildren && (
           <ChevronDown
@@ -258,7 +270,7 @@ function NavSection({ item }: { item: NavItem }) {
         )}
       </button>
       {hasChildren && isExpanded && (
-        <div className="mt-1 space-y-0.5">
+        <div className="mt-0.5 mb-1 space-y-px">
           {item.children!.map((child) => (
             <NavLink key={child.href} item={child} depth={1} />
           ))}
@@ -280,14 +292,14 @@ function DossierSelector() {
   if ((!isCabinet && !isAdmin) || !user || !user.tenants || user.tenants.length <= 1) return null;
 
   return (
-    <div className="px-3 py-2 border-b border-[#E6DEC8] dark:border-[rgba(251,247,236,.12)]">
+    <div className="px-3 py-3 border-b border-sidebar-border">
       <div className="flex items-center justify-between mb-1">
-        <p className="text-[10px] font-mono font-medium text-muted-foreground uppercase tracking-wider">
+        <p className="text-[10px] font-mono font-medium text-sidebar-muted uppercase tracking-wider">
           {isAdmin ? "Dossier sous audit" : "Dossier client"}
         </p>
         <Link
           href="/cabinet/portefeuille"
-          className="text-[10px] font-mono text-[#157A46] hover:underline flex items-center gap-0.5"
+          className="text-[10px] font-mono text-sidebar-primary hover:underline flex items-center gap-0.5"
           title="Ouvrir le hub portefeuille"
         >
           Hub <ExternalLink className="h-2.5 w-2.5" />
@@ -299,7 +311,7 @@ function DossierSelector() {
           onChange={(e) => {
             if (e.target.value) switchTenant(e.target.value);
           }}
-          className="w-full appearance-none rounded-md border border-[#E6DEC8] dark:border-[rgba(251,247,236,.2)] bg-white/90 dark:bg-black/40 pl-8 pr-7 py-1.5 text-xs font-medium text-[#0B3D2E] dark:text-[#FBF7EC] shadow-sm hover:bg-white focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer truncate"
+          className="w-full appearance-none rounded-md border border-sidebar-border bg-sidebar-accent pl-8 pr-7 py-1.5 text-xs font-medium text-sidebar-foreground hover:border-sidebar-muted/50 focus:outline-none focus:ring-1 focus:ring-sidebar-primary cursor-pointer truncate"
         >
           {user.tenants.map((t) => (
             <option key={t.id} value={t.id}>
@@ -307,8 +319,8 @@ function DossierSelector() {
             </option>
           ))}
         </select>
-        <Building2 className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-        <ChevronsUpDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+        <Building2 className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-sidebar-muted" />
+        <ChevronsUpDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-sidebar-muted" />
       </div>
     </div>
   );
@@ -330,8 +342,8 @@ function AdminNavSection({ onClose }: { onClose: () => void }) {
   const pathname = usePathname();
 
   return (
-    <div className="mt-4 pt-3 border-t border-[#E6DEC8] dark:border-[rgba(251,247,236,.12)]">
-      <p className="px-3 mb-1.5 text-[9px] font-mono font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400 flex items-center gap-1">
+    <div className="mt-4 pt-3 border-t border-sidebar-border">
+      <p className="px-3 mb-1.5 text-[10px] font-mono font-semibold uppercase tracking-widest text-sidebar-primary flex items-center gap-1">
         <ShieldCheck className="h-2.5 w-2.5" />
         Administration
       </p>
@@ -346,10 +358,10 @@ function AdminNavSection({ onClose }: { onClose: () => void }) {
               if (typeof window !== "undefined" && window.innerWidth < 768) onClose();
             }}
             className={cn(
-              "flex items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium transition-colors",
+              "relative flex items-center gap-2.5 rounded-md px-3 py-2 text-[13px] font-medium transition-colors",
               isActive
-                ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 font-semibold"
-                : "text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20"
+                ? "nav-ledger-active"
+                : "text-sidebar-muted hover:bg-sidebar-accent/70 hover:text-sidebar-foreground"
             )}
           >
             <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -390,22 +402,22 @@ export function Sidebar() {
         )}
       >
         {/* En-tête : Logo + Bouton Croix (Fermer) */}
-        <div className="flex items-center justify-between px-4 py-3.5 border-b border-[#E6DEC8] dark:border-[rgba(251,247,236,.12)]">
+        <div className="flex h-16 items-center justify-between px-4 border-b border-sidebar-border">
           <Link
             href="/"
             onClick={() => {
               if (typeof window !== "undefined" && window.innerWidth < 768) close();
             }}
-            className="flex items-center gap-2.5 hover:bg-[rgba(21,122,70,.06)] transition-colors group rounded-md p-1 -ml-1"
+            className="flex items-center gap-2.5 transition-opacity hover:opacity-90 group rounded-md p-1 -ml-1"
             title="Retour à l'accueil"
           >
             {/* Tampon circulaire */}
-            <div className="stamp-circle shrink-0" style={{ borderColor: "#157A46", color: "#157A46", width: 32, height: 32, fontSize: 14 }}>
+            <div className="stamp-circle shrink-0 text-sidebar-primary" style={{ width: 34, height: 34, fontSize: 14 }}>
               <span className="font-extrabold">F</span>
             </div>
-            <div>
-              <span className="font-semibold text-sm text-[#0B3D2E] dark:text-[#FBF7EC]" style={{ fontFamily: "var(--font-hand), cursive" }}>FiscLens</span>
-              <span className="text-[10px] font-mono ml-1 text-[#33604C] dark:text-[#BFD8CC] tracking-widest uppercase">Togo</span>
+            <div className="leading-none">
+              <span className="font-hand text-[1.35rem] font-semibold text-sidebar-foreground">FiscLens</span>
+              <span className="block mt-0.5 text-[9px] font-mono text-sidebar-muted tracking-[0.25em] uppercase">Togo · SYSCOHADA</span>
             </div>
           </Link>
 
@@ -413,7 +425,7 @@ export function Sidebar() {
           <button
             onClick={close}
             aria-label="Fermer le menu"
-            className="md:hidden flex h-8 w-8 items-center justify-center rounded-md border border-[#E6DEC8] dark:border-[rgba(251,247,236,.2)] text-[#0B3D2E] dark:text-[#FBF7EC] hover:bg-black/10 dark:hover:bg-white/10 active:scale-95 transition-all"
+            className="md:hidden flex h-8 w-8 items-center justify-center rounded-md border border-sidebar-border text-sidebar-foreground hover:bg-sidebar-accent active:scale-95 transition-all"
             title="Réduire la page verticale"
           >
             <X className="h-4 w-4" />
@@ -424,7 +436,7 @@ export function Sidebar() {
         <DossierSelector />
 
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-0.5">
+        <nav aria-label="Navigation principale" className="flex-1 overflow-y-auto px-2 py-3 space-y-0.5 [scrollbar-width:thin]">
           {NAV_ITEMS.map((item) =>
             item.children ? (
               <NavSection key={item.href} item={item} />
@@ -441,19 +453,14 @@ export function Sidebar() {
 
         {/* Pied de sidebar — utilisateur */}
         {user && (
-          <div className="border-t border-[#E6DEC8] dark:border-[rgba(251,247,236,.12)] px-3 py-3">
-            {/* Annotation manuscrite de rôle */}
-            <div className="margin-note mb-2 text-[10px]">{user.role}</div>
+          <div className="border-t border-sidebar-border px-3 py-3">
             <div className="flex items-center gap-2.5 mb-2">
-              <div
-                className="h-8 w-8 rounded-full flex items-center justify-center shrink-0 font-bold text-xs"
-                style={{ background: "#157A46", color: "#FDFAF1" }}
-              >
-                {user.name.charAt(0).toUpperCase()}
+              <div className="h-9 w-9 rounded-full flex items-center justify-center shrink-0 font-display font-semibold text-sm bg-sidebar-primary text-[hsl(var(--gold-foreground))]">
+                {(user.name || user.email || "?").charAt(0).toUpperCase()}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold truncate text-[#0B3D2E] dark:text-[#FBF7EC]">{user.name}</p>
-                <RoleBadge role={user.role} />
+                <p className="text-sm font-semibold truncate text-sidebar-foreground">{user.name}</p>
+                <p className="text-[11px] font-mono uppercase tracking-wider text-sidebar-muted">{ROLE_SHORT[user.role] ?? user.role}</p>
               </div>
             </div>
             <button
@@ -461,7 +468,7 @@ export function Sidebar() {
                 if (typeof window !== "undefined" && window.innerWidth < 768) close();
                 logout();
               }}
-              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-[#B3261E] hover:bg-[rgba(179,38,30,.08)] transition-colors font-mono tracking-wide"
+              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground transition-colors font-mono tracking-wide"
             >
               <LogOut className="h-3.5 w-3.5" />
               Déconnexion
@@ -486,7 +493,7 @@ function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={isDark ? "Passer au thème clair" : "Passer au thème sombre"}
       title={isDark ? "Passer au thème clair" : "Passer au thème sombre"}
-      className="rounded-full p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+      className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
     >
       {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </button>
@@ -497,69 +504,87 @@ function ThemeToggle() {
 // Topbar (avec barre de trois lignes / Hamburger sur mobile)
 // ---------------------------------------------------------------------------
 
+/** Retrouve la rubrique et la page courantes à partir de la navigation. */
+function useBreadcrumb(): { section?: string; page?: string } {
+  const pathname = usePathname();
+  let best: { section?: string; page?: string; len: number } = { len: 0 };
+  const consider = (href: string, page: string, section?: string) => {
+    const path = href.split("?")[0];
+    if ((pathname === path || pathname.startsWith(path + "/")) && path.length > best.len) {
+      best = { section, page, len: path.length };
+    }
+  };
+  for (const item of NAV_ITEMS) {
+    consider(item.href, item.label);
+    item.children?.forEach((c) => consider(c.href, c.label, item.label));
+  }
+  ADMIN_NAV.forEach((a) => consider(a.href, a.label, "Administration"));
+  return best;
+}
+
 export function Topbar({ title }: { title?: string }) {
   const { user, expertMode, toggleExpertMode } = useAuth();
   const { toggle } = useSidebar();
+  const crumb = useBreadcrumb();
+  const pageTitle = title ?? crumb.page;
 
   return (
-    <header
-      className="flex h-14 items-center justify-between px-3 sm:px-6 shrink-0"
-      style={{
-        background: "#FDFAF1",
-        borderBottom: "2px solid #E6DEC8",
-        backgroundImage: "repeating-linear-gradient(transparent, transparent 27px, #EDE8D9 27px, #EDE8D9 28px)",
-      }}
-    >
-      <div className="flex items-center gap-2.5 min-w-0">
-        {/* Barre de trois lignes (Bouton Hamburger) — visible sur mobile */}
+    <header className="flex h-16 items-center justify-between gap-3 px-3 sm:px-6 shrink-0 border-b border-border bg-card/80 backdrop-blur supports-[backdrop-filter]:bg-card/70">
+      <div className="flex items-center gap-3 min-w-0">
+        {/* Bouton menu — visible sur mobile */}
         <button
           onClick={toggle}
           aria-label="Ouvrir le menu de navigation"
-          className="md:hidden flex h-9 w-9 items-center justify-center rounded-md border border-[#C8BEA8] bg-white/90 text-[#0B3D2E] shadow-sm hover:bg-white active:scale-95 transition-all shrink-0"
+          className="md:hidden flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-foreground shadow-sm hover:bg-accent active:scale-95 transition-all shrink-0"
           title="Ouvrir le menu"
         >
           <Menu className="h-5 w-5" />
         </button>
 
-        {/* Titre en style chapitre */}
-        <h1
-          className="text-base font-semibold text-[#0B3D2E] dark:text-[#FBF7EC] truncate"
-          style={{ fontFamily: "var(--font-hand), cursive", fontSize: "1.1rem" }}
-        >
-          {title}
-        </h1>
+        {/* Fil d'Ariane : rubrique › page */}
+        <nav aria-label="Fil d'Ariane" className="min-w-0">
+          {crumb.section && (
+            <p className="eyebrow truncate leading-none mb-1">{crumb.section}</p>
+          )}
+          {pageTitle && (
+            <h1 className="font-display text-lg font-semibold leading-tight text-foreground truncate">
+              {pageTitle}
+            </h1>
+          )}
+        </nav>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+      <div className="flex items-center gap-1 sm:gap-2 shrink-0">
         {/* Statut réseau */}
         <NetworkStatus />
-
-        {/* Sélecteur clair/sombre */}
-        <ThemeToggle />
 
         {/* Toggle mode expert (cabinet) */}
         {user?.role === "CABINET" && (
           <button
             onClick={toggleExpertMode}
             className={cn(
-              "hidden sm:inline-flex rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
+              "hidden sm:inline-flex rounded-full border px-3 py-1 text-xs font-medium transition-colors",
               expertMode
-                ? "bg-blue-100 text-blue-800 hover:bg-blue-200"
-                : "bg-muted text-muted-foreground hover:bg-accent"
+                ? "border-info/30 bg-info/10 text-info"
+                : "border-border bg-muted text-muted-foreground hover:bg-accent"
             )}
           >
             {expertMode ? "Mode expert" : "Mode simple"}
           </button>
         )}
 
-        {/* Calendrier / Notifications */}
+        {/* Calendrier des échéances */}
         <Link
           href="/calendrier"
-          className="relative rounded-full p-1.5 hover:bg-accent transition-colors"
+          className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
           title="Calendrier des échéances"
+          aria-label="Calendrier des échéances"
         >
-          <CalendarDays className="h-4 w-4 text-muted-foreground" />
+          <CalendarDays className="h-4 w-4" />
         </Link>
+
+        {/* Sélecteur Papier / Encre */}
+        <ThemeToggle />
       </div>
     </header>
   );

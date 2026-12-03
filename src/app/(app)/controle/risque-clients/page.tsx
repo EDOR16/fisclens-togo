@@ -74,18 +74,18 @@ export default function RisqueClientsPage() {
       </div>
 
       <div className="grid sm:grid-cols-3 gap-4">
-        <Card className="border-blue-200 bg-blue-50/40">
+        <Card className="border-info/30 bg-info/10">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs uppercase font-semibold text-blue-900">Total Encours Clients (411)</CardDescription>
-            <CardTitle className="text-xl font-mono text-blue-950">
+            <CardDescription className="text-xs uppercase font-semibold text-info">Total Encours Clients (411)</CardDescription>
+            <CardTitle className="text-xl font-mono text-info">
               {formatAmount(data?.encoursTotal || 0)} FCFA
             </CardTitle>
           </CardHeader>
         </Card>
-        <Card className="border-red-200 bg-red-50/40">
+        <Card className="border-destructive/30 bg-destructive/10">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs uppercase font-semibold text-red-900">Encours Échu / En retard</CardDescription>
-            <CardTitle className="text-xl font-mono text-red-600">
+            <CardDescription className="text-xs uppercase font-semibold text-destructive">Encours Échu / En retard</CardDescription>
+            <CardTitle className="text-xl font-mono text-destructive">
               {formatAmount(data?.encoursEchu || 0)} FCFA
             </CardTitle>
           </CardHeader>
@@ -111,7 +111,7 @@ export default function RisqueClientsPage() {
             </div>
           ) : !data || data.clients.length === 0 ? (
             <div className="rounded-md border border-dashed border-border bg-muted/20 m-6 p-6 text-center">
-              <ShieldCheck className="h-8 w-8 text-emerald-600 mx-auto mb-2" />
+              <ShieldCheck className="h-8 w-8 text-success mx-auto mb-2" />
               <p className="font-semibold text-sm">Encours global 411 : {formatAmount(data?.encoursTotal || 0)} FCFA</p>
               <p className="mt-1 text-xs text-muted-foreground">
                 Importez ou référencez vos clients dans le module BI pour activer le suivi individuel et les lettres de relance.
@@ -143,8 +143,8 @@ export default function RisqueClientsPage() {
                         variant={c.score === "CRITIQUE" ? "destructive" : "outline"}
                         className={cn(
                           "text-[10px]",
-                          c.score === "ELEVE" && "border-amber-400 bg-amber-50 text-amber-800",
-                          c.score === "FAIBLE" && "border-emerald-400 bg-emerald-50 text-emerald-800"
+                          c.score === "ELEVE" && "border-warning/60 bg-warning/10 text-warning",
+                          c.score === "FAIBLE" && "border-success/60 bg-success/10 text-success"
                         )}
                       >
                         {c.score}

@@ -21,22 +21,31 @@ const UIContext = createContext<UICtx>(null!);
 export function UIProvider({ children }: { children: React.ReactNode }) {
   const [lang,  setLangState]  = useState<Lang>("fr");
   const [theme, setThemeState] = useState<Theme>("paper");
+  const [restored, setRestored] = useState(false);
 
-  // Restore persisted preferences on mount
+  // Restore persisted preferences on mount — le thème réel est celui posé
+  // sur <html> par le script d'initialisation (partagé avec l'application).
   useEffect(() => {
-    const savedLang  = localStorage.getItem("fl-lang")  as Lang  | null;
-    const savedTheme = localStorage.getItem("fl-theme") as Theme | null;
-    if (savedLang)  setLangState(savedLang);
-    if (savedTheme) setThemeState(savedTheme);
+    const savedLang = localStorage.getItem("fl-lang") as Lang | null;
+    if (savedLang) setLangState(savedLang);
+    setThemeState(document.documentElement.classList.contains("dark") ? "ink" : "paper");
+    setRestored(true);
   }, []);
 
-  // Apply side-effects whenever lang or theme changes
+  // Apply side-effects whenever lang or theme changes (après restauration
+  // seulement, pour ne pas écraser la préférence enregistrée au 1er rendu)
   useEffect(() => {
-    document.documentElement.lang            = lang;           // SEO + a11y
-    document.documentElement.dataset.theme   = theme;          // CSS var selector
-    localStorage.setItem("fl-lang",  lang);
+    if (!restored) return;
+    const root = document.documentElement;
+    root.lang = lang; // SEO + a11y
+    root.dataset.theme = theme; // CSS var selector (vitrine)
+    // Même préférence pour l'application (classes Tailwind dark / light)
+    root.classList.remove("dark", "light", "theme-midnight", "theme-emerald");
+    root.classList.add(theme === "ink" ? "dark" : "light");
+    localStorage.setItem("fl-lang", lang);
     localStorage.setItem("fl-theme", theme);
-  }, [lang, theme]);
+    localStorage.setItem("fl_theme_mode", theme === "ink" ? "dark" : "light");
+  }, [lang, theme, restored]);
 
   function setLang(l: Lang)    { setLangState(l);  }
   function setTheme(t: Theme)  { setThemeState(t); }

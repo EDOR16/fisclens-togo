@@ -171,7 +171,7 @@ export default function SecuritePage() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className={`p-2.5 rounded-lg ${is2faEnabled ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}>
+              <div className={`p-2.5 rounded-lg ${is2faEnabled ? "bg-success/15 text-success" : "bg-warning/15 text-warning"}`}>
                 <Smartphone className="h-5 w-5" />
               </div>
               <div>
@@ -232,7 +232,7 @@ export default function SecuritePage() {
 
               <div className="grid md:grid-cols-2 gap-6 items-center">
                 {/* Image QR Code */}
-                <div className="flex flex-col items-center justify-center p-3 bg-white rounded-lg border border-slate-200">
+                <div className="flex flex-col items-center justify-center p-3 bg-card rounded-lg border border-border">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={setupData.qrCodeDataUrl}
@@ -261,7 +261,7 @@ export default function SecuritePage() {
                         onClick={copyManualKey}
                         className="shrink-0"
                       >
-                        {copiedKey ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
+                        {copiedKey ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
                       </Button>
                     </div>
                   </div>
@@ -302,8 +302,8 @@ export default function SecuritePage() {
 
           {/* État 3 : Affichage des Codes de secours après activation */}
           {setupStep === "codes" && backupCodes.length > 0 && (
-            <div className="space-y-4 rounded-lg border border-green-200 bg-green-50/50 p-5">
-              <div className="flex items-center gap-2 text-green-800">
+            <div className="space-y-4 rounded-lg border border-success/30 bg-success/10 p-5">
+              <div className="flex items-center gap-2 text-success">
                 <ShieldCheck className="h-5 w-5 shrink-0" />
                 <h4 className="font-semibold text-sm">
                   Sauvegardez vos codes de secours !
@@ -313,11 +313,11 @@ export default function SecuritePage() {
                 Conservez ces codes en lieu sûr. Ils vous permettront d&apos;accéder à votre compte si vous perdez l&apos;accès à votre téléphone. Chaque code ne fonctionne qu&apos;une seule fois.
               </p>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white p-3 rounded-md border border-green-200">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-card p-3 rounded-md border border-success/30">
                 {backupCodes.map((code, idx) => (
                   <div
                     key={idx}
-                    className="font-mono text-center text-xs font-bold py-1.5 px-2 bg-slate-50 border rounded text-slate-800 tracking-wider select-all"
+                    className="font-mono text-center text-xs font-bold py-1.5 px-2 bg-muted border rounded text-foreground tracking-wider select-all"
                   >
                     {code}
                   </div>
@@ -326,7 +326,7 @@ export default function SecuritePage() {
 
               <div className="flex flex-wrap gap-2 pt-1">
                 <Button variant="outline" size="sm" onClick={copyAllBackupCodes} className="gap-1.5">
-                  {copiedCodes ? <Check className="h-3.5 w-3.5 text-green-600" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedCodes ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
                   Copier tous les codes
                 </Button>
                 <Button variant="outline" size="sm" onClick={downloadBackupCodes} className="gap-1.5">

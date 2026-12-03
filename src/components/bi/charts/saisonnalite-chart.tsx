@@ -43,7 +43,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null;
   const item = payload[0].payload as MoisStat;
   return (
-    <div className="bg-white border border-border rounded-xl shadow-lg p-3 text-xs space-y-1.5">
+    <div className="bg-card border border-border rounded-xl shadow-lg p-3 text-xs space-y-1.5">
       <p className="font-semibold text-foreground">{item.label}</p>
       <div className="flex justify-between gap-4">
         <span className="text-muted-foreground">CA :</span>

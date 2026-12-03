@@ -113,7 +113,7 @@ export default function SimulateurPage() {
             <h2 className="text-xl font-bold flex items-center gap-2 text-foreground">
               <Calculator className="h-6 w-6 text-primary" /> Simulateur Exhaustif des Impôts &amp; Taxes du Togo
             </h2>
-            <Badge className="bg-emerald-600 text-white font-mono text-xs">
+            <Badge className="bg-success text-success-foreground font-mono text-xs">
               OTR 2026 · CGI &amp; LPF
             </Badge>
           </div>
@@ -143,14 +143,14 @@ export default function SimulateurPage() {
         <TabsContent value="directs" className="space-y-6">
           <div className="grid lg:grid-cols-2 gap-6">
             {/* IRPP & Salaires */}
-            <Card className="border-blue-200">
-              <CardHeader className="bg-blue-50/50 pb-3">
+            <Card className="border-info/30">
+              <CardHeader className="bg-info/10 pb-3">
                 <div className="flex items-center justify-between">
-                  <Badge variant="outline" className="text-blue-700 border-blue-300">CGI art. 26 &amp; 74</Badge>
+                  <Badge variant="outline" className="text-info border-info/30">CGI art. 26 &amp; 74</Badge>
                   <span className="text-xs text-muted-foreground">CNSS 4% + AMU 5% = 9%</span>
                 </div>
-                <CardTitle className="text-base text-blue-900 flex items-center gap-2">
-                  <Users className="h-5 w-5 text-blue-600" /> IRPP &amp; Salaires (Barème 8 tranches)
+                <CardTitle className="text-base text-info flex items-center gap-2">
+                  <Users className="h-5 w-5 text-info" /> IRPP &amp; Salaires (Barème 8 tranches)
                 </CardTitle>
                 <CardDescription className="text-xs">
                   Abattement forfaitaire 28% (plafonné à 10M/an) et déductions familiales (10 000 FCFA/pers/mois).
@@ -187,7 +187,7 @@ export default function SimulateurPage() {
                   </div>
                   <div className="flex justify-between">
                     <span>Charges patronales (CNSS 15% + AMU 5% = 20%) :</span>
-                    <strong className="text-amber-600">+{formatAmount(payrollRes.totalChargePatronale)} FCFA</strong>
+                    <strong className="text-warning">+{formatAmount(payrollRes.totalChargePatronale)} FCFA</strong>
                   </div>
                   <div className="flex justify-between">
                     <span>Abattement frais professionnels 28% :</span>
@@ -197,11 +197,11 @@ export default function SimulateurPage() {
                     <span>Base imposable mensuelle IRPP :</span>
                     <span className="font-mono">{formatAmount(payrollRes.baseImposableIrpp)} FCFA</span>
                   </div>
-                  <div className="flex justify-between text-blue-700">
+                  <div className="flex justify-between text-info">
                     <span>Retenue IRPP à la source :</span>
                     <strong>-{formatAmount(payrollRes.irppNet)} FCFA</strong>
                   </div>
-                  <div className="pt-2 border-t flex justify-between text-sm font-bold text-emerald-700">
+                  <div className="pt-2 border-t flex justify-between text-sm font-bold text-success">
                     <span>Net à payer au salarié :</span>
                     <span className="font-mono text-base">{formatAmount(payrollRes.netAPayer)} FCFA</span>
                   </div>
@@ -284,14 +284,14 @@ export default function SimulateurPage() {
         {/* ─── TAB 2 : TVA (18%) & ACTIVITÉS FINANCIÈRES (TAF 10%) ─── */}
         <TabsContent value="tva" className="space-y-6">
           <div className="grid lg:grid-cols-2 gap-6">
-            <Card className="border-emerald-200">
-              <CardHeader className="bg-emerald-50/50 pb-3">
+            <Card className="border-success/30">
+              <CardHeader className="bg-success/10 pb-3">
                 <div className="flex items-center justify-between">
-                  <Badge variant="outline" className="text-emerald-700 border-emerald-300">CGI art. 195 &amp; 201</Badge>
+                  <Badge variant="outline" className="text-success border-success/30">CGI art. 195 &amp; 201</Badge>
                   <span className="text-xs text-muted-foreground">Taux unique 18%</span>
                 </div>
-                <CardTitle className="text-base text-emerald-900 flex items-center gap-2">
-                  <Receipt className="h-5 w-5 text-emerald-600" /> TVA &amp; Précompte Marchés Publics
+                <CardTitle className="text-base text-success flex items-center gap-2">
+                  <Receipt className="h-5 w-5 text-success" /> TVA &amp; Précompte Marchés Publics
                 </CardTitle>
                 <CardDescription className="text-xs">
                   Bordereau mensuel CA3 et retenue à la source 50% sur marchés publics.
@@ -347,12 +347,12 @@ export default function SimulateurPage() {
                     <span className="text-muted-foreground">-{formatAmount(tvaRes.tvaDeductibleTotale)} FCFA</span>
                   </div>
                   {tvaRes.precompteMarchesPublics > 0 && (
-                    <div className="flex justify-between text-blue-700">
+                    <div className="flex justify-between text-info">
                       <span>Précompte 50% retenu par l&apos;État (CGI art. 201) :</span>
                       <span>-{formatAmount(tvaRes.precompteMarchesPublics)} FCFA</span>
                     </div>
                   )}
-                  <div className="pt-2 border-t flex justify-between text-sm font-bold text-emerald-800">
+                  <div className="pt-2 border-t flex justify-between text-sm font-bold text-success">
                     <span>{tvaRes.tvaNetteDue > 0 ? "TVA Nette à reverser :" : "Crédit de TVA reportable :"}</span>
                     <span className="font-mono text-base">
                       {formatAmount(tvaRes.tvaNetteDue > 0 ? tvaRes.tvaNetteDue : tvaRes.creditReportable)} FCFA
@@ -363,14 +363,14 @@ export default function SimulateurPage() {
             </Card>
 
             {/* TAF (Activités financières) */}
-            <Card className="border-cyan-200">
-              <CardHeader className="bg-cyan-50/50 pb-3">
+            <Card className="border-info/30">
+              <CardHeader className="bg-info/10 pb-3">
                 <div className="flex items-center justify-between">
-                  <Badge variant="outline" className="text-cyan-700 border-cyan-300">CGI art. 214 &amp; 220</Badge>
+                  <Badge variant="outline" className="text-info border-info/30">CGI art. 214 &amp; 220</Badge>
                   <span className="text-xs text-muted-foreground">Taux 10%</span>
                 </div>
-                <CardTitle className="text-base text-cyan-900 flex items-center gap-2">
-                  <DollarSign className="h-5 w-5 text-cyan-600" /> TAF (Activités Financières)
+                <CardTitle className="text-base text-info flex items-center gap-2">
+                  <DollarSign className="h-5 w-5 text-info" /> TAF (Activités Financières)
                 </CardTitle>
                 <CardDescription className="text-xs">
                   Applicable aux banques, établissements financiers et intermédiaires de change.
@@ -402,7 +402,7 @@ export default function SimulateurPage() {
                     <span>Taux légal :</span>
                     <strong>10%</strong>
                   </div>
-                  <div className="pt-2 border-t flex justify-between text-sm font-bold text-cyan-800">
+                  <div className="pt-2 border-t flex justify-between text-sm font-bold text-info">
                     <span>Taxe due :</span>
                     <span id="result-taf" className="font-mono text-base">{formatAmount(1_000_000)} FCFA</span>
                   </div>
@@ -416,14 +416,14 @@ export default function SimulateurPage() {
         <TabsContent value="locaux" className="space-y-6">
           <div className="grid lg:grid-cols-2 gap-6">
             {/* Droit de Patente */}
-            <Card className="border-amber-200">
-              <CardHeader className="bg-amber-50/50 pb-3">
+            <Card className="border-warning/30">
+              <CardHeader className="bg-warning/10 pb-3">
                 <div className="flex items-center justify-between">
-                  <Badge variant="outline" className="text-amber-700 border-amber-300">CGI art. 250-255</Badge>
+                  <Badge variant="outline" className="text-warning border-warning/30">CGI art. 250-255</Badge>
                   <span className="text-xs text-muted-foreground">Barème 0,55% à 1,20%</span>
                 </div>
-                <CardTitle className="text-base text-amber-900 flex items-center gap-2">
-                  <FileSpreadsheet className="h-5 w-5 text-amber-600" /> Droit de Patente
+                <CardTitle className="text-base text-warning flex items-center gap-2">
+                  <FileSpreadsheet className="h-5 w-5 text-warning" /> Droit de Patente
                 </CardTitle>
                 <CardDescription className="text-xs">
                   Calculé sur le Chiffre d&apos;Affaires HT (ou marge brute) avec réduction de 60% pour revendeurs de tissus.
@@ -461,12 +461,12 @@ export default function SimulateurPage() {
                     <strong>{patenteRes.tauxMoyen.toFixed(2)}%</strong>
                   </div>
                   {patenteRes.reductionRevendeurTissus > 0 && (
-                    <div className="flex justify-between text-emerald-700">
+                    <div className="flex justify-between text-success">
                       <span>Réduction revendeur de tissus (60%) :</span>
                       <span>-{formatAmount(patenteRes.reductionRevendeurTissus)} FCFA</span>
                     </div>
                   )}
-                  <div className="pt-2 border-t flex justify-between text-sm font-bold text-amber-900">
+                  <div className="pt-2 border-t flex justify-between text-sm font-bold text-warning">
                     <span>Montant Net de Patente :</span>
                     <span className="font-mono text-base">{formatAmount(patenteRes.montantNet)} FCFA</span>
                   </div>
@@ -479,14 +479,14 @@ export default function SimulateurPage() {
             </Card>
 
             {/* TPU */}
-            <Card className="border-indigo-200">
-              <CardHeader className="bg-indigo-50/50 pb-3">
+            <Card className="border-info/30">
+              <CardHeader className="bg-info/10 pb-3">
                 <div className="flex items-center justify-between">
-                  <Badge variant="outline" className="text-indigo-700 border-indigo-300">CGI art. 131-139</Badge>
+                  <Badge variant="outline" className="text-info border-info/30">CGI art. 131-139</Badge>
                   <span className="text-xs text-muted-foreground">TPU (Petites entreprises)</span>
                 </div>
-                <CardTitle className="text-base text-indigo-900 flex items-center gap-2">
-                  <Building className="h-5 w-5 text-indigo-600" /> Taxe Professionnelle Unique (TPU)
+                <CardTitle className="text-base text-info flex items-center gap-2">
+                  <Building className="h-5 w-5 text-info" /> Taxe Professionnelle Unique (TPU)
                 </CardTitle>
                 <CardDescription className="text-xs">
                   Forfaitaire (CA ≤ 30M) ou déclarative (30M &lt; CA ≤ 60M : 2% commerce, 8% services).
@@ -502,7 +502,7 @@ export default function SimulateurPage() {
                     <span>Tarif / Taux :</span>
                     <span>{tpuRes.tauxOuTarif}</span>
                   </div>
-                  <div className="pt-2 border-t flex justify-between text-sm font-bold text-indigo-900">
+                  <div className="pt-2 border-t flex justify-between text-sm font-bold text-info">
                     <span>Montant annuel TPU :</span>
                     <span className="font-mono text-base">{formatAmount(tpuRes.montantAnnuel)} FCFA</span>
                   </div>
@@ -520,10 +520,10 @@ export default function SimulateurPage() {
         <TabsContent value="fonciers" className="space-y-6">
           <div className="grid lg:grid-cols-3 gap-5">
             {/* TFPB (Propriétés Bâties) */}
-            <Card className="border-orange-200">
-              <CardHeader className="bg-orange-50/50 pb-3">
-                <Badge variant="outline" className="w-fit text-orange-700 border-orange-300 text-xs">CGI art. 258, 275</Badge>
-                <CardTitle className="text-sm font-bold text-orange-900">TFPB (Propriétés Bâties)</CardTitle>
+            <Card className="border-warning/30">
+              <CardHeader className="bg-warning/10 pb-3">
+                <Badge variant="outline" className="w-fit text-warning border-warning/30 text-xs">CGI art. 258, 275</Badge>
+                <CardTitle className="text-sm font-bold text-warning">TFPB (Propriétés Bâties)</CardTitle>
                 <CardDescription className="text-xs">
                   7,5% × (50% × VLC) = 3,75% de la Valeur Locative Cadastrale
                 </CardDescription>
@@ -540,16 +540,16 @@ export default function SimulateurPage() {
                 </div>
                 <div className="bg-muted/30 p-2.5 rounded text-xs space-y-1">
                   <div className="flex justify-between"><span>Abattement 50% :</span> <span>-{formatAmount(tfpbRes.abattementGestionFrais)} F</span></div>
-                  <div className="flex justify-between font-bold text-orange-900"><span>Montant TFPB :</span> <span>{formatAmount(tfpbRes.montantTaxe)} FCFA</span></div>
+                  <div className="flex justify-between font-bold text-warning"><span>Montant TFPB :</span> <span>{formatAmount(tfpbRes.montantTaxe)} FCFA</span></div>
                 </div>
               </CardContent>
             </Card>
 
             {/* TFPNB (Non Bâties) */}
-            <Card className="border-teal-200">
-              <CardHeader className="bg-teal-50/50 pb-3">
-                <Badge variant="outline" className="w-fit text-teal-700 border-teal-300 text-xs">CGI art. 259, 276</Badge>
-                <CardTitle className="text-sm font-bold text-teal-900">TFPNB (Terrains Non Bâtis)</CardTitle>
+            <Card className="border-success/30">
+              <CardHeader className="bg-success/10 pb-3">
+                <Badge variant="outline" className="w-fit text-success border-success/30 text-xs">CGI art. 259, 276</Badge>
+                <CardTitle className="text-sm font-bold text-success">TFPNB (Terrains Non Bâtis)</CardTitle>
                 <CardDescription className="text-xs">
                   0,5% de la valeur vénale cadastrale du terrain
                 </CardDescription>
@@ -566,16 +566,16 @@ export default function SimulateurPage() {
                 </div>
                 <div className="bg-muted/30 p-2.5 rounded text-xs space-y-1">
                   <div className="flex justify-between"><span>Taux légal :</span> <span>0,5%</span></div>
-                  <div className="flex justify-between font-bold text-teal-900"><span>Montant TFPNB :</span> <span>{formatAmount(tfpnbRes.montantTaxe)} FCFA</span></div>
+                  <div className="flex justify-between font-bold text-success"><span>Montant TFPNB :</span> <span>{formatAmount(tfpnbRes.montantTaxe)} FCFA</span></div>
                 </div>
               </CardContent>
             </Card>
 
             {/* Taxe d'Habitation */}
-            <Card className="border-rose-200">
-              <CardHeader className="bg-rose-50/50 pb-3">
-                <Badge variant="outline" className="w-fit text-rose-700 border-rose-300 text-xs">CGI art. 296</Badge>
-                <CardTitle className="text-sm font-bold text-rose-900">Taxe d&apos;Habitation</CardTitle>
+            <Card className="border-destructive/30">
+              <CardHeader className="bg-destructive/10 pb-3">
+                <Badge variant="outline" className="w-fit text-destructive border-destructive/30 text-xs">CGI art. 296</Badge>
+                <CardTitle className="text-sm font-bold text-destructive">Taxe d&apos;Habitation</CardTitle>
                 <CardDescription className="text-xs">
                   Tarif forfaitaire annuel par type d&apos;habitation
                 </CardDescription>
@@ -594,7 +594,7 @@ export default function SimulateurPage() {
                   </select>
                 </div>
                 <div className="bg-muted/30 p-2.5 rounded text-xs space-y-1">
-                  <div className="flex justify-between font-bold text-rose-900"><span>Tarif annuel :</span> <span>{formatAmount(taxeHabitationMontant)} FCFA</span></div>
+                  <div className="flex justify-between font-bold text-destructive"><span>Tarif annuel :</span> <span>{formatAmount(taxeHabitationMontant)} FCFA</span></div>
                 </div>
               </CardContent>
             </Card>
@@ -605,10 +605,10 @@ export default function SimulateurPage() {
         <TabsContent value="retenues" className="space-y-6">
           <div className="grid lg:grid-cols-3 gap-5">
             {/* RSR (Prestations Résidents) */}
-            <Card className="border-blue-200">
-              <CardHeader className="bg-blue-50/50 pb-3">
-                <Badge variant="outline" className="w-fit text-blue-700 border-blue-300 text-xs">LPF art. 99</Badge>
-                <CardTitle className="text-sm font-bold text-blue-900">RSR (Prestations Résidents)</CardTitle>
+            <Card className="border-info/30">
+              <CardHeader className="bg-info/10 pb-3">
+                <Badge variant="outline" className="w-fit text-info border-info/30 text-xs">LPF art. 99</Badge>
+                <CardTitle className="text-sm font-bold text-info">RSR (Prestations Résidents)</CardTitle>
                 <CardDescription className="text-xs">
                   3% (attestation), 5% (NIF seul), 20% (sans NIF)
                 </CardDescription>
@@ -636,7 +636,7 @@ export default function SimulateurPage() {
                   </select>
                 </div>
                 <div className="bg-muted/30 p-2.5 rounded text-xs space-y-1">
-                  <div className="flex justify-between font-bold text-blue-900">
+                  <div className="flex justify-between font-bold text-info">
                     <span>Retenue RSR ({rsrRes.tauxPct}%) :</span>
                     <span>{formatAmount(rsrRes.retenueRSR)} FCFA</span>
                   </div>
@@ -645,10 +645,10 @@ export default function SimulateurPage() {
             </Card>
 
             {/* Retenue sur Loyers */}
-            <Card className="border-indigo-200">
-              <CardHeader className="bg-indigo-50/50 pb-3">
-                <Badge variant="outline" className="w-fit text-indigo-700 border-indigo-300 text-xs">LPF art. 100</Badge>
-                <CardTitle className="text-sm font-bold text-indigo-900">Retenue sur Loyers (8,75%)</CardTitle>
+            <Card className="border-info/30">
+              <CardHeader className="bg-info/10 pb-3">
+                <Badge variant="outline" className="w-fit text-info border-info/30 text-xs">LPF art. 100</Badge>
+                <CardTitle className="text-sm font-bold text-info">Retenue sur Loyers (8,75%)</CardTitle>
                 <CardDescription className="text-xs">
                   Ventilation : 3,75% TFPB + 5% IRPP
                 </CardDescription>
@@ -666,7 +666,7 @@ export default function SimulateurPage() {
                 <div className="bg-muted/30 p-2.5 rounded text-xs space-y-1">
                   <div className="flex justify-between text-muted-foreground"><span>Part TFPB (3,75%) :</span> <span>{formatAmount(retenueLoyerRes.ventilationTfpb)} F</span></div>
                   <div className="flex justify-between text-muted-foreground"><span>Part IRPP (5%) :</span> <span>{formatAmount(retenueLoyerRes.ventilationIrpp)} F</span></div>
-                  <div className="flex justify-between font-bold text-indigo-900 pt-1 border-t">
+                  <div className="flex justify-between font-bold text-info pt-1 border-t">
                     <span>Total Retenu (8,75%) :</span>
                     <span>{formatAmount(retenueLoyerRes.retenueTotale)} FCFA</span>
                   </div>
@@ -720,10 +720,10 @@ export default function SimulateurPage() {
         <TabsContent value="specifiques" className="space-y-6">
           <div className="grid lg:grid-cols-3 gap-5">
             {/* TVM */}
-            <Card className="border-emerald-200">
-              <CardHeader className="bg-emerald-50/50 pb-3">
-                <Badge variant="outline" className="w-fit text-emerald-700 border-emerald-300 text-xs">CGI art. 162-170</Badge>
-                <CardTitle className="text-sm font-bold text-emerald-900">Taxe sur les Véhicules (TVM)</CardTitle>
+            <Card className="border-success/30">
+              <CardHeader className="bg-success/10 pb-3">
+                <Badge variant="outline" className="w-fit text-success border-success/30 text-xs">CGI art. 162-170</Badge>
+                <CardTitle className="text-sm font-bold text-success">Taxe sur les Véhicules (TVM)</CardTitle>
                 <CardDescription className="text-xs">
                   Tarif annuel selon puissance fiscale
                 </CardDescription>
@@ -742,7 +742,7 @@ export default function SimulateurPage() {
                   </select>
                 </div>
                 <div className="bg-muted/30 p-2.5 rounded text-xs space-y-1">
-                  <div className="flex justify-between font-bold text-emerald-900">
+                  <div className="flex justify-between font-bold text-success">
                     <span>Tarif TVM :</span>
                     <span>{formatAmount(tvmRes.tarif)} FCFA</span>
                   </div>
@@ -754,10 +754,10 @@ export default function SimulateurPage() {
             </Card>
 
             {/* TCA Assurances */}
-            <Card className="border-sky-200">
-              <CardHeader className="bg-sky-50/50 pb-3">
-                <Badge variant="outline" className="w-fit text-sky-700 border-sky-300 text-xs">CGI art. 222-228</Badge>
-                <CardTitle className="text-sm font-bold text-sky-900">Taxe sur Assurances (TCA)</CardTitle>
+            <Card className="border-info/30">
+              <CardHeader className="bg-info/10 pb-3">
+                <Badge variant="outline" className="w-fit text-info border-info/30 text-xs">CGI art. 222-228</Badge>
+                <CardTitle className="text-sm font-bold text-info">Taxe sur Assurances (TCA)</CardTitle>
                 <CardDescription className="text-xs">
                   Taux variable de 0,20% à 25% selon la branche
                 </CardDescription>
@@ -785,7 +785,7 @@ export default function SimulateurPage() {
                   />
                 </div>
                 <div className="bg-muted/30 p-2.5 rounded text-xs space-y-1">
-                  <div className="flex justify-between font-bold text-sky-900">
+                  <div className="flex justify-between font-bold text-info">
                     <span>Taxe TCA ({tcaRes.tauxPct}%) :</span>
                     <span>{formatAmount(tcaRes.montantTca)} FCFA</span>
                   </div>
@@ -794,10 +794,10 @@ export default function SimulateurPage() {
             </Card>
 
             {/* Pénalités de retard */}
-            <Card className="border-red-200">
-              <CardHeader className="bg-red-50/50 pb-3">
-                <Badge variant="outline" className="w-fit text-red-700 border-red-300 text-xs">LPF art. 115 &amp; 116</Badge>
-                <CardTitle className="text-sm font-bold text-red-900">Calculateur de Pénalités</CardTitle>
+            <Card className="border-destructive/30">
+              <CardHeader className="bg-destructive/10 pb-3">
+                <Badge variant="outline" className="w-fit text-destructive border-destructive/30 text-xs">LPF art. 115 &amp; 116</Badge>
+                <CardTitle className="text-sm font-bold text-destructive">Calculateur de Pénalités</CardTitle>
                 <CardDescription className="text-xs">
                   10% 1er mois + 1%/mois supplémentaire + 20% AMED
                 </CardDescription>
@@ -841,7 +841,7 @@ export default function SimulateurPage() {
                     <span>Pénalités &amp; Intérêts :</span>
                     <span>+{formatAmount(penalitesRes.totalPenalites)} FCFA</span>
                   </div>
-                  <div className="flex justify-between font-bold text-red-900 pt-1 border-t">
+                  <div className="flex justify-between font-bold text-destructive pt-1 border-t">
                     <span>Total à payer à l&apos;OTR :</span>
                     <span>{formatAmount(penalitesRes.totalExigible)} FCFA</span>
                   </div>
@@ -862,11 +862,11 @@ export default function SimulateurPage() {
       </Tabs>
 
       {/* Note de conformité OTR 2026 */}
-      <div className="rounded-lg bg-emerald-50/50 border border-emerald-200 p-4 text-xs text-emerald-800 flex items-start gap-3">
-        <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
+      <div className="rounded-lg bg-success/10 border border-success/30 p-4 text-xs text-success flex items-start gap-3">
+        <CheckCircle2 className="h-5 w-5 text-success shrink-0 mt-0.5" />
         <div>
-          <p className="font-semibold text-emerald-950">Conformité intégrale au Livre Pratique du CGI et du LPF — Édition 2026 (OTR Togo)</p>
-          <p className="mt-0.5 text-emerald-850">
+          <p className="font-semibold text-success">Conformité intégrale au Livre Pratique du CGI et du LPF — Édition 2026 (OTR Togo)</p>
+          <p className="mt-0.5 text-success">
             Tous les modules ci-dessus calculent exactement selon les formules légales officielles édictées par le Commissariat des Impôts de l&apos;Office Togolais des Recettes.
           </p>
         </div>

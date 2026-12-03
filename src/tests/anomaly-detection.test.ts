@@ -12,38 +12,10 @@ import {
   RawEcritureForAudit,
 } from "@/lib/controle/anomaly-rules";
 import { runCspEvaluation } from "@/lib/fiscal/csp-evaluation";
-
-const prisma = new PrismaClient();
-let testTenantId = "";
+import { describeDb } from "./helpers/db";
 
 describe("🔍 Moteur de Détection d'Anomalies (LPF Togo / SYSCOHADA)", () => {
   const TEST_TENANT_NAME = "__TEST_ANOMALY_DETECTION__";
-
-  beforeAll(async () => {
-    // Tenant DÉDIÉ aux tests — ne touche pas aux dossiers clients
-    let tenant = await prisma.tenant.findFirst({
-      where: { name: TEST_TENANT_NAME },
-    });
-    if (!tenant) {
-      tenant = await prisma.tenant.create({
-        data: {
-          name: TEST_TENANT_NAME,
-          nif: "9999999999",
-          rccm: "TG-TEST-0000-T-000",
-          regime: "REEL_NORMAL",
-          centreFiscal: "TEST",
-        },
-      });
-    }
-    testTenantId = tenant.id;
-  });
-
-  afterAll(async () => {
-    // Nettoyage complet du tenant de test
-    await prisma.anomalieDetectee.deleteMany({ where: { tenantId: testTenantId } });
-    await prisma.tenant.deleteMany({ where: { name: TEST_TENANT_NAME } });
-    await prisma.$disconnect();
-  });
 
   // Test 1 : Contrôle de l'équilibre de l'écriture
   it("Test 1 : détecte une écriture déséquilibrée comme anomalie BLOQUANTE", () => {
@@ -54,8 +26,18 @@ describe("🔍 Moteur de Détection d'Anomalies (LPF Togo / SYSCOHADA)", () => {
       piece: "FAC-TEST-001",
       status: "VALIDE",
       lines: [
-        { accountCode: "601100", libelle: "Achat stock", debit: 500000, credit: 0 },
-        { accountCode: "401100", libelle: "Fournisseur", debit: 0, credit: 450000 },
+        {
+          accountCode: "601100",
+          libelle: "Achat stock",
+          debit: 500000,
+          credit: 0,
+        },
+        {
+          accountCode: "401100",
+          libelle: "Fournisseur",
+          debit: 0,
+          credit: 450000,
+        },
       ],
     };
 
@@ -74,8 +56,18 @@ describe("🔍 Moteur de Détection d'Anomalies (LPF Togo / SYSCOHADA)", () => {
       piece: "FAC-TEST-002",
       status: "VALIDE",
       lines: [
-        { accountCode: "601100", libelle: "Achat stock", debit: 500000, credit: 0 },
-        { accountCode: "401100", libelle: "Fournisseur", debit: 0, credit: 500000 },
+        {
+          accountCode: "601100",
+          libelle: "Achat stock",
+          debit: 500000,
+          credit: 0,
+        },
+        {
+          accountCode: "401100",
+          libelle: "Fournisseur",
+          debit: 0,
+          credit: 500000,
+        },
       ],
     };
 
@@ -92,14 +84,26 @@ describe("🔍 Moteur de Détection d'Anomalies (LPF Togo / SYSCOHADA)", () => {
       piece: "FAC-TEST-003",
       status: "VALIDE",
       lines: [
-        { accountCode: "701100", libelle: "Compte anormal en achats", debit: 100000, credit: 0 },
-        { accountCode: "401100", libelle: "Fournisseur", debit: 0, credit: 100000 },
+        {
+          accountCode: "701100",
+          libelle: "Compte anormal en achats",
+          debit: 100000,
+          credit: 0,
+        },
+        {
+          accountCode: "401100",
+          libelle: "Fournisseur",
+          debit: 0,
+          credit: 100000,
+        },
       ],
     };
 
     const issues = checkJournalAccountMapping(ec);
     expect(issues.length).toBeGreaterThanOrEqual(1);
-    const mappingAnom = issues.find((i) => i.type === TypeAnomalie.COMPTE_HORS_MAPPING_JOURNAL);
+    const mappingAnom = issues.find(
+      (i) => i.type === TypeAnomalie.COMPTE_HORS_MAPPING_JOURNAL,
+    );
     expect(mappingAnom).toBeDefined();
     expect(mappingAnom?.severite).toBe(SeveriteAnomalie.AVERTISSEMENT);
   });
@@ -112,14 +116,21 @@ describe("🔍 Moteur de Détection d'Anomalies (LPF Togo / SYSCOHADA)", () => {
       piece: "VIR-TEST-001",
       status: "VALIDE",
       lines: [
-        { accountCode: "401100", libelle: "Fournisseur", debit: 200000, credit: 0 },
+        {
+          accountCode: "401100",
+          libelle: "Fournisseur",
+          debit: 200000,
+          credit: 0,
+        },
         { accountCode: "411100", libelle: "Client", debit: 0, credit: 200000 },
       ],
     };
 
     const issues = checkJournalAccountMapping(ecSans521);
     const mandatoryAnom = issues.find(
-      (i) => i.severite === SeveriteAnomalie.BLOQUANT && i.type === TypeAnomalie.COMPTE_HORS_MAPPING_JOURNAL
+      (i) =>
+        i.severite === SeveriteAnomalie.BLOQUANT &&
+        i.type === TypeAnomalie.COMPTE_HORS_MAPPING_JOURNAL,
     );
     expect(mandatoryAnom).toBeDefined();
     expect(mandatoryAnom?.description).toContain("52");
@@ -135,8 +146,18 @@ describe("🔍 Moteur de Détection d'Anomalies (LPF Togo / SYSCOHADA)", () => {
         piece: "FAC-ACH-2026-888",
         status: "VALIDE",
         lines: [
-          { accountCode: "601100", libelle: "Achats", debit: 1000000, credit: 0 },
-          { accountCode: "401100", libelle: "Fournisseur", debit: 0, credit: 1000000 },
+          {
+            accountCode: "601100",
+            libelle: "Achats",
+            debit: 1000000,
+            credit: 0,
+          },
+          {
+            accountCode: "401100",
+            libelle: "Fournisseur",
+            debit: 0,
+            credit: 1000000,
+          },
         ],
       },
       {
@@ -146,8 +167,18 @@ describe("🔍 Moteur de Détection d'Anomalies (LPF Togo / SYSCOHADA)", () => {
         piece: "FAC-ACH-2026-888", // Doublon
         status: "VALIDE",
         lines: [
-          { accountCode: "601100", libelle: "Achats", debit: 1000000, credit: 0 },
-          { accountCode: "401100", libelle: "Fournisseur", debit: 0, credit: 1000000 },
+          {
+            accountCode: "601100",
+            libelle: "Achats",
+            debit: 1000000,
+            credit: 0,
+          },
+          {
+            accountCode: "401100",
+            libelle: "Fournisseur",
+            debit: 0,
+            credit: 1000000,
+          },
         ],
       },
     ];
@@ -162,8 +193,22 @@ describe("🔍 Moteur de Détection d'Anomalies (LPF Togo / SYSCOHADA)", () => {
   // Test 6 : Trous de séquence dans la numérotation
   it("Test 6 : détecte un trou de numérotation dans une séquence de facturation", () => {
     const list: RawEcritureForAudit[] = [
-      { id: "e1", journal: "VENTES", date: "2026-08-01", piece: "FAC-VTE-2026-0101", status: "VALIDE", lines: [] },
-      { id: "e2", journal: "VENTES", date: "2026-08-02", piece: "FAC-VTE-2026-0103", status: "VALIDE", lines: [] }, // Manque 0102
+      {
+        id: "e1",
+        journal: "VENTES",
+        date: "2026-08-01",
+        piece: "FAC-VTE-2026-0101",
+        status: "VALIDE",
+        lines: [],
+      },
+      {
+        id: "e2",
+        journal: "VENTES",
+        date: "2026-08-02",
+        piece: "FAC-VTE-2026-0103",
+        status: "VALIDE",
+        lines: [],
+      }, // Manque 0102
     ];
 
     const gaps = checkSequenceGaps(list);
@@ -198,7 +243,12 @@ describe("🔍 Moteur de Détection d'Anomalies (LPF Togo / SYSCOHADA)", () => {
       piece: "PC-CAI-001",
       status: "VALIDE",
       lines: [
-        { accountCode: "604700", libelle: "Fournitures", debit: 50000, credit: 0 },
+        {
+          accountCode: "604700",
+          libelle: "Fournitures",
+          debit: 50000,
+          credit: 0,
+        },
         { accountCode: "571100", libelle: "Caisse", debit: 0, credit: 50000 },
       ],
     };
@@ -219,8 +269,18 @@ describe("🔍 Moteur de Détection d'Anomalies (LPF Togo / SYSCOHADA)", () => {
         piece: "FAC-001",
         status: "VALIDE",
         lines: [
-          { accountCode: "601100", libelle: "Achats", debit: 100000, credit: 0 },
-          { accountCode: "401100", libelle: "Fournisseur", debit: 0, credit: 90000 },
+          {
+            accountCode: "601100",
+            libelle: "Achats",
+            debit: 100000,
+            credit: 0,
+          },
+          {
+            accountCode: "401100",
+            libelle: "Fournisseur",
+            debit: 0,
+            credit: 90000,
+          },
         ],
       },
       // 2. Écriture équilibrée mais compte hors mapping (Avertissement)
@@ -231,8 +291,18 @@ describe("🔍 Moteur de Détection d'Anomalies (LPF Togo / SYSCOHADA)", () => {
         piece: "FAC-002",
         status: "VALIDE",
         lines: [
-          { accountCode: "701100", libelle: "Ventes en achats", debit: 200000, credit: 0 },
-          { accountCode: "401100", libelle: "Fournisseur", debit: 0, credit: 200000 },
+          {
+            accountCode: "701100",
+            libelle: "Ventes en achats",
+            debit: 200000,
+            credit: 0,
+          },
+          {
+            accountCode: "401100",
+            libelle: "Fournisseur",
+            debit: 0,
+            credit: 200000,
+          },
         ],
       },
     ];
@@ -244,30 +314,56 @@ describe("🔍 Moteur de Détection d'Anomalies (LPF Togo / SYSCOHADA)", () => {
     expect(report.scoreConformite).toBeLessThan(100);
   });
 
-  // Test 11 : Intégration CSP — Pas de 100/100 si anomalies bloquantes actives
-  it("Test 11 : garantit que la revue CSP dégrade la note si des anomalies bloquantes sont actives", async () => {
-    // Insérer temporairement une anomalie bloquante
-    const createdAnom = await prisma.anomalieDetectee.create({
-      data: {
-        tenantId: testTenantId,
-        type: TypeAnomalie.ECRITURE_DESEQUILIBREE,
-        severite: SeveriteAnomalie.BLOQUANT,
-        description: "Test d'anomalie bloquante pour vérification CSP",
-        statut: "A_EXAMINER",
-        factureRef: "FAC-TEST-BLOQUANT",
-      },
+  describeDb("Intégration CSP (base de test)", () => {
+    const prisma = new PrismaClient();
+    let testTenantId = "";
+
+    beforeAll(async () => {
+      // Tenant DÉDIÉ aux tests — ne touche pas aux dossiers clients
+      await prisma.tenant.deleteMany({ where: { name: TEST_TENANT_NAME } });
+      const tenant = await prisma.tenant.create({
+        data: {
+          name: TEST_TENANT_NAME,
+          nif: "9999999999",
+          rccm: "TG-TEST-0000-T-000",
+          regime: "REEL_NORMAL",
+          centreFiscal: "TEST",
+        },
+      });
+      testTenantId = tenant.id;
     });
 
-    try {
-      const evaluation = await runCspEvaluation(testTenantId, "2026");
-      // Le grade A doit être strictement interdit en présence d'anomalie bloquante active
-      expect(evaluation.grade).not.toBe("A");
-      expect(evaluation.statutGlobal).not.toBe("CONFORME");
-      expect(evaluation.alertesBloquantes.length).toBeGreaterThan(0);
-      expect(evaluation.scoreGlobal).toBeLessThanOrEqual(65);
-    } finally {
-      // Nettoyer l'anomalie de test
-      await prisma.anomalieDetectee.delete({ where: { id: createdAnom.id } });
-    }
-  }, 30000);
+    afterAll(async () => {
+      // Nettoyage complet du tenant de test (anomalies et évaluations en cascade)
+      await prisma.tenant.deleteMany({ where: { name: TEST_TENANT_NAME } });
+      await prisma.$disconnect();
+    });
+
+    // Test 11 : Intégration CSP — Pas de 100/100 si anomalies bloquantes actives
+    it("Test 11 : garantit que la revue CSP dégrade la note si des anomalies bloquantes sont actives", async () => {
+      // Insérer temporairement une anomalie bloquante
+      const createdAnom = await prisma.anomalieDetectee.create({
+        data: {
+          tenantId: testTenantId,
+          type: TypeAnomalie.ECRITURE_DESEQUILIBREE,
+          severite: SeveriteAnomalie.BLOQUANT,
+          description: "Test d'anomalie bloquante pour vérification CSP",
+          statut: "A_EXAMINER",
+          factureRef: "FAC-TEST-BLOQUANT",
+        },
+      });
+
+      try {
+        const evaluation = await runCspEvaluation(testTenantId, "2026");
+        // Le grade A doit être strictement interdit en présence d'anomalie bloquante active
+        expect(evaluation.grade).not.toBe("A");
+        expect(evaluation.statutGlobal).not.toBe("CONFORME");
+        expect(evaluation.alertesBloquantes.length).toBeGreaterThan(0);
+        expect(evaluation.scoreGlobal).toBeLessThanOrEqual(65);
+      } finally {
+        // Nettoyer l'anomalie de test
+        await prisma.anomalieDetectee.delete({ where: { id: createdAnom.id } });
+      }
+    }, 30000);
+  });
 });

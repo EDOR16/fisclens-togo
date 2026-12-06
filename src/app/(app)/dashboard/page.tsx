@@ -5,19 +5,35 @@ import { Badge } from "@/components/ui/badge";
 import { formatFcfa, formatDate } from "@/lib/utils";
 import Link from "next/link";
 import {
-  TrendingUp, TrendingDown, AlertTriangle, CalendarClock,
-  BookOpen, Receipt, CheckCircle2, Clock, Loader2, RefreshCw, PlusCircle, Sparkles
+  TrendingUp, Scale, Wallet, Receipt, CalendarClock, BookOpen, Clock, Loader2,
+  RefreshCw, PlusCircle, Sparkles, AlertTriangle, Users, Truck, TrendingDown,
 } from "lucide-react";
-import { api } from "@/lib/api-client";
+import { api, ApiException } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { AdminDashboard } from "@/components/admin/admin-dashboard";
 
+type StatutEcheance = "DEPASSEE" | "URGENTE" | "A_VENIR" | "PLANIFIEE" | "TRANSMISE" | "A_PARAMETRER";
+
 type DashboardStatsResponse = {
+  exercice: number;
+  exercicesDisponibles: number[];
+  periode: { debut: string; fin: string };
+  dateArrete: string;
+  regime: string;
+  echeances: Array<{
+    key: string;
+    label: string;
+    dueDate: string;
+    legalRef: string;
+    joursRestants: number;
+    statut: StatutEcheance;
+  }>;
   chiffreAffaires: number;
   totalCharges: number;
   resultatNet: number;
+  tauxMargeNette: number;
   tresorerie: number;
   encoursClients: number;
   encoursFournisseurs: number;
@@ -38,37 +54,59 @@ type DashboardStatsResponse = {
   }>;
 };
 
-const OBLIGATIONS_TOGO = [
-  { label: "Déclaration TVA (OTR M-1)", date: "15 du mois", status: "warning", icon: Receipt },
-  { label: "Acompte IS / IMF Trimestriel", date: "31 mars / 30 juin", status: "ok", icon: CalendarClock },
-  { label: "Déclaration & Paiement CNSS", date: "15 du mois", status: "ok", icon: CheckCircle2 },
-];
-
-const STATUS_BADGE: Record<string, React.ReactNode> = {
-  urgent:  <Badge variant="destructive">Urgent</Badge>,
-  warning: <Badge variant="warning">À venir</Badge>,
-  ok:      <Badge variant="success">Planifié</Badge>,
+const STATUT_BADGE: Record<StatutEcheance, { label: string; variant: "destructive" | "warning" | "info" | "success" | "outline" | "secondary" }> = {
+  DEPASSEE:     { label: "Dépassée",     variant: "destructive" },
+  URGENTE:      { label: "Urgente",      variant: "warning" },
+  A_VENIR:      { label: "À venir",      variant: "info" },
+  PLANIFIEE:    { label: "Planifiée",    variant: "outline" },
+  TRANSMISE:    { label: "Transmise",    variant: "success" },
+  A_PARAMETRER: { label: "À paramétrer", variant: "secondary" },
 };
+
+const DUE_FORMAT = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+function delaiLabel(jours: number): string {
+  if (jours === 0) return "aujourd'hui";
+  if (jours === 1) return "demain";
+  if (jours > 1) return `dans ${jours} jours`;
+  return jours === -1 ? "dépassée d'1 jour" : `dépassée de ${-jours} jours`;
+}
+
+const ACCENT = {
+  primary:     { border: "border-t-primary",     chip: "bg-primary/10 text-primary" },
+  success:     { border: "border-t-success",     chip: "bg-success/10 text-success" },
+  destructive: { border: "border-t-destructive", chip: "bg-destructive/10 text-destructive" },
+  info:        { border: "border-t-info",        chip: "bg-info/10 text-info" },
+  warning:     { border: "border-t-warning",     chip: "bg-warning/10 text-warning" },
+} as const;
 
 export default function DashboardPage() {
   const { user } = useAuth();
   const [data, setData] = useState<DashboardStatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [exercice, setExercice] = useState<number | null>(null);
 
   const isSuperAdmin = user?.role === "ADMIN_SYS" || user?.isSuperAdmin;
 
   const fetchStats = useCallback(async () => {
     if (isSuperAdmin) return;
     setLoading(true);
+    setError(null);
     try {
-      const res = await api.get<DashboardStatsResponse>("/accounting/dashboard-stats");
+      const qs = exercice ? `?exercice=${exercice}` : "";
+      const res = await api.get<DashboardStatsResponse>(`/accounting/dashboard-stats${qs}`);
       setData(res);
-    } catch {
-      // Garder les stats par défaut en cas d'absence de session ou offline
+    } catch (err) {
+      setError(
+        err instanceof ApiException && err.status === 401
+          ? "Votre session a expiré. Reconnectez-vous pour afficher vos chiffres."
+          : "Impossible de charger les chiffres du dossier. Vérifiez votre connexion puis réessayez."
+      );
     } finally {
       setLoading(false);
     }
-  }, [isSuperAdmin]);
+  }, [isSuperAdmin, exercice]);
 
   useEffect(() => {
     fetchStats();
@@ -77,56 +115,63 @@ export default function DashboardPage() {
   // SuperAdmin → vue plateforme dédiée (après les hooks, jamais avant)
   if (isSuperAdmin) return <AdminDashboard />;
 
-  const ca = data?.chiffreAffaires ?? 0;
-  const charges = data?.totalCharges ?? 0;
-  const tva = data?.tvaADeclarer ?? 0;
-  const totalEcritures = data?.totalEcrituresCount ?? 0;
+  const ready = !!data;
+  const show = (n: number | undefined) => (ready ? formatFcfa(n ?? 0) : "—");
   const entries = data?.recentEntries ?? [];
+  const echeances = data?.echeances ?? [];
+  const resultat = data?.resultatNet ?? 0;
+  const tresorerie = data?.tresorerie ?? 0;
+  const creditTva = data?.creditTva ?? 0;
 
-  // Couleurs d'accent : tokens sémantiques (suivent les modes Papier / Encre)
   const kpis = [
     {
       label: "Chiffre d'affaires",
-      value: formatFcfa(ca),
-      change: ca > 0 ? "Comptes 70x mouvementés" : "Aucun produit saisi",
-      up: ca > 0,
+      value: show(data?.chiffreAffaires),
+      note: ready ? `Exercice ${data!.exercice} · comptes 70 à 79` : "",
+      tone: "muted" as const,
       icon: TrendingUp,
-      accent: "primary",
+      accent: "primary" as const,
     },
     {
-      label: "Charges d'exploitation",
-      value: formatFcfa(charges),
-      change: charges > 0 ? "Comptes 60x mouvementés" : "Aucune charge saisie",
-      up: false,
-      icon: TrendingDown,
-      accent: "destructive",
+      label: "Résultat net",
+      value: show(resultat),
+      note: ready
+        ? data!.chiffreAffaires > 0
+          ? `Marge nette ${data!.tauxMargeNette.toFixed(1).replace(".", ",")} %`
+          : "Aucun produit sur l'exercice"
+        : "",
+      tone: !ready ? ("muted" as const) : resultat >= 0 ? ("good" as const) : ("bad" as const),
+      icon: Scale,
+      accent: resultat < 0 && ready ? ("destructive" as const) : ("success" as const),
     },
     {
-      label: "TVA nette à déclarer",
-      value: formatFcfa(tva),
-      change: (data?.tvaDeductible ?? 0) > 0 ? `TVA déd. : ${formatFcfa(data?.tvaDeductible ?? 0)}` : "TVA Togo (18 %)",
-      up: true,
+      label: "Trésorerie",
+      value: show(tresorerie),
+      note: ready ? `Banque et caisse au ${formatDate(data!.dateArrete)}` : "",
+      tone: !ready ? ("muted" as const) : tresorerie < 0 ? ("bad" as const) : ("muted" as const),
+      icon: Wallet,
+      accent: tresorerie < 0 && ready ? ("destructive" as const) : ("info" as const),
+    },
+    {
+      label: creditTva > 0 ? "Crédit de TVA" : "TVA nette à reverser",
+      value: show(creditTva > 0 ? creditTva : data?.tvaADeclarer),
+      note: ready
+        ? `Collectée ${formatFcfa(data!.tvaCollectee)} · déductible ${formatFcfa(data!.tvaDeductible)}`
+        : "",
+      tone: "muted" as const,
       icon: Receipt,
-      accent: "info",
+      accent: "warning" as const,
     },
-    {
-      label: "Écritures enregistrées",
-      value: `${totalEcritures} ${totalEcritures > 1 ? "écritures" : "écriture"}`,
-      change: totalEcritures > 0 ? "SYSCOHADA actif" : "Aucune écriture",
-      up: totalEcritures > 0,
-      icon: totalEcritures > 0 ? CheckCircle2 : AlertTriangle,
-      accent: "warning",
-    },
-  ] as const;
+  ];
 
-  const ACCENT: Record<(typeof kpis)[number]["accent"], { border: string; text: string; chip: string }> = {
-    primary: { border: "border-t-primary", text: "text-primary", chip: "bg-primary/10 text-primary" },
-    destructive: { border: "border-t-destructive", text: "text-destructive", chip: "bg-destructive/10 text-destructive" },
-    info: { border: "border-t-info", text: "text-info", chip: "bg-info/10 text-info" },
-    warning: { border: "border-t-warning", text: "text-warning", chip: "bg-warning/10 text-warning" },
-  };
+  const secondaires = [
+    { label: "Créances clients", value: show(data?.encoursClients), icon: Users, hint: "Solde des comptes 411" },
+    { label: "Dettes fournisseurs", value: show(data?.encoursFournisseurs), icon: Truck, hint: "Solde des comptes 401" },
+    { label: "Charges de l'exercice", value: show(data?.totalCharges), icon: TrendingDown, hint: "Comptes 60 à 69" },
+  ];
 
   const firstName = user?.name?.split(" ")[0];
+  const exercices = data?.exercicesDisponibles ?? [];
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -138,11 +183,35 @@ export default function DashboardPage() {
             {firstName ? `Bonjour, ${firstName}` : "Vue d'ensemble"}
           </h2>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            Situation comptable et fiscale au{" "}
-            <span className="num text-foreground">{formatDate(new Date())}</span>
+            {ready ? (
+              <>
+                Exercice <span className="num text-foreground">{data!.exercice}</span> · du{" "}
+                <span className="num text-foreground">{formatDate(data!.periode.debut)}</span> au{" "}
+                <span className="num text-foreground">{formatDate(data!.periode.fin)}</span>
+                {" "}— écritures validées · {data!.totalEcrituresCount}{" "}
+                {data!.totalEcrituresCount > 1 ? "écritures" : "écriture"}
+              </>
+            ) : (
+              <>Situation comptable et fiscale au <span className="num text-foreground">{formatDate(new Date())}</span></>
+            )}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {exercices.length > 1 && (
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="font-mono uppercase tracking-widest">Exercice</span>
+              <select
+                value={data?.exercice ?? ""}
+                onChange={(e) => setExercice(Number(e.target.value))}
+                disabled={loading}
+                className="h-8 rounded-md border bg-card px-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              >
+                {exercices.map((y) => (
+                  <option key={y} value={y}>{y}</option>
+                ))}
+              </select>
+            </label>
+          )}
           <Button variant="outline" size="sm" onClick={fetchStats} disabled={loading}>
             <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />
             Actualiser
@@ -161,6 +230,28 @@ export default function DashboardPage() {
           </Button>
         </div>
       </div>
+
+      {/* ── Erreur de chargement ── */}
+      {error && (
+        <div
+          role="alert"
+          className="flex flex-col gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
+            <div>
+              <p className="text-sm font-medium text-foreground">
+                {ready ? "Les chiffres affichés ne sont peut-être plus à jour" : "Chiffres indisponibles"}
+              </p>
+              <p className="text-xs text-muted-foreground">{error}</p>
+            </div>
+          </div>
+          <Button size="sm" variant="outline" onClick={fetchStats} disabled={loading}>
+            <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />
+            Réessayer
+          </Button>
+        </div>
+      )}
 
       {/* ── KPI — reçus ── */}
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
@@ -181,15 +272,25 @@ export default function DashboardPage() {
                   <Icon className="h-4 w-4" />
                 </span>
               </div>
-              <div className="num mt-3 text-2xl font-semibold tracking-tight text-foreground">
+              <div
+                className={cn(
+                  "num mt-3 text-2xl font-semibold tracking-tight",
+                  stat.tone === "bad" ? "text-destructive" : "text-foreground"
+                )}
+              >
                 {loading && !data ? (
                   <span className="inline-block h-7 w-32 animate-pulse rounded bg-muted" aria-label="Chargement" />
                 ) : (
                   stat.value
                 )}
               </div>
-              <p className={cn("mt-1.5 text-xs", stat.up ? "text-success" : "text-muted-foreground")}>
-                {stat.change}
+              <p
+                className={cn(
+                  "mt-1.5 min-h-[1rem] text-xs",
+                  stat.tone === "good" ? "text-success" : stat.tone === "bad" ? "text-destructive" : "text-muted-foreground"
+                )}
+              >
+                {stat.note}
               </p>
               {/* Perforation bas de reçu */}
               <div
@@ -201,38 +302,83 @@ export default function DashboardPage() {
         })}
       </div>
 
+      {/* ── Indicateurs secondaires ── */}
+      <div className="grid grid-cols-1 divide-y rounded-lg border bg-card shadow-paper sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        {secondaires.map((s) => {
+          const Icon = s.icon;
+          return (
+            <div key={s.label} className="flex items-center gap-3 px-5 py-3.5" title={s.hint}>
+              <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <div className="min-w-0">
+                <p className="eyebrow leading-tight">{s.label}</p>
+                <p className="num mt-0.5 text-base font-semibold text-foreground">
+                  {loading && !data ? <span className="inline-block h-5 w-24 animate-pulse rounded bg-muted" /> : s.value}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
       {/* ── Panneaux ── */}
       <div className="grid gap-6 lg:grid-cols-5">
-        {/* Obligations fiscales */}
+        {/* Échéances fiscales réelles */}
         <section className="overflow-hidden rounded-lg border bg-card shadow-paper lg:col-span-2">
           <header className="flex items-center gap-2 bg-sidebar px-5 py-3 text-sidebar-foreground">
             <CalendarClock className="h-4 w-4 text-sidebar-primary" />
-            <h3 className="font-mono text-[11px] uppercase tracking-widest">Échéances fiscales (OTR / CNSS)</h3>
+            <h3 className="font-mono text-[11px] uppercase tracking-widest">Prochaines échéances (OTR / CNSS)</h3>
           </header>
-          <ul className="divide-y divide-border/70 px-5 py-2">
-            {OBLIGATIONS_TOGO.map((ob, i) => {
-              const Icon = ob.icon;
-              return (
-                <li key={i} className="flex items-center gap-3 py-3">
-                  <span className="ledger-line-num">{String(i + 1).padStart(3, "0")}</span>
-                  <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-foreground">{ob.label}</p>
-                    <p className="num text-xs text-muted-foreground">{ob.date}</p>
-                  </div>
-                  {STATUS_BADGE[ob.status]}
-                </li>
-              );
-            })}
-          </ul>
-          <div className="border-t px-5 py-3">
+          {loading && !data ? (
+            <div className="flex items-center justify-center gap-2 py-10 text-muted-foreground">
+              <Loader2 className="h-5 w-5 animate-spin" />
+              <span className="font-mono text-xs">Chargement…</span>
+            </div>
+          ) : !ready ? (
+            <p className="px-5 py-8 text-center text-xs text-muted-foreground">Échéances indisponibles.</p>
+          ) : echeances.length === 0 ? (
+            <p className="px-5 py-8 text-center text-sm text-muted-foreground">
+              Aucune échéance dans les 60 prochains jours.
+            </p>
+          ) : (
+            <ul className="divide-y divide-border/70 px-5 py-1">
+              {echeances.map((ob, i) => {
+                const b = STATUT_BADGE[ob.statut];
+                return (
+                  <li key={ob.key} className="flex items-center gap-3 py-3" title={ob.legalRef}>
+                    <span className="ledger-line-num">{String(i + 1).padStart(3, "0")}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="line-clamp-2 text-sm font-medium leading-snug text-foreground">{ob.label}</p>
+                      <p className="num text-xs text-muted-foreground">
+                        {DUE_FORMAT.format(new Date(`${ob.dueDate}T00:00:00Z`))}
+                        {ob.statut !== "TRANSMISE" && (
+                          <span
+                            className={cn(
+                              "ml-1.5",
+                              ob.statut === "DEPASSEE" && "text-destructive",
+                              ob.statut === "URGENTE" && "text-warning"
+                            )}
+                          >
+                            · {delaiLabel(ob.joursRestants)}
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                    <Badge variant={b.variant}>{b.label}</Badge>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <div className="flex flex-col gap-1 border-t px-5 py-3">
             <Link href="/calendrier" className="text-xs font-medium text-primary hover:underline">
               Voir le calendrier complet →
             </Link>
+            <p className="text-[11px] text-muted-foreground">
+              Dates légales selon le régime du dossier, hors reports pour jours fériés.
+            </p>
           </div>
         </section>
 
-        {/* Dernières écritures réelles */}
         <section className="overflow-hidden rounded-lg border bg-card shadow-paper lg:col-span-3">
           <header className="flex items-center justify-between bg-sidebar px-5 py-3 text-sidebar-foreground">
             <div className="flex items-center gap-2">
@@ -249,12 +395,14 @@ export default function DashboardPage() {
                 <Loader2 className="h-5 w-5 animate-spin" />
                 <span className="font-mono text-xs">Chargement…</span>
               </div>
+            ) : !ready ? (
+              <p className="py-10 text-center text-xs text-muted-foreground">Écritures indisponibles.</p>
             ) : entries.length === 0 ? (
               <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
                   <Clock className="h-6 w-6 text-muted-foreground" />
                 </span>
-                <p className="text-sm font-medium text-foreground">Aucune écriture enregistrée</p>
+                <p className="text-sm font-medium text-foreground">Aucune écriture sur l'exercice {data?.exercice}</p>
                 <p className="max-w-xs text-xs text-muted-foreground">
                   Saisissez une première écriture ou scannez une facture pour alimenter votre grand livre.
                 </p>

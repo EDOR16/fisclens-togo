@@ -5,13 +5,15 @@ import Link from "next/link";
 import type { Route } from "next";
 import { toast } from "sonner";
 import {
-  Layers3, Loader2, AlertTriangle, RefreshCw, FileSpreadsheet, ArrowLeft, Settings2, PieChart, BookOpen,
+  Layers3, Loader2, AlertTriangle, RefreshCw, FileSpreadsheet, ArrowLeft, Settings2, PieChart, BookOpen, Target,
 } from "lucide-react";
 import { api, ApiException } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { cn, formatAmount, formatDate } from "@/lib/utils";
 import { NON_AFFECTE, RUBRIQUES_SYSCOHADA, isVentilable, type ResultatAnalytique } from "@/lib/analytique";
 import { VentilationDialog } from "@/components/analytique/ventilation-dialog";
+import { BudgetView } from "@/components/analytique/budget-view";
+import { useAuth } from "@/lib/auth-context";
 
 type AxeLite = { id: string; code: string; libelle: string; archived: boolean };
 type SectionInfo = { code: string; libelle: string; archived: boolean };
@@ -41,7 +43,9 @@ type GrandLivreResponse = {
   totaux: { charges: number; produits: number; resultat: number; nbMouvements: number };
 };
 
-type Onglet = "resultat" | "grand-livre";
+type Onglet = "resultat" | "grand-livre" | "budget";
+
+const MANAGER_ROLES = ["GERANT", "CABINET", "ADMIN_SYS"];
 
 function errMsg(err: unknown, fallback: string) {
   return err instanceof ApiException ? err.message : fallback;
@@ -54,6 +58,8 @@ function Montant({ v, className }: { v: number; className?: string }) {
 }
 
 export default function AnalytiquePage() {
+  const { user } = useAuth();
+  const canManage = !!user && (user.isSuperAdmin || MANAGER_ROLES.includes(user.role));
   const [onglet, setOnglet] = useState<Onglet>("resultat");
   const [exercice, setExercice] = useState<string>("");
   const [axeId, setAxeId] = useState<string>("");
@@ -217,14 +223,16 @@ export default function AnalytiquePage() {
           <label className="flex items-center gap-2 text-sm">
             <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">Exercice</span>
             <select value={exercice} onChange={(e) => setExercice(e.target.value)} className="h-9 rounded-md border bg-background px-2 text-sm">
-              {data.exercicesDisponibles.map((y) => (
+              {Array.from(new Set([new Date().getFullYear() + 1, ...data.exercicesDisponibles]))
+                .sort((a, b) => b - a)
+                .map((y) => (
                 <option key={y} value={y}>
                   {y}
                 </option>
               ))}
             </select>
           </label>
-          <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          <label className={cn("flex items-center gap-2 text-sm text-muted-foreground", onglet === "budget" && "hidden")}>
             <input type="checkbox" checked={brouillons} onChange={(e) => setBrouillons(e.target.checked)} className="h-4 w-4" />
             Inclure les brouillons
           </label>
@@ -271,6 +279,7 @@ export default function AnalytiquePage() {
             {([
               ["resultat", "Résultat par section", PieChart],
               ["grand-livre", "Grand livre analytique", BookOpen],
+              ["budget", "Budget", Target],
             ] as const).map(([id, label, Icon]) => (
               <button
                 key={id}
@@ -289,7 +298,9 @@ export default function AnalytiquePage() {
             ))}
           </div>
 
-          {onglet === "resultat" ? (
+          {onglet === "budget" ? (
+            <BudgetView axeId={axeId} exercice={exercice} canManage={canManage} />
+          ) : onglet === "resultat" ? (
             <ResultatView
               r={r}
               colonnes={colonnes}

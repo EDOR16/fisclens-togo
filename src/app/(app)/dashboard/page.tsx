@@ -13,6 +13,7 @@ import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { AdminDashboard } from "@/components/admin/admin-dashboard";
+import { AlertesBudget } from "@/components/analytique/alertes-budget";
 
 type StatutEcheance = "DEPASSEE" | "URGENTE" | "A_VENIR" | "PLANIFIEE" | "TRANSMISE" | "A_PARAMETRER";
 
@@ -319,6 +320,9 @@ export default function DashboardPage() {
           );
         })}
       </div>
+
+      {/* ── Alertes budgétaires analytiques (si un budget est saisi) ── */}
+      <AlertesBudget refreshKey={data?.dateArrete} />
 
       {/* ── Panneaux ── */}
       <div className="grid gap-6 lg:grid-cols-5">

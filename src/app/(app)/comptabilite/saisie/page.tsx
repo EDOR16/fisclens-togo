@@ -207,7 +207,8 @@ function SaisieContent() {
           ...data,
           lines: data.lines.map((l, i) => {
             const parts = fields[i] ? ventilations[fields[i].id] : undefined;
-            return parts && parts.length > 0 ? { ...l, ventilations: parts } : l;
+            // [] explicite = « ne pas ventiler » (les règles automatiques ne s'appliquent pas)
+            return parts !== undefined && isVentilable(l.accountCode) ? { ...l, ventilations: parts } : l;
           }),
           documentUrl: attachedFile?.url || undefined,
           documentName: attachedFile?.name || undefined,
@@ -683,7 +684,11 @@ if (foundPreferred) {
                           disabled={!actif}
                           title={
                             actif
-                              ? nb > 0 ? `Ventilée sur ${nb} section(s) — modifier` : "Ventiler sur des sections analytiques"
+                              ? nb > 0
+                                ? `Ventilée sur ${nb} section(s) — modifier`
+                                : ventilations[field.id]
+                                  ? "Laissée non affectée (règles automatiques désactivées pour cette ligne)"
+                                  : "Ventiler sur des sections analytiques (sinon, règles automatiques s'il y en a)"
                               : "Ventilation possible sur les comptes 6, 7 et 8 avec un montant"
                           }
                           aria-label="Ventilation analytique"

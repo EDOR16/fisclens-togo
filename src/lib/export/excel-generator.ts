@@ -179,3 +179,73 @@ export function exportIsExcel(
   XLSX.utils.book_append_sheet(workbook, worksheet, "Bordereau IS");
   XLSX.writeFile(workbook, `Bordereau_IS_MFP_${exercice}_${companyName.replace(/\s+/g, "_")}.xlsx`);
 }
+// ---------------------------------------------------------------------------
+// Comptabilité analytique
+// ---------------------------------------------------------------------------
+
+const nomFichier = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9_-]+/g, "_");
+
+/** Compte de résultat analytique : une ligne par rubrique, une colonne par section. */
+export function exportResultatAnalytiqueExcel(params: {
+  exercice: number;
+  axe: string;
+  colonnes: Array<{ id: string; titre: string }>;
+  rubriques: Array<{ compte: string; libelle: string; nature: "CHARGE" | "PRODUIT"; parSection: Record<string, number>; total: number }>;
+  parSection: Record<string, { charges: number; produits: number; resultat: number }>;
+  total: { charges: number; produits: number; resultat: number };
+}) {
+  const { exercice, axe, colonnes, rubriques, parSection, total } = params;
+  const entete = ["Compte", "Rubrique", ...colonnes.map((c) => c.titre), "Total"];
+  const ligne = (compte: string, libelle: string, val: (id: string) => number, tot: number) => [
+    compte,
+    libelle,
+    ...colonnes.map((c) => val(c.id)),
+    tot,
+  ];
+  const produits = rubriques.filter((r) => r.nature === "PRODUIT");
+  const charges = rubriques.filter((r) => r.nature === "CHARGE");
+  const aoa: (string | number)[][] = [
+    [`Compte de résultat analytique — axe ${axe} — exercice ${exercice}`],
+    [],
+    entete,
+    ...produits.map((r) => ligne(r.compte, r.libelle, (id) => r.parSection[id] ?? 0, r.total)),
+    ligne("", "Total produits", (id) => parSection[id]?.produits ?? 0, total.produits),
+    [],
+    ...charges.map((r) => ligne(r.compte, r.libelle, (id) => r.parSection[id] ?? 0, r.total)),
+    ligne("", "Total charges", (id) => parSection[id]?.charges ?? 0, total.charges),
+    [],
+    ligne("", "Résultat analytique", (id) => parSection[id]?.resultat ?? 0, total.resultat),
+  ];
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws["!cols"] = [{ wch: 8 }, { wch: 42 }, ...colonnes.map(() => ({ wch: 16 })), { wch: 16 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Résultat par section");
+  XLSX.writeFile(wb, `Resultat_analytique_${nomFichier(axe)}_${exercice}.xlsx`);
+}
+
+/** Grand livre analytique d'une section. */
+export function exportGrandLivreAnalytiqueExcel(params: {
+  exercice: number;
+  axe: string;
+  section: string;
+  mouvements: Array<{
+    date: string; journal: string; piece: string; accountCode: string; libelle: string; sens: string; montantLigne: number; montant: number;
+  }>;
+}) {
+  const { exercice, axe, section, mouvements } = params;
+  const data = mouvements.map((m) => ({
+    Compte: m.accountCode,
+    Date: m.date,
+    Journal: m.journal,
+    "N° pièce": m.piece,
+    Libellé: m.libelle,
+    Sens: m.sens,
+    "Montant ligne (FCFA)": m.montantLigne,
+    "Montant imputé (FCFA)": m.montant,
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  ws["!cols"] = [{ wch: 10 }, { wch: 11 }, { wch: 9 }, { wch: 14 }, { wch: 40 }, { wch: 5 }, { wch: 18 }, { wch: 18 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Grand livre analytique");
+  XLSX.writeFile(wb, `Grand_livre_analytique_${nomFichier(axe)}_${nomFichier(section)}_${exercice}.xlsx`);
+}

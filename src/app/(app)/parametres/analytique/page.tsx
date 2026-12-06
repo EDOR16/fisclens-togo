@@ -11,12 +11,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { ReglesCard } from "@/components/analytique/regles-card";
 
 type Section = { id: string; code: string; libelle: string; archived: boolean; nbVentilations: number };
 type Axe = { id: string; code: string; libelle: string; archived: boolean; sections: Section[] };
 type AxesResponse = { maxAxes: number; axes: Axe[] };
 
 const MANAGER_ROLES = ["GERANT", "CABINET", "ADMIN_SYS"];
+const WRITE_ROLES = ["GERANT", "COMPTABLE", "CABINET", "ADMIN_SYS"];
 
 function errMsg(err: unknown, fallback: string) {
   return err instanceof ApiException ? err.message : fallback;
@@ -25,6 +27,7 @@ function errMsg(err: unknown, fallback: string) {
 export default function AnalytiquePage() {
   const { user } = useAuth();
   const canManage = !!user && (user.isSuperAdmin || MANAGER_ROLES.includes(user.role));
+  const canWrite = !!user && (user.isSuperAdmin || WRITE_ROLES.includes(user.role));
 
   const [data, setData] = useState<AxesResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -180,6 +183,10 @@ export default function AnalytiquePage() {
                 </div>
               )}
             </form>
+          )}
+
+          {actifs.some((a) => a.sections.some((s) => !s.archived)) && (
+            <ReglesCard axes={actifs} canManage={canManage} canWrite={canWrite} />
           )}
         </>
       )}

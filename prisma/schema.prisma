@@ -80,6 +80,7 @@ model Tenant {
   sectionsAnalytiques SectionAnalytique[]
   ventilations        Ventilation[]
   reglesVentilation   RegleVentilation[]
+  budgetsAnalytiques  BudgetAnalytique[]
 
   @@map("tenants")
 }
@@ -174,6 +175,7 @@ model SectionAnalytique {
   axe          AxeAnalytique      @relation(fields: [axeId], references: [id], onDelete: Cascade)
   ventilations Ventilation[]
   regles       RegleVentilation[]
+  budgets      BudgetAnalytique[]
 
   @@unique([axeId, code])
   @@index([tenantId])
@@ -562,4 +564,23 @@ model FactureImageHash {
   @@unique([tenantId, hashSha256])
   @@index([tenantId])
   @@map("facture_image_hashes")
+}
+
+/// Budget annuel d'une section, par rubrique SYSCOHADA à 2 chiffres (ex. « 60 », « 70 »), en FCFA entiers.
+model BudgetAnalytique {
+  id        String   @id @default(cuid())
+  tenantId  String
+  sectionId String
+  exercice  Int
+  rubrique  String
+  montant   BigInt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant  Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  section SectionAnalytique @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@unique([sectionId, exercice, rubrique])
+  @@index([tenantId, exercice])
+  @@map("budgets_analytiques")
 }

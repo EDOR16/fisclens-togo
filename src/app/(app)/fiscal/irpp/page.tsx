@@ -120,7 +120,7 @@ export default function IrppPage() {
               CGI art. 26 &amp; 74 — Loi n°2022-022
             </Badge>
             {apiData?.hasPayrollEcritures && (
-              <Badge className="bg-emerald-600 text-white text-xs gap-1 hover:bg-emerald-600">
+              <Badge className="bg-success text-success-foreground text-xs gap-1 hover:bg-success">
                 <CheckCircle2 className="h-3 w-3" /> Écritures de paie détectées
               </Badge>
             )}
@@ -166,7 +166,7 @@ export default function IrppPage() {
           <Card>
             <CardHeader className="pb-2">
               <CardDescription className="text-xs uppercase font-semibold">IRPP Retenu (4471)</CardDescription>
-              <CardTitle className="text-xl font-mono text-rose-600">
+              <CardTitle className="text-xl font-mono text-destructive">
                 {formatAmount(apiData.totals.totalIrpp)} FCFA
               </CardTitle>
             </CardHeader>
@@ -174,15 +174,15 @@ export default function IrppPage() {
           <Card>
             <CardHeader className="pb-2">
               <CardDescription className="text-xs uppercase font-semibold">Charges Patronales (664)</CardDescription>
-              <CardTitle className="text-xl font-mono text-amber-700">
+              <CardTitle className="text-xl font-mono text-warning">
                 {formatAmount(apiData.totals.totalCnssPatronale)} FCFA
               </CardTitle>
             </CardHeader>
           </Card>
-          <Card className="border-emerald-200 bg-emerald-50/40">
+          <Card className="border-success/30 bg-success/10">
             <CardHeader className="pb-2">
-              <CardDescription className="text-xs uppercase font-semibold text-emerald-900">Salaires Nets (421)</CardDescription>
-              <CardTitle className="text-xl font-mono text-emerald-800">
+              <CardDescription className="text-xs uppercase font-semibold text-success">Salaires Nets (421)</CardDescription>
+              <CardTitle className="text-xl font-mono text-success">
                 {formatAmount(apiData.totals.totalNet)} FCFA
               </CardTitle>
             </CardHeader>
@@ -247,7 +247,7 @@ export default function IrppPage() {
                 />
               </div>
 
-              <div className="rounded-lg bg-blue-50 border border-blue-200 p-3 space-y-1.5 text-xs text-blue-800">
+              <div className="rounded-lg bg-info/10 border border-info/30 p-3 space-y-1.5 text-xs text-info">
                 <p className="font-semibold flex items-center gap-1"><Info className="h-3.5 w-3.5" /> Règles appliquées (CGI Togo &amp; Décret AMU)</p>
                 <p>• CNSS salarié : <strong>4%</strong> + AMU salarié : <strong>5%</strong> = <strong>9%</strong> prélevé sur brut</p>
                 <p>• Charge patronale : CNSS <strong>15%</strong> + AMU <strong>5%</strong> = <strong>20%</strong></p>
@@ -271,11 +271,11 @@ export default function IrppPage() {
               </div>
 
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mt-3 mb-1">Cotisations salariales</p>
-              <div className="flex justify-between text-sm py-1.5 border-b text-red-600">
+              <div className="flex justify-between text-sm py-1.5 border-b text-destructive">
                 <span>− CNSS vieillesse-invalidité (4%)</span>
                 <span className="font-mono font-medium">−{formatAmount(result.cnssSalariale)}</span>
               </div>
-              <div className="flex justify-between text-sm py-1.5 border-b text-red-600">
+              <div className="flex justify-between text-sm py-1.5 border-b text-destructive">
                 <span>− AMU — Assurance Maladie Universelle (5%)</span>
                 <span className="font-mono font-medium">−{formatAmount(result.amuSalariale)}</span>
               </div>
@@ -298,17 +298,17 @@ export default function IrppPage() {
                 <span className="font-mono">{formatAmount(result.irppBrut)}</span>
               </div>
               {result.reductionChargeFamille > 0 && (
-                <div className="flex justify-between text-sm py-1.5 border-b text-green-700">
+                <div className="flex justify-between text-sm py-1.5 border-b text-success">
                   <span>− Réduction charge famille ({Math.min(nbCharges, 6)} pers. × 10 000)</span>
                   <span className="font-mono">−{formatAmount(result.reductionChargeFamille)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-sm py-1.5 border-b text-red-600 font-medium">
+              <div className="flex justify-between text-sm py-1.5 border-b text-destructive font-medium">
                 <span>− IRPP net retenu à la source</span>
                 <span className="font-mono">−{formatAmount(result.irppNet)}</span>
               </div>
 
-              <div className="flex justify-between text-base py-2.5 font-bold text-green-700 bg-green-100/60 px-3 rounded-md mt-3">
+              <div className="flex justify-between text-base py-2.5 font-bold text-success bg-success/15 px-3 rounded-md mt-3">
                 <span>NET À PAYER AU SALARIÉ</span>
                 <span className="font-mono">{formatAmount(result.netAPayer)} FCFA</span>
               </div>
@@ -367,7 +367,7 @@ export default function IrppPage() {
                     <TableCell className="text-right font-mono text-primary">{formatAmount(irppBrutAnnuel)}</TableCell>
                   </TableRow>
                   {reductionAnnuelle > 0 && (
-                    <TableRow className="text-green-700 text-sm">
+                    <TableRow className="text-success text-sm">
                       <TableCell colSpan={3}>
                         − Réduction charges de famille ({Math.min(nbCharges, 6)} pers. × 10 000 × 12 mois)
                       </TableCell>
@@ -376,7 +376,7 @@ export default function IrppPage() {
                   )}
                   <TableRow className="bg-primary/10 font-bold text-base">
                     <TableCell colSpan={3}>IRPP NET ANNUEL (≈ {formatAmount(result.irppNet * 12)} FCFA)</TableCell>
-                    <TableCell className="text-right font-mono text-green-700">
+                    <TableCell className="text-right font-mono text-success">
                       {formatAmount(Math.max(0, irppBrutAnnuel - reductionAnnuelle))} FCFA
                     </TableCell>
                   </TableRow>
@@ -416,18 +416,18 @@ export default function IrppPage() {
                     <TableRow key={m.mois}>
                       <TableCell className="font-semibold font-mono">{m.mois}</TableCell>
                       <TableCell className="text-right font-mono">{formatAmount(m.brut)}</TableCell>
-                      <TableCell className="text-right font-mono text-amber-700">{formatAmount(m.cnssPatronale)}</TableCell>
-                      <TableCell className="text-right font-mono text-rose-600 font-medium">{formatAmount(m.irpp)}</TableCell>
-                      <TableCell className="text-right font-mono text-emerald-700 font-bold">{formatAmount(m.net)}</TableCell>
+                      <TableCell className="text-right font-mono text-warning">{formatAmount(m.cnssPatronale)}</TableCell>
+                      <TableCell className="text-right font-mono text-destructive font-medium">{formatAmount(m.irpp)}</TableCell>
+                      <TableCell className="text-right font-mono text-success font-bold">{formatAmount(m.net)}</TableCell>
                       <TableCell className="text-right font-mono text-xs text-muted-foreground">{m.nbEcritures}</TableCell>
                     </TableRow>
                   ))}
                   <TableRow className="bg-muted/40 font-bold">
                     <TableCell>TOTAL ANNUEL</TableCell>
                     <TableCell className="text-right font-mono">{formatAmount(apiData.totals.totalBrut)}</TableCell>
-                    <TableCell className="text-right font-mono text-amber-700">{formatAmount(apiData.totals.totalCnssPatronale)}</TableCell>
-                    <TableCell className="text-right font-mono text-rose-600">{formatAmount(apiData.totals.totalIrpp)}</TableCell>
-                    <TableCell className="text-right font-mono text-emerald-700">{formatAmount(apiData.totals.totalNet)}</TableCell>
+                    <TableCell className="text-right font-mono text-warning">{formatAmount(apiData.totals.totalCnssPatronale)}</TableCell>
+                    <TableCell className="text-right font-mono text-destructive">{formatAmount(apiData.totals.totalIrpp)}</TableCell>
+                    <TableCell className="text-right font-mono text-success">{formatAmount(apiData.totals.totalNet)}</TableCell>
                     <TableCell className="text-right font-mono text-xs">{apiData.totals.nbEcritures}</TableCell>
                   </TableRow>
                 </TableBody>
@@ -473,21 +473,21 @@ export default function IrppPage() {
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium">Cotisations patronales CNSS &amp; AMU</TableCell>
-                  <TableCell className="text-right font-mono font-semibold text-amber-700">
+                  <TableCell className="text-right font-mono font-semibold text-warning">
                     {formatAmount(apiData?.totals.totalCnssPatronale || 0)}
                   </TableCell>
                   <TableCell className="text-xs font-mono text-muted-foreground">664 — Charges sociales patronales</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium">Total IRPP retenu à la source</TableCell>
-                  <TableCell className="text-right font-mono font-semibold text-rose-600">
+                  <TableCell className="text-right font-mono font-semibold text-destructive">
                     {formatAmount(apiData?.totals.totalIrpp || 0)}
                   </TableCell>
                   <TableCell className="text-xs font-mono text-muted-foreground">4471 — Retenues IRPP</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium">Salaires nets versés</TableCell>
-                  <TableCell className="text-right font-mono font-semibold text-emerald-700">
+                  <TableCell className="text-right font-mono font-semibold text-success">
                     {formatAmount(apiData?.totals.totalNet || 0)}
                   </TableCell>
                   <TableCell className="text-xs font-mono text-muted-foreground">421 — Personnel, rémunérations dues</TableCell>

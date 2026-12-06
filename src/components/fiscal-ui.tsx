@@ -18,7 +18,7 @@ type AmountCellProps = {
 export function AmountCell({ amount, zeroDash = true, className }: AmountCellProps) {
   const display = zeroDash && amount === 0 ? "—" : formatAmount(amount);
   return (
-    <span className={cn("tabular-nums font-mono text-right", className)}>
+    <span className={cn("num text-right", className)}>
       {display}
     </span>
   );
@@ -50,17 +50,17 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 const ROLE_VARIANTS: Record<string, string> = {
-  GERANT:    "bg-purple-100 text-purple-800",
-  COMPTABLE: "bg-blue-100 text-blue-800",
-  LECTURE:   "bg-gray-100 text-gray-700",
-  CABINET:   "bg-orange-100 text-orange-800",
-  ADMIN_SYS: "bg-red-100 text-red-800",
+  GERANT:    "bg-success/15 text-success",
+  COMPTABLE: "bg-info/15 text-info",
+  LECTURE:   "bg-muted text-muted-foreground",
+  CABINET:   "bg-gold/25 text-foreground",
+  ADMIN_SYS: "bg-destructive/15 text-destructive",
 };
 
 /** Badge rôle RBAC utilisateur */
 export function RoleBadge({ role }: RoleBadgeProps) {
   const label   = ROLE_LABELS[role] ?? role;
-  const variant = ROLE_VARIANTS[role] ?? "bg-gray-100 text-gray-700";
+  const variant = ROLE_VARIANTS[role] ?? "bg-muted text-muted-foreground";
   return (
     <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium", variant)}>
       {label}

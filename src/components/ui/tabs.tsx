@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { cn } from "@/lib/utils";
 
 const TabsContext = React.createContext<{
   value: string;
@@ -44,7 +45,10 @@ export function TabsList({
     <div
       role="tablist"
       aria-orientation="horizontal"
-      className={className}
+      className={cn(
+        "inline-flex flex-wrap items-center gap-1 rounded-lg border border-border bg-muted/70 p-1",
+        className
+      )}
     >
       {children}
     </div>
@@ -71,13 +75,13 @@ export function TabsTrigger({
       role="tab"
       aria-selected={isActive}
       data-state={isActive ? "active" : "inactive"}
-      className={[
-        "inline-flex items-center justify-center rounded-md px-3 py-2 text-sm font-medium transition-colors",
+      className={cn(
+        "inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         isActive
-          ? "bg-[#0B3D2E] text-[#FBF7EC] shadow-sm"
-          : "bg-white text-slate-600 hover:bg-slate-100",
-        className,
-      ].join(" ")}
+          ? "bg-card text-foreground shadow-paper ring-1 ring-border"
+          : "text-muted-foreground hover:bg-card/60 hover:text-foreground",
+        className
+      )}
       onClick={() => {
         onClick?.();
         onValueChange?.(value);

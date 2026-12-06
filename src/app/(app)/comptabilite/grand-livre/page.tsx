@@ -208,14 +208,14 @@ export default function GrandLivrePage() {
                         <TableCell className="text-sm">{line.libelle}</TableCell>
                         <TableCell className="text-right tabular-nums font-mono text-xs">
                           {line.debit > 0 ? (
-                            <span className="text-red-700 dark:text-red-400 font-semibold">{formatAmount(line.debit)}</span>
+                            <span className="text-destructive dark:text-red-400 font-semibold">{formatAmount(line.debit)}</span>
                           ) : (
                             "—"
                           )}
                         </TableCell>
                         <TableCell className="text-right tabular-nums font-mono text-xs">
                           {line.credit > 0 ? (
-                            <span className="text-emerald-700 dark:text-emerald-400 font-semibold">{formatAmount(line.credit)}</span>
+                            <span className="text-success dark:text-emerald-400 font-semibold">{formatAmount(line.credit)}</span>
                           ) : (
                             "—"
                           )}

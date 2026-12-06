@@ -217,7 +217,7 @@ export default function RevueCspPage() {
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] space-y-3">
-        <RefreshCw className="h-8 w-8 animate-spin text-emerald-700" />
+        <RefreshCw className="h-8 w-8 animate-spin text-success" />
         <p className="text-sm font-medium text-muted-foreground">
           Audit des états financiers et calcul des 7 piliers CSP en cours...
         </p>
@@ -228,10 +228,10 @@ export default function RevueCspPage() {
   const score = evaluation?.scoreGlobal ?? 0;
   const gradeColor =
     evaluation?.grade === "A"
-      ? "text-emerald-700 bg-emerald-50 border-emerald-300"
+      ? "text-success bg-success/10 border-success/30"
       : evaluation?.grade === "B"
-      ? "text-amber-700 bg-amber-50 border-amber-300"
-      : "text-red-700 bg-red-50 border-red-300";
+      ? "text-warning bg-warning/10 border-warning/30"
+      : "text-destructive bg-destructive/10 border-destructive/30";
 
   return (
     <div className="space-y-6 pb-16">
@@ -239,15 +239,15 @@ export default function RevueCspPage() {
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-b pb-5">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="p-2 rounded-xl bg-emerald-700/10 text-emerald-800 border border-emerald-200">
-              <ShieldCheck className="h-6 w-6 text-emerald-700" />
+            <div className="p-2 rounded-xl bg-success/10 text-success border border-success/30">
+              <ShieldCheck className="h-6 w-6 text-success" />
             </div>
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
               Revue Fiscale &amp; CSP d&apos;Auto-Évaluation
             </h1>
             <Badge
               variant="outline"
-              className="border-emerald-600 bg-emerald-50 text-emerald-800 text-[11px] font-semibold"
+              className="border-success bg-success/10 text-success text-[11px] font-semibold"
             >
               OTR Togo · Conformité Partenariale
             </Badge>
@@ -272,7 +272,7 @@ export default function RevueCspPage() {
             size="sm"
             onClick={handleSaveEvaluation}
             disabled={isSaving}
-            className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm"
+            className="bg-success hover:bg-sidebar text-success-foreground text-xs font-semibold flex items-center gap-1.5 shadow-sm"
           >
             <Sparkles className="h-3.5 w-3.5" />
             {isSaving ? "Certification..." : "Certifier l'évaluation CSP"}
@@ -304,9 +304,9 @@ export default function RevueCspPage() {
           {/* Bannière de Synthèse & Score */}
           <div className="grid gap-6 md:grid-cols-12 items-stretch">
             {/* Carte Score */}
-            <Card className="md:col-span-4 border-2 border-emerald-200 bg-gradient-to-b from-emerald-50/50 to-white">
+            <Card className="md:col-span-4 border-2 border-success/30 bg-gradient-to-b from-success/10 to-white">
               <CardHeader className="pb-2">
-                <CardTitle className="text-xs font-mono uppercase tracking-widest text-emerald-900">
+                <CardTitle className="text-xs font-mono uppercase tracking-widest text-success">
                   Indice de Sécurité Partenariale (CSP)
                 </CardTitle>
                 <CardDescription>Évaluation de conformité préventive OTR</CardDescription>
@@ -314,7 +314,7 @@ export default function RevueCspPage() {
               <CardContent className="space-y-4 pt-2">
                 <div className="flex items-baseline justify-between">
                   <div className="flex items-baseline gap-1">
-                    <span className="text-5xl font-black font-mono text-emerald-900">{score}</span>
+                    <span className="text-5xl font-black font-mono text-success">{score}</span>
                     <span className="text-lg font-bold text-muted-foreground">/100</span>
                   </div>
                   <div className={`px-3 py-1.5 rounded-xl border text-sm font-bold font-mono ${gradeColor}`}>
@@ -326,13 +326,13 @@ export default function RevueCspPage() {
                 <div className="w-full bg-muted rounded-full h-3 overflow-hidden">
                   <div
                     className={`h-3 rounded-full transition-all duration-1000 ${
-                      score >= 85 ? "bg-emerald-600" : score >= 60 ? "bg-amber-500" : "bg-red-600"
+                      score >= 85 ? "bg-success" : score >= 60 ? "bg-warning" : "bg-destructive"
                     }`}
                     style={{ width: `${score}%` }}
                   />
                 </div>
 
-                <div className="p-3 bg-white rounded-lg border text-xs text-muted-foreground space-y-1 font-mono">
+                <div className="p-3 bg-card rounded-lg border text-xs text-muted-foreground space-y-1 font-mono">
                   <div className="flex justify-between">
                     <span>Dossier :</span>
                     <span className="font-bold text-foreground">{evaluation?.tenantName}</span>
@@ -353,7 +353,7 @@ export default function RevueCspPage() {
             <Card className="md:col-span-8">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base font-semibold flex items-center gap-2">
-                  <Scale className="h-4 w-4 text-emerald-700" /> Synthèse des 7 Piliers d&apos;Audit Fiscale
+                  <Scale className="h-4 w-4 text-success" /> Synthèse des 7 Piliers d&apos;Audit Fiscale
                 </CardTitle>
                 <CardDescription>
                   Contrôles réglementaires SYSCOHADA, CGI Togo et Livre des Procédures Fiscales
@@ -374,10 +374,10 @@ export default function RevueCspPage() {
                           <span
                             className={`font-mono text-[11px] px-1.5 py-0.5 rounded ${
                               p.statut === "CONFORME"
-                                ? "bg-emerald-100 text-emerald-800"
+                                ? "bg-success/15 text-success"
                                 : p.statut === "ATTENTION"
-                                ? "bg-amber-100 text-amber-800"
-                                : "bg-red-100 text-red-800"
+                                ? "bg-warning/15 text-warning"
+                                : "bg-destructive/15 text-destructive"
                             }`}
                           >
                             {p.score}/{p.scoreMax} pts
@@ -387,10 +387,10 @@ export default function RevueCspPage() {
                           <div
                             className={`h-1.5 rounded-full ${
                               p.statut === "CONFORME"
-                                ? "bg-emerald-600"
+                                ? "bg-success"
                                 : p.statut === "ATTENTION"
-                                ? "bg-amber-500"
-                                : "bg-red-600"
+                                ? "bg-warning"
+                                : "bg-destructive"
                             }`}
                             style={{ width: `${pct}%` }}
                           />
@@ -405,10 +405,10 @@ export default function RevueCspPage() {
 
           {/* Alertes Bloquantes & Recommandations */}
           <div className="grid gap-6 md:grid-cols-2">
-            <Card className="border-amber-200 bg-amber-50/20">
+            <Card className="border-warning/30 bg-warning/10">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-bold text-amber-950 flex items-center gap-2">
-                  <AlertTriangle className="h-4 w-4 text-amber-600" /> Points d&apos;Attention &amp; Risques
+                <CardTitle className="text-sm font-bold text-warning flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 text-warning" /> Points d&apos;Attention &amp; Risques
                   Identifiés
                 </CardTitle>
                 <CardDescription>Mesures préventives à régulariser avant contrôle OTR</CardDescription>
@@ -418,32 +418,32 @@ export default function RevueCspPage() {
                   evaluation.alertesBloquantes.map((a, i) => (
                     <div
                       key={i}
-                      className="p-2.5 rounded-lg bg-amber-100/60 border border-amber-300 text-amber-950 flex items-start gap-2"
+                      className="p-2.5 rounded-lg bg-warning/15 border border-warning/30 text-warning flex items-start gap-2"
                     >
-                      <AlertCircle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+                      <AlertCircle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
                       <span>{a}</span>
                     </div>
                   ))
                 ) : (
-                  <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" />
+                  <div className="p-4 rounded-lg bg-success/10 border border-success/30 text-success flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-success shrink-0" />
                     <span>Aucun risque majeur ni anomalie bloquante détectée.</span>
                   </div>
                 )}
               </CardContent>
             </Card>
 
-            <Card className="border-emerald-200 bg-emerald-50/20">
+            <Card className="border-success/30 bg-success/10">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-bold text-emerald-950 flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" /> Points de Sécurité &amp; Conformité
+                <CardTitle className="text-sm font-bold text-success flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-success" /> Points de Sécurité &amp; Conformité
                 </CardTitle>
                 <CardDescription>Garanties de transparence pour la sécurité partenariale</CardDescription>
               </CardHeader>
               <CardContent className="space-y-1.5 text-xs">
                 {evaluation?.pointsForts?.slice(0, 5).map((pf, i) => (
-                  <div key={i} className="flex items-center gap-2 text-emerald-900 font-medium">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                  <div key={i} className="flex items-center gap-2 text-success font-medium">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-success shrink-0" />
                     <span>{pf}</span>
                   </div>
                 ))}
@@ -459,7 +459,7 @@ export default function RevueCspPage() {
           <Card>
             <CardHeader>
               <CardTitle className="text-base font-semibold flex items-center gap-2">
-                <Upload className="h-4 w-4 text-emerald-700" /> Annexion de Pièces Justificatives Fiscale
+                <Upload className="h-4 w-4 text-success" /> Annexion de Pièces Justificatives Fiscale
               </CardTitle>
               <CardDescription>
                 Annexez vos liasses DSF, balances, relevés ou quittances OTR. Chaque document est certifié par
@@ -498,7 +498,7 @@ export default function RevueCspPage() {
               {/* Zone Drag & Drop */}
               <div
                 onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-emerald-300 bg-emerald-50/30 hover:bg-emerald-50/60 rounded-xl p-8 text-center cursor-pointer transition"
+                className="border-2 border-dashed border-success/30 bg-success/10 hover:bg-success/10 rounded-xl p-8 text-center cursor-pointer transition"
               >
                 <input
                   type="file"
@@ -507,8 +507,8 @@ export default function RevueCspPage() {
                   className="hidden"
                   accept=".pdf,.xlsx,.xls,.png,.jpg,.jpeg"
                 />
-                <Upload className="h-8 w-8 text-emerald-700 mx-auto mb-2" />
-                <p className="text-sm font-semibold text-emerald-950">
+                <Upload className="h-8 w-8 text-success mx-auto mb-2" />
+                <p className="text-sm font-semibold text-success">
                   {isUploading ? "Téléversement et calcul d'empreinte SHA-256..." : "Cliquez pour annexer un document"}
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
@@ -543,7 +543,7 @@ export default function RevueCspPage() {
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <FileText className="h-4 w-4 text-emerald-700" />
+                          <FileText className="h-4 w-4 text-success" />
                           <span className="font-bold text-foreground">{att.fileName}</span>
                           <Badge variant="outline" className="text-[10px]">
                             {att.fileType}
@@ -553,7 +553,7 @@ export default function RevueCspPage() {
                         <div className="text-[10px] text-muted-foreground flex gap-4 flex-wrap">
                           <span>Taille : {Math.round(att.fileSize / 1024)} Ko</span>
                           <span>Déposé le : {new Date(att.uploadedAt).toLocaleDateString("fr-FR")}</span>
-                          <span className="truncate max-w-xs text-emerald-800">
+                          <span className="truncate max-w-xs text-success">
                             SHA-256 : {att.fileHash.slice(0, 16)}...
                           </span>
                         </div>
@@ -564,7 +564,7 @@ export default function RevueCspPage() {
                           variant="ghost"
                           size="sm"
                           onClick={() => handleDeleteAttachment(att.id, att.fileName)}
-                          className="text-red-600 hover:text-red-700 hover:bg-red-50 h-8 px-2"
+                          className="text-destructive hover:text-destructive hover:bg-destructive/10 h-8 px-2"
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -590,10 +590,10 @@ export default function RevueCspPage() {
                     <Badge
                       className={
                         pil.statut === "CONFORME"
-                          ? "bg-emerald-100 text-emerald-800 border-emerald-300"
+                          ? "bg-success/15 text-success border-success/30"
                           : pil.statut === "ATTENTION"
-                          ? "bg-amber-100 text-amber-800 border-amber-300"
-                          : "bg-red-100 text-red-800 border-red-300"
+                          ? "bg-warning/15 text-warning border-warning/30"
+                          : "bg-destructive/15 text-destructive border-destructive/30"
                       }
                     >
                       {pil.score} / {pil.scoreMax} pts
@@ -605,24 +605,24 @@ export default function RevueCspPage() {
                     <div key={c.id} className="p-4 space-y-2 text-xs">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                         <div className="flex items-center gap-2">
-                          <Badge variant="outline" className="font-mono text-[10px] bg-white">
+                          <Badge variant="outline" className="font-mono text-[10px] bg-card">
                             {c.codeRef}
                           </Badge>
                           <span className="font-bold text-foreground">{c.titre}</span>
                         </div>
                         <div className="flex items-center gap-2 font-mono">
                           {c.impactFcfa && (
-                            <span className="text-red-600 font-bold">
+                            <span className="text-destructive font-bold">
                               Impact : {c.impactFcfa.toLocaleString("fr-FR")} FCFA
                             </span>
                           )}
                           <span
                             className={`px-2 py-0.5 rounded font-semibold text-[11px] ${
                               c.statut === "CONFORME"
-                                ? "bg-emerald-100 text-emerald-800"
+                                ? "bg-success/15 text-success"
                                 : c.statut === "ATTENTION"
-                                ? "bg-amber-100 text-amber-800"
-                                : "bg-red-100 text-red-800"
+                                ? "bg-warning/15 text-warning"
+                                : "bg-destructive/15 text-destructive"
                             }`}
                           >
                             {c.statut} ({c.scoreObtenu}/{c.scoreMax})
@@ -631,7 +631,7 @@ export default function RevueCspPage() {
                       </div>
                       <p className="text-muted-foreground">{c.description}</p>
                       <div className="p-2.5 rounded-lg bg-muted/30 border border-muted-foreground/10 text-[11px] flex items-start gap-2">
-                        <span className="font-bold text-emerald-900 shrink-0">Préconisation :</span>
+                        <span className="font-bold text-success shrink-0">Préconisation :</span>
                         <span>{c.recommandation}</span>
                       </div>
                     </div>
@@ -649,19 +649,19 @@ export default function RevueCspPage() {
           <div className="flex justify-end gap-2">
             <Button
               onClick={handlePrintCertificate}
-              className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-1.5"
+              className="bg-success hover:bg-sidebar text-success-foreground text-xs font-semibold flex items-center gap-1.5"
             >
               <Printer className="h-4 w-4" /> Imprimer / Exporter PDF
             </Button>
           </div>
 
           {/* Modèle de Certificat A4 Imprimable */}
-          <div className="p-8 sm:p-12 rounded-2xl border-2 border-emerald-900 bg-white text-slate-900 shadow-xl max-w-4xl mx-auto font-sans space-y-8 print:border-none print:shadow-none print:p-0">
+          <div className="p-8 sm:p-12 rounded-2xl border-2 border-success bg-card text-foreground shadow-xl max-w-4xl mx-auto font-sans space-y-8 print:border-none print:shadow-none print:p-0">
             {/* En-tête officiel */}
-            <div className="flex justify-between items-start border-b-2 border-emerald-900 pb-6">
+            <div className="flex justify-between items-start border-b-2 border-success pb-6">
               <div className="space-y-1">
-                <p className="font-black text-xl tracking-tight text-emerald-950">RÉPUBLIQUE TOGOLAISE</p>
-                <p className="text-xs font-semibold text-emerald-800 uppercase tracking-widest">
+                <p className="font-black text-xl tracking-tight text-success">RÉPUBLIQUE TOGOLAISE</p>
+                <p className="text-xs font-semibold text-success uppercase tracking-widest">
                   Travail — Liberté — Patrie
                 </p>
                 <p className="text-[11px] text-muted-foreground font-mono pt-1">
@@ -670,7 +670,7 @@ export default function RevueCspPage() {
               </div>
 
               <div className="text-right space-y-1">
-                <div className="inline-block px-3 py-1 rounded border-2 border-emerald-800 bg-emerald-50 text-emerald-900 font-mono font-black text-sm uppercase">
+                <div className="inline-block px-3 py-1 rounded border-2 border-success bg-success/10 text-success font-mono font-black text-sm uppercase">
                   ATTESTATION CSP
                 </div>
                 <p className="text-[11px] font-mono text-muted-foreground">
@@ -681,7 +681,7 @@ export default function RevueCspPage() {
 
             {/* Titre */}
             <div className="text-center space-y-2">
-              <h2 className="text-2xl font-black text-emerald-950 uppercase tracking-wide">
+              <h2 className="text-2xl font-black text-success uppercase tracking-wide">
                 Certificat d&apos;Auto-Évaluation de Conformité Partenariale (CSP)
               </h2>
               <p className="text-xs text-muted-foreground max-w-xl mx-auto">
@@ -692,7 +692,7 @@ export default function RevueCspPage() {
             </div>
 
             {/* Fiche d'identification de l'entreprise */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl border bg-slate-50 font-mono text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl border bg-muted font-mono text-xs">
               <div>
                 <span className="text-muted-foreground block text-[10px] uppercase">Raison Sociale</span>
                 <span className="font-bold text-foreground">{evaluation?.tenantName}</span>
@@ -712,18 +712,18 @@ export default function RevueCspPage() {
             </div>
 
             {/* Bilan du score */}
-            <div className="p-6 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="p-6 rounded-2xl bg-success/10 border border-success/30 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="space-y-1 text-center sm:text-left">
-                <span className="text-xs font-bold text-emerald-900 uppercase tracking-wider">
+                <span className="text-xs font-bold text-success uppercase tracking-wider">
                   Résultat de l&apos;Audit CSP
                 </span>
-                <p className="text-sm text-emerald-950 font-medium">
+                <p className="text-sm text-success font-medium">
                   Conformité aux règles comptables et fiscales de la République Togolaise
                 </p>
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-4xl font-black font-mono text-emerald-900">{score}/100</span>
-                <Badge className="bg-emerald-700 text-white font-mono font-bold text-xs">
+                <span className="text-4xl font-black font-mono text-success">{score}/100</span>
+                <Badge className="bg-success text-success-foreground font-mono font-bold text-xs">
                   Grade {evaluation?.grade}
                 </Badge>
               </div>
@@ -738,7 +738,7 @@ export default function RevueCspPage() {
                 {evaluation?.piliers.map((p) => (
                   <div key={p.id} className="p-2.5 flex justify-between items-center">
                     <span>{p.titre}</span>
-                    <span className="font-bold text-emerald-800">
+                    <span className="font-bold text-success">
                       {p.score} / {p.scoreMax} pts ({p.statut})
                     </span>
                   </div>
@@ -751,14 +751,14 @@ export default function RevueCspPage() {
               <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Pièces Justificatives Déposées en Annexe ({attachments.length})
               </h3>
-              <div className="border rounded-xl p-3 text-xs font-mono space-y-1 bg-slate-50">
+              <div className="border rounded-xl p-3 text-xs font-mono space-y-1 bg-muted">
                 {attachments.length > 0 ? (
                   attachments.map((a, idx) => (
                     <div key={a.id} className="flex justify-between text-[11px] text-muted-foreground">
                       <span>
                         {idx + 1}. {a.fileName} ({a.fileType})
                       </span>
-                      <span className="text-slate-600">SHA-256 : {a.fileHash.slice(0, 20)}...</span>
+                      <span className="text-muted-foreground">SHA-256 : {a.fileHash.slice(0, 20)}...</span>
                     </div>
                   ))
                 ) : (
@@ -773,16 +773,16 @@ export default function RevueCspPage() {
             {/* Sceau officiel & Signature */}
             <div className="pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-6 text-xs font-mono">
               <div className="space-y-1 text-center sm:text-left">
-                <p className="font-bold text-emerald-950">Généré par FiscLens Togo</p>
+                <p className="font-bold text-success">Généré par FiscLens Togo</p>
                 <p className="text-[10px] text-muted-foreground">
                   Horodatage : {new Date(evaluation?.generatedAt || "").toLocaleString("fr-FR")}
                 </p>
-                <p className="text-[10px] text-emerald-800 truncate max-w-sm">
+                <p className="text-[10px] text-success truncate max-w-sm">
                   Hash SHA-256 : {evaluation?.hashCertificat}
                 </p>
               </div>
 
-              <div className="border-2 border-dashed border-emerald-700 p-3 rounded-xl text-center text-[10px] text-emerald-900 font-bold">
+              <div className="border-2 border-dashed border-success p-3 rounded-xl text-center text-[10px] text-success font-bold">
                 SCEAU DE CONFORMITÉ CSP
                 <br />
                 <span className="text-[9px] font-normal text-muted-foreground">

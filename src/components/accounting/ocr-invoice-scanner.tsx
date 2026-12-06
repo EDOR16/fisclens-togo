@@ -190,17 +190,17 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
   return (
     <div className="space-y-6">
       {/* ─── BANNIÈRE D'INTRODUCTION / WORKFLOW COLLABORATIF ─────────────── */}
-      <div className="relative overflow-hidden rounded-xl border border-emerald-500/20 bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-transparent p-5">
+      <div className="relative overflow-hidden rounded-xl border border-success/60 bg-gradient-to-r from-success/10 via-success/5 to-transparent p-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 text-white shadow-sm">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-success text-success-foreground shadow-sm">
                 <Sparkles className="h-4 w-4" />
               </span>
               <h3 className="text-base font-bold text-[#0B3D2E] dark:text-[#E6DEC8]">
                 Scanner Intelligent de Factures (OCR & Imputation SYSCOHADA)
               </h3>
-              <Badge variant="secondary" className="bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-mono text-[10px]">
+              <Badge variant="secondary" className="bg-success/15 text-success dark:bg-emerald-950 dark:text-emerald-300 font-mono text-[10px]">
                 Conformité Togo & OTR
               </Badge>
             </div>
@@ -220,9 +220,9 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
               size="sm"
               onClick={() => handleSelectSample("SAMPLE_ACHAT_GROSSISTE")}
               disabled={isScanning}
-              className="text-xs h-8 border-emerald-600/30 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
+              className="text-xs h-8 border-success hover:bg-success/10 dark:hover:bg-emerald-950/30"
             >
-              <ShoppingBag className="h-3.5 w-3.5 mr-1 text-emerald-600" />
+              <ShoppingBag className="h-3.5 w-3.5 mr-1 text-success" />
               Achat Grossiste Lomé
             </Button>
             <Button
@@ -230,9 +230,9 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
               size="sm"
               onClick={() => handleSelectSample("SAMPLE_CEET_CASHPOWER")}
               disabled={isScanning}
-              className="text-xs h-8 border-amber-600/30 hover:bg-amber-50 dark:hover:bg-amber-950/30"
+              className="text-xs h-8 border-warning hover:bg-warning/10 dark:hover:bg-amber-950/30"
             >
-              <Zap className="h-3.5 w-3.5 mr-1 text-amber-600" />
+              <Zap className="h-3.5 w-3.5 mr-1 text-warning" />
               Cash Power CEET
             </Button>
             <Button
@@ -240,9 +240,9 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
               size="sm"
               onClick={() => handleSelectSample("SAMPLE_VENTE_CLIENT")}
               disabled={isScanning}
-              className="text-xs h-8 border-blue-600/30 hover:bg-blue-50 dark:hover:bg-blue-950/30"
+              className="text-xs h-8 border-info hover:bg-info/10 dark:hover:bg-blue-950/30"
             >
-              <Laptop className="h-3.5 w-3.5 mr-1 text-blue-600" />
+              <Laptop className="h-3.5 w-3.5 mr-1 text-info" />
               Vente Client Agoè
             </Button>
           </div>
@@ -253,7 +253,7 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
       <Card className="border-dashed border-2">
         <CardContent className="p-6">
           <div className="flex flex-col items-center justify-center text-center space-y-4">
-            <div className="flex items-center justify-center h-14 w-14 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
+            <div className="flex items-center justify-center h-14 w-14 rounded-full bg-success/15 text-success dark:bg-emerald-950 dark:text-emerald-400">
               {isScanning ? (
                 <Loader2 className="h-7 w-7 animate-spin" />
               ) : (
@@ -263,11 +263,11 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
 
             {isScanning ? (
               <div className="space-y-2 max-w-sm">
-                <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400 animate-pulse">
+                <p className="text-sm font-semibold text-success dark:text-emerald-400 animate-pulse">
                   {scanStep || "Analyse en cours..."}
                 </p>
                 <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                  <div className="h-full bg-emerald-600 animate-[pulse_1s_infinite] w-3/4 rounded-full" />
+                  <div className="h-full bg-success animate-[pulse_1s_infinite] w-3/4 rounded-full" />
                 </div>
               </div>
             ) : (
@@ -309,7 +309,7 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
                 onClick={() => cameraInputRef.current?.click()}
                 disabled={isScanning}
               >
-                <Camera className="h-4 w-4 mr-1.5 text-emerald-600" />
+                <Camera className="h-4 w-4 mr-1.5 text-success" />
                 Prendre une photo (Smartphone)
               </Button>
               <Button
@@ -318,7 +318,7 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
                 size="sm"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isScanning}
-                className="bg-emerald-700 hover:bg-emerald-800 text-white"
+                className="bg-success hover:bg-sidebar text-success-foreground"
               >
                 <Upload className="h-4 w-4 mr-1.5" />
                 Parcourir les fichiers
@@ -333,7 +333,7 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
         <div className="grid gap-6 lg:grid-cols-12">
           {/* COLONNE GAUCHE (5 cols) : FACTURE EXTRAITE & ARTICLES */}
           <div className="lg:col-span-5 space-y-4">
-            <Card className="border-t-4 border-t-emerald-600">
+            <Card className="border-t-4 border-t-success">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -342,8 +342,8 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
                       className={cn(
                         "font-bold text-xs uppercase",
                         analysis.invoice.type === "ACHAT"
-                          ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                          : "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300"
+                          ? "bg-warning/15 text-warning dark:bg-amber-950 dark:text-amber-300"
+                          : "bg-info/15 text-info dark:bg-blue-950 dark:text-blue-300"
                       )}
                     >
                       Facture d&apos;{analysis.invoice.type}
@@ -371,8 +371,8 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
                   className={cn(
                     "flex items-center justify-between p-2.5 rounded-lg border",
                     analysis.invoice.isNifValid
-                      ? "bg-emerald-50/50 border-emerald-200 text-emerald-900 dark:bg-emerald-950/20 dark:border-emerald-800 dark:text-emerald-300"
-                      : "bg-amber-50/50 border-amber-200 text-amber-900 dark:bg-amber-950/20 dark:border-amber-800 dark:text-amber-300"
+                      ? "bg-success/10 border-success/30 text-success dark:bg-emerald-950/20 dark:border-emerald-800 dark:text-emerald-300"
+                      : "bg-warning/10 border-warning/30 text-warning dark:bg-amber-950/20 dark:border-amber-800 dark:text-amber-300"
                   )}
                 >
                   <div className="flex items-center gap-2">
@@ -401,7 +401,7 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
                   </div>
                   <div>
                     <span className="text-[10px] text-muted-foreground uppercase">TVA ({analysis.invoice.tauxTVA}%)</span>
-                    <p className="font-mono font-bold text-sm text-emerald-600">
+                    <p className="font-mono font-bold text-sm text-success">
                       {formatAmount(analysis.invoice.montantTVA)} F
                     </p>
                   </div>
@@ -417,7 +417,7 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
                 <div className="space-y-2 pt-2">
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-xs flex items-center gap-1.5">
-                      <TrendingUp className="h-3.5 w-3.5 text-emerald-600" />
+                      <TrendingUp className="h-3.5 w-3.5 text-success" />
                       Lignes d&apos;articles (Alimentation Workspace BI)
                     </span>
                     <Badge variant="outline" className="text-[10px] font-mono">
@@ -484,8 +484,8 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
                   className={cn(
                     "px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-sm",
                     isBalanced
-                      ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300"
-                      : "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"
+                      ? "bg-success/15 text-success dark:bg-green-950 dark:text-green-300"
+                      : "bg-destructive/15 text-destructive dark:bg-red-950 dark:text-red-300"
                   )}
                 >
                   {isBalanced ? (
@@ -521,10 +521,10 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
                             {line.accountCode}
                           </TableCell>
                           <TableCell className="text-xs">{line.libelle}</TableCell>
-                          <TableCell className="text-right font-mono text-xs font-semibold text-red-600 dark:text-red-400 tabular-nums">
+                          <TableCell className="text-right font-mono text-xs font-semibold text-destructive dark:text-red-400 tabular-nums">
                             {line.debit > 0 ? formatAmount(line.debit) : "—"}
                           </TableCell>
-                          <TableCell className="text-right font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                          <TableCell className="text-right font-mono text-xs font-semibold text-success dark:text-emerald-400 tabular-nums">
                             {line.credit > 0 ? formatAmount(line.credit) : "—"}
                           </TableCell>
                         </TableRow>
@@ -533,10 +533,10 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
                     <TableFooter>
                       <TableRow className="font-bold text-xs bg-muted/60">
                         <TableCell colSpan={2}>Totaux généraux de la pièce</TableCell>
-                        <TableCell className="text-right font-mono text-red-600 dark:text-red-400 tabular-nums">
+                        <TableCell className="text-right font-mono text-destructive dark:text-red-400 tabular-nums">
                           {formatAmount(totalDebit)}
                         </TableCell>
-                        <TableCell className="text-right font-mono text-emerald-600 dark:text-emerald-400 tabular-nums">
+                        <TableCell className="text-right font-mono text-success dark:text-emerald-400 tabular-nums">
                           {formatAmount(totalCredit)}
                         </TableCell>
                       </TableRow>
@@ -551,7 +551,7 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
                     id="syncWithBi"
                     checked={syncWithBi}
                     onChange={(e) => setSyncWithBi(e.target.checked)}
-                    className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                    className="h-4 w-4 rounded border-border text-success focus:ring-success/60 cursor-pointer"
                   />
                   <label htmlFor="syncWithBi" className="text-xs text-muted-foreground cursor-pointer">
                     <span className="font-semibold text-foreground">Synchroniser directement avec le Workspace BI :</span>{" "}
@@ -602,7 +602,7 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
                       size="sm"
                       disabled={isSaving || !isBalanced}
                       onClick={() => handleSave("VALIDE")}
-                      className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold"
+                      className="bg-success hover:bg-sidebar text-success-foreground text-xs font-semibold"
                     >
                       {isSaving ? (
                         <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />

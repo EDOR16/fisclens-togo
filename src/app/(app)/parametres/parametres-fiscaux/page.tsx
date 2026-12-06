@@ -103,8 +103,8 @@ export default function ParametresFiscauxPage() {
         </Button>
       </div>
 
-      <div className="rounded-md border bg-amber-50 border-amber-200 p-4">
-        <p className="text-sm text-amber-800">
+      <div className="rounded-md border bg-warning/10 border-warning/30 p-4">
+        <p className="text-sm text-warning">
           <strong>🔒 Accès ADMIN_SYS uniquement.</strong>{" "}
           Toute modification est journalisée dans l&apos;audit log de manière immuable.
           La création d&apos;une nouvelle version ne supprime jamais l&apos;ancienne.

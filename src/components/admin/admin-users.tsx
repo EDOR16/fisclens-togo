@@ -111,7 +111,7 @@ export function AdminUsers() {
           size="sm"
           onClick={fetchUsers}
           disabled={loading}
-          className="bg-white/80 border-[#C8BEA8] text-[#0B3D2E] hover:bg-white text-xs self-start"
+          className="bg-card/80 border-[#C8BEA8] text-[#0B3D2E] hover:bg-white text-xs self-start"
         >
           <RefreshCw className={cn("h-3.5 w-3.5 mr-1.5", loading && "animate-spin")} />
           Actualiser
@@ -160,7 +160,7 @@ export function AdminUsers() {
           placeholder="Rechercher par nom ou email..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-9 pr-4 py-2 text-xs font-mono rounded border border-[#C8BEA8] bg-white/80 focus:outline-none focus:ring-1 focus:ring-[#157A46]"
+          className="w-full pl-9 pr-4 py-2 text-xs font-mono rounded border border-[#C8BEA8] bg-card/80 focus:outline-none focus:ring-1 focus:ring-[#157A46]"
         />
       </div>
 
@@ -208,7 +208,7 @@ export function AdminUsers() {
                     <tr key={u.id} className="hover:bg-black/5 transition-colors">
                       <td className="py-3 px-4">
                         <div className="font-semibold text-sm text-[#0B3D2E] flex items-center gap-1.5">
-                          {u.isSuperAdmin && <ShieldCheck className="h-3.5 w-3.5 text-amber-600" />}
+                          {u.isSuperAdmin && <ShieldCheck className="h-3.5 w-3.5 text-warning" />}
                           {u.name}
                         </div>
                         <div className="text-[10px] font-mono text-muted-foreground">{u.email}</div>
@@ -239,15 +239,15 @@ export function AdminUsers() {
                         <span className={cn(
                           "text-[10px] font-mono px-1.5 py-0.5 rounded",
                           u.authProvider === "GOOGLE"
-                            ? "bg-blue-50 text-blue-700"
-                            : "bg-gray-50 text-gray-600"
+                            ? "bg-info/10 text-info"
+                            : "bg-muted text-muted-foreground"
                         )}>
                           {u.authProvider}
                         </span>
                       </td>
                       <td className="py-3 px-3 text-center">
                         {u.require2fa ? (
-                          <Shield className="h-4 w-4 text-emerald-600 mx-auto" />
+                          <Shield className="h-4 w-4 text-success mx-auto" />
                         ) : (
                           <span className="text-[10px] font-mono text-muted-foreground">—</span>
                         )}
@@ -261,7 +261,7 @@ export function AdminUsers() {
                             <button
                               onClick={() => runAction(u.id, "disable_2fa", "Désactivation 2FA")}
                               disabled={!!actionLoading}
-                              className="flex items-center gap-1 text-[10px] font-mono px-2 py-1 rounded border border-[#C8BEA8] bg-white hover:bg-amber-50 hover:border-amber-300 transition-colors text-[#33604C] disabled:opacity-50"
+                              className="flex items-center gap-1 text-[10px] font-mono px-2 py-1 rounded border border-[#C8BEA8] bg-card hover:bg-warning/10 hover:border-warning/30 transition-colors text-[#33604C] disabled:opacity-50"
                               title="Désactiver la 2FA (support)"
                             >
                               {isActioning2fa ? (

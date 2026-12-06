@@ -55,8 +55,8 @@ export default function RfmPage() {
 
   const getBadge = (score: string) => {
     switch (score) {
-      case "VIP": return <Badge className="bg-emerald-600 text-white"><Crown className="h-3 w-3 mr-1" /> VIP</Badge>;
-      case "High Value": return <Badge className="bg-blue-600 text-white"><TrendingUp className="h-3 w-3 mr-1" /> High Value</Badge>;
+      case "VIP": return <Badge className="bg-success text-success-foreground"><Crown className="h-3 w-3 mr-1" /> VIP</Badge>;
+      case "High Value": return <Badge className="bg-info text-info-foreground"><TrendingUp className="h-3 w-3 mr-1" /> High Value</Badge>;
       case "At Risk": return <Badge variant="destructive"><AlertTriangle className="h-3 w-3 mr-1" /> À Risque</Badge>;
       default: return <Badge variant="outline">{score}</Badge>;
     }

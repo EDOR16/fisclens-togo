@@ -115,7 +115,7 @@ export default function BalancePage() {
           <span
             className={cn(
               "rounded-full px-3 py-1 text-xs font-semibold flex items-center gap-1",
-              isBalanced ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
+              isBalanced ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"
             )}
           >
             {isBalanced ? (
@@ -233,10 +233,10 @@ export default function BalancePage() {
                       <TableCell className="text-right tabular-nums font-mono text-xs">
                         {line.creditMouvements > 0 ? formatAmount(line.creditMouvements) : "—"}
                       </TableCell>
-                      <TableCell className="text-right tabular-nums font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/5">
+                      <TableCell className="text-right tabular-nums font-mono text-xs font-semibold text-success dark:text-emerald-400 bg-success/5">
                         {line.soldeDebiteur > 0 ? formatAmount(line.soldeDebiteur) : "—"}
                       </TableCell>
-                      <TableCell className="text-right tabular-nums font-mono text-xs font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/5">
+                      <TableCell className="text-right tabular-nums font-mono text-xs font-semibold text-warning dark:text-amber-400 bg-warning/5">
                         {line.soldeCrediteur > 0 ? formatAmount(line.soldeCrediteur) : "—"}
                       </TableCell>
                     </TableRow>
@@ -253,10 +253,10 @@ export default function BalancePage() {
                     <TableCell className="text-right tabular-nums font-mono">
                       {formatAmount(displayTotals.creditMouvements)}
                     </TableCell>
-                    <TableCell className="text-right tabular-nums font-mono text-emerald-700 dark:text-emerald-300">
+                    <TableCell className="text-right tabular-nums font-mono text-success dark:text-emerald-300">
                       {formatAmount(displayTotals.soldeDebiteur)}
                     </TableCell>
-                    <TableCell className="text-right tabular-nums font-mono text-amber-700 dark:text-amber-300">
+                    <TableCell className="text-right tabular-nums font-mono text-warning dark:text-amber-300">
                       {formatAmount(displayTotals.soldeCrediteur)}
                     </TableCell>
                   </TableRow>

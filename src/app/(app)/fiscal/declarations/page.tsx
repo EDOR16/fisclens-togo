@@ -50,7 +50,7 @@ type FiscalSummary = {
 function getStatutBadge(statut: DeclarationStatut) {
   if (statut === "A_JOUR") {
     return (
-      <Badge className="bg-emerald-100 text-emerald-800 border border-emerald-300 gap-1 hover:bg-emerald-100">
+      <Badge className="bg-success/15 text-success border border-success/30 gap-1 hover:bg-success/15">
         <CheckCircle2 className="h-3 w-3" /> À jour
       </Badge>
     );
@@ -63,7 +63,7 @@ function getStatutBadge(statut: DeclarationStatut) {
     );
   }
   return (
-    <Badge variant="outline" className="gap-1 text-amber-700 border-amber-300 bg-amber-50">
+    <Badge variant="outline" className="gap-1 text-warning border-warning/30 bg-warning/10">
       <Clock className="h-3 w-3" /> À produire
     </Badge>
   );
@@ -151,7 +151,7 @@ export default function DeclarationsPage() {
       lien: "/fiscal/tva",
       disponible: data.tva.disponible,
       icone: Receipt,
-      couleur: "text-blue-600",
+      couleur: "text-info",
     },
     {
       id: "irpp-paie-mensuelle",
@@ -164,7 +164,7 @@ export default function DeclarationsPage() {
       lien: "/fiscal/irpp",
       disponible: data.irpp.disponible,
       icone: Users,
-      couleur: "text-emerald-600",
+      couleur: "text-success",
     },
     {
       id: "retenues-rsr-loyers",
@@ -177,7 +177,7 @@ export default function DeclarationsPage() {
       lien: "/fiscal/simulateur",
       disponible: true,
       icone: DollarSign,
-      couleur: "text-cyan-600",
+      couleur: "text-info",
     },
     {
       id: "patente-annuelle",
@@ -190,7 +190,7 @@ export default function DeclarationsPage() {
       lien: "/fiscal/patente",
       disponible: data.patente.disponible,
       icone: Building,
-      couleur: "text-amber-600",
+      couleur: "text-warning",
     },
     {
       id: "is-annuel",
@@ -268,7 +268,7 @@ export default function DeclarationsPage() {
       lien: "/fiscal/irpp",
       disponible: data.irpp.disponible,
       icone: Users,
-      couleur: "text-orange-600",
+      couleur: "text-warning",
     },
     {
       id: "taxes-foncieres",
@@ -281,7 +281,7 @@ export default function DeclarationsPage() {
       lien: "/fiscal/simulateur",
       disponible: true,
       icone: Home,
-      couleur: "text-teal-600",
+      couleur: "text-success",
     },
     {
       id: "tvm-annuelle",
@@ -294,7 +294,7 @@ export default function DeclarationsPage() {
       lien: "/fiscal/simulateur",
       disponible: true,
       icone: Car,
-      couleur: "text-emerald-700",
+      couleur: "text-success",
     },
   ] : [];
 
@@ -327,11 +327,11 @@ export default function DeclarationsPage() {
       </div>
 
       {/* Bannière Revue Fiscale & Auto-Évaluation CSP */}
-      <div className="relative overflow-hidden rounded-xl border border-indigo-200/50 bg-gradient-to-r from-indigo-950 via-slate-900 to-blue-950 p-5 text-white shadow-md">
+      <div className="relative overflow-hidden rounded-xl border border-info/30 bg-gradient-to-r from-indigo-950 via-slate-900 to-blue-950 p-5 text-white shadow-md">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-400 border border-emerald-500/30">
+              <span className="inline-flex items-center gap-1 rounded-full bg-success/20 px-2.5 py-0.5 text-xs font-semibold text-success border border-success/60">
                 <ShieldCheck className="h-3.5 w-3.5" /> Contrôle Préventif OTR
               </span>
               <span className="text-xs text-slate-300">SYSCOHADA & CGI Togo</span>
@@ -345,7 +345,7 @@ export default function DeclarationsPage() {
             </p>
           </div>
           <Link href={"/fiscal/revue-csp" as any}>
-            <Button className="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold text-xs shadow-md shrink-0 gap-1.5">
+            <Button className="bg-success hover:bg-success text-foreground font-semibold text-xs shadow-md shrink-0 gap-1.5">
               <ShieldCheck className="h-4 w-4" /> Lancer l&apos;Auto-Évaluation CSP
             </Button>
           </Link>
@@ -367,13 +367,13 @@ export default function DeclarationsPage() {
           </Card>
 
           <Card className={cn(
-            data.tva.tvaNetteDue > 0 ? "border-blue-200 bg-blue-50/40" : "border-emerald-200 bg-emerald-50/40"
+            data.tva.tvaNetteDue > 0 ? "border-info/30 bg-info/10" : "border-success/30 bg-success/10"
           )}>
             <CardHeader className="pb-2">
-              <CardDescription className="text-xs uppercase font-semibold text-blue-800">
+              <CardDescription className="text-xs uppercase font-semibold text-info">
                 TVA Nette Due — {data.tva.periode}
               </CardDescription>
-              <CardTitle className="text-xl font-mono text-blue-900">
+              <CardTitle className="text-xl font-mono text-info">
                 {formatAmount(data.tva.tvaNetteDue)} FCFA
               </CardTitle>
             </CardHeader>
@@ -396,12 +396,12 @@ export default function DeclarationsPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-amber-200 bg-amber-50/40">
+          <Card className="border-warning/30 bg-warning/10">
             <CardHeader className="pb-2">
-              <CardDescription className="text-xs uppercase font-semibold text-amber-800">
+              <CardDescription className="text-xs uppercase font-semibold text-warning">
                 Droit de Patente ({currentYear})
               </CardDescription>
-              <CardTitle className="text-xl font-mono text-amber-900">
+              <CardTitle className="text-xl font-mono text-warning">
                 {formatAmount(data.patente.montantEstime)} FCFA
               </CardTitle>
             </CardHeader>
@@ -456,7 +456,7 @@ export default function DeclarationsPage() {
                       </TableCell>
                       <TableCell className="text-xs font-mono text-muted-foreground">{d.reference}</TableCell>
                       <TableCell className="font-mono text-xs">{d.periode}</TableCell>
-                      <TableCell className={cn("text-xs font-medium", statut === "EN_RETARD" && "text-red-600 font-bold")}>
+                      <TableCell className={cn("text-xs font-medium", statut === "EN_RETARD" && "text-destructive font-bold")}>
                         {new Date(d.echeance).toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" })}
                       </TableCell>
                       <TableCell className="text-right font-mono font-semibold">
@@ -484,22 +484,22 @@ export default function DeclarationsPage() {
       </Card>
 
       {/* Synthèse des délais OTR */}
-      <Card className="border-emerald-200 bg-emerald-50/30">
-        <CardContent className="pt-4 flex gap-3 text-sm text-emerald-950">
-          <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5 text-emerald-600" />
+      <Card className="border-success/30 bg-success/10">
+        <CardContent className="pt-4 flex gap-3 text-sm text-success">
+          <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5 text-success" />
           <div className="space-y-1">
             <p className="font-bold">Calendrier des Déclarations et Télépaiement sur E-Taxe (LPF Chapitre 5)</p>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs pt-1 text-emerald-900">
-              <div className="bg-white/60 p-2 rounded border border-emerald-200">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs pt-1 text-success">
+              <div className="bg-card/60 p-2 rounded border border-success/30">
                 <strong>15 du mois</strong> : TVA, TAF, TCA, RSR, RSNR, Retenues Loyers, Accises
               </div>
-              <div className="bg-white/60 p-2 rounded border border-emerald-200">
+              <div className="bg-card/60 p-2 rounded border border-success/30">
                 <strong>31 janvier</strong> : Déclaration Annuelle des Salaires (DAS / DASH)
               </div>
-              <div className="bg-white/60 p-2 rounded border border-emerald-200">
+              <div className="bg-card/60 p-2 rounded border border-success/30">
                 <strong>31 mars</strong> : IRPP, TPU, Patente (Personnes Physiques), TVM
               </div>
-              <div className="bg-white/60 p-2 rounded border border-emerald-200">
+              <div className="bg-card/60 p-2 rounded border border-success/30">
                 <strong>30 avril</strong> : Liasse Fiscale IS (GUDEF), Patente (Personnes Morales)
               </div>
             </div>

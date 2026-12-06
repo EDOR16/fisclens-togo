@@ -118,7 +118,7 @@ export function AdminAuditLogs() {
           size="sm"
           onClick={fetchLogs}
           disabled={loading}
-          className="bg-white/80 border-[#C8BEA8] text-[#0B3D2E] hover:bg-white text-xs self-start"
+          className="bg-card/80 border-[#C8BEA8] text-[#0B3D2E] hover:bg-white text-xs self-start"
         >
           <RefreshCw className={cn("h-3.5 w-3.5 mr-1.5", loading && "animate-spin")} />
           Actualiser
@@ -134,7 +134,7 @@ export function AdminAuditLogs() {
             placeholder="Filtrer par entité (User, Ecriture, Tenant...)"
             value={search}
             onChange={(e) => handleSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-xs font-mono rounded border border-[#C8BEA8] bg-white/80 focus:outline-none focus:ring-1 focus:ring-[#157A46]"
+            className="w-full pl-9 pr-4 py-2 text-xs font-mono rounded border border-[#C8BEA8] bg-card/80 focus:outline-none focus:ring-1 focus:ring-[#157A46]"
           />
         </div>
         <div className="relative">
@@ -142,7 +142,7 @@ export function AdminAuditLogs() {
           <select
             value={filterAction}
             onChange={(e) => handleActionFilter(e.target.value)}
-            className="pl-9 pr-4 py-2 text-xs font-mono rounded border border-[#C8BEA8] bg-white/80 focus:outline-none focus:ring-1 focus:ring-[#157A46] appearance-none min-w-[150px]"
+            className="pl-9 pr-4 py-2 text-xs font-mono rounded border border-[#C8BEA8] bg-card/80 focus:outline-none focus:ring-1 focus:ring-[#157A46] appearance-none min-w-[150px]"
           >
             <option value="">Toutes les actions</option>
             {data?.distinctActions.map((a) => (

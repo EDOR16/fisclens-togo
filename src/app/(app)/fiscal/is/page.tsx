@@ -123,7 +123,7 @@ export default function IsPage() {
               CGI Togo art. 113 &amp; 120 — Règle Max(IS, MFP)
             </Badge>
             {hasApiData && (
-              <Badge className="bg-emerald-600 text-white text-xs gap-1 hover:bg-emerald-600">
+              <Badge className="bg-success text-success-foreground text-xs gap-1 hover:bg-success">
                 <CheckCircle2 className="h-3 w-3" /> Données comptables réelles
               </Badge>
             )}
@@ -157,8 +157,8 @@ export default function IsPage() {
 
       {/* Bandeau info connexion */}
       {hasApiData && (
-        <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-3 flex items-start gap-3 text-sm text-emerald-800">
-          <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600" />
+        <div className="rounded-lg bg-success/10 border border-success/30 p-3 flex items-start gap-3 text-sm text-success">
+          <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-success" />
           <div>
             <p className="font-semibold">Base de calcul issue de vos écritures comptables SYSCOHADA — Exercice {exercice}</p>
             <p className="text-xs mt-0.5">
@@ -238,11 +238,11 @@ export default function IsPage() {
                 <Input id="impot-n1" type="number" step="10000" min={0} value={impotN1}
                   onChange={(e) => setImpotN1(Math.max(0, Number(e.target.value)))} className="font-mono" />
                 {apiData?.exercicePrecedentDisponible && (
-                  <p className="text-xs text-emerald-700 font-medium">✓ Exercice N-1 disponible dans la comptabilité</p>
+                  <p className="text-xs text-success font-medium">✓ Exercice N-1 disponible dans la comptabilité</p>
                 )}
               </div>
 
-              <div className="rounded-lg bg-blue-50 border border-blue-200 p-3 text-xs text-blue-800 space-y-1">
+              <div className="rounded-lg bg-info/10 border border-info/30 p-3 text-xs text-info space-y-1">
                 <p className="font-semibold flex items-center gap-1"><Info className="h-3.5 w-3.5" /> Règles CGI Togo appliquées</p>
                 <p>• IS = Résultat fiscal × <strong>27%</strong></p>
                 <p>• MFP = 1% du CA HT avec plancher de <strong>20 000 FCFA</strong> (art. 120)</p>
@@ -263,25 +263,25 @@ export default function IsPage() {
               <CardContent className="space-y-0">
                 <div className="flex justify-between text-sm py-1.5 border-b">
                   <span className="text-muted-foreground">Résultat comptable (Produits − Charges)</span>
-                  <span className={cn("font-mono font-medium", result.resultatComptable >= 0 ? "text-green-700" : "text-red-600")}>
+                  <span className={cn("font-mono font-medium", result.resultatComptable >= 0 ? "text-success" : "text-destructive")}>
                     {result.resultatComptable >= 0 ? "" : "−"}{formatAmount(Math.abs(result.resultatComptable))}
                   </span>
                 </div>
                 {reintegrations > 0 && (
                   <div className="flex justify-between text-sm py-1.5 border-b">
                     <span className="text-muted-foreground">+ Réintégrations fiscales</span>
-                    <span className="font-mono text-red-600">+{formatAmount(reintegrations)}</span>
+                    <span className="font-mono text-destructive">+{formatAmount(reintegrations)}</span>
                   </div>
                 )}
                 {deductions > 0 && (
                   <div className="flex justify-between text-sm py-1.5 border-b">
                     <span className="text-muted-foreground">− Déductions fiscales</span>
-                    <span className="font-mono text-green-700">−{formatAmount(deductions)}</span>
+                    <span className="font-mono text-success">−{formatAmount(deductions)}</span>
                   </div>
                 )}
                 <div className="flex justify-between text-sm py-2 font-semibold">
                   <span>= Résultat fiscal imposable</span>
-                  <span className={cn("font-mono", result.resultatFiscal > 0 ? "text-foreground" : "text-amber-600")}>
+                  <span className={cn("font-mono", result.resultatFiscal > 0 ? "text-foreground" : "text-warning")}>
                     {formatAmount(result.resultatFiscal)} FCFA
                     {result.resultatFiscal === 0 && " (Déficit — MFP s'applique)"}
                   </span>
@@ -291,9 +291,9 @@ export default function IsPage() {
 
             {/* ── Bandeau pédagogique : cas déficit (IS = 0, MFP retenu) ── */}
             {result.impotRetenu === "MFP" && result.resultatFiscal <= 0 && (
-              <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 space-y-2">
+              <div className="rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm text-warning space-y-2">
                 <p className="font-semibold flex items-center gap-2">
-                  <Info className="h-4 w-4 shrink-0 text-amber-600" />
+                  <Info className="h-4 w-4 shrink-0 text-warning" />
                   Pourquoi IS = 0 FCFA alors que le CA est de {formatAmount(ca)} FCFA ?
                 </p>
                 <div className="space-y-1 text-xs leading-relaxed">
@@ -320,7 +320,7 @@ export default function IsPage() {
                 <CardHeader className="pb-2">
                   <div className="flex justify-between items-center">
                     <CardDescription className="text-xs font-semibold uppercase">IS au taux de 27%</CardDescription>
-                    {result.impotRetenu === "IS" && <Badge variant="outline" className="border-green-500 text-green-700 text-xs">Retenu</Badge>}
+                    {result.impotRetenu === "IS" && <Badge variant="outline" className="border-success/60 text-success text-xs">Retenu</Badge>}
                   </div>
                   <CardTitle className="text-xl font-mono text-primary">{formatAmount(result.isTheorique)} FCFA</CardTitle>
                 </CardHeader>
@@ -329,13 +329,13 @@ export default function IsPage() {
                 </CardContent>
               </Card>
 
-              <Card className={result.impotRetenu === "MFP" ? "border-amber-400 bg-amber-50" : ""}>
+              <Card className={result.impotRetenu === "MFP" ? "border-warning/60 bg-warning/10" : ""}>
                 <CardHeader className="pb-2">
                   <div className="flex justify-between items-center">
                     <CardDescription className="text-xs font-semibold uppercase">MFP (Min. Forfaitaire 1%)</CardDescription>
-                    {result.impotRetenu === "MFP" && <Badge variant="outline" className="border-amber-500 text-amber-700 text-xs">Retenu</Badge>}
+                    {result.impotRetenu === "MFP" && <Badge variant="outline" className="border-warning/60 text-warning text-xs">Retenu</Badge>}
                   </div>
-                  <CardTitle className="text-xl font-mono text-amber-700">{formatAmount(result.mfpTheorique)} FCFA</CardTitle>
+                  <CardTitle className="text-xl font-mono text-warning">{formatAmount(result.mfpTheorique)} FCFA</CardTitle>
                 </CardHeader>
                 <CardContent className="text-xs text-muted-foreground">
                   1% × {formatAmount(ca)} (plancher 20 000 FCFA)
@@ -348,7 +348,7 @@ export default function IsPage() {
                 <CardDescription className="text-xs font-semibold uppercase text-primary">
                   Impôt Dû Définitif — Max(IS, MFP)
                 </CardDescription>
-                <CardTitle className="text-2xl font-mono text-green-700">
+                <CardTitle className="text-2xl font-mono text-success">
                   {formatAmount(result.impotExigible)} FCFA
                 </CardTitle>
               </CardHeader>
@@ -380,11 +380,11 @@ export default function IsPage() {
                   <TableRow><TableCell className="font-medium">Chiffre d&apos;affaires HT</TableCell><TableCell className="text-right font-mono">{formatAmount(ca)}</TableCell><TableCell className="text-xs text-muted-foreground">Base MFP art. 120</TableCell></TableRow>
                   <TableRow><TableCell className="font-medium">Total Produits (Classe 7)</TableCell><TableCell className="text-right font-mono">{formatAmount(produits)}</TableCell><TableCell className="text-xs text-muted-foreground">SYSCOHADA</TableCell></TableRow>
                   <TableRow><TableCell className="font-medium">Total Charges (Classe 6)</TableCell><TableCell className="text-right font-mono">{formatAmount(charges)}</TableCell><TableCell className="text-xs text-muted-foreground">SYSCOHADA</TableCell></TableRow>
-                  <TableRow><TableCell className="font-medium">Résultat comptable</TableCell><TableCell className={cn("text-right font-mono", result.resultatComptable < 0 ? "text-red-600" : "")}>{result.resultatComptable >= 0 ? formatAmount(result.resultatComptable) : `−${formatAmount(Math.abs(result.resultatComptable))}`}</TableCell><TableCell className="text-xs text-muted-foreground">Produits − Charges</TableCell></TableRow>
+                  <TableRow><TableCell className="font-medium">Résultat comptable</TableCell><TableCell className={cn("text-right font-mono", result.resultatComptable < 0 ? "text-destructive" : "")}>{result.resultatComptable >= 0 ? formatAmount(result.resultatComptable) : `−${formatAmount(Math.abs(result.resultatComptable))}`}</TableCell><TableCell className="text-xs text-muted-foreground">Produits − Charges</TableCell></TableRow>
                   <TableRow className="bg-muted/20"><TableCell className="font-semibold">Résultat fiscal imposable</TableCell><TableCell className="text-right font-mono font-semibold">{formatAmount(result.resultatFiscal)}</TableCell><TableCell className="text-xs text-muted-foreground">Art. 113 CGI</TableCell></TableRow>
                   <TableRow><TableCell>IS théorique (27%)</TableCell><TableCell className="text-right font-mono">{formatAmount(result.isTheorique)}</TableCell><TableCell className="text-xs text-muted-foreground">Art. 113 — 27%</TableCell></TableRow>
                   <TableRow><TableCell>MFP théorique (1% du CA)</TableCell><TableCell className="text-right font-mono">{formatAmount(result.mfpTheorique)}</TableCell><TableCell className="text-xs text-muted-foreground">Art. 120 — 1% plancher 20 000</TableCell></TableRow>
-                  <TableRow className="bg-primary/10 font-bold"><TableCell>Impôt dû définitif ({result.impotRetenu})</TableCell><TableCell className="text-right font-mono text-green-700">{formatAmount(result.impotExigible)}</TableCell><TableCell className="text-xs text-primary">Max(IS, MFP)</TableCell></TableRow>
+                  <TableRow className="bg-primary/10 font-bold"><TableCell>Impôt dû définitif ({result.impotRetenu})</TableCell><TableCell className="text-right font-mono text-success">{formatAmount(result.impotExigible)}</TableCell><TableCell className="text-xs text-primary">Max(IS, MFP)</TableCell></TableRow>
                 </TableBody>
               </Table>
             </CardContent>
@@ -395,7 +395,7 @@ export default function IsPage() {
       {/* ─── Onglet Acomptes ─── */}
       {tab === "acomptes" && (
         <div className="space-y-4">
-          <div className="rounded-lg bg-blue-50 border border-blue-200 p-4 text-sm text-blue-800">
+          <div className="rounded-lg bg-info/10 border border-info/30 p-4 text-sm text-info">
             <p className="font-semibold mb-1">Régime des acomptes provisionnels — CGI Togo art. 114</p>
             <p>
               L&apos;IS est réglé par <strong>4 acomptes égaux</strong> de 25% chacun de l&apos;impôt de l&apos;exercice précédent (N-1),
@@ -444,7 +444,7 @@ export default function IsPage() {
                     <TableCell>Solde de liquidation (Liasse fiscale)</TableCell>
                     <TableCell className="text-sm">30 Avril {Number(exercice) + 1}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">IS N − Total acomptes</TableCell>
-                    <TableCell className="text-right font-mono text-green-700">{formatAmount(soldeAprilN1)}</TableCell>
+                    <TableCell className="text-right font-mono text-success">{formatAmount(soldeAprilN1)}</TableCell>
                   </TableRow>
                 </TableBody>
               </Table>

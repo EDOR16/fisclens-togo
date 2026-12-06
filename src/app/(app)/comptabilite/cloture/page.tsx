@@ -119,12 +119,12 @@ export default function CloturePage() {
       </div>
 
       {/* Avertissement réglementaire SYSCOHADA */}
-      <Card className="border-red-200 bg-red-50/60">
+      <Card className="border-destructive/30 bg-destructive/10">
         <CardContent className="pt-6 flex gap-4">
-          <ShieldAlert className="h-6 w-6 text-red-600 shrink-0 mt-0.5" />
-          <div className="space-y-1 text-sm text-red-950">
+          <ShieldAlert className="h-6 w-6 text-destructive shrink-0 mt-0.5" />
+          <div className="space-y-1 text-sm text-destructive">
             <p className="font-semibold">Principe d&apos;intangibilité du bilan et verrouillage immuable (SYSCOHADA art. 19)</p>
-            <p className="text-xs text-red-900 leading-relaxed">
+            <p className="text-xs text-destructive leading-relaxed">
               Une fois l&apos;exercice clôturé, aucune écriture ne pourra plus être modifiée ni supprimée. Toute correction ultérieure
               devra impérativement faire l&apos;objet d&apos;une contre-passation sur l&apos;exercice suivant avec traçabilité d&apos;audit.
             </p>
@@ -144,7 +144,7 @@ export default function CloturePage() {
                     <Lock className="h-3 w-3" /> Verrouillé / Clôturé
                   </Badge>
                 ) : (
-                  <Badge className="bg-emerald-600 text-white gap-1 hover:bg-emerald-600">
+                  <Badge className="bg-success text-success-foreground gap-1 hover:bg-success">
                     <Unlock className="h-3 w-3" /> Exercice Ouvert
                   </Badge>
                 )}
@@ -161,16 +161,16 @@ export default function CloturePage() {
             </CardHeader>
           </Card>
 
-          <Card className={cn(data.isBalanced ? "border-emerald-200 bg-emerald-50/30" : "border-amber-200 bg-amber-50/30")}>
+          <Card className={cn(data.isBalanced ? "border-success/30 bg-success/10" : "border-warning/30 bg-warning/10")}>
             <CardHeader className="pb-2">
               <CardDescription className="text-xs uppercase font-semibold">Équilibre Balance</CardDescription>
               <CardTitle className="text-lg font-mono">
                 {data.isBalanced ? (
-                  <span className="text-emerald-700 font-bold flex items-center gap-1.5">
+                  <span className="text-success font-bold flex items-center gap-1.5">
                     <CheckCircle2 className="h-4 w-4" /> Équilibrée
                   </span>
                 ) : (
-                  <span className="text-amber-700 font-bold flex items-center gap-1.5">
+                  <span className="text-warning font-bold flex items-center gap-1.5">
                     <AlertCircle className="h-4 w-4" /> Écart détecté
                   </span>
                 )}
@@ -208,14 +208,14 @@ export default function CloturePage() {
                 key={c.id}
                 className={cn(
                   "flex items-center justify-between p-3.5 rounded-lg border",
-                  c.valid ? "bg-card border-border" : "bg-amber-50/40 border-amber-200"
+                  c.valid ? "bg-card border-border" : "bg-warning/10 border-warning/30"
                 )}
               >
                 <div className="flex items-start gap-3">
                   {c.valid ? (
-                    <CheckCircle2 className="h-5 w-5 text-green-600 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="h-5 w-5 text-success shrink-0 mt-0.5" />
                   ) : (
-                    <AlertCircle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+                    <AlertCircle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
                   )}
                   <div>
                     <p className="text-sm font-medium">{c.title}</p>
@@ -226,8 +226,8 @@ export default function CloturePage() {
                   className={cn(
                     "text-xs font-semibold px-2.5 py-0.5 rounded-full shrink-0",
                     c.valid
-                      ? "text-green-700 bg-green-50"
-                      : "text-amber-700 bg-amber-50"
+                      ? "text-success bg-success/10"
+                      : "text-warning bg-warning/10"
                   )}
                 >
                   {c.valid ? "Conforme" : "À vérifier"}
@@ -245,7 +245,7 @@ export default function CloturePage() {
           <div className="flex items-center gap-2">
             {data?.isLocked ? (
               <div className="flex items-center gap-2">
-                <div className="flex items-center gap-2 text-sm font-semibold text-red-600 bg-red-50 px-4 py-2 rounded-md border border-red-200">
+                <div className="flex items-center gap-2 text-sm font-semibold text-destructive bg-destructive/10 px-4 py-2 rounded-md border border-destructive/30">
                   <Lock className="h-4 w-4" /> Exercice verrouillé (Lecture seule)
                 </div>
                 <Button variant="outline" size="sm" onClick={handleUnlock} disabled={actionLoading}>
@@ -269,9 +269,9 @@ export default function CloturePage() {
       {/* Modal / Dialog confirmation */}
       {confirmOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <Card className="max-w-md w-full border-red-300 shadow-2xl animate-in fade-in-50 zoom-in-95">
+          <Card className="max-w-md w-full border-destructive/30 shadow-2xl animate-in fade-in-50 zoom-in-95">
             <CardHeader className="space-y-1">
-              <div className="flex items-center gap-2 text-red-600">
+              <div className="flex items-center gap-2 text-destructive">
                 <AlertTriangle className="h-5 w-5" />
                 <CardTitle className="text-lg">Confirmer la clôture définitive</CardTitle>
               </div>

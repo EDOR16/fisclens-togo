@@ -70,11 +70,11 @@ export default function ConcentrationPage() {
                 <CardTitle className="text-2xl font-mono">{formatFcfaSmart(totalCA)}</CardTitle>
               </CardHeader>
             </Card>
-            <Card className={cn(isConcentrated ? "border-amber-300 bg-amber-50/30" : "border-emerald-200")}>
+            <Card className={cn(isConcentrated ? "border-warning/30 bg-warning/10" : "border-success/30")}>
               <CardHeader className="pb-2">
                 <CardDescription className="text-xs uppercase">Zone Dominante</CardDescription>
                 <CardTitle className="text-xl font-mono flex items-center gap-2">
-                  {isConcentrated && <AlertTriangle className="h-4 w-4 text-amber-600" />}
+                  {isConcentrated && <AlertTriangle className="h-4 w-4 text-warning" />}
                   {topZone?.zone || "N/A"} ({topZonePct}%)
                 </CardTitle>
               </CardHeader>

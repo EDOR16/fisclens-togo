@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { PlusCircle, Sparkles } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
+import { api, ApiException } from "@/lib/api-client";
 
 const MODELES_TAXES_TOGO = [
   { label: "Personnalisé (libre)", nom: "", freq: "MENSUELLE", ref: "Réglementation spécifique" },
@@ -63,23 +64,19 @@ export function CustomTaxDialog({ tenantId: propTenantId, onAdded }: { tenantId?
     setLoading(true);
 
     try {
-      const res = await fetch("/api/v1/fiscal/declarations", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          tenantId,
+      // api.post ajoute le token ; le dossier est passé en en-tête et vérifié côté serveur
+      await api.post(
+        "/fiscal/declarations",
+        {
           label: formData.nom,
           key: `CUSTOM-${Date.now()}`,
           freq: formData.periode,
           dueDate: formData.echeance,
           regime: "CUSTOM",
           legalRef: formData.legalRef || "Ajout manuel entreprise",
-        }),
-      });
-
-      if (!res.ok) {
-        throw new Error("Erreur lors de l'ajout de la taxe");
-      }
+        },
+        { headers: { "x-tenant-id": tenantId } }
+      );
 
       toast.success("Taxe ou impôt personnalisé ajouté avec succès !");
       setOpen(false);
@@ -92,7 +89,8 @@ export function CustomTaxDialog({ tenantId: propTenantId, onAdded }: { tenantId?
       });
       if (onAdded) onAdded();
     } catch (error) {
-      toast.error("Impossible d'ajouter cet impôt");
+      const detail = error instanceof ApiException ? ` (${error.message})` : "";
+      toast.error(`Impossible d'ajouter cet impôt${detail}`);
       console.error(error);
     } finally {
       setLoading(false);
@@ -102,7 +100,7 @@ export function CustomTaxDialog({ tenantId: propTenantId, onAdded }: { tenantId?
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="default" size="sm" className="gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs">
+        <Button variant="default" size="sm" className="gap-1.5 bg-success hover:bg-sidebar text-success-foreground text-xs">
           <PlusCircle className="h-4 w-4" />
           Ajouter un impôt personnalisé
         </Button>
@@ -110,7 +108,7 @@ export function CustomTaxDialog({ tenantId: propTenantId, onAdded }: { tenantId?
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold">
-            <Sparkles className="h-4 w-4 text-emerald-600" /> Nouvel Impôt ou Taxe Personnalisé
+            <Sparkles className="h-4 w-4 text-success" /> Nouvel Impôt ou Taxe Personnalisé
           </DialogTitle>
           <DialogDescription className="text-xs">
             Ajoutez une taxe sectorielle ou obligation fiscale propre à l&apos;activité de votre entreprise.
@@ -199,7 +197,7 @@ export function CustomTaxDialog({ tenantId: propTenantId, onAdded }: { tenantId?
             <Button type="button" variant="outline" size="sm" onClick={() => setOpen(false)} disabled={loading} className="text-xs">
               Annuler
             </Button>
-            <Button type="submit" size="sm" disabled={loading} className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs">
+            <Button type="submit" size="sm" disabled={loading} className="bg-success hover:bg-sidebar text-success-foreground text-xs">
               {loading ? "Enregistrement..." : "Enregistrer la taxe"}
             </Button>
           </DialogFooter>

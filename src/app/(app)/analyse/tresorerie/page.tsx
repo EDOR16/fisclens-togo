@@ -60,7 +60,7 @@ export default function TresoreriePrevisionPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardDescription className="text-xs uppercase">Trésorerie Projetée (90j)</CardDescription>
-            <CardTitle className="text-2xl font-mono text-emerald-700">
+            <CardTitle className="text-2xl font-mono text-success">
               {formatFcfaSmart(lastProjection?.projectedBalance || 0)}
             </CardTitle>
           </CardHeader>
@@ -85,7 +85,7 @@ export default function TresoreriePrevisionPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-emerald-600" /> Projection Trésorerie 90 Jours
+            <TrendingUp className="h-4 w-4 text-success" /> Projection Trésorerie 90 Jours
           </CardTitle>
           <CardDescription>Intervalle de confiance basé sur l'historique réel</CardDescription>
         </CardHeader>

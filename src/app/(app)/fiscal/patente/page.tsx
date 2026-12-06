@@ -60,7 +60,7 @@ export default function PatentePage() {
             <h2 className="text-lg font-semibold flex items-center gap-2">
               <Building2 className="h-5 w-5 text-primary" /> Taxe Professionnelle / Contribution des Patentes
             </h2>
-            <Badge variant="outline" className="border-amber-400 bg-amber-50 text-amber-800 text-xs">
+            <Badge variant="outline" className="border-warning/60 bg-warning/10 text-warning text-xs">
               Assiette issue des écritures réelles
             </Badge>
           </div>
@@ -79,12 +79,12 @@ export default function PatentePage() {
         </div>
       </div>
 
-      <Card className="border-amber-200 bg-amber-50/50">
+      <Card className="border-warning/30 bg-warning/10">
         <CardContent className="pt-6 flex gap-3">
-          <AlertCircle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
-          <div className="space-y-1 text-sm text-amber-900">
+          <AlertCircle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
+          <div className="space-y-1 text-sm text-warning">
             <p className="font-semibold">Règles fiscales de la Patente — OTR Togo</p>
-            <p className="text-xs text-amber-800 leading-relaxed">
+            <p className="text-xs text-warning leading-relaxed">
               La contribution des patentes se compose d&apos;un <strong>droit fixe</strong> (selon la nature de l&apos;activité et le chiffre d&apos;affaires) et d&apos;un <strong>droit proportionnel</strong> sur la valeur locative des locaux professionnels. Déclaration et paiement annuels avant le <strong>31 mars</strong>.
             </p>
           </div>

@@ -35,21 +35,21 @@ export function AlertsComponent({
   const severityConfig = {
     CRITICAL: {
       icon: AlertCircle,
-      color: "text-red-600",
-      bgColor: "bg-red-50",
-      borderColor: "border-red-200",
+      color: "text-destructive",
+      bgColor: "bg-destructive/10",
+      borderColor: "border-destructive/30",
     },
     WARNING: {
       icon: AlertTriangle,
-      color: "text-yellow-600",
-      bgColor: "bg-yellow-50",
-      borderColor: "border-yellow-200",
+      color: "text-warning",
+      bgColor: "bg-warning/10",
+      borderColor: "border-warning/30",
     },
     INFO: {
       icon: Info,
-      color: "text-blue-600",
-      bgColor: "bg-blue-50",
-      borderColor: "border-blue-200",
+      color: "text-info",
+      bgColor: "bg-info/10",
+      borderColor: "border-info/30",
     },
   };
 
@@ -57,24 +57,24 @@ export function AlertsComponent({
     <div className="space-y-4">
       {/* Résumé */}
       <div className="grid gap-2 md:grid-cols-3">
-        <Card className="p-4 border-red-200 bg-red-50">
-          <div className="text-sm font-medium text-red-600">Critiques</div>
-          <div className="text-2xl font-bold text-red-900">{summary.critical}</div>
+        <Card className="p-4 border-destructive/30 bg-destructive/10">
+          <div className="text-sm font-medium text-destructive">Critiques</div>
+          <div className="text-2xl font-bold text-destructive">{summary.critical}</div>
         </Card>
-        <Card className="p-4 border-yellow-200 bg-yellow-50">
-          <div className="text-sm font-medium text-yellow-600">Avertissements</div>
-          <div className="text-2xl font-bold text-yellow-900">{summary.warning}</div>
+        <Card className="p-4 border-warning/30 bg-warning/10">
+          <div className="text-sm font-medium text-warning">Avertissements</div>
+          <div className="text-2xl font-bold text-warning">{summary.warning}</div>
         </Card>
-        <Card className="p-4 border-blue-200 bg-blue-50">
-          <div className="text-sm font-medium text-blue-600">Informations</div>
-          <div className="text-2xl font-bold text-blue-900">{summary.info}</div>
+        <Card className="p-4 border-info/30 bg-info/10">
+          <div className="text-sm font-medium text-info">Informations</div>
+          <div className="text-2xl font-bold text-info">{summary.info}</div>
         </Card>
       </div>
 
       {/* Liste des alertes */}
       <div className="space-y-2">
         {alerts.length === 0 ? (
-          <Card className="p-6 text-center text-gray-500">
+          <Card className="p-6 text-center text-muted-foreground">
             Aucune alerte en attente
           </Card>
         ) : (
@@ -92,15 +92,15 @@ export function AlertsComponent({
                     <h3 className={`font-semibold ${config.color}`}>
                       {alert.title}
                     </h3>
-                    <p className="text-sm text-gray-700 mt-1">{alert.message}</p>
-                    <div className="text-xs text-gray-500 mt-2">
+                    <p className="text-sm text-foreground mt-1">{alert.message}</p>
+                    <div className="text-xs text-muted-foreground mt-2">
                       {new Date(alert.createdAt).toLocaleString("fr-FR")}
                     </div>
                   </div>
                   {!alert.acknowledged && onAcknowledge && (
                     <button
                       onClick={() => onAcknowledge(alert.id)}
-                      className="px-3 py-1 text-xs font-medium bg-white border border-gray-300 rounded hover:bg-gray-50"
+                      className="px-3 py-1 text-xs font-medium bg-card border border-border rounded hover:bg-muted"
                     >
                       Acquitter
                     </button>

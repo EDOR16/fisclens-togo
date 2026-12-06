@@ -35,10 +35,10 @@ export function SanctionsPanel() {
 
   return (
     <div className="space-y-6">
-      <Card className="border-red-200 bg-red-50/40">
+      <Card className="border-destructive/30 bg-destructive/10">
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="h-5 w-5 text-red-600" />
+            <ShieldAlert className="h-5 w-5 text-destructive" />
             <CardTitle className="text-base">
               Simulateur d'exposition à un contrôle OTR
             </CardTitle>
@@ -52,36 +52,36 @@ export function SanctionsPanel() {
 
       {/* Résumé haut de page */}
       <div className="grid sm:grid-cols-3 gap-4">
-        <Card className="border-blue-200 bg-blue-50/40">
+        <Card className="border-info/30 bg-info/10">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs uppercase font-semibold text-blue-900">
+            <CardDescription className="text-xs uppercase font-semibold text-info">
               Droits rappelés
             </CardDescription>
-            <CardTitle className="text-xl font-mono text-blue-950">
+            <CardTitle className="text-xl font-mono text-info">
               {formatAmount(droitsRappeles)} FCFA
             </CardTitle>
           </CardHeader>
         </Card>
-        <Card className="border-amber-200 bg-amber-50/40">
+        <Card className="border-warning/30 bg-warning/10">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs uppercase font-semibold text-amber-900">
+            <CardDescription className="text-xs uppercase font-semibold text-warning">
               Total sanctions
             </CardDescription>
-            <CardTitle className="text-xl font-mono text-amber-700">
+            <CardTitle className="text-xl font-mono text-warning">
               {formatAmount(result.totalSanctions)} FCFA
             </CardTitle>
           </CardHeader>
         </Card>
-        <Card className="border-red-200 bg-red-100/60">
+        <Card className="border-destructive/30 bg-destructive/15">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs uppercase font-semibold text-red-900">
+            <CardDescription className="text-xs uppercase font-semibold text-destructive">
               Total exigible OTR
             </CardDescription>
-            <CardTitle className="text-2xl font-mono text-red-700 font-bold">
+            <CardTitle className="text-2xl font-mono text-destructive font-bold">
               {formatAmount(totalExigible)} FCFA
             </CardTitle>
             {ratioExigible > 1 && (
-              <p className="text-[11px] text-red-600 mt-1">
+              <p className="text-[11px] text-destructive mt-1">
                 ×{ratioExigible.toFixed(2)} les droits initiaux
               </p>
             )}
@@ -210,7 +210,7 @@ export function SanctionsPanel() {
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
-            <Gavel className="h-4 w-4 text-red-600" />
+            <Gavel className="h-4 w-4 text-destructive" />
             <CardTitle className="text-base">
               Détail des sanctions ({result.sanctions.length})
             </CardTitle>
@@ -240,7 +240,7 @@ export function SanctionsPanel() {
                       </p>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="font-mono font-bold text-red-600">
+                      <p className="font-mono font-bold text-destructive">
                         {formatAmount(s.totalSanction)} FCFA
                       </p>
                     </div>
@@ -271,13 +271,13 @@ export function SanctionsPanel() {
             </div>
             <div className="flex justify-between text-xs">
               <span className="text-muted-foreground">Total sanctions :</span>
-              <span className="font-mono text-red-600">
+              <span className="font-mono text-destructive">
                 + {formatAmount(result.totalSanctions)} FCFA
               </span>
             </div>
             <div className="flex justify-between font-bold text-sm pt-2 border-t">
               <span>TOTAL EXIGIBLE :</span>
-              <span className="font-mono text-red-700">
+              <span className="font-mono text-destructive">
                 {formatAmount(totalExigible)} FCFA
               </span>
             </div>
@@ -286,9 +286,9 @@ export function SanctionsPanel() {
       </Card>
 
       {/* Avertissement */}
-      <Card className="border-amber-200 bg-amber-50/50">
-        <CardContent className="pt-4 flex gap-3 text-xs text-amber-900">
-          <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" />
+      <Card className="border-warning/30 bg-warning/10">
+        <CardContent className="pt-4 flex gap-3 text-xs text-warning">
+          <AlertTriangle className="h-5 w-5 shrink-0 text-warning mt-0.5" />
           <div>
             <p className="font-bold">Simulation informative uniquement</p>
             <p className="mt-0.5 leading-relaxed">

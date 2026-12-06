@@ -45,7 +45,7 @@ const CustomTooltip = ({ active, payload }: any) => {
   if (!active || !payload?.length) return null;
   const item = payload[0].payload as ParetoItem;
   return (
-    <div className="bg-white border border-border rounded-xl shadow-lg p-3 text-xs space-y-1.5 max-w-[250px]">
+    <div className="bg-card border border-border rounded-xl shadow-lg p-3 text-xs space-y-1.5 max-w-[250px]">
       <p className="font-semibold text-foreground truncate">{item.libelle}</p>
       <div className="flex justify-between gap-4">
         <span className="text-muted-foreground">Code :</span>
@@ -67,10 +67,10 @@ const CustomTooltip = ({ active, payload }: any) => {
         <span
           className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
             item.classe === "A"
-              ? "bg-emerald-100 text-emerald-800"
+              ? "bg-success/15 text-success"
               : item.classe === "B"
-              ? "bg-amber-100 text-amber-800"
-              : "bg-slate-100 text-slate-600"
+              ? "bg-warning/15 text-warning"
+              : "bg-muted text-muted-foreground"
           }`}
         >
           Classe {item.classe}

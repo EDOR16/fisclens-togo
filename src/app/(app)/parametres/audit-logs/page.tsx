@@ -49,10 +49,10 @@ export default function AuditLogsPage() {
         </Button>
       </div>
 
-      <Card className="border-amber-200 bg-amber-50">
+      <Card className="border-warning/30 bg-warning/10">
         <CardContent className="py-3 flex items-center gap-2">
-          <Lock className="h-4 w-4 text-amber-600 shrink-0" />
-          <p className="text-sm text-amber-800">
+          <Lock className="h-4 w-4 text-warning shrink-0" />
+          <p className="text-sm text-warning">
             Accès en lecture seule — GERANT et ADMIN_SYS uniquement. Les événements sont append-only au niveau base de données (REVOKE UPDATE/DELETE).
           </p>
         </CardContent>

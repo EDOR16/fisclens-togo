@@ -43,8 +43,8 @@ export function OfflineBadge({ className }: { className?: string }) {
       className={cn(
         "flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium",
         isOnline
-          ? "bg-yellow-100 text-yellow-800"   // En ligne mais sync en cours
-          : "bg-red-100 text-red-800",          // Hors ligne
+          ? "border border-warning/30 bg-warning/10 text-warning"   // En ligne mais sync en cours
+          : "border border-destructive/30 bg-destructive/10 text-destructive", // Hors ligne
         className
       )}
     >
@@ -80,8 +80,14 @@ export function NetworkStatus() {
   }, []);
 
   return isOnline ? (
-    <Wifi className="h-4 w-4 text-green-500" aria-label="Connecté" />
+    <span className="hidden sm:flex h-9 items-center gap-1.5 px-2 text-[11px] font-mono uppercase tracking-wider text-muted-foreground" title="Connecté">
+      <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
+      En ligne
+    </span>
   ) : (
-    <WifiOff className="h-4 w-4 text-red-500" aria-label="Hors ligne" />
+    <span className="flex h-9 items-center gap-1.5 px-2 text-[11px] font-mono uppercase tracking-wider text-destructive" title="Hors ligne">
+      <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
+      Hors ligne
+    </span>
   );
 }

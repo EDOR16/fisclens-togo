@@ -34,41 +34,41 @@ export function DashboardOverview({
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
       <Card className="p-6">
-        <div className="text-sm font-medium text-gray-500">Chiffre d'affaires</div>
+        <div className="text-sm font-medium text-muted-foreground">Chiffre d'affaires</div>
         <div className="text-2xl font-bold mt-2">{formatCurrency(ca)}</div>
-        <div className="text-xs text-gray-400 mt-2">Ventes HT</div>
+        <div className="text-xs text-muted-foreground mt-2">Ventes HT</div>
       </Card>
 
       <Card className="p-6">
-        <div className="text-sm font-medium text-gray-500">Marge Brute</div>
+        <div className="text-sm font-medium text-muted-foreground">Marge Brute</div>
         <div className="text-2xl font-bold mt-2">{formatCurrency(margeBrute)}</div>
-        <div className="text-xs text-green-600 mt-2">{margePercent}% de marge</div>
+        <div className="text-xs text-success mt-2">{margePercent}% de marge</div>
       </Card>
 
       <Card className="p-6">
-        <div className="text-sm font-medium text-gray-500">Trésorerie</div>
+        <div className="text-sm font-medium text-muted-foreground">Trésorerie</div>
         <div className="text-2xl font-bold mt-2">{formatCurrency(trésorerie)}</div>
-        <div className="text-xs text-gray-400 mt-2">Total TTC</div>
+        <div className="text-xs text-muted-foreground mt-2">Total TTC</div>
       </Card>
 
       <Card className="p-6">
-        <div className="text-sm font-medium text-gray-500">Clients Actifs</div>
+        <div className="text-sm font-medium text-muted-foreground">Clients Actifs</div>
         <div className="text-2xl font-bold mt-2">{clientsActifs}</div>
-        <div className="text-xs text-gray-400 mt-2">Avec transactions</div>
+        <div className="text-xs text-muted-foreground mt-2">Avec transactions</div>
       </Card>
 
       <Card className="p-6">
-        <div className="text-sm font-medium text-gray-500">Tendance</div>
-        <div className={`text-2xl font-bold mt-2 ${tendanceVsN1 >= 0 ? "text-green-600" : "text-red-600"}`}>
+        <div className="text-sm font-medium text-muted-foreground">Tendance</div>
+        <div className={`text-2xl font-bold mt-2 ${tendanceVsN1 >= 0 ? "text-success" : "text-destructive"}`}>
           {tendanceVsN1 >= 0 ? "+" : ""}{tendanceVsN1}%
         </div>
-        <div className="text-xs text-gray-400 mt-2">vs N-1</div>
+        <div className="text-xs text-muted-foreground mt-2">vs N-1</div>
       </Card>
 
       <Card className="p-6">
-        <div className="text-sm font-medium text-gray-500">État</div>
+        <div className="text-sm font-medium text-muted-foreground">État</div>
         <div className="text-xl font-bold mt-2">✓</div>
-        <div className="text-xs text-green-600 mt-2">Données cohérentes</div>
+        <div className="text-xs text-success mt-2">Données cohérentes</div>
       </Card>
     </div>
   );

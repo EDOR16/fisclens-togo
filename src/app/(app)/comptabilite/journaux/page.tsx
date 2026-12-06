@@ -9,7 +9,9 @@ import { Input } from "@/components/ui/input";
 import { formatAmount, formatDate } from "@/lib/utils";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableFooter } from "@/components/ui/table";
 import { api } from "@/lib/api-client";
-import { Loader2, RefreshCw, Search, BookOpen, PlusCircle, Paperclip, ExternalLink, X, FileText } from "lucide-react";
+import { Loader2, RefreshCw, Search, BookOpen, PlusCircle, Paperclip, ExternalLink, X, FileText, Layers3 } from "lucide-react";
+import { VentilationDialog } from "@/components/analytique/ventilation-dialog";
+import { isVentilable } from "@/lib/analytique";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -44,6 +46,8 @@ type JournalRow = {
   libelle: string;
   debit: number;
   credit: number;
+  status?: string;
+  nbVentilations?: number;
   documentUrl?: string | null;
   documentName?: string | null;
 };
@@ -88,6 +92,9 @@ function JournauxContent() {
 
   // Modal d'aperçu de pièce jointe
   const [previewDoc, setPreviewDoc] = useState<{ url: string; name: string; piece: string } | null>(null);
+
+  // Ventilation analytique d'une ligne existante
+  const [ventilRow, setVentilRow] = useState<JournalRow | null>(null);
 
   const fetchJournaux = useCallback(async () => {
     setLoading(true);
@@ -240,6 +247,7 @@ function JournauxContent() {
                     <TableHead className="w-24 text-center">Justificatif</TableHead>
                     <TableHead className="text-right font-mono w-32">Débit (FCFA)</TableHead>
                     <TableHead className="text-right font-mono w-32">Crédit (FCFA)</TableHead>
+                    <TableHead className="w-16 text-center" title="Ventilation analytique">Analyt.</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -299,6 +307,32 @@ function JournauxContent() {
                           "—"
                         )}
                       </TableCell>
+                      <TableCell className="text-center">
+                        {isVentilable(r.accountCode) && r.debit + r.credit > 0 ? (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            disabled={r.status === "CLOTURE"}
+                            onClick={() => setVentilRow(r)}
+                            className={cn(
+                              "h-7 px-2 text-xs gap-1",
+                              (r.nbVentilations ?? 0) > 0 ? "text-primary" : "text-muted-foreground"
+                            )}
+                            title={
+                              r.status === "CLOTURE"
+                                ? "Exercice clôturé : ventilation non modifiable"
+                                : (r.nbVentilations ?? 0) > 0
+                                  ? `Ventilée sur ${r.nbVentilations} section(s) — modifier`
+                                  : "Ventiler sur des sections analytiques"
+                            }
+                          >
+                            <Layers3 className="h-3.5 w-3.5" />
+                            {(r.nbVentilations ?? 0) > 0 && <span>{r.nbVentilations}</span>}
+                          </Button>
+                        ) : (
+                          <span className="text-xs text-muted-foreground/40">—</span>
+                        )}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -311,6 +345,7 @@ function JournauxContent() {
                     <TableCell className="text-right tabular-nums font-mono text-success dark:text-emerald-400">
                       {formatAmount(totalCredit)}
                     </TableCell>
+                    <TableCell />
                   </TableRow>
                 </TableFooter>
               </Table>
@@ -318,6 +353,21 @@ function JournauxContent() {
           )}
         </CardContent>
       </Card>
+
+      {ventilRow && (
+        <VentilationDialog
+          open
+          onOpenChange={(o) => !o && setVentilRow(null)}
+          accountCode={ventilRow.accountCode}
+          libelle={ventilRow.libelle}
+          montant={ventilRow.debit + ventilRow.credit}
+          ligneId={ventilRow.id}
+          onSaved={() => {
+            setVentilRow(null);
+            fetchJournaux();
+          }}
+        />
+      )}
 
       {/* Modal d'Aperçu de la Pièce Justificative */}
       {previewDoc && (

@@ -4,12 +4,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { withGuard, WRITE_ROLES } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
+import { jsonSafe } from "@/lib/server/json";
+import { validerVentilationLigne, VentilationError, type PartSaisie, type VentilationValidee } from "@/lib/analytique";
+import { PartsSchema, loadSections } from "@/lib/server/analytique";
 
 const LineSchema = z.object({
   accountCode: z.string().regex(/^\d{3,8}$/, "Code compte SYSCOHADA (3-8 chiffres)"),
   libelle: z.string().min(1, "Libellé requis"),
   debit: z.coerce.number().int().nonnegative(),
   credit: z.coerce.number().int().nonnegative(),
+  // Ventilation analytique facultative (lignes de classes 6, 7, 8)
+  ventilations: PartsSchema.optional(),
 }).refine(
   (l) => (l.debit > 0 && l.credit === 0) || (l.credit > 0 && l.debit === 0),
   { message: "Une ligne doit comporter soit un débit, soit un crédit, mais pas les deux" }
@@ -37,7 +42,7 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
     take: 100,
   });
 
-  return NextResponse.json({ ecritures });
+  return NextResponse.json(jsonSafe({ ecritures }));
 });
 
 // POST: Enregistrer une nouvelle écriture comptable SYSCOHADA
@@ -99,7 +104,28 @@ export const POST = withGuard(async (req: NextRequest, { tenantId, user }) => {
     return NextResponse.json({ error: "COMPTE_NON_POSTABLE", message: `Le compte racine ${root} ne peut pas recevoir d'écriture` }, { status: 422 });
   }
 
-  // 4. Enregistrer l'écriture et ses lignes dans une transaction
+  // 4. Ventilation analytique facultative : validée avant toute écriture en base
+  const ventilationsParLigne: VentilationValidee[][] = lines.map(() => []);
+  if (lines.some((l) => l.ventilations && l.ventilations.length > 0)) {
+    const sections = await loadSections(tenantId);
+    try {
+      lines.forEach((l, i) => {
+        ventilationsParLigne[i] = validerVentilationLigne({
+          accountCode: l.accountCode,
+          montant: Math.max(l.debit, l.credit),
+          parts: (l.ventilations ?? []) as PartSaisie[],
+          sections,
+        });
+      });
+    } catch (err) {
+      if (err instanceof VentilationError) {
+        return NextResponse.json({ error: "VENTILATION_INVALIDE", message: err.message }, { status: 422 });
+      }
+      throw err;
+    }
+  }
+
+  // 5. Enregistrer l'écriture, ses lignes et leur ventilation dans une transaction
   const ecriture = await prisma.$transaction(async (tx) => {
     const created = await tx.ecriture.create({
       data: {
@@ -111,19 +137,25 @@ export const POST = withGuard(async (req: NextRequest, { tenantId, user }) => {
         documentUrl: documentUrl || null,
         documentName: documentName || null,
         status: "VALIDE",
-        lines: {
-          create: lines.map((l) => ({
-            accountCode: l.accountCode,
-            libelle: l.libelle,
-            debit: l.debit,
-            credit: l.credit,
-          })),
-        },
-      },
-      include: {
-        lines: true,
       },
     });
+
+    // Lignes créées une à une pour rattacher chaque ventilation à la bonne ligne
+    const createdLines = [];
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i];
+      const ligne = await tx.ecritureLine.create({
+        data: { ecritureId: created.id, accountCode: l.accountCode, libelle: l.libelle, debit: l.debit, credit: l.credit },
+      });
+      if (ventilationsParLigne[i].length > 0) {
+        await tx.ventilation.createMany({
+          data: ventilationsParLigne[i].map((v) => ({
+            tenantId, ligneId: ligne.id, axeId: v.axeId, sectionId: v.sectionId, montant: BigInt(v.montant),
+          })),
+        });
+      }
+      createdLines.push(ligne);
+    }
 
     // Audit log
     await tx.auditLog.create({
@@ -141,8 +173,8 @@ export const POST = withGuard(async (req: NextRequest, { tenantId, user }) => {
       },
     });
 
-    return created;
+    return { ...created, lines: createdLines };
   });
 
-  return NextResponse.json(ecriture, { status: 201 });
+  return NextResponse.json(jsonSafe(ecriture), { status: 201 });
 }, { roles: WRITE_ROLES });

@@ -165,6 +165,7 @@ const NAV_ITEMS: NavItem[] = [
     children: [
       { label: "Fiche Entreprise (CFE / OTR)", href: "/parametres/entreprise", icon: ChevronRight },
       { label: "Plan de comptes", href: "/parametres/plan-comptes", icon: ChevronRight },
+      { label: "Comptabilité analytique", href: "/parametres/analytique", icon: ChevronRight },
       { label: "Paramètres fiscaux", href: "/parametres/parametres-fiscaux", icon: ChevronRight, roles: ["ADMIN_SYS"] },
       { label: "Utilisateurs", href: "/parametres/utilisateurs", icon: ChevronRight, roles: ["GERANT"] },
       { label: "Sécurité", href: "/parametres/securite", icon: ChevronRight },

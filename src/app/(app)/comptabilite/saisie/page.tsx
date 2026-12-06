@@ -22,6 +22,7 @@ import {
   Paperclip,
   X,
   FileCheck,
+  Layers3,
 } from "lucide-react";
 import * as XLSX from "xlsx";
 
@@ -35,6 +36,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableFooter } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { VentilationDialog } from "@/components/analytique/ventilation-dialog";
+import { isVentilable, type PartSaisie } from "@/lib/analytique";
 
 // ---------------------------------------------------------------------------
 // Types & Schémas
@@ -191,12 +194,21 @@ function SaisieContent() {
   const { fields, append, remove } = useFieldArray({ control, name: "lines" });
   const lines = watch("lines");
 
+  // Ventilation analytique facultative, par ligne (clé = identifiant de champ)
+  const [ventilations, setVentilations] = useState<Record<string, PartSaisie[]>>({});
+  const [ventilFieldId, setVentilFieldId] = useState<string | null>(null);
+  const ventilIndex = ventilFieldId ? fields.findIndex((f) => f.id === ventilFieldId) : -1;
+
   async function onManualSubmit(data: EntryFormValues) {
     try {
       await api.post(
         "/accounting/ecritures",
         {
           ...data,
+          lines: data.lines.map((l, i) => {
+            const parts = fields[i] ? ventilations[fields[i].id] : undefined;
+            return parts && parts.length > 0 ? { ...l, ventilations: parts } : l;
+          }),
           documentUrl: attachedFile?.url || undefined,
           documentName: attachedFile?.name || undefined,
         },
@@ -216,6 +228,7 @@ function SaisieContent() {
         ],
       });
       setAttachedFile(null);
+      setVentilations({});
     } catch (err: any) {
       if (err instanceof ApiException) {
         if (err.status === 409) toast.error("Pièce en doublon — vérifiez le numéro");
@@ -602,18 +615,19 @@ if (foundPreferred) {
 
               {/* Lignes d'écriture */}
               <div className="space-y-2">
-                <div className="grid grid-cols-[120px_1fr_130px_130px_36px] gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wider px-1">
+                <div className="grid grid-cols-[120px_1fr_130px_130px_36px_36px] gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wider px-1">
                   <span>Compte</span>
                   <span>Libellé</span>
                   <span className="text-right">Débit (FCFA)</span>
                   <span className="text-right">Crédit (FCFA)</span>
+                  <span title="Ventilation analytique">An.</span>
                   <span />
                 </div>
 
                 {fields.map((field, i) => (
                   <div
                     key={field.id}
-                    className="grid grid-cols-[120px_1fr_130px_130px_36px] gap-2 items-start"
+                    className="grid grid-cols-[120px_1fr_130px_130px_36px_36px] gap-2 items-start"
                   >
                     <div>
                       <Input
@@ -655,6 +669,36 @@ if (foundPreferred) {
                       />
                     </div>
 
+                    {(() => {
+                      const code = lines?.[i]?.accountCode ?? "";
+                      const montant = Math.max(Number(lines?.[i]?.debit) || 0, Number(lines?.[i]?.credit) || 0);
+                      const actif = isVentilable(code) && montant > 0;
+                      const nb = ventilations[field.id]?.length ?? 0;
+                      return (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className={cn(nb > 0 ? "text-primary" : "text-muted-foreground", "relative")}
+                          disabled={!actif}
+                          title={
+                            actif
+                              ? nb > 0 ? `Ventilée sur ${nb} section(s) — modifier` : "Ventiler sur des sections analytiques"
+                              : "Ventilation possible sur les comptes 6, 7 et 8 avec un montant"
+                          }
+                          aria-label="Ventilation analytique"
+                          onClick={() => setVentilFieldId(field.id)}
+                        >
+                          <Layers3 className="h-4 w-4" />
+                          {nb > 0 && (
+                            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">
+                              {nb}
+                            </span>
+                          )}
+                        </Button>
+                      );
+                    })()}
+
                     <Button
                       type="button"
                       variant="ghost"
@@ -667,6 +711,18 @@ if (foundPreferred) {
                     </Button>
                   </div>
                 ))}
+
+                {ventilIndex >= 0 && ventilFieldId && (
+                  <VentilationDialog
+                    open
+                    onOpenChange={(o) => !o && setVentilFieldId(null)}
+                    accountCode={lines?.[ventilIndex]?.accountCode ?? ""}
+                    libelle={lines?.[ventilIndex]?.libelle}
+                    montant={Math.max(Number(lines?.[ventilIndex]?.debit) || 0, Number(lines?.[ventilIndex]?.credit) || 0)}
+                    initial={ventilations[ventilFieldId]}
+                    onApply={(parts) => setVentilations((v) => ({ ...v, [ventilFieldId]: parts }))}
+                  />
+                )}
 
                 <Button
                   type="button"

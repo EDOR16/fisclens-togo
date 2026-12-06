@@ -1,5 +1,6 @@
 "use client";
 
+import { authFetch } from "@/lib/api-client";
 import React, { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
@@ -58,10 +59,10 @@ export function RapportIntegreView() {
       if (tenantId) authHeaders["x-tenant-id"] = tenantId;
 
       const [comptaRes, fiscalRes, anomaliesRes, biRes] = await Promise.allSettled([
-        fetch("/api/v1/accounting/dashboard-stats", { headers: authHeaders }).then((r) => (r.ok ? r.json() : null)),
-        fetch("/api/v1/fiscal/revue-csp", { headers: authHeaders }).then((r) => (r.ok ? r.json() : null)),
-        fetch("/api/v1/controle/anomalies", { headers: authHeaders }).then((r) => (r.ok ? r.json() : null)),
-        fetch("/api/v1/bi/dashboard/overview", { headers: authHeaders }).then((r) => (r.ok ? r.json() : null)),
+        authFetch("/api/v1/accounting/dashboard-stats", { headers: authHeaders }).then((r) => (r.ok ? r.json() : null)),
+        authFetch("/api/v1/fiscal/revue-csp", { headers: authHeaders }).then((r) => (r.ok ? r.json() : null)),
+        authFetch("/api/v1/controle/anomalies", { headers: authHeaders }).then((r) => (r.ok ? r.json() : null)),
+        authFetch("/api/v1/bi/dashboard/overview", { headers: authHeaders }).then((r) => (r.ok ? r.json() : null)),
       ]);
 
       if (comptaRes.status === "fulfilled" && comptaRes.value?.data) {

@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { withGuard } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
 import { calculateTogoIS } from "@/lib/fiscal/togo-rules";
+import { STATUTS_COMPTABILISES } from "@/lib/server/exercice";
 
 /**
  * Calcule le chiffre d'affaires, les produits et les charges d'un exercice
@@ -14,6 +15,7 @@ async function computeExerciceBase(tenantId: string, exercice: string) {
     where: {
       ecriture: {
         tenantId,
+        status: { in: STATUTS_COMPTABILISES }, // brouillons exclus
         date: { startsWith: exercice },
       },
     },
@@ -38,7 +40,8 @@ async function computeExerciceBase(tenantId: string, exercice: string) {
 
 export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
   const url = new URL(req.url);
-  const exercice = url.searchParams.get("exercice") || "2025";
+  const requested = url.searchParams.get("exercice");
+  const exercice = requested && /^\d{4}$/.test(requested) ? requested : String(new Date().getUTCFullYear());
   const exercicePrecedent = String(Number(exercice) - 1);
 
   const tenant = await prisma.tenant.findUnique({

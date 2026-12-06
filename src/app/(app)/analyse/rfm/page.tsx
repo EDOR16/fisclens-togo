@@ -1,4 +1,5 @@
 "use client";
+import { authFetch } from "@/lib/api-client";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -30,7 +31,7 @@ export default function RfmPage() {
           setError("Session expirée ou dossier non sélectionné. Reconnectez-vous.");
           return;
         }
-        const res = await fetch("/api/v1/bi/dashboard/clients", {
+        const res = await authFetch("/api/v1/bi/dashboard/clients", {
           headers: {
             Authorization: `Bearer ${token}`,
             "x-tenant-id": tenantId,

@@ -1,5 +1,6 @@
 "use client";
 
+import { authFetch } from "@/lib/api-client";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import {
@@ -56,7 +57,7 @@ export default function TvaPage() {
   async function loadFromApi() {
     setLoadingApi(true);
     try {
-      const res = await fetch(`/api/v1/fiscal/tva?periode=${periode}`);
+      const res = await authFetch(`/api/v1/fiscal/tva?periode=${periode}`);
       if (!res.ok) throw new Error("Erreur API");
       const data: TvaApiData = await res.json();
       setApiData(data);
@@ -66,6 +67,8 @@ export default function TvaPage() {
       setVentesTaxables(c.ventesTaxablesHt || (c.tvaCollectee ? Math.round(c.tvaCollectee / 0.18) : 0));
       setTvaImmo(c.tvaDeductibleImmo || 0);
       setTvaBiensServices(c.tvaDeductibleBiensServices || 0);
+      // Crédit de TVA reporté, calculé mois par mois depuis la comptabilité
+      setCreditPrecedent(c.creditReportePrecedent || 0);
       toast.success(`Données comptables chargées pour ${data.periode} — ${data.tenant.name}`);
     } catch (err) {
       toast.error("Impossible de charger les données comptables");
@@ -76,7 +79,9 @@ export default function TvaPage() {
 
   useEffect(() => {
     loadFromApi();
-  }, []);
+    // Recharger à chaque changement de période
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [periode]);
 
   const result = calculateTogoTva({
     ventesTaxablesHt: ventesTaxables,

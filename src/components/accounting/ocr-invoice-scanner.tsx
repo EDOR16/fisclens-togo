@@ -1,5 +1,6 @@
 "use client";
 
+import { authFetch } from "@/lib/api-client";
 import { useState, useRef } from "react";
 import { toast } from "sonner";
 import {
@@ -69,7 +70,7 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
       setTimeout(() => setScanStep("Extraction NIF OTR, TVA 18% & Tiers..."), 500);
       setTimeout(() => setScanStep("Imputation des comptes SYSCOHADA & Contrôle d'équilibre..."), 1100);
 
-      const res = await fetch("/api/v1/accounting/ocr-facture", {
+      const res = await authFetch("/api/v1/accounting/ocr-facture", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -138,7 +139,7 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
 
     setIsSaving(true);
     try {
-      const res = await fetch("/api/v1/accounting/ocr-facture", {
+      const res = await authFetch("/api/v1/accounting/ocr-facture", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

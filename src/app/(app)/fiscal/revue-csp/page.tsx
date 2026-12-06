@@ -5,6 +5,7 @@
  * Service de Conformité & Sécurité Partenariale (OTR) avec Espace d'Annexion pour le Contribuable.
  */
 
+import { authFetch } from "@/lib/api-client";
 import React, { useState, useEffect, useRef } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -106,7 +107,7 @@ export default function RevueCspPage() {
   const loadCspData = async () => {
     setIsLoading(true);
     try {
-      const res = await fetch("/api/v1/fiscal/revue-csp");
+      const res = await authFetch("/api/v1/fiscal/revue-csp");
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Échec du chargement");
 
@@ -128,7 +129,7 @@ export default function RevueCspPage() {
   const handleSaveEvaluation = async () => {
     setIsSaving(true);
     try {
-      const res = await fetch("/api/v1/fiscal/revue-csp", {
+      const res = await authFetch("/api/v1/fiscal/revue-csp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "save_evaluation" }),
@@ -164,7 +165,7 @@ export default function RevueCspPage() {
         reader.readAsDataURL(file);
       });
 
-      const res = await fetch("/api/v1/fiscal/revue-csp", {
+      const res = await authFetch("/api/v1/fiscal/revue-csp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -197,7 +198,7 @@ export default function RevueCspPage() {
     if (!confirm(`Supprimer la pièce "${name}" de l'annexe fiscale ?`)) return;
 
     try {
-      const res = await fetch(`/api/v1/fiscal/revue-csp?id=${id}`, {
+      const res = await authFetch(`/api/v1/fiscal/revue-csp?id=${id}`, {
         method: "DELETE",
       });
       const json = await res.json();

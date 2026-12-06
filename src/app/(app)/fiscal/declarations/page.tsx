@@ -1,5 +1,6 @@
 "use client";
 
+import { authFetch } from "@/lib/api-client";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -88,10 +89,10 @@ export default function DeclarationsPage() {
     setLoading(true);
     try {
       const [tvaRes, isRes, irppRes, efRes] = await Promise.all([
-        fetch(`/api/v1/fiscal/tva?periode=${currentMonth}`),
-        fetch(`/api/v1/fiscal/is?exercice=${currentYear}`),
-        fetch("/api/v1/fiscal/irpp"),
-        fetch("/api/v1/accounting/etats-financiers"),
+        authFetch(`/api/v1/fiscal/tva?periode=${currentMonth}`),
+        authFetch(`/api/v1/fiscal/is?exercice=${currentYear}`),
+        authFetch("/api/v1/fiscal/irpp"),
+        authFetch("/api/v1/accounting/etats-financiers"),
       ]);
 
       const tvaData = tvaRes.ok ? await tvaRes.json() : null;

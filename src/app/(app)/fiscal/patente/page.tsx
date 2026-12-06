@@ -1,5 +1,6 @@
 "use client";
 
+import { authFetch } from "@/lib/api-client";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -19,8 +20,8 @@ export default function PatentePage() {
     try {
       // Charger les données de CA et loyers depuis les états financiers / balance
       const [efRes, balRes] = await Promise.all([
-        fetch("/api/v1/accounting/etats-financiers"),
-        fetch("/api/v1/accounting/balance"),
+        authFetch("/api/v1/accounting/etats-financiers"),
+        authFetch("/api/v1/accounting/balance"),
       ]);
 
       if (efRes.ok) {

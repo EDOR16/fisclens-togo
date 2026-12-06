@@ -1,5 +1,6 @@
 "use client";
 
+import { authFetch } from "@/lib/api-client";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,7 @@ export default function AnomaliesPage() {
   async function loadAnomalies() {
     setLoading(true);
     try {
-      const res = await fetch("/api/v1/controle/anomalies");
+      const res = await authFetch("/api/v1/controle/anomalies");
       if (!res.ok) throw new Error("Erreur de chargement");
       const json = await res.json();
       setAnomalies(json.anomalies || []);

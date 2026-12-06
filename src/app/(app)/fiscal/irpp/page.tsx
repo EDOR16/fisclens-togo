@@ -1,5 +1,6 @@
 "use client";
 
+import { authFetch } from "@/lib/api-client";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import {
@@ -79,7 +80,7 @@ export default function IrppPage() {
   async function loadFromApi() {
     setLoadingApi(true);
     try {
-      const res = await fetch(`/api/v1/fiscal/irpp?exercice=${exercice}`);
+      const res = await authFetch(`/api/v1/fiscal/irpp?exercice=${exercice}`);
       if (!res.ok) throw new Error("Erreur de chargement");
       const json: IrppApiData = await res.json();
       setApiData(json);

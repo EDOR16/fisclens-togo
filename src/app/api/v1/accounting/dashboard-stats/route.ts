@@ -3,10 +3,46 @@ export const dynamic = 'force-dynamic';
 import { NextRequest, NextResponse } from "next/server";
 import { withGuard } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
+import { computeEcheances } from "@/lib/server/echeances";
+
+const STATUTS_RETENUS = ["VALIDE", "CLOTURE"];
 
 export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
-  // Exécuter l'agrégation comptable, les écritures récentes et le comptage en parallèle
-  const [aggRows, recentEcritures, totalEcrituresCount]: [any[], any[], number] = await Promise.all([
+  const today = new Date().toISOString().slice(0, 10); // Lomé = UTC
+  const currentYear = Number(today.slice(0, 4));
+
+  // ── Exercice : paramètre ?exercice=AAAA, sinon l'année en cours si elle a des
+  //    écritures, sinon la plus récente (évite un tableau vide en début d'année).
+  const [yearRows, tenant] = await Promise.all([
+    prisma.$queryRaw<Array<{ y: string }>>`
+      SELECT DISTINCT substring(e.date, 1, 4) AS y
+      FROM ecritures e
+      WHERE e."tenantId" = ${tenantId} AND e.status IN ('VALIDE', 'CLOTURE')
+      ORDER BY y DESC
+    `,
+    prisma.tenant.findUnique({ where: { id: tenantId }, select: { regime: true } }),
+  ]);
+  const exercicesDisponibles = yearRows
+    .map((r) => Number(r.y))
+    .filter((y) => Number.isInteger(y) && y > 1900);
+  if (!exercicesDisponibles.includes(currentYear)) exercicesDisponibles.unshift(currentYear);
+  exercicesDisponibles.sort((a, b) => b - a);
+
+  const requested = req.nextUrl.searchParams.get("exercice");
+  let exercice: number;
+  if (requested && /^\d{4}$/.test(requested)) {
+    exercice = Number(requested);
+  } else {
+    const hasCurrent = yearRows.some((r) => Number(r.y) === currentYear);
+    exercice = hasCurrent || yearRows.length === 0 ? currentYear : Number(yearRows[0].y);
+  }
+  const debut = `${exercice}-01-01`;
+  const fin = `${exercice}-12-31`;
+
+  // Exécuter l'agrégation comptable, les écritures récentes et le comptage en parallèle.
+  // Comptes de gestion (6, 7) et TVA : mouvements de l'exercice.
+  // Comptes de bilan (5, 411, 401) : soldes cumulés jusqu'à la fin de l'exercice.
+  const [aggRows, recentEcritures, totalEcrituresCount, obligations]: [any[], any[], number, any[]] = await Promise.all([
     prisma.$queryRaw<Array<{
       chiffreAffaires: number;
       totalCharges: number;
@@ -21,24 +57,25 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
       amortissements: number;
     }>>`
       SELECT
-        COALESCE(SUM(CASE WHEN l."accountCode" LIKE '7%' THEN l.credit - l.debit ELSE 0 END), 0)::float AS "chiffreAffaires",
-        COALESCE(SUM(CASE WHEN l."accountCode" LIKE '6%' THEN l.debit - l.credit ELSE 0 END), 0)::float AS "totalCharges",
+        COALESCE(SUM(CASE WHEN e.date >= ${debut} AND l."accountCode" LIKE '7%' THEN l.credit - l.debit ELSE 0 END), 0)::float AS "chiffreAffaires",
+        COALESCE(SUM(CASE WHEN e.date >= ${debut} AND l."accountCode" LIKE '6%' THEN l.debit - l.credit ELSE 0 END), 0)::float AS "totalCharges",
         COALESCE(SUM(CASE WHEN l."accountCode" LIKE '5%' THEN l.debit - l.credit ELSE 0 END), 0)::float AS "tresorerie",
         COALESCE(SUM(CASE WHEN l."accountCode" LIKE '411%' THEN l.debit - l.credit ELSE 0 END), 0)::float AS "encoursClientsRaw",
         COALESCE(SUM(CASE WHEN l."accountCode" LIKE '401%' THEN l.credit - l.debit ELSE 0 END), 0)::float AS "encoursFournisseursRaw",
-        COALESCE(SUM(CASE WHEN l."accountCode" LIKE '443%' THEN l.credit - l.debit ELSE 0 END), 0)::float AS "tvaCollecteeRaw",
-        COALESCE(SUM(CASE WHEN (l."accountCode" LIKE '4451%' OR l."accountCode" LIKE '4452%' OR l."accountCode" LIKE '4453%' OR l."accountCode" LIKE '4454%') THEN l.debit - l.credit ELSE 0 END), 0)::float AS "tvaDeductibleRaw",
-        COALESCE(SUM(CASE WHEN l."accountCode" LIKE '60%' THEN l.debit - l.credit ELSE 0 END), 0)::float AS "achatsDirects",
-        COALESCE(SUM(CASE WHEN l."accountCode" ~ '^(61|62|63|64|65|66)' THEN l.debit - l.credit ELSE 0 END), 0)::float AS "chargesStructure",
-        COALESCE(SUM(CASE WHEN l."accountCode" LIKE '67%' THEN l.debit - l.credit ELSE 0 END), 0)::float AS "chargesFinancieres",
-        COALESCE(SUM(CASE WHEN l."accountCode" LIKE '68%' THEN l.debit - l.credit ELSE 0 END), 0)::float AS "amortissements"
+        COALESCE(SUM(CASE WHEN e.date >= ${debut} AND l."accountCode" LIKE '443%' THEN l.credit - l.debit ELSE 0 END), 0)::float AS "tvaCollecteeRaw",
+        COALESCE(SUM(CASE WHEN e.date >= ${debut} AND (l."accountCode" LIKE '4451%' OR l."accountCode" LIKE '4452%' OR l."accountCode" LIKE '4453%' OR l."accountCode" LIKE '4454%') THEN l.debit - l.credit ELSE 0 END), 0)::float AS "tvaDeductibleRaw",
+        COALESCE(SUM(CASE WHEN e.date >= ${debut} AND l."accountCode" LIKE '60%' THEN l.debit - l.credit ELSE 0 END), 0)::float AS "achatsDirects",
+        COALESCE(SUM(CASE WHEN e.date >= ${debut} AND l."accountCode" ~ '^(61|62|63|64|65|66)' THEN l.debit - l.credit ELSE 0 END), 0)::float AS "chargesStructure",
+        COALESCE(SUM(CASE WHEN e.date >= ${debut} AND l."accountCode" LIKE '67%' THEN l.debit - l.credit ELSE 0 END), 0)::float AS "chargesFinancieres",
+        COALESCE(SUM(CASE WHEN e.date >= ${debut} AND l."accountCode" LIKE '68%' THEN l.debit - l.credit ELSE 0 END), 0)::float AS "amortissements"
       FROM ecriture_lines l
       JOIN ecritures e ON l."ecritureId" = e.id
       WHERE e."tenantId" = ${tenantId}
         AND e.status IN ('VALIDE', 'CLOTURE')
+        AND e.date <= ${fin}
     `,
     prisma.ecriture.findMany({
-      where: { tenantId },
+      where: { tenantId, date: { gte: debut, lte: fin } },
       include: {
         lines: true,
       },
@@ -46,9 +83,22 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
       take: 10,
     }),
     prisma.ecriture.count({
+      where: { tenantId, date: { gte: debut, lte: fin }, status: { in: STATUTS_RETENUS } },
+    }),
+    prisma.calendarObligation.findMany({
       where: { tenantId },
+      select: { key: true, label: true, dueDate: true, freq: true, legalRef: true, status: true, regime: true },
     }),
   ]);
+
+  // Échéances réelles calculées depuis le référentiel ; les déclarations marquées
+  // « TRANSMIS » et les obligations personnalisées viennent de la base.
+  const echeances = computeEcheances({
+    regime: tenant?.regime ?? "REEL_NORMAL",
+    today,
+    transmittedKeys: new Set(obligations.filter((o) => o.status === "TRANSMIS").map((o) => o.key)),
+    custom: obligations.filter((o) => !["REEL_NORMAL", "RSI", "TPU"].includes(o.regime)),
+  });
 
   const agg = aggRows[0] || {};
   const chiffreAffaires = Number(agg.chiffreAffaires || 0);
@@ -87,6 +137,12 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
   });
 
   return NextResponse.json({
+    exercice,
+    exercicesDisponibles,
+    periode: { debut, fin },
+    dateArrete: exercice === currentYear ? today : fin,
+    regime: tenant?.regime ?? "REEL_NORMAL",
+    echeances,
     chiffreAffaires,
     totalCharges,
     achatsDirects,

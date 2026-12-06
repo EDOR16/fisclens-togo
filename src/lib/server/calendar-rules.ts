@@ -126,9 +126,10 @@ export async function generateCalendar(
 
   for (const r of applicableRules) {
     if (r.freq === "MENSUELLE") {
-      // 12 échéances mensuelles pour l'année : période m -> exigible le 15 du mois m+1
+      // 12 échéances mensuelles : la période m (0 = janvier) est exigible le 15 du mois SUIVANT
+      // (décembre → 15 janvier de l'année suivante).
       for (let m = 0; m < 12; m++) {
-        const dueMonth = m + 1; // 1 to 12
+        const dueMonth = m + 2; // mois suivant la période, en base 1
         const dueYear = dueMonth > 12 ? year + 1 : year;
         const normalizedMonth = dueMonth > 12 ? 1 : dueMonth;
         const dueDateStr = `${dueYear}-${String(normalizedMonth).padStart(2, "0")}-${String(r.day || 15).padStart(2, "0")}`;

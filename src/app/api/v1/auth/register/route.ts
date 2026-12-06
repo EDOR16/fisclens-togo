@@ -6,6 +6,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/server/prisma";
 import { signJwt } from "@/lib/server/jwt";
 import { provisionTenant } from "@/lib/server/provisioning";
+import { rateLimit, clientIp as getClientIp } from "@/lib/server/rate-limit";
 
 const RegisterInputSchema = z.object({
   companyName: z.string().min(2, "Le nom de l'entreprise ou du cabinet est requis"),
@@ -36,6 +37,9 @@ const RegisterInputSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    const limited = rateLimit([{ key: `register:ip:${getClientIp(req)}`, limit: 10, windowMs: 60 * 60_000 }]);
+    if (limited) return limited;
+
     const body = await req.json();
     const parsed = RegisterInputSchema.safeParse(body);
 
@@ -133,7 +137,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error: "INTERNAL_SERVER_ERROR",
-        message: err instanceof Error ? err.message : "Erreur lors de la création de l'espace",
+        message: "Erreur lors de la création de l'espace",
       },
       { status: 500 }
     );

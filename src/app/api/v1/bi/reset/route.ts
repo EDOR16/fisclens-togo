@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
  * Utilisé pour un réimport propre depuis l'UI.
  */
 import { NextRequest, NextResponse } from "next/server";
-import { withTenantGuard, GuardContext } from "@/lib/server/with-guard";
+import { withTenantGuard, GuardContext, MANAGER_ROLES } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
 
 export const DELETE = withTenantGuard(async (_req: NextRequest, { tenantId }: GuardContext) => {
@@ -31,4 +31,4 @@ export const DELETE = withTenantGuard(async (_req: NextRequest, { tenantId }: Gu
       products: productsResult.count,
     },
   });
-});
+}, { roles: MANAGER_ROLES });

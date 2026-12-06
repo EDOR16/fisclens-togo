@@ -60,7 +60,7 @@ export const GET = withGuard(
 
     return NextResponse.json({ users: formatted, total: formatted.length });
   },
-  { roles: ["ADMIN_SYS"] }
+  { requireSuperAdmin: true }
 );
 
 // PATCH /api/v1/admin/users — désactiver un compte (reset token, forcer logout)
@@ -97,5 +97,5 @@ export const PATCH = withGuard(
 
     return NextResponse.json({ error: "Action inconnue" }, { status: 400 });
   },
-  { roles: ["ADMIN_SYS"] }
+  { requireSuperAdmin: true }
 );

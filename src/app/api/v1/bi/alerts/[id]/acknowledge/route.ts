@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
-import { withTenantGuard, GuardContext } from "@/lib/server/with-guard";
+import { withTenantGuard, GuardContext, WRITE_ROLES } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
 
 export const POST = withTenantGuard(
@@ -31,5 +31,6 @@ export const POST = withTenantGuard(
       console.error("[ALERT_ACK_ERROR]", error);
       return NextResponse.json({ error: "Erreur serveur" }, { status: 500 });
     }
-  }
+  },
+  { roles: WRITE_ROLES }
 );

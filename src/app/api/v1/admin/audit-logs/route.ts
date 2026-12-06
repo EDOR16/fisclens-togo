@@ -63,5 +63,5 @@ export const GET = withGuard(
       distinctActions: distinctActions.map((a) => a.action),
     });
   },
-  { roles: ["ADMIN_SYS"] }
+  { requireSuperAdmin: true }
 );

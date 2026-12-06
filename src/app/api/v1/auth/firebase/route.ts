@@ -2,9 +2,9 @@ export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { decodeJwt } from "jose";
 import { prisma } from "@/lib/server/prisma";
-import { signJwt } from "@/lib/server/jwt";
+import { signJwt, sign2faChallenge } from "@/lib/server/jwt";
+import { rateLimit, clientIp as getClientIp } from "@/lib/server/rate-limit";
 import { provisionTenant } from "@/lib/server/provisioning";
 
 const FirebaseInputSchema = z.object({
@@ -20,7 +20,9 @@ const FirebaseInputSchema = z.object({
 const TOKEN_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 
 /**
- * Valide le token ID Firebase et extrait les informations du profil utilisateur
+ * Valide le token ID Firebase auprès de Google Identity Toolkit.
+ * SÉCURITÉ : aucun repli sur un simple décodage du JWT — un jeton non signé
+ * permettait de se connecter sous n'importe quelle adresse email.
  */
 async function verifyFirebaseToken(idToken: string): Promise<{
   email: string;
@@ -29,56 +31,38 @@ async function verifyFirebaseToken(idToken: string): Promise<{
   emailVerified: boolean;
 }> {
   const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
-
-  // 1. Validation via l'API REST Google Identity Toolkit (si API Key disponible)
-  if (apiKey) {
-    try {
-      const res = await fetch(
-        `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${apiKey}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ idToken }),
-        }
-      );
-
-      if (res.ok) {
-        const json = await res.json();
-        const user = json.users?.[0];
-        if (user && user.email) {
-          return {
-            email: user.email.toLowerCase().trim(),
-            name: user.displayName || user.email.split("@")[0],
-            uid: user.localId,
-            emailVerified: !!user.emailVerified,
-          };
-        }
-      }
-    } catch (apiErr) {
-      console.warn("[FIREBASE_REST_LOOKUP_WARN]", apiErr);
-    }
+  if (!apiKey) {
+    throw new Error("Connexion Google non configurée");
   }
 
-  // 2. Fallback : Vérification & Décodage JWT (Google / Firebase ID Token)
-  try {
-    const payload = decodeJwt(idToken);
-    const email = (payload.email as string)?.toLowerCase().trim();
-    const uid = (payload.sub || payload.user_id) as string;
-    const name = (payload.name as string) || email?.split("@")[0] || "Utilisateur";
-
-    if (!email || !uid) {
-      throw new Error("Token ID Firebase invalide (champs email/sub manquants)");
+  const res = await fetch(
+    `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${apiKey}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idToken }),
+      cache: "no-store",
     }
-
-    return {
-      email,
-      name,
-      uid,
-      emailVerified: !!payload.email_verified,
-    };
-  } catch (jwtErr: any) {
-    throw new Error(jwtErr.message || "Impossible de décoder le token Firebase");
+  );
+  if (!res.ok) {
+    throw new Error("Token Google/Firebase invalide ou expiré");
   }
+
+  const json = await res.json();
+  const user = json.users?.[0];
+  if (!user?.email || !user?.localId) {
+    throw new Error("Token Google/Firebase invalide");
+  }
+  if (!user.emailVerified) {
+    throw new Error("Adresse email Google non vérifiée");
+  }
+
+  return {
+    email: String(user.email).toLowerCase().trim(),
+    name: user.displayName || String(user.email).split("@")[0],
+    uid: user.localId,
+    emailVerified: true,
+  };
 }
 
 export async function POST(req: NextRequest) {
@@ -100,6 +84,9 @@ export async function POST(req: NextRequest) {
 
     const { idToken, companyName, regime, nif, role } = parsed.data;
 
+    const limited = rateLimit([{ key: `firebase:ip:${getClientIp(req)}`, limit: 30, windowMs: 15 * 60_000 }]);
+    if (limited) return limited;
+
     // 1. Vérification du token Firebase
     let googleUser;
     try {
@@ -107,7 +94,7 @@ export async function POST(req: NextRequest) {
     } catch (err: any) {
       console.error("[FIREBASE_TOKEN_ERROR]", err);
       return NextResponse.json(
-        { error: "INVALID_TOKEN", message: err.message || "Token Google/Firebase invalide ou expiré" },
+        { error: "INVALID_TOKEN", message: "Connexion Google refusée : jeton invalide, expiré ou email non vérifié" },
         { status: 401 }
       );
     }
@@ -201,7 +188,7 @@ export async function POST(req: NextRequest) {
         token: "",
         tenantId: "",
         require2fa: true,
-        userId,
+        challenge: await sign2faChallenge(userId),
       });
     }
 
@@ -218,7 +205,6 @@ export async function POST(req: NextRequest) {
       token,
       tenantId,
       require2fa: false,
-      userId,
     });
 
     // 6. Pose du cookie de session httpOnly fl_token
@@ -236,7 +222,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error: "INTERNAL_SERVER_ERROR",
-        message: err instanceof Error ? err.message : "Erreur interne lors de la connexion Google",
+        message: "Erreur interne lors de la connexion Google",
       },
       { status: 500 }
     );

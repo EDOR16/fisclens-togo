@@ -117,5 +117,5 @@ export const GET = withGuard(
       recentAuditLogs,
     });
   },
-  { roles: ["ADMIN_SYS"] }
+  { requireSuperAdmin: true }
 );

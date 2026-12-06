@@ -58,7 +58,7 @@ export function GoogleSignInButton(props: GoogleSignInButtonProps) {
             }
 
             if (data.require2fa) {
-                localStorage.setItem("fl_pending_2fa_user", data.userId);
+                sessionStorage.setItem("fl_2fa_challenge", data.challenge);
                 router.push("/2fa");
                 return;
             }

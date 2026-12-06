@@ -11,7 +11,7 @@ export const fetchCache = "force-no-store";
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { withTenantGuard, GuardContext } from "@/lib/server/with-guard";
+import { withTenantGuard, GuardContext, WRITE_ROLES } from "@/lib/server/with-guard";
 import { processUnifiedExcel } from "@/lib/bi/unified-excel-import";
 
 export const POST = withTenantGuard(async (req: NextRequest, { tenantId }: GuardContext) => {
@@ -48,4 +48,4 @@ export const POST = withTenantGuard(async (req: NextRequest, { tenantId }: Guard
     console.error("[BI] Erreur:", error);
     return NextResponse.json({ error: error?.message || "Erreur traitement Excel" }, { status: 400 });
   }
-});
+}, { roles: WRITE_ROLES });

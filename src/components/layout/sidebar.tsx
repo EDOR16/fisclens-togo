@@ -126,7 +126,7 @@ const NAV_ITEMS: NavItem[] = [
       { label: "Retenues à la source", href: "/fiscal/retenues", icon: ChevronRight },
       { label: "Centre des Déclarations", href: "/fiscal/declarations", icon: ChevronRight },
       { label: "Simulateur Global OTR", href: "/fiscal/simulateur", icon: Calculator },
-      { label: "Revue Fiscale & CSP", href: "/fiscal/revue-csp", icon: ShieldCheck },
+      { label: "Auto-diagnostic fiscal", href: "/fiscal/revue-csp", icon: ShieldCheck },
     ],
   },
   {

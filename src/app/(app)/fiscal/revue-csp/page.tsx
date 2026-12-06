@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * Revue Fiscale & CSP d'Auto-Évaluation des États Financiers — FiscLens Togo
- * Service de Conformité & Sécurité Partenariale (OTR) avec Espace d'Annexion pour le Contribuable.
+ * Auto-diagnostic de conformité fiscale — FiscLens Togo
+ * Outil interne de pré-revue (sans valeur officielle, non délivré par l'OTR)
+ * avec espace d'annexion des pièces justificatives.
  */
 
 import { authFetch } from "@/lib/api-client";
@@ -49,12 +50,36 @@ type Attachment = {
   uploadedAt: string;
 };
 
+type Statut = "CONFORME" | "ATTENTION" | "NON_CONFORME" | "NON_EVALUE";
+
+const STATUT_LIBELLE: Record<Statut, string> = {
+  CONFORME: "Conforme",
+  ATTENTION: "Attention",
+  NON_CONFORME: "Non conforme",
+  NON_EVALUE: "Non évalué",
+};
+
+const statutChip = (s: Statut) =>
+  s === "CONFORME"
+    ? "bg-success/15 text-success"
+    : s === "ATTENTION"
+    ? "bg-warning/15 text-warning"
+    : s === "NON_CONFORME"
+    ? "bg-destructive/15 text-destructive"
+    : "bg-muted text-muted-foreground";
+
+const statutBarre = (s: Statut) =>
+  s === "CONFORME" ? "bg-success" : s === "ATTENTION" ? "bg-warning" : s === "NON_CONFORME" ? "bg-destructive" : "bg-muted";
+
+const ANNEE = new Date().getFullYear();
+const EXERCICES = [ANNEE, ANNEE - 1, ANNEE - 2, ANNEE - 3].map(String);
+
 type CheckItem = {
   id: string;
   codeRef: string;
   titre: string;
   description: string;
-  statut: "CONFORME" | "ATTENTION" | "NON_CONFORME";
+  statut: Statut;
   scoreObtenu: number;
   scoreMax: number;
   impactFcfa?: number;
@@ -66,7 +91,8 @@ type Pilier = {
   titre: string;
   score: number;
   scoreMax: number;
-  statut: "CONFORME" | "ATTENTION" | "NON_CONFORME";
+  statut: Statut;
+  controlesEvalues: number;
   controles: CheckItem[];
 };
 
@@ -81,6 +107,13 @@ type EvaluationData = {
   grade: "A" | "B" | "C";
   statutGlobal: "CONFORME" | "A_REGULARISER" | "CRITIQUE";
   hashCertificat: string;
+  couverture: {
+    controlesEvalues: number;
+    controlesTotal: number;
+    pointsEvalues: number;
+    pointsTotal: number;
+    pourcentage: number;
+  };
   piliers: Pilier[];
   alertesBloquantes: string[];
   pointsForts: string[];
@@ -98,16 +131,17 @@ export default function RevueCspPage() {
   const [evaluation, setEvaluation] = useState<EvaluationData | null>(null);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [lastSaved, setLastSaved] = useState<any>(null);
+  const [exercice, setExercice] = useState(String(ANNEE));
 
   // Upload state
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFileType, setSelectedFileType] = useState("DSF");
   const [uploadNotes, setUploadNotes] = useState("");
 
-  const loadCspData = async () => {
+  const loadCspData = async (ex: string = exercice) => {
     setIsLoading(true);
     try {
-      const res = await authFetch("/api/v1/fiscal/revue-csp");
+      const res = await authFetch(`/api/v1/fiscal/revue-csp?exercice=${encodeURIComponent(ex)}`);
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Échec du chargement");
 
@@ -115,29 +149,29 @@ export default function RevueCspPage() {
       setAttachments(json.data.attachments || []);
       setLastSaved(json.data.lastSaved);
     } catch (err: any) {
-      toast.error(err.message || "Erreur de chargement de la Revue Fiscale CSP");
+      toast.error(err.message || "Erreur de chargement de l'auto-diagnostic");
     } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    loadCspData();
-  }, []);
+    loadCspData(exercice);
+  }, [exercice]);
 
-  // Enregistrement d'un snapshot certifié
+  // Enregistrement d'un instantané du diagnostic
   const handleSaveEvaluation = async () => {
     setIsSaving(true);
     try {
       const res = await authFetch("/api/v1/fiscal/revue-csp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "save_evaluation" }),
+        body: JSON.stringify({ action: "save_evaluation", exercice }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Échec de l'enregistrement");
 
-      toast.success("Certificat CSP enregistré avec succès !");
+      toast.success("Instantané du diagnostic enregistré.");
       await loadCspData();
     } catch (err: any) {
       toast.error(err.message || "Erreur lors de l'enregistrement");
@@ -220,7 +254,7 @@ export default function RevueCspPage() {
       <div className="flex flex-col items-center justify-center min-h-[400px] space-y-3">
         <RefreshCw className="h-8 w-8 animate-spin text-success" />
         <p className="text-sm font-medium text-muted-foreground">
-          Audit des états financiers et calcul des 7 piliers CSP en cours...
+          Calcul de l&apos;auto-diagnostic de l&apos;exercice {exercice}…
         </p>
       </div>
     );
@@ -236,7 +270,7 @@ export default function RevueCspPage() {
 
   return (
     <div className="space-y-6 pb-16">
-      {/* ─── En-tête Principal ─── */}
+      {/* ─── En-tête ─── */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-b pb-5">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
@@ -244,26 +278,34 @@ export default function RevueCspPage() {
               <ShieldCheck className="h-6 w-6 text-success" />
             </div>
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
-              Revue Fiscale &amp; CSP d&apos;Auto-Évaluation
+              Auto-diagnostic de conformité fiscale
             </h1>
-            <Badge
-              variant="outline"
-              className="border-success bg-success/10 text-success text-[11px] font-semibold"
-            >
-              OTR Togo · Conformité Partenariale
+            <Badge variant="outline" className="text-[11px] font-semibold">
+              Outil interne · sans valeur officielle
             </Badge>
           </div>
           <p className="text-sm text-muted-foreground mt-1">
-            Auto-évaluez vos états financiers SYSCOHADA avant dépôt, annexe vos justificatifs et générez votre
-            attestation officielle CSP.
+            Pré-revue automatisée de votre comptabilité SYSCOHADA avant dépôt, avec annexion de vos justificatifs.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Exercice"
+            value={exercice}
+            onChange={(e) => setExercice(e.target.value)}
+            className="h-8 text-xs rounded-md border px-2 bg-background font-mono"
+          >
+            {EXERCICES.map((y) => (
+              <option key={y} value={y}>
+                Exercice {y}
+              </option>
+            ))}
+          </select>
           <Button
             variant="outline"
             size="sm"
-            onClick={loadCspData}
+            onClick={() => loadCspData()}
             className="text-xs flex items-center gap-1.5"
           >
             <RefreshCw className="h-3.5 w-3.5" /> Actualiser
@@ -276,41 +318,48 @@ export default function RevueCspPage() {
             className="bg-success hover:bg-sidebar text-success-foreground text-xs font-semibold flex items-center gap-1.5 shadow-sm"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            {isSaving ? "Certification..." : "Certifier l'évaluation CSP"}
+            {isSaving ? "Enregistrement..." : "Enregistrer un instantané"}
           </Button>
         </div>
+      </div>
+
+      {/* ─── Avertissement ─── */}
+      <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-foreground">
+        <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
+        <p>
+          <strong>Document interne, sans valeur officielle.</strong> Ce diagnostic n&apos;est ni délivré ni reconnu par
+          l&apos;Office Togolais des Recettes (OTR). Il ne remplace ni la revue d&apos;un expert-comptable ni une
+          attestation de l&apos;administration. Seuls les contrôles marqués « évalués » entrent dans le score.
+        </p>
       </div>
 
       {/* ─── Navigation par Onglets ─── */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="grid grid-cols-2 md:grid-cols-4 w-full max-w-3xl bg-muted/60 p-1">
           <TabsTrigger value="dashboard" className="text-xs font-medium flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5" /> Diagnostic CSP
+            <ShieldCheck className="h-3.5 w-3.5" /> Diagnostic
           </TabsTrigger>
           <TabsTrigger value="attachments" className="text-xs font-medium flex items-center gap-1.5">
             <FileText className="h-3.5 w-3.5" /> Annexes ({attachments.length})
           </TabsTrigger>
           <TabsTrigger value="controls" className="text-xs font-medium flex items-center gap-1.5">
-            <Scale className="h-3.5 w-3.5" /> Grille des 7 Piliers
+            <Scale className="h-3.5 w-3.5" /> Détail des contrôles
           </TabsTrigger>
           <TabsTrigger value="certificate" className="text-xs font-medium flex items-center gap-1.5">
-            <FileCheck className="h-3.5 w-3.5" /> Certificat Officiel
+            <FileCheck className="h-3.5 w-3.5" /> Rapport imprimable
           </TabsTrigger>
         </TabsList>
 
-        {/* ═════════════════════════════════════════════════════════════════════ */}
-        {/* ONGLET 1 : TABLEAU DE BORD CSP                                        */}
-        {/* ═════════════════════════════════════════════════════════════════════ */}
+        {/* ═══ ONGLET 1 : SYNTHÈSE ═══ */}
         <TabsContent value="dashboard" className="space-y-6">
-          {/* Bannière de Synthèse & Score */}
           <div className="grid gap-6 md:grid-cols-12 items-stretch">
             {/* Carte Score */}
-            <Card className="md:col-span-4 border-2 border-success/30 bg-gradient-to-b from-success/10 to-white">
+            <Card className="md:col-span-4 border-2 border-success/30">
               <CardHeader className="pb-2">
                 <CardTitle className="text-xs font-mono uppercase tracking-widest text-success">
-                  Indice de Sécurité Partenariale (CSP)
+                  Score de conformité
                 </CardTitle>
-                <CardDescription>Évaluation de conformité préventive OTR</CardDescription>
+                <CardDescription>Calculé sur les seuls contrôles évalués · exercice {evaluation?.exercice}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4 pt-2">
                 <div className="flex items-baseline justify-between">
@@ -319,11 +368,10 @@ export default function RevueCspPage() {
                     <span className="text-lg font-bold text-muted-foreground">/100</span>
                   </div>
                   <div className={`px-3 py-1.5 rounded-xl border text-sm font-bold font-mono ${gradeColor}`}>
-                    Grade {evaluation?.grade} · {evaluation?.statutGlobal}
+                    Grade {evaluation?.grade}
                   </div>
                 </div>
 
-                {/* Progress bar */}
                 <div className="w-full bg-muted rounded-full h-3 overflow-hidden">
                   <div
                     className={`h-3 rounded-full transition-all duration-1000 ${
@@ -331,6 +379,26 @@ export default function RevueCspPage() {
                     }`}
                     style={{ width: `${score}%` }}
                   />
+                </div>
+
+                <div className="p-3 rounded-lg border border-dashed text-xs space-y-1">
+                  <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Couverture</p>
+                  <p className="font-mono font-bold text-foreground">
+                    {evaluation?.couverture?.controlesEvalues}/{evaluation?.couverture?.controlesTotal} contrôles évalués
+                  </p>
+                  <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden">
+                    <div
+                      className="h-1.5 rounded-full bg-foreground/50"
+                      style={{ width: `${evaluation?.couverture?.pourcentage ?? 0}%` }}
+                    />
+                  </div>
+                  <p className="font-mono text-muted-foreground">
+                    {evaluation?.couverture?.pourcentage} % des points du référentiel
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    Les contrôles non évalués (données absentes ou non vérifiables automatiquement) sont exclus du
+                    score : ils restent à revoir manuellement.
+                  </p>
                 </div>
 
                 <div className="p-3 bg-card rounded-lg border text-xs text-muted-foreground space-y-1 font-mono">
@@ -343,9 +411,17 @@ export default function RevueCspPage() {
                     <span className="font-bold text-foreground">{evaluation?.tenantNif}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>Centre des Impôts :</span>
-                    <span className="font-bold text-foreground">{evaluation?.centreFiscal}</span>
+                    <span>Écritures analysées :</span>
+                    <span className="font-bold text-foreground">{evaluation?.totalEcrituresAuditees}</span>
                   </div>
+                  {lastSaved && (
+                    <div className="flex justify-between">
+                      <span>Dernier instantané :</span>
+                      <span className="font-bold text-foreground">
+                        {new Date(lastSaved.generatedAt).toLocaleDateString("fr-FR")} · {lastSaved.score}/100
+                      </span>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -354,16 +430,17 @@ export default function RevueCspPage() {
             <Card className="md:col-span-8">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base font-semibold flex items-center gap-2">
-                  <Scale className="h-4 w-4 text-success" /> Synthèse des 7 Piliers d&apos;Audit Fiscale
+                  <Scale className="h-4 w-4 text-success" /> Synthèse par thème
                 </CardTitle>
                 <CardDescription>
-                  Contrôles réglementaires SYSCOHADA, CGI Togo et Livre des Procédures Fiscales
+                  Contrôles inspirés du SYSCOHADA, du CGI Togo et du LPF — taux et seuils à faire valider par votre
+                  expert-comptable
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {evaluation?.piliers.map((p) => {
-                    const pct = Math.round((p.score / p.scoreMax) * 100);
+                    const pct = p.scoreMax > 0 ? Math.round((p.score / p.scoreMax) * 100) : 0;
                     return (
                       <div
                         key={p.id}
@@ -372,30 +449,16 @@ export default function RevueCspPage() {
                       >
                         <div className="flex justify-between items-center text-xs font-semibold">
                           <span className="truncate pr-2">{p.titre}</span>
-                          <span
-                            className={`font-mono text-[11px] px-1.5 py-0.5 rounded ${
-                              p.statut === "CONFORME"
-                                ? "bg-success/15 text-success"
-                                : p.statut === "ATTENTION"
-                                ? "bg-warning/15 text-warning"
-                                : "bg-destructive/15 text-destructive"
-                            }`}
-                          >
-                            {p.score}/{p.scoreMax} pts
+                          <span className={`font-mono text-[11px] px-1.5 py-0.5 rounded ${statutChip(p.statut)}`}>
+                            {p.statut === "NON_EVALUE" ? "Non évalué" : `${p.score}/${p.scoreMax} pts`}
                           </span>
                         </div>
                         <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden">
-                          <div
-                            className={`h-1.5 rounded-full ${
-                              p.statut === "CONFORME"
-                                ? "bg-success"
-                                : p.statut === "ATTENTION"
-                                ? "bg-warning"
-                                : "bg-destructive"
-                            }`}
-                            style={{ width: `${pct}%` }}
-                          />
+                          <div className={`h-1.5 rounded-full ${statutBarre(p.statut)}`} style={{ width: `${pct}%` }} />
                         </div>
+                        <p className="text-[10px] text-muted-foreground font-mono">
+                          {p.controlesEvalues}/{p.controles.length} contrôle(s) évalué(s)
+                        </p>
                       </div>
                     );
                   })}
@@ -412,7 +475,7 @@ export default function RevueCspPage() {
                   <AlertTriangle className="h-4 w-4 text-warning" /> Points d&apos;Attention &amp; Risques
                   Identifiés
                 </CardTitle>
-                <CardDescription>Mesures préventives à régulariser avant contrôle OTR</CardDescription>
+                <CardDescription>Points à régulariser ou à justifier avant dépôt</CardDescription>
               </CardHeader>
               <CardContent className="space-y-2 text-xs">
                 {evaluation?.alertesBloquantes?.length ? (
@@ -428,7 +491,7 @@ export default function RevueCspPage() {
                 ) : (
                   <div className="p-4 rounded-lg bg-success/10 border border-success/30 text-success flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-success shrink-0" />
-                    <span>Aucun risque majeur ni anomalie bloquante détectée.</span>
+                    <span>Aucune non-conformité détectée sur les contrôles évalués.</span>
                   </div>
                 )}
               </CardContent>
@@ -437,9 +500,9 @@ export default function RevueCspPage() {
             <Card className="border-success/30 bg-success/10">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-bold text-success flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-success" /> Points de Sécurité &amp; Conformité
+                  <CheckCircle2 className="h-4 w-4 text-success" /> Contrôles conformes
                 </CardTitle>
-                <CardDescription>Garanties de transparence pour la sécurité partenariale</CardDescription>
+                <CardDescription>Contrôles évalués sans anomalie</CardDescription>
               </CardHeader>
               <CardContent className="space-y-1.5 text-xs">
                 {evaluation?.pointsForts?.slice(0, 5).map((pf, i) => (
@@ -460,11 +523,11 @@ export default function RevueCspPage() {
           <Card>
             <CardHeader>
               <CardTitle className="text-base font-semibold flex items-center gap-2">
-                <Upload className="h-4 w-4 text-success" /> Annexion de Pièces Justificatives Fiscale
+                <Upload className="h-4 w-4 text-success" /> Annexion de pièces justificatives
               </CardTitle>
               <CardDescription>
-                Annexez vos liasses DSF, balances, relevés ou quittances OTR. Chaque document est certifié par
-                empreinte SHA-256.
+                Annexez vos liasses DSF, balances, relevés ou quittances. Une empreinte SHA-256 est enregistrée pour
+                chaque document (contrôle d&apos;intégrité).
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -510,7 +573,7 @@ export default function RevueCspPage() {
                 />
                 <Upload className="h-8 w-8 text-success mx-auto mb-2" />
                 <p className="text-sm font-semibold text-success">
-                  {isUploading ? "Téléversement et calcul d'empreinte SHA-256..." : "Cliquez pour annexer un document"}
+                  {isUploading ? "Téléversement..." : "Cliquez pour annexer un document"}
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
                   Formats acceptés : PDF, Excel (.xlsx, .xls), Images (max 10 Mo)
@@ -523,9 +586,9 @@ export default function RevueCspPage() {
           <Card>
             <CardHeader>
               <CardTitle className="text-base font-semibold flex items-center justify-between">
-                <span>Inventaire des Pièces Annexées ({attachments.length})</span>
+                <span>Pièces annexées ({attachments.length})</span>
                 <Badge variant="outline" className="text-xs font-mono">
-                  {attachments.length} pièce(s) certifiée(s)
+                  {attachments.length} pièce(s)
                 </Badge>
               </CardTitle>
             </CardHeader>
@@ -579,7 +642,7 @@ export default function RevueCspPage() {
         </TabsContent>
 
         {/* ═════════════════════════════════════════════════════════════════════ */}
-        {/* ONGLET 3 : GRILLE DÉTAILLÉE DES CONTRÔLES OTR                       */}
+        {/* ONGLET 3 : DÉTAIL DES CONTRÔLES */}
         {/* ═════════════════════════════════════════════════════════════════════ */}
         <TabsContent value="controls" className="space-y-6">
           <div className="space-y-6">
@@ -588,16 +651,8 @@ export default function RevueCspPage() {
                 <CardHeader className="pb-3 border-b bg-muted/10">
                   <div className="flex justify-between items-center">
                     <CardTitle className="text-base font-bold text-foreground">{pil.titre}</CardTitle>
-                    <Badge
-                      className={
-                        pil.statut === "CONFORME"
-                          ? "bg-success/15 text-success border-success/30"
-                          : pil.statut === "ATTENTION"
-                          ? "bg-warning/15 text-warning border-warning/30"
-                          : "bg-destructive/15 text-destructive border-destructive/30"
-                      }
-                    >
-                      {pil.score} / {pil.scoreMax} pts
+                    <Badge variant="outline" className={statutChip(pil.statut)}>
+                      {pil.statut === "NON_EVALUE" ? "Non évalué" : `${pil.score} / ${pil.scoreMax} pts`}
                     </Badge>
                   </div>
                 </CardHeader>
@@ -612,27 +667,22 @@ export default function RevueCspPage() {
                           <span className="font-bold text-foreground">{c.titre}</span>
                         </div>
                         <div className="flex items-center gap-2 font-mono">
-                          {c.impactFcfa && (
+                          {c.impactFcfa ? (
                             <span className="text-destructive font-bold">
-                              Impact : {c.impactFcfa.toLocaleString("fr-FR")} FCFA
+                              Montant concerné : {c.impactFcfa.toLocaleString("fr-FR")} FCFA
                             </span>
-                          )}
-                          <span
-                            className={`px-2 py-0.5 rounded font-semibold text-[11px] ${
-                              c.statut === "CONFORME"
-                                ? "bg-success/15 text-success"
-                                : c.statut === "ATTENTION"
-                                ? "bg-warning/15 text-warning"
-                                : "bg-destructive/15 text-destructive"
-                            }`}
-                          >
-                            {c.statut} ({c.scoreObtenu}/{c.scoreMax})
+                          ) : null}
+                          <span className={`px-2 py-0.5 rounded font-semibold text-[11px] ${statutChip(c.statut)}`}>
+                            {STATUT_LIBELLE[c.statut]}
+                            {c.statut === "NON_EVALUE" ? ` (${c.scoreMax} pts exclus)` : ` (${c.scoreObtenu}/${c.scoreMax})`}
                           </span>
                         </div>
                       </div>
                       <p className="text-muted-foreground">{c.description}</p>
                       <div className="p-2.5 rounded-lg bg-muted/30 border border-muted-foreground/10 text-[11px] flex items-start gap-2">
-                        <span className="font-bold text-success shrink-0">Préconisation :</span>
+                        <span className="font-bold text-success shrink-0">
+                          {c.statut === "NON_EVALUE" ? "Pourquoi :" : "Préconisation :"}
+                        </span>
                         <span>{c.recommandation}</span>
                       </div>
                     </div>
@@ -643,9 +693,7 @@ export default function RevueCspPage() {
           </div>
         </TabsContent>
 
-        {/* ═════════════════════════════════════════════════════════════════════ */}
-        {/* ONGLET 4 : CERTIFICAT & ATTESTATION CSP TÉLÉCHARGEABLE              */}
-        {/* ═════════════════════════════════════════════════════════════════════ */}
+        {/* ═══ ONGLET 4 : RAPPORT IMPRIMABLE (document interne) ═══ */}
         <TabsContent value="certificate" className="space-y-6">
           <div className="flex justify-end gap-2">
             <Button
@@ -656,50 +704,49 @@ export default function RevueCspPage() {
             </Button>
           </div>
 
-          {/* Modèle de Certificat A4 Imprimable */}
-          <div className="p-8 sm:p-12 rounded-2xl border-2 border-success bg-card text-foreground shadow-xl max-w-4xl mx-auto font-sans space-y-8 print:border-none print:shadow-none print:p-0">
-            {/* En-tête officiel */}
-            <div className="flex justify-between items-start border-b-2 border-success pb-6">
+          <div className="p-8 sm:p-12 rounded-2xl border bg-card text-foreground shadow-paper max-w-4xl mx-auto font-sans space-y-8 print:border-none print:shadow-none print:p-0">
+            {/* En-tête */}
+            <div className="flex justify-between items-start border-b pb-6">
               <div className="space-y-1">
-                <p className="font-black text-xl tracking-tight text-success">RÉPUBLIQUE TOGOLAISE</p>
-                <p className="text-xs font-semibold text-success uppercase tracking-widest">
-                  Travail — Liberté — Patrie
-                </p>
-                <p className="text-[11px] text-muted-foreground font-mono pt-1">
-                  Référentiel : CGI Togo · LPF · SYSCOHADA Révisé
+                <p className="font-black text-xl tracking-tight text-foreground">FiscLens Togo</p>
+                <p className="text-[11px] text-muted-foreground font-mono">
+                  Référentiel indicatif : CGI Togo · LPF · SYSCOHADA révisé
                 </p>
               </div>
-
               <div className="text-right space-y-1">
-                <div className="inline-block px-3 py-1 rounded border-2 border-success bg-success/10 text-success font-mono font-black text-sm uppercase">
-                  ATTESTATION CSP
+                <div className="inline-block px-3 py-1 rounded border font-mono font-bold text-xs uppercase">
+                  Document interne
                 </div>
                 <p className="text-[11px] font-mono text-muted-foreground">
-                  N° CERT-{evaluation?.hashCertificat.slice(0, 10).toUpperCase()}
+                  Réf. {evaluation?.hashCertificat.slice(0, 10).toUpperCase()}
                 </p>
               </div>
             </div>
 
-            {/* Titre */}
             <div className="text-center space-y-2">
-              <h2 className="text-2xl font-black text-success uppercase tracking-wide">
-                Certificat d&apos;Auto-Évaluation de Conformité Partenariale (CSP)
+              <h2 className="text-2xl font-black uppercase tracking-wide">
+                Rapport d&apos;auto-diagnostic de conformité fiscale
               </h2>
-              <p className="text-xs text-muted-foreground max-w-xl mx-auto">
-                Document probatoire d&apos;auto-évaluation et de conformité fiscale préventive destiné à être
-                annexé à la Déclaration Statistique et Fiscale (DSF) déposée auprès de l&apos;Office Togolais des
-                Recettes (OTR).
-              </p>
+              <p className="text-xs text-muted-foreground">Exercice {evaluation?.exercice}</p>
             </div>
 
-            {/* Fiche d'identification de l'entreprise */}
+            <div className="rounded-xl border-2 border-warning/40 bg-warning/10 p-4 text-xs leading-relaxed">
+              <strong>Avertissement.</strong> Ce rapport est produit automatiquement par le logiciel FiscLens à partir
+              des écritures comptabilisées du dossier. Il s&apos;agit d&apos;un outil interne de pré-revue,{" "}
+              <strong>sans valeur officielle</strong> : il n&apos;est ni délivré, ni validé, ni reconnu par
+              l&apos;Office Togolais des Recettes (OTR) ou toute autre administration, et n&apos;engage pas la
+              responsabilité d&apos;un professionnel. {evaluation?.couverture?.controlesTotal
+                ? `${evaluation.couverture.controlesTotal - evaluation.couverture.controlesEvalues} contrôle(s) sur ${evaluation.couverture.controlesTotal} n'ont pas pu être évalués automatiquement.`
+                : ""}
+            </div>
+
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl border bg-muted font-mono text-xs">
               <div>
-                <span className="text-muted-foreground block text-[10px] uppercase">Raison Sociale</span>
+                <span className="text-muted-foreground block text-[10px] uppercase">Raison sociale</span>
                 <span className="font-bold text-foreground">{evaluation?.tenantName}</span>
               </div>
               <div>
-                <span className="text-muted-foreground block text-[10px] uppercase">Numéro NIF</span>
+                <span className="text-muted-foreground block text-[10px] uppercase">NIF</span>
                 <span className="font-bold text-foreground">{evaluation?.tenantNif}</span>
               </div>
               <div>
@@ -707,50 +754,46 @@ export default function RevueCspPage() {
                 <span className="font-bold text-foreground">{evaluation?.tenantRccm}</span>
               </div>
               <div>
-                <span className="text-muted-foreground block text-[10px] uppercase">Centre Fiscal OTR</span>
+                <span className="text-muted-foreground block text-[10px] uppercase">Centre fiscal</span>
                 <span className="font-bold text-foreground">{evaluation?.centreFiscal}</span>
               </div>
             </div>
 
-            {/* Bilan du score */}
-            <div className="p-6 rounded-2xl bg-success/10 border border-success/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="p-6 rounded-2xl border flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="space-y-1 text-center sm:text-left">
-                <span className="text-xs font-bold text-success uppercase tracking-wider">
-                  Résultat de l&apos;Audit CSP
-                </span>
-                <p className="text-sm text-success font-medium">
-                  Conformité aux règles comptables et fiscales de la République Togolaise
+                <span className="text-xs font-bold uppercase tracking-wider">Résultat du diagnostic</span>
+                <p className="text-sm text-muted-foreground">
+                  Couverture : {evaluation?.couverture?.controlesEvalues}/{evaluation?.couverture?.controlesTotal}{" "}
+                  contrôles évalués ({evaluation?.couverture?.pourcentage} % des points)
                 </p>
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-4xl font-black font-mono text-success">{score}/100</span>
-                <Badge className="bg-success text-success-foreground font-mono font-bold text-xs">
+                <span className="text-4xl font-black font-mono">{score}/100</span>
+                <Badge variant="outline" className="font-mono font-bold text-xs">
                   Grade {evaluation?.grade}
                 </Badge>
               </div>
             </div>
 
-            {/* Récapitulatif des 7 Piliers */}
             <div className="space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                Synthèse des Piliers d&apos;Audit Règlementaire
-              </h3>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Synthèse par thème</h3>
               <div className="border rounded-xl divide-y text-xs font-mono">
                 {evaluation?.piliers.map((p) => (
                   <div key={p.id} className="p-2.5 flex justify-between items-center">
                     <span>{p.titre}</span>
-                    <span className="font-bold text-success">
-                      {p.score} / {p.scoreMax} pts ({p.statut})
+                    <span className="font-bold">
+                      {p.statut === "NON_EVALUE"
+                        ? "Non évalué"
+                        : `${p.score} / ${p.scoreMax} pts (${STATUT_LIBELLE[p.statut]})`}
                     </span>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Pièces Justificatives Annexées */}
             <div className="space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                Pièces Justificatives Déposées en Annexe ({attachments.length})
+                Pièces justificatives annexées ({attachments.length})
               </h3>
               <div className="border rounded-xl p-3 text-xs font-mono space-y-1 bg-muted">
                 {attachments.length > 0 ? (
@@ -759,37 +802,18 @@ export default function RevueCspPage() {
                       <span>
                         {idx + 1}. {a.fileName} ({a.fileType})
                       </span>
-                      <span className="text-muted-foreground">SHA-256 : {a.fileHash.slice(0, 20)}...</span>
+                      <span>SHA-256 : {a.fileHash.slice(0, 20)}...</span>
                     </div>
                   ))
                 ) : (
-                  <p className="text-muted-foreground text-[11px]">
-                    Aucune pièce complémentaire déposée. Les écritures comptables certifiées du système FiscLens
-                    font foi.
-                  </p>
+                  <p className="text-muted-foreground text-[11px]">Aucune pièce annexée.</p>
                 )}
               </div>
             </div>
 
-            {/* Sceau officiel & Signature */}
-            <div className="pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-6 text-xs font-mono">
-              <div className="space-y-1 text-center sm:text-left">
-                <p className="font-bold text-success">Généré par FiscLens Togo</p>
-                <p className="text-[10px] text-muted-foreground">
-                  Horodatage : {new Date(evaluation?.generatedAt || "").toLocaleString("fr-FR")}
-                </p>
-                <p className="text-[10px] text-success truncate max-w-sm">
-                  Hash SHA-256 : {evaluation?.hashCertificat}
-                </p>
-              </div>
-
-              <div className="border-2 border-dashed border-success p-3 rounded-xl text-center text-[10px] text-success font-bold">
-                SCEAU DE CONFORMITÉ CSP
-                <br />
-                <span className="text-[9px] font-normal text-muted-foreground">
-                  Certifié conforme aux formulaires OTR
-                </span>
-              </div>
+            <div className="pt-6 border-t text-[10px] font-mono text-muted-foreground space-y-1">
+              <p>Généré par le logiciel FiscLens Togo le {new Date(evaluation?.generatedAt || "").toLocaleString("fr-FR")}</p>
+              <p className="truncate">Empreinte SHA-256 du diagnostic (contrôle d&apos;intégrité) : {evaluation?.hashCertificat}</p>
             </div>
           </div>
         </TabsContent>

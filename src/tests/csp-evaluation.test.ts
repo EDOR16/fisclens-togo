@@ -113,7 +113,8 @@ describe(
       it("Test 3 : garantit que la note globale (A/B/C) correspond au score arithmétique", async () => {
         const result = await runCspEvaluation(testTenantId, "2025");
 
-        if (result.scoreGlobal >= 85) {
+        // Dossier de test vide : le grade A exige aussi ≥ 50 % du référentiel évalué.
+        if (result.scoreGlobal >= 85 && result.couverture.pourcentage >= 50) {
           expect(result.grade).toBe("A");
           expect(result.statutGlobal).toBe("CONFORME");
         } else if (result.scoreGlobal >= 60) {

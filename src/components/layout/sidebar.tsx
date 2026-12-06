@@ -108,6 +108,7 @@ const NAV_ITEMS: NavItem[] = [
       { label: "Grand livre", href: "/comptabilite/grand-livre", icon: ChevronRight },
       { label: "Balance", href: "/comptabilite/balance", icon: ChevronRight },
       { label: "États financiers", href: "/comptabilite/etats-financiers", icon: ChevronRight },
+      { label: "Analytique", href: "/comptabilite/analytique", icon: ChevronRight },
       { label: "Rapprochement", href: "/comptabilite/rapprochement", icon: ChevronRight, roles: ["GERANT", "COMPTABLE"] },
       { label: "Clôture", href: "/comptabilite/cloture", icon: ChevronRight, roles: ["GERANT"] },
     ],

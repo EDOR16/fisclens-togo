@@ -478,7 +478,7 @@ export default function RevueCspPage() {
                   >
                     <option value="DSF">Liasse DSF / États Financiers OTR</option>
                     <option value="BALANCE">Balance Générale des Comptes</option>
-                    <option value="GRAND_LIVRE">Grand Livre Analytique</option>
+                    <option value="GRAND_LIVRE">Grand Livre Général</option>
                     <option value="AMORTISSEMENT">Tableau des Amortissements</option>
                     <option value="BANQUE">Relevé / Rapprochement Bancaire</option>
                     <option value="QUITTANCE">Quittance de Paiement OTR</option>

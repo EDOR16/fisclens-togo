@@ -6,7 +6,7 @@ import { withGuard, WRITE_ROLES } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
 import { jsonSafe } from "@/lib/server/json";
 import { validerVentilationLigne, VentilationError, type PartSaisie, type VentilationValidee } from "@/lib/analytique";
-import { PartsSchema, loadSections } from "@/lib/server/analytique";
+import { PartsSchema, appliquerRegles, loadRegles, loadSections } from "@/lib/server/analytique";
 
 const LineSchema = z.object({
   accountCode: z.string().regex(/^\d{3,8}$/, "Code compte SYSCOHADA (3-8 chiffres)"),
@@ -125,6 +125,12 @@ export const POST = withGuard(async (req: NextRequest, { tenantId, user }) => {
     }
   }
 
+  // Règles automatiques : appliquées aux lignes sans ventilation explicite
+  // (`ventilations` absent ; une liste vide signifie « ne pas ventiler »).
+  const autoIdx = lines.map((l, i) => (l.ventilations === undefined && /^[678]/.test(l.accountCode) ? i : -1)).filter((i) => i >= 0);
+  const regles = autoIdx.length > 0 ? await loadRegles(tenantId) : [];
+  const sectionsAuto = regles.length > 0 ? await loadSections(tenantId) : new Map();
+
   // 5. Enregistrer l'écriture, ses lignes et leur ventilation dans une transaction
   const ecriture = await prisma.$transaction(async (tx) => {
     const created = await tx.ecriture.create({
@@ -155,6 +161,16 @@ export const POST = withGuard(async (req: NextRequest, { tenantId, user }) => {
         });
       }
       createdLines.push(ligne);
+    }
+
+    if (regles.length > 0) {
+      await appliquerRegles(
+        tx,
+        tenantId,
+        autoIdx.map((i) => createdLines[i]),
+        regles,
+        sectionsAuto
+      );
     }
 
     // Audit log

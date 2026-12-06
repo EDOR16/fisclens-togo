@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { withGuard, WRITE_ROLES } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
 import { jsonSafe } from "@/lib/server/json";
+import { appliquerRegles, loadRegles, loadSections } from "@/lib/server/analytique";
 import {
   analyzeInvoiceImageOrText,
   ExtractedArticle,
@@ -146,6 +147,10 @@ export const POST = withGuard(async (req: NextRequest, { tenantId, user }) => {
         }
       }
 
+      // Règles de ventilation analytique automatique (facultatives)
+      const regles = await loadRegles(tenantId);
+      const sectionsAuto = regles.length > 0 ? await loadSections(tenantId) : new Map();
+
       // 3. Exécution atomique
       const transactionResult = await prisma.$transaction(async (tx) => {
         // A. Auto-provisionner les comptes nécessaires s'ils manquent dans comptePlan
@@ -202,6 +207,11 @@ export const POST = withGuard(async (req: NextRequest, { tenantId, user }) => {
             lines: true,
           },
         });
+
+        // Ventilation analytique automatique d'après les règles du dossier
+        if (regles.length > 0) {
+          await appliquerRegles(tx, tenantId, ecriture.lines, regles, sectionsAuto);
+        }
 
         // Bbis. Persistance du hash SHA-256 pour déduplication future
         if (documentHash) {

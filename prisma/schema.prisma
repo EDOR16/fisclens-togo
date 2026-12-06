@@ -15,23 +15,23 @@ enum SubscriptionPlan {
 }
 
 model User {
-  id               String   @id @default(cuid())
-  email            String   @unique
-  name             String
-  passwordHash     String?
-  authProvider     String   @default("LOCAL") // "LOCAL" ou "GOOGLE"
-  require2fa       Boolean  @default(false)
-  twoFaSecret      String?
-  backupCodes      String? // JSON array de codes de secours hashés
+  id           String  @id @default(cuid())
+  email        String  @unique
+  name         String
+  passwordHash String?
+  authProvider String  @default("LOCAL") // "LOCAL" ou "GOOGLE"
+  require2fa   Boolean @default(false)
+  twoFaSecret  String?
+  backupCodes  String? // JSON array de codes de secours hashés
 
   // Champs pour la réinitialisation de mot de passe
   resetToken       String?
   resetTokenExpiry DateTime?
 
-  isSuperAdmin     Boolean  @default(false)
+  isSuperAdmin Boolean @default(false)
 
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   userTenants UserTenant[]
   auditLogs   AuditLog[]
@@ -41,22 +41,22 @@ model User {
 }
 
 model Tenant {
-  id             String   @id @default(cuid())
-  name           String
-  regime         String   @default("REEL_NORMAL") // REEL_NORMAL, RSI, TPU
-  nif            String?
-  rccm           String?
-  cnssNumber     String?
-  centreFiscal   String?          @default("DPME Lomé") // DGE, DPME, DPI Golfe, DPI Agoè-Nyivé, Régions
-  formeJuridique String?          @default("SARL") // EI, SARL, SAS, SA, ETS...
+  id              String           @id @default(cuid())
+  name            String
+  regime          String           @default("REEL_NORMAL") // REEL_NORMAL, RSI, TPU
+  nif             String?
+  rccm            String?
+  cnssNumber      String?
+  centreFiscal    String?          @default("DPME Lomé") // DGE, DPME, DPI Golfe, DPI Agoè-Nyivé, Régions
+  formeJuridique  String?          @default("SARL") // EI, SARL, SAS, SA, ETS...
   secteurActivite String?
-  phone          String?
-  address        String?
-  city           String?          @default("Lomé")
-  exerciceOuvert Boolean          @default(true)
-  plan           SubscriptionPlan @default(STARTER)
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
+  phone           String?
+  address         String?
+  city            String?          @default("Lomé")
+  exerciceOuvert  Boolean          @default(true)
+  plan            SubscriptionPlan @default(STARTER)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
 
   userTenants         UserTenant[]
   ecritures           Ecriture[]
@@ -75,6 +75,11 @@ model Tenant {
   cspAttachments      CspAttachment[]
   anomaliesDetectees  AnomalieDetectee[]
   factureImageHashes  FactureImageHash[]
+  // Comptabilité analytique
+  axesAnalytiques     AxeAnalytique[]
+  sectionsAnalytiques SectionAnalytique[]
+  ventilations        Ventilation[]
+  reglesVentilation   RegleVentilation[]
 
   @@map("tenants")
 }
@@ -94,20 +99,20 @@ model UserTenant {
 }
 
 model Ecriture {
-  id           String         @id @default(cuid())
+  id           String   @id @default(cuid())
   tenantId     String
   journal      String // ACHATS, VENTES, BANQUE, CAISSE, OD, PAIE
   date         String // YYYY-MM-DD
   piece        String
   libelle      String?
-  status       String         @default("VALIDE") // BROUILLON, VALIDE, CLOTURE
+  status       String   @default("VALIDE") // BROUILLON, VALIDE, CLOTURE
   documentUrl  String? // URL ou Base64 de la pièce justificative (Facture/Reçu)
   documentName String? // Nom original du fichier (ex: Facture_FOURN_001.pdf)
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  tenant Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  lines  EcritureLine[]
+  tenant    Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  lines     EcritureLine[]
   anomalies AnomalieDetectee[]
 
   @@map("ecritures")
@@ -122,9 +127,95 @@ model EcritureLine {
   credit      BigInt   @default(0) // Montants entiers FCFA
   createdAt   DateTime @default(now())
 
-  ecriture Ecriture @relation(fields: [ecritureId], references: [id], onDelete: Cascade)
+  ecriture     Ecriture      @relation(fields: [ecritureId], references: [id], onDelete: Cascade)
+  ventilations Ventilation[]
 
   @@map("ecriture_lines")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// COMPTABILITÉ ANALYTIQUE (facultative, greffée sur la comptabilité générale)
+// Une ligne de classe 6, 7 ou 8 peut être ventilée sur des sections ; la somme
+// des ventilations d'un même axe égale le montant de la ligne.
+// ═══════════════════════════════════════════════════════════════════════════
+
+/// Axe d'analyse propre au dossier (ex. « Sites », « Activités », « Chantiers ») — 3 au maximum.
+model AxeAnalytique {
+  id        String   @id @default(cuid())
+  tenantId  String
+  code      String
+  libelle   String
+  ordre     Int      @default(1)
+  archived  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant       Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  sections     SectionAnalytique[]
+  ventilations Ventilation[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+  @@map("axes_analytiques")
+}
+
+/// Section d'un axe (ex. « Lomé », « Kara »). Archivée plutôt que supprimée dès qu'elle est utilisée.
+model SectionAnalytique {
+  id        String   @id @default(cuid())
+  tenantId  String
+  axeId     String
+  code      String
+  libelle   String
+  archived  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant       Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  axe          AxeAnalytique      @relation(fields: [axeId], references: [id], onDelete: Cascade)
+  ventilations Ventilation[]
+  regles       RegleVentilation[]
+
+  @@unique([axeId, code])
+  @@index([tenantId])
+  @@map("sections_analytiques")
+}
+
+/// Affectation d'un montant (FCFA entiers) d'une ligne d'écriture à une section.
+model Ventilation {
+  id        String   @id @default(cuid())
+  tenantId  String
+  ligneId   String
+  axeId     String
+  sectionId String
+  montant   BigInt
+  createdAt DateTime @default(now())
+
+  tenant  Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  ligne   EcritureLine      @relation(fields: [ligneId], references: [id], onDelete: Cascade)
+  axe     AxeAnalytique     @relation(fields: [axeId], references: [id], onDelete: NoAction)
+  section SectionAnalytique @relation(fields: [sectionId], references: [id], onDelete: NoAction)
+
+  @@unique([ligneId, sectionId])
+  @@index([tenantId, sectionId])
+  @@index([ligneId])
+  @@map("ventilations_analytiques")
+}
+
+/// Ventilation proposée par défaut pour un compte (préfixe), en pourcentage × 100 (10000 = 100 %).
+model RegleVentilation {
+  id            String   @id @default(cuid())
+  tenantId      String
+  accountPrefix String
+  sectionId     String
+  pourcentage   Int
+  createdAt     DateTime @default(now())
+
+  tenant  Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  section SectionAnalytique @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, accountPrefix, sectionId])
+  @@index([tenantId])
+  @@map("regles_ventilation")
 }
 
 model ComptePlan {
@@ -225,7 +316,7 @@ model ProductRef {
   category     String // Catégorie produit (pour analyse)
   priceVentHT  BigInt // Prix vente HT en FCFA entiers
   costAchatHT  BigInt // Coût achat HT en FCFA entiers
-  margineCible Int    // Marge cible % (ex 30 pour 30%)
+  margineCible Int // Marge cible % (ex 30 pour 30%)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -264,10 +355,10 @@ model Sale {
   refFacture String // Référence facture
   clientId   String // FK ClientRef
   productId  String // FK ProductRef
-  quantity   Int    // Quantité vendue
+  quantity   Int // Quantité vendue
   puHT       BigInt // Prix unitaire HT (FCFA entiers)
   montantHT  BigInt // Montant HT = quantity × puHT
-  tauxTVA    Int    // Taux TVA % (ex 18)
+  tauxTVA    Int // Taux TVA % (ex 18)
   montantTVA BigInt // Montant TVA
   montantTTC BigInt // Total TTC = HT + TVA
   createdAt  DateTime @default(now())
@@ -290,10 +381,10 @@ model Purchase {
   refCommande String // Référence commande
   supplierId  String // Identifiant fournisseur (texte libre, pas FK)
   productId   String // FK ProductRef
-  quantity    Int    // Quantité achetée
+  quantity    Int // Quantité achetée
   puHT        BigInt // Prix unitaire HT (FCFA entiers)
   montantHT   BigInt // Montant HT
-  tauxTVA     Int    // Taux TVA %
+  tauxTVA     Int // Taux TVA %
   montantTVA  BigInt // Montant TVA
   montantTTC  BigInt // Total TTC
   createdAt   DateTime @default(now())
@@ -350,13 +441,13 @@ model Alert {
 model CspEvaluation {
   id              String   @id @default(cuid())
   tenantId        String
-  exercice        String   // Ex: "2026"
-  score           Int      // 0 à 100
-  grade           String   // "A" (Conforme), "B" (Modéré), "C" (Critique)
+  exercice        String // Ex: "2026"
+  score           Int // 0 à 100
+  grade           String // "A" (Conforme), "B" (Modéré), "C" (Critique)
   statut          String   @default("CONFORME") // CONFORME, A_REGULARISER, CRITIQUE
-  hashCertificat  String   // SHA-256 de certification
-  detailsJson     String   // Données détaillées des 7 piliers et des contrôles (JSON)
-  recommendations String?  // Recommandations d'audit fiscales (JSON)
+  hashCertificat  String // SHA-256 de certification
+  detailsJson     String // Données détaillées des 7 piliers et des contrôles (JSON)
+  recommendations String? // Recommandations d'audit fiscales (JSON)
   generatedAt     DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -372,12 +463,12 @@ model CspAttachment {
   tenantId     String
   evaluationId String?
   fileName     String
-  fileType     String   // DSF, BALANCE, GRAND_LIVRE, AMORTISSEMENT, BANQUE, QUITTANCE, AUTRE
+  fileType     String // DSF, BALANCE, GRAND_LIVRE, AMORTISSEMENT, BANQUE, QUITTANCE, AUTRE
   mimeType     String   @default("application/pdf")
-  fileSize     Int      // Taille en octets
-  fileData     String   // Base64 ou URL du fichier
-  fileHash     String   // Empreinte SHA-256
-  notes        String?  // Commentaires ou références de la pièce
+  fileSize     Int // Taille en octets
+  fileData     String // Base64 ou URL du fichier
+  fileHash     String // Empreinte SHA-256
+  notes        String? // Commentaires ou références de la pièce
   uploadedAt   DateTime @default(now())
 
   tenant     Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
@@ -387,6 +478,7 @@ model CspAttachment {
   @@index([evaluationId])
   @@map("csp_attachments")
 }
+
 // ============================================================================
 // DETECTION D'ANOMALIES (Non-conformite SYSCOHADA, facturation, ecarts declaratifs)
 // ============================================================================
@@ -443,13 +535,14 @@ model AnomalieDetectee {
   @@index([tenantId, type])
   @@map("anomalies_detectees")
 }
+
 model FournisseurNifRef {
   tenantId String
   nif      String
   nom      String
+
   @@unique([tenantId, nif])
 }
-
 
 // ============================================================================
 // DEDUPLICATION DES IMAGES DE FACTURES (Section 7 — post-CSP)

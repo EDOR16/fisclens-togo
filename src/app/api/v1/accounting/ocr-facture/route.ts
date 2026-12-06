@@ -3,6 +3,7 @@ import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { withGuard, WRITE_ROLES } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
+import { jsonSafe } from "@/lib/server/json";
 import {
   analyzeInvoiceImageOrText,
   ExtractedArticle,
@@ -352,7 +353,7 @@ export const POST = withGuard(async (req: NextRequest, { tenantId, user }) => {
 
       return NextResponse.json({
         success: true,
-        ecriture: transactionResult.ecriture,
+        ecriture: jsonSafe(transactionResult.ecriture), // montants BigInt → nombres
         biSyncedCount: transactionResult.biSyncedCount,
         message:
           status === "BROUILLON"

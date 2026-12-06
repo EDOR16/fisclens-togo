@@ -23,7 +23,7 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
 
   const ecritures = await prisma.ecriture.findMany({
     where: whereClause,
-    include: { lines: true },
+    include: { lines: { include: { _count: { select: { ventilations: true } } } } },
     orderBy: [{ date: "desc" }, { createdAt: "desc" }],
   });
 
@@ -43,6 +43,7 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
       libelle: l.libelle,
       debit: Number(l.debit),
       credit: Number(l.credit),
+      nbVentilations: l._count.ventilations,
     })),
   }));
 
@@ -53,12 +54,14 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
       date: e.date,
       piece: e.piece,
       journal: e.journal,
+      status: e.status,
       documentUrl: e.documentUrl,
       documentName: e.documentName,
       accountCode: l.accountCode,
       libelle: l.libelle,
       debit: l.debit,
       credit: l.credit,
+      nbVentilations: l.nbVentilations,
     }))
   );
 

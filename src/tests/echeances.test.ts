@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { computeEcheances, monthlyDueDate, daysBetween, statutFromDays } from "@/lib/server/echeances";
+import { computeEcheances, monthlyDueDate, daysBetween, statutFromDays, occurrenceByKey } from "@/lib/server/echeances";
 
 describe("Échéances fiscales — dates", () => {
   it("la TVA de janvier est due le 15 février (mois suivant)", () => {
@@ -67,5 +67,26 @@ describe("Échéances fiscales — sélection", () => {
       custom: [{ key: "TAXE-X", label: "Taxe locale", dueDate: "2026-12-20", freq: "ANNUELLE", legalRef: "", status: "A_JOUR" }],
     });
     expect(list.find((e) => e.key === "TAXE-X")?.joursRestants).toBe(14);
+  });
+});
+
+describe("Échéances fiscales — vue calendrier", () => {
+  it("garde les échéances passées transmises si demandé", () => {
+    const opts = { regime: "REEL_NORMAL", today: "2026-12-20", limit: 500, transmittedKeys: new Set(["TVA-2026-11"]) };
+    expect(computeEcheances(opts).find((e) => e.key === "TVA-2026-11")).toBeUndefined();
+    expect(computeEcheances({ ...opts, keepPastTransmitted: true }).find((e) => e.key === "TVA-2026-11")?.statut).toBe("TRANSMISE");
+  });
+
+  it("expose la règle d'origine de chaque échéance", () => {
+    const list = computeEcheances({ regime: "REEL_NORMAL", today: "2026-06-01", limit: 500, horizonDays: 400 });
+    expect(list.find((e) => e.key === "IS_ACC1-2026")?.ruleKey).toBe("IS_ACC1");
+    expect(list.find((e) => e.key === "CNSS-2026-05")?.ruleKey).toBe("CNSS");
+  });
+
+  it("retrouve une échéance par sa clé, selon le régime", () => {
+    expect(occurrenceByKey("REEL_NORMAL", "TVA-2026-12")?.dueDate).toBe("2027-01-15");
+    expect(occurrenceByKey("REEL_NORMAL", "LIASSE-2027")?.dueDate).toBe("2027-04-30");
+    expect(occurrenceByKey("TPU", "TVA-2026-12")).toBeNull();
+    expect(occurrenceByKey("REEL_NORMAL", "INCONNU")).toBeNull();
   });
 });

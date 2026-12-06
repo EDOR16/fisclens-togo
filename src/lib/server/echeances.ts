@@ -13,6 +13,7 @@ export type StatutEcheance = "DEPASSEE" | "URGENTE" | "A_VENIR" | "PLANIFIEE" | 
 
 export type Echeance = {
   key: string;
+  ruleKey: string; // TVA, CNSS, IS_ACC1… ou CUSTOM
   label: string;
   dueDate: string; // YYYY-MM-DD
   freq: string;
@@ -49,7 +50,11 @@ export function statutFromDays(jours: number): StatutEcheance {
 
 type Occurrence = Omit<Echeance, "joursRestants" | "statut"> & { aParametrer?: boolean };
 
-function occurrencesForYear(regime: Regime, year: number): Occurrence[] {
+export function normalizeRegime(regime: string): Regime {
+  return (["REEL_NORMAL", "RSI", "TPU"].includes(regime) ? regime : "REEL_NORMAL") as Regime;
+}
+
+export function occurrencesForYear(regime: Regime, year: number): Occurrence[] {
   const out: Occurrence[] = [];
   const rules = CALENDAR_RULES.filter(
     (r) => r.regimes === "TOUS" || (r.regimes as Regime[]).includes(regime)
@@ -60,6 +65,7 @@ function occurrencesForYear(regime: Regime, year: number): Occurrence[] {
       for (let p = 1; p <= 12; p++) {
         out.push({
           key: `${r.key}-${year}-${pad(p)}`,
+          ruleKey: r.key,
           label: `${r.label} — ${MOIS[p - 1]} ${year}`,
           dueDate: monthlyDueDate(year, p, r.day ?? 15),
           freq: r.freq,
@@ -69,6 +75,7 @@ function occurrencesForYear(regime: Regime, year: number): Occurrence[] {
     } else if (r.freq === "ANNUELLE") {
       out.push({
         key: `${r.key}-${year}`,
+        ruleKey: r.key,
         label: r.label,
         dueDate: `${year}-${pad(r.month ?? 3)}-${pad(r.day ?? 31)}`,
         freq: r.freq,
@@ -79,6 +86,7 @@ function occurrencesForYear(regime: Regime, year: number): Occurrence[] {
       ends.forEach((end, i) =>
         out.push({
           key: `${r.key}-${year}-T${i + 1}`,
+          ruleKey: r.key,
           label: `${r.label} — T${i + 1} ${year}`,
           dueDate: `${year}-${end}`,
           freq: r.freq,
@@ -101,16 +109,20 @@ export function computeEcheances(params: {
   pastDays?: number;
   horizonDays?: number;
   limit?: number;
+  /** Garder les échéances passées déjà transmises (vue calendrier). */
+  keepPastTransmitted?: boolean;
 }): Echeance[] {
-  const { today, transmittedKeys = new Set(), custom = [], pastDays = 15, horizonDays = 60, limit = 6 } = params;
-  const regime = (["REEL_NORMAL", "RSI", "TPU"].includes(params.regime) ? params.regime : "REEL_NORMAL") as Regime;
+  const {
+    today, transmittedKeys = new Set(), custom = [], pastDays = 15, horizonDays = 60, limit = 6, keepPastTransmitted = false,
+  } = params;
+  const regime = normalizeRegime(params.regime);
   const year = Number(today.slice(0, 4));
 
   const all: Occurrence[] = [
     ...occurrencesForYear(regime, year - 1),
     ...occurrencesForYear(regime, year),
     ...occurrencesForYear(regime, year + 1),
-    ...custom.map((c) => ({ key: c.key, label: c.label, dueDate: c.dueDate, freq: c.freq, legalRef: c.legalRef })),
+    ...custom.map((c) => ({ key: c.key, ruleKey: "CUSTOM", label: c.label, dueDate: c.dueDate, freq: c.freq, legalRef: c.legalRef })),
   ];
   const customTransmitted = new Set(custom.filter((c) => c.status === "TRANSMIS").map((c) => c.key));
 
@@ -120,10 +132,17 @@ export function computeEcheances(params: {
       let statut: StatutEcheance = statutFromDays(joursRestants);
       if (transmittedKeys.has(o.key) || customTransmitted.has(o.key)) statut = "TRANSMISE";
       else if (o.aParametrer) statut = "A_PARAMETRER";
-      return { key: o.key, label: o.label, dueDate: o.dueDate, freq: o.freq, legalRef: o.legalRef, joursRestants, statut };
+      return { key: o.key, ruleKey: o.ruleKey, label: o.label, dueDate: o.dueDate, freq: o.freq, legalRef: o.legalRef, joursRestants, statut };
     })
     .filter((e) => e.joursRestants >= -pastDays && e.joursRestants <= horizonDays)
-    .filter((e) => !(e.statut === "TRANSMISE" && e.joursRestants < 0))
+    .filter((e) => keepPastTransmitted || !(e.statut === "TRANSMISE" && e.joursRestants < 0))
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.label.localeCompare(b.label))
     .slice(0, limit);
+}
+
+/** Retrouve une échéance du référentiel à partir de sa clé (ex. « TVA-2026-11 »). */
+export function occurrenceByKey(regime: string, key: string): Occurrence | null {
+  const m = /-(\d{4})(?:-|$)/.exec(key);
+  if (!m) return null;
+  return occurrencesForYear(normalizeRegime(regime), Number(m[1])).find((o) => o.key === key) ?? null;
 }

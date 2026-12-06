@@ -1,5 +1,6 @@
 "use client";
 
+import { authFetch } from "@/lib/api-client";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -47,6 +48,8 @@ type CRSection = {
 
 type EtatsFinanciersData = {
   exercice: string;
+  exercicesDisponibles?: number[];
+  periode?: { debut: string; fin: string };
   hasData: boolean;
   bilan: {
     actif: BilanSection[];
@@ -78,11 +81,13 @@ export default function EtatsFinanciersPage() {
   const [activeTab, setActiveTab] = useState<TabType>("bilan");
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<EtatsFinanciersData | null>(null);
+  const [exercice, setExercice] = useState<string>("");
 
-  async function loadData() {
+  async function loadData(ex: string = exercice) {
     setLoading(true);
     try {
-      const res = await fetch("/api/v1/accounting/etats-financiers");
+      const qs = ex ? `?exercice=${ex}` : "";
+      const res = await authFetch(`/api/v1/accounting/etats-financiers${qs}`);
       if (!res.ok) throw new Error("Erreur de chargement");
       const json = await res.json();
       setData(json);
@@ -147,12 +152,32 @@ export default function EtatsFinanciersPage() {
             <Layers className="h-5 w-5 text-primary" /> États Financiers SYSCOHADA (Système Normal)
           </h2>
           <p className="text-sm text-muted-foreground">
-            Génération automatique en temps réel à partir de toutes vos écritures comptables enregistrées.
+            {data
+              ? `Exercice ${data.exercice} (du 01/01 au 31/12) — écritures validées uniquement, brouillons exclus.`
+              : "Bilan, compte de résultat et TAFIRE à partir des écritures validées."}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={loadData} disabled={loading}>
+          {data?.exercicesDisponibles && data.exercicesDisponibles.length > 1 && (
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="font-mono uppercase tracking-widest">Exercice</span>
+              <select
+                value={data.exercice}
+                onChange={(e) => {
+                  setExercice(e.target.value);
+                  loadData(e.target.value);
+                }}
+                disabled={loading}
+                className="h-8 rounded-md border bg-card px-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              >
+                {data.exercicesDisponibles.map((y) => (
+                  <option key={y} value={String(y)}>{y}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          <Button variant="outline" size="sm" onClick={() => loadData()} disabled={loading}>
             <RefreshCw className={cn("h-4 w-4 mr-1.5", loading && "animate-spin")} />
             Actualiser
           </Button>
@@ -225,7 +250,9 @@ export default function EtatsFinanciersPage() {
           <CardContent className="p-6">
             <div className="rounded-md border border-dashed border-border bg-muted/20 p-8 text-center">
               <Scale className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
-              <p className="font-semibold text-lg">Aucune écriture comptable enregistrée</p>
+              <p className="font-semibold text-lg">
+                {data ? `Aucune écriture validée sur l'exercice ${data.exercice}` : "Aucune écriture comptable enregistrée"}
+              </p>
               <p className="mt-2 text-sm text-muted-foreground max-w-md mx-auto">
                 Passez vos premières écritures dans le module Saisie ou importez un journal pour générer automatiquement le Bilan et le Compte de Résultat.
               </p>

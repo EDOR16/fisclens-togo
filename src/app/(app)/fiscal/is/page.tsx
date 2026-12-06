@@ -1,5 +1,6 @@
 "use client";
 
+import { authFetch } from "@/lib/api-client";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import {
@@ -60,7 +61,7 @@ export default function IsPage() {
   async function loadFromApi() {
     setLoadingApi(true);
     try {
-      const res = await fetch(`/api/v1/fiscal/is?exercice=${exercice}`);
+      const res = await authFetch(`/api/v1/fiscal/is?exercice=${exercice}`);
       if (!res.ok) throw new Error("Erreur API");
       const data: IsApiData = await res.json();
       setApiData(data);
@@ -74,7 +75,7 @@ export default function IsPage() {
       } else {
         // Fallback états financiers
         try {
-          const efRes = await fetch("/api/v1/accounting/etats-financiers");
+          const efRes = await authFetch(`/api/v1/accounting/etats-financiers?exercice=${exercice}`);
           if (efRes.ok) {
             const ef = await efRes.json();
             if (ef.compteResultat) {

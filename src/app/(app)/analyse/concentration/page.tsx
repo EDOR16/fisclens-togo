@@ -1,4 +1,5 @@
 "use client";
+import { authFetch } from "@/lib/api-client";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +21,7 @@ export default function ConcentrationPage() {
           setLoading(false);
           return;
         }
-        const res = await fetch("/api/v1/bi/dashboard/sales", {
+        const res = await authFetch("/api/v1/bi/dashboard/sales", {
           headers: {
             Authorization: `Bearer ${token}`,
             "x-tenant-id": tenantId,

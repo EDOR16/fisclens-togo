@@ -1,5 +1,6 @@
 "use client";
 
+import { authFetch } from "@/lib/api-client";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -87,7 +88,7 @@ export default function ParametresEntreprisePage() {
   const fetchProfile = async () => {
     try {
       setLoading(true);
-      const res = await fetch("/api/v1/tenant/profile");
+      const res = await authFetch("/api/v1/tenant/profile");
       if (!res.ok) throw new Error("Impossible de charger la fiche entreprise");
       const data = await res.json();
       setProfile(data.tenant);
@@ -119,7 +120,7 @@ export default function ParametresEntreprisePage() {
     e.preventDefault();
     try {
       setSaving(true);
-      const res = await fetch("/api/v1/tenant/profile", {
+      const res = await authFetch("/api/v1/tenant/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),

@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { withGuard } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
+import { STATUTS_COMPTABILISES } from "@/lib/server/exercice";
 import { calculateTogoPayroll } from "@/lib/fiscal/togo-rules";
 
 const PayrollInputSchema = z.object({
@@ -48,6 +49,7 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
     where: {
       ecriture: {
         tenantId,
+        status: { in: STATUTS_COMPTABILISES }, // brouillons exclus
         date: dateFilter,
       },
     },

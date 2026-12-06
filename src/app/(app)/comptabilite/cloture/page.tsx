@@ -1,5 +1,6 @@
 "use client";
 
+import { authFetch } from "@/lib/api-client";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -50,7 +51,7 @@ export default function CloturePage() {
   async function loadData() {
     setLoading(true);
     try {
-      const res = await fetch("/api/v1/accounting/cloture");
+      const res = await authFetch("/api/v1/accounting/cloture");
       if (!res.ok) throw new Error("Erreur de chargement");
       const json = await res.json();
       setData(json);
@@ -68,7 +69,7 @@ export default function CloturePage() {
   async function handleLock() {
     setActionLoading(true);
     try {
-      const res = await fetch("/api/v1/accounting/cloture", {
+      const res = await authFetch("/api/v1/accounting/cloture", {
         method: "POST",
       });
       const json = await res.json();
@@ -87,7 +88,7 @@ export default function CloturePage() {
     if (!confirm("Voulez-vous réouvrir exceptionnellement cet exercice ?")) return;
     setActionLoading(true);
     try {
-      const res = await fetch("/api/v1/accounting/cloture", {
+      const res = await authFetch("/api/v1/accounting/cloture", {
         method: "PATCH",
       });
       const json = await res.json();

@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { withGuard } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
+import { resolveExercice, STATUTS_COMPTABILISES } from "@/lib/server/exercice";
 
 const ACCOUNT_LABELS: Record<string, string> = {
   "101": "Capital social",
@@ -82,10 +83,24 @@ type BilanSection = { titre: string; lignes: FinancialLine[]; total: number };
 type CRSection = { titre: string; lignes: FinancialLine[]; total: number };
 
 export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
+  // Exercice demandé (?exercice=AAAA). Seules les écritures validées ou clôturées comptent.
+  // Compte de résultat (classes 6–8) : mouvements de l'exercice.
+  // Bilan (classes 1–5) : soldes cumulés jusqu'à la clôture de l'exercice.
+  const { exercice, debut, fin, exercicesDisponibles } = await resolveExercice(
+    tenantId,
+    req.nextUrl.searchParams.get("exercice")
+  );
+
   const ecritureLines = await prisma.ecritureLine.findMany({
-    where: { ecriture: { tenantId } },
-    select: { accountCode: true, libelle: true, debit: true, credit: true },
+    where: { ecriture: { tenantId, status: { in: STATUTS_COMPTABILISES }, date: { lte: fin } } },
+    select: { accountCode: true, libelle: true, debit: true, credit: true, ecriture: { select: { date: true } } },
   });
+
+  // Résultats des exercices antérieurs : la clôture de l'application ne passe pas
+  // d'écritures d'à-nouveaux, ces résultats sont donc repris en capitaux propres
+  // (report à nouveau) pour que le bilan reste équilibré.
+  let resultatsAnterieurs = 0;
+  let lignesExercice = 0;
 
   const planComptes = await prisma.comptePlan.findMany({ where: { tenantId } });
   const planMap = new Map(planComptes.map((c) => [c.code, c.libelle]));
@@ -95,6 +110,11 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
   for (const line of ecritureLines) {
     const code = line.accountCode;
     const classe = parseInt(code[0] || "0", 10);
+    if (line.ecriture.date >= debut) lignesExercice++;
+    if (classe >= 6 && line.ecriture.date < debut) {
+      resultatsAnterieurs += Number(line.credit) - Number(line.debit);
+      continue;
+    }
     const existing = accountsMap.get(code);
     if (existing) {
       existing.debit += Number(line.debit);
@@ -203,6 +223,16 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
     });
   }
 
+  if (Math.round(resultatsAnterieurs) !== 0) {
+    capPropresLines.push({
+      code: "12",
+      libelle: "Report à nouveau — résultats des exercices antérieurs non affectés",
+      montantBrut: Math.abs(resultatsAnterieurs),
+      amortissement: 0,
+      montantNet: resultatsAnterieurs,
+    });
+  }
+
   const dettesFiLines = accounts.filter((a) => a.classe === 1 && a.solde > 0).map((a) => toLine(a));
   const dettesLines = accounts.filter((a) => a.classe === 4 && a.solde < 0).map((a) => toLine(a));
   const tresoPassifLines = accounts.filter((a) => a.classe === 5 && a.solde < 0).map((a) => toLine(a));
@@ -223,8 +253,10 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
   const varTreso = fluxExpl + fluxInvest + fluxFin;
 
   return NextResponse.json({
-    exercice: new Date().getFullYear().toString(),
-    hasData: ecritureLines.length > 0,
+    exercice: String(exercice),
+    exercicesDisponibles,
+    periode: { debut, fin },
+    hasData: lignesExercice > 0,
     bilan: {
       actif: [
         { titre: "Actif immobilisé", lignes: immoLines, total: totalActifImmo } satisfies BilanSection,

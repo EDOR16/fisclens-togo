@@ -121,3 +121,19 @@ export async function apiRequest<T>(
 }
 
 export const apiClient = api;
+/**
+ * fetch() authentifié pour les appels bruts à l'API : ajoute le jeton et le
+ * dossier actif (x-tenant-id). Sans ce dernier, le serveur retombe sur le
+ * dossier par défaut du compte — un cabinet verrait alors les chiffres d'un
+ * autre client que celui sélectionné.
+ */
+export function authFetch(input: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers);
+  if (typeof window !== "undefined") {
+    const token = localStorage.getItem("fl_token");
+    const tenantId = localStorage.getItem("fl_tenant_id");
+    if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
+    if (tenantId && !headers.has("x-tenant-id")) headers.set("x-tenant-id", tenantId);
+  }
+  return fetch(input, { ...init, headers });
+}

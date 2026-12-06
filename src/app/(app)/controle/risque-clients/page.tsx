@@ -1,5 +1,6 @@
 "use client";
 
+import { authFetch } from "@/lib/api-client";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -37,7 +38,7 @@ export default function RisqueClientsPage() {
   async function loadData() {
     setLoading(true);
     try {
-      const res = await fetch("/api/v1/controle/risque-clients");
+      const res = await authFetch("/api/v1/controle/risque-clients");
       if (!res.ok) throw new Error("Erreur");
       const json = await res.json();
       setData(json);

@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
-import { withGuard } from "@/lib/server/with-guard";
+import { withGuard, WRITE_ROLES } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
 import {
   runFullAnomalyDetection,
@@ -261,8 +261,13 @@ export const PATCH = withGuard(async (req: NextRequest, { tenantId }) => {
 
   // Si l'anomalie existe déjà en base, mettre à jour
   if (id && !id.startsWith("anom-rule-") && !id.startsWith("anom-doc-") && !id.startsWith("anom-attente-")) {
+    // Isolation : l'anomalie doit appartenir au dossier courant
+    const existing = await prisma.anomalieDetectee.findFirst({ where: { id, tenantId }, select: { id: true } });
+    if (!existing) {
+      return NextResponse.json({ error: "NOT_FOUND", message: "Anomalie introuvable" }, { status: 404 });
+    }
     const updated = await prisma.anomalieDetectee.update({
-      where: { id },
+      where: { id: existing.id },
       data: {
         statut,
         justification: justification || null,
@@ -291,4 +296,4 @@ export const PATCH = withGuard(async (req: NextRequest, { tenantId }) => {
     message: `Anomalie marquée comme ${action}.`,
     anomaly: created,
   });
-});
+}, { roles: WRITE_ROLES });

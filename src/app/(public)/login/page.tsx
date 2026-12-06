@@ -32,11 +32,11 @@ export default function LoginPage() {
 
       const data = await res.json().catch(() => ({}));
 
-      if (res.status === 401) return setErr(data.message || t("login_error"));
+      if (res.status === 401 || res.status === 429) return setErr(data.message || t("login_error"));
       if (res.status === 202 || data.require2FA || data.require2fa) {
         setNeed2FA(true);
-        if (data.userId) {
-          sessionStorage.setItem("fl_2fa_uid", data.userId);
+        if (data.challenge) {
+          sessionStorage.setItem("fl_2fa_challenge", data.challenge);
         }
         return;
       }
@@ -47,7 +47,7 @@ export default function LoginPage() {
       // (lu par middleware.ts) — window.location.href déclenche bien son envoi.
       localStorage.setItem("fl_token", data.token);
       localStorage.setItem("fl_tenant_id", data.tenantId);
-      sessionStorage.removeItem("fl_2fa_uid");
+      sessionStorage.removeItem("fl_2fa_challenge");
 
       window.location.href = "/dashboard";
     } finally {

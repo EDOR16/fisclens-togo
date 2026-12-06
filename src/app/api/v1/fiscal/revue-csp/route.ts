@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { withTenantGuard, GuardContext } from "@/lib/server/with-guard";
+import { withTenantGuard, GuardContext, WRITE_ROLES } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
 import { runCspEvaluation, generateHash } from "@/lib/fiscal/csp-evaluation";
 
@@ -210,7 +210,7 @@ export const POST = withTenantGuard(async (req: NextRequest, { tenantId }: Guard
       { status: 500 }
     );
   }
-});
+}, { roles: WRITE_ROLES });
 
 // DELETE : Suppression d'une pièce justificative annexée
 export const DELETE = withTenantGuard(async (req: NextRequest, { tenantId }: GuardContext) => {
@@ -237,4 +237,4 @@ export const DELETE = withTenantGuard(async (req: NextRequest, { tenantId }: Gua
       { status: 500 }
     );
   }
-});
+}, { roles: WRITE_ROLES });

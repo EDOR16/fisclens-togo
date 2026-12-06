@@ -48,16 +48,16 @@ export default function TwoFaPage() {
     if (!otp) return;
     if (!useBackupCode && otp.length !== 6) return;
 
-    const userId = sessionStorage.getItem("fl_2fa_uid");
-    if (!userId) {
+    const challenge = sessionStorage.getItem("fl_2fa_challenge");
+    if (!challenge) {
       router.push("/login");
       return;
     }
 
     setIsSubmitting(true);
     try {
-      const res = await api.post<VerifyResponse>("/api/v1/auth/2fa/verify", { userId, otp });
-      sessionStorage.removeItem("fl_2fa_uid");
+      const res = await api.post<VerifyResponse>("/api/v1/auth/2fa/verify", { challenge, otp });
+      sessionStorage.removeItem("fl_2fa_challenge");
       await login(res.token, res.tenantId);
 
       if (res.usedBackupCode) {
@@ -68,7 +68,12 @@ export default function TwoFaPage() {
 
       router.push("/dashboard");
     } catch (err) {
-      if (err instanceof ApiException && err.status === 401) {
+      if (err instanceof ApiException && err.code === "INVALID_CHALLENGE") {
+        toast.error("Session de vérification expirée — reconnectez-vous");
+        router.push("/login");
+      } else if (err instanceof ApiException && err.status === 429) {
+        toast.error("Trop de tentatives — patientez quelques minutes");
+      } else if (err instanceof ApiException && err.status === 401) {
         toast.error(useBackupCode ? "Code de secours invalide ou déjà utilisé" : "Code TOTP incorrect — réessayez");
         if (!useBackupCode) {
           setCode(["", "", "", "", "", ""]);

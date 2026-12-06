@@ -184,6 +184,20 @@ export const POST = withGuard(
 
       const data = parsed.data;
 
+      // Seuls les cabinets (ou le super-admin) peuvent créer des dossiers clients
+      if (!ctx.isSuperAdmin) {
+        const cabinetMembership = await prisma.userTenant.findFirst({
+          where: { userId: ctx.userId, role: "CABINET" },
+          select: { tenantId: true },
+        });
+        if (!cabinetMembership) {
+          return NextResponse.json(
+            { error: "FORBIDDEN", message: "Réservé aux comptes cabinet" },
+            { status: 403 }
+          );
+        }
+      }
+
       // Création complète avec provisionnement SYSCOHADA
       const tenant = await provisionTenant({
         tenantName: data.name,
@@ -217,7 +231,7 @@ export const POST = withGuard(
     } catch (err: any) {
       console.error("[PORTFOLIO] Erreur création dossier:", err);
       return NextResponse.json(
-        { error: "INTERNAL_ERROR", message: err.message || "Erreur serveur" },
+        { error: "INTERNAL_ERROR", message: "Erreur serveur" },
         { status: 500 }
       );
     }

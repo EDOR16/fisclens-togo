@@ -67,5 +67,5 @@ export const GET = withGuard(
 
     return NextResponse.json({ tenants: formatted, planStats });
   },
-  { roles: ["ADMIN_SYS"] }
+  { requireSuperAdmin: true }
 );

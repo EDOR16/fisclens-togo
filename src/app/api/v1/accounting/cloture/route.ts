@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
-import { withGuard } from "@/lib/server/with-guard";
+import { withGuard, WRITE_ROLES, MANAGER_ROLES } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
 
 export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
@@ -123,7 +123,7 @@ export const POST = withGuard(async (req: NextRequest, { tenantId, userId }) => 
     success: true,
     message: "Exercice fiscal officiellement clôturé et verrouillé.",
   });
-});
+}, { roles: WRITE_ROLES });
 
 export const PATCH = withGuard(async (req: NextRequest, { tenantId, userId }) => {
   await prisma.tenant.update({
@@ -149,4 +149,4 @@ export const PATCH = withGuard(async (req: NextRequest, { tenantId, userId }) =>
     success: true,
     message: "Exercice fiscal réouvert avec succès.",
   });
-});
+}, { roles: MANAGER_ROLES });

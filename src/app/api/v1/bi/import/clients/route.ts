@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/server/prisma";
-import { withTenantGuard, GuardContext } from "@/lib/server/with-guard";
+import { withTenantGuard, GuardContext, WRITE_ROLES } from "@/lib/server/with-guard";
 import { validateClientsImport } from "@/lib/bi/excel-import";
 
 export const POST = withTenantGuard(async (req: NextRequest, { tenantId }: GuardContext) => {
@@ -80,4 +80,4 @@ export const POST = withTenantGuard(async (req: NextRequest, { tenantId }: Guard
       { status: 500 }
     );
   }
-});
+}, { roles: WRITE_ROLES });

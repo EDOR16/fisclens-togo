@@ -4,7 +4,8 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/server/prisma";
-import { signJwt } from "@/lib/server/jwt";
+import { signJwt, sign2faChallenge } from "@/lib/server/jwt";
+import { rateLimit, clientIp } from "@/lib/server/rate-limit";
 
 import { authenticator } from "otplib";
 
@@ -38,6 +39,13 @@ export async function POST(req: NextRequest) {
     const { email, password, totp } = parsed.data;
     const normalizedEmail = email.toLowerCase().trim();
 
+    // Anti brute-force : par IP et par compte
+    const limited = rateLimit([
+      { key: `login:ip:${clientIp(req)}`, limit: 30, windowMs: 15 * 60_000 },
+      { key: `login:email:${normalizedEmail}`, limit: 10, windowMs: 15 * 60_000 },
+    ]);
+    if (limited) return limited;
+
     // 2. Recherche utilisateur (avec gestion d'erreur DB)
     let user;
     try {
@@ -54,7 +62,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error: "DB_CONNECTION_FAILED",
-          message: "Connexion à la base de données impossible. Veuillez vérifier la configuration de la base de données sur Vercel (DATABASE_URL).",
+          message: "Service momentanément indisponible. Réessayez dans un instant.",
         },
         { status: 503 }
       );
@@ -110,7 +118,7 @@ export async function POST(req: NextRequest) {
           token: "",
           tenantId: "",
           require2fa: true,
-          userId: user.id,
+          challenge: await sign2faChallenge(user.id),
         });
       }
 
@@ -200,7 +208,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error: "INTERNAL_SERVER_ERROR",
-        message: err instanceof Error ? err.message : "Erreur critique inattendue",
+        message: "Erreur interne inattendue",
       },
       { status: 500 }
     );

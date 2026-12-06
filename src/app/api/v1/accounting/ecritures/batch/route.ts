@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { withGuard } from "@/lib/server/with-guard";
+import { withGuard, WRITE_ROLES } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
 import crypto from "crypto";
 
@@ -194,4 +194,4 @@ export const POST = withGuard(async (req: NextRequest, { tenantId, user }) => {
     },
     { status: 201 }
   );
-});
+}, { roles: WRITE_ROLES });

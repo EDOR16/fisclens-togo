@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic';
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/server/prisma";
-import { withGuard } from "@/lib/server/with-guard";
+import { withGuard, MANAGER_ROLES } from "@/lib/server/with-guard";
 
 const TenantProfileUpdateSchema = z.object({
   name: z.string().min(2, "Le nom de l'entreprise est requis"),
@@ -98,4 +98,4 @@ export const PUT = withGuard(async (req, ctx) => {
     console.error("[TENANT_PROFILE_PUT_ERROR]", err);
     return NextResponse.json({ error: "INTERNAL_ERROR", message: "Erreur serveur" }, { status: 500 });
   }
-});
+}, { roles: MANAGER_ROLES });

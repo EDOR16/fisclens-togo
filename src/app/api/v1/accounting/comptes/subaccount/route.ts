@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic';
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/server/prisma";
-import { withGuard } from "@/lib/server/with-guard";
+import { withGuard, WRITE_ROLES } from "@/lib/server/with-guard";
 
 const schema = z.object({
   parentCode: z.string().regex(/^\d{2,8}$/),
@@ -25,4 +25,4 @@ export const POST = withGuard(async (request: NextRequest, { tenantId, user }) =
   const account = await prisma.comptePlan.create({ data: { tenantId, code, libelle, classe: parent.classe, postable: true, isRoot: false, type: "CUSTOM" } });
   await prisma.auditLog.create({ data: { tenantId, userId: user.userId, action: "CREATE_SUBACCOUNT", entity: "COMPTE_PLAN", details: JSON.stringify({ parentCode, code, libelle }) } });
   return NextResponse.json({ compte: account }, { status: 201 });
-});
+}, { roles: WRITE_ROLES });

@@ -203,3 +203,8 @@ export function withGuard(
 }
 
 export const withTenantGuard = withGuard;
+
+/** Rôles autorisés à modifier les données d'un dossier (LECTURE exclu). */
+export const WRITE_ROLES = ["GERANT", "COMPTABLE", "CABINET", "ADMIN_SYS"];
+/** Rôles autorisés aux opérations destructrices ou de configuration du dossier. */
+export const MANAGER_ROLES = ["GERANT", "CABINET", "ADMIN_SYS"];

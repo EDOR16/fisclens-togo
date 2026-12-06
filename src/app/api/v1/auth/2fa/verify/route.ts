@@ -4,11 +4,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/server/prisma";
-import { signJwt } from "@/lib/server/jwt";
+import { signJwt, verify2faChallenge } from "@/lib/server/jwt";
+import { rateLimit, clientIp } from "@/lib/server/rate-limit";
 import { authenticator } from "otplib";
 
 const VerifySchema = z.object({
-  userId: z.string().min(1),
+  // Jeton de défi émis après validation du 1er facteur (mot de passe ou Google).
+  // Un simple userId ne suffit plus : il permettait de contourner le mot de passe.
+  challenge: z.string().min(1),
   otp: z.string().min(6, "Code invalide").max(10, "Code invalide"),
 });
 
@@ -24,8 +27,23 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { userId, otp } = parsed.data;
+    const { challenge, otp } = parsed.data;
     const cleanOtp = otp.trim().replace(/[\s-]/g, "");
+
+    const userId = await verify2faChallenge(challenge);
+    if (!userId) {
+      return NextResponse.json(
+        { error: "INVALID_CHALLENGE", message: "Vérification expirée — reconnectez-vous" },
+        { status: 401 }
+      );
+    }
+
+    // Anti brute-force du code à 6 chiffres
+    const limited = rateLimit([
+      { key: `2fa:user:${userId}`, limit: 5, windowMs: 5 * 60_000 },
+      { key: `2fa:ip:${clientIp(req)}`, limit: 20, windowMs: 15 * 60_000 },
+    ]);
+    if (limited) return limited;
 
     const user = await prisma.user.findUnique({
       where: { id: userId },
@@ -36,8 +54,8 @@ export async function POST(req: NextRequest) {
 
     if (!user) {
       return NextResponse.json(
-        { error: "USER_NOT_FOUND", message: "Utilisateur non trouvé" },
-        { status: 404 }
+        { error: "INVALID_CHALLENGE", message: "Vérification expirée — reconnectez-vous" },
+        { status: 401 }
       );
     }
 
@@ -120,7 +138,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error: "INTERNAL_SERVER_ERROR",
-        message: err instanceof Error ? err.message : "Erreur interne",
+        message: "Erreur interne",
       },
       { status: 500 }
     );

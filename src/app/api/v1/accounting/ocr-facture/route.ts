@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { withGuard } from "@/lib/server/with-guard";
+import { withGuard, WRITE_ROLES } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
 import {
   analyzeInvoiceImageOrText,
@@ -369,4 +369,4 @@ export const POST = withGuard(async (req: NextRequest, { tenantId, user }) => {
       { status: 500 }
     );
   }
-});
+}, { roles: WRITE_ROLES });

@@ -39,7 +39,7 @@ export const PATCH = withGuard(
 
     return NextResponse.json({ success: true, tenant: updated });
   },
-  { roles: ["ADMIN_SYS"] }
+  { requireSuperAdmin: true }
 );
 
 // GET /api/v1/admin/tenants/[id] — détail d'un tenant
@@ -72,5 +72,5 @@ export const GET = withGuard(
 
     return NextResponse.json({ tenant });
   },
-  { roles: ["ADMIN_SYS"] }
+  { requireSuperAdmin: true }
 );

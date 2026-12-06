@@ -4,6 +4,7 @@ import { prisma } from "@/lib/server/prisma";
 import { hash } from "bcryptjs";
 import crypto from "crypto";
 import { Resend } from "resend";
+import { rateLimit, clientIp } from "@/lib/server/rate-limit";
 
 // ✅ Lazy init : le client n'est créé qu'au moment de l'appel réel,
 // jamais au chargement du module — évite de casser `next build`
@@ -23,6 +24,9 @@ const ForgotPasswordSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    const limited = rateLimit([{ key: `forgot:ip:${clientIp(req)}`, limit: 5, windowMs: 15 * 60_000 }]);
+    if (limited) return limited;
+
     const body = await req.json();
     const parsed = ForgotPasswordSchema.safeParse(body);
 

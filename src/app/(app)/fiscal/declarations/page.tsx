@@ -338,16 +338,16 @@ export default function DeclarationsPage() {
               <span className="text-xs text-slate-300">SYSCOHADA & CGI Togo</span>
             </div>
             <h3 className="text-base font-bold text-white tracking-tight">
-              Revue Fiscale & CSP d&apos;Auto-Évaluation des États Financiers
+              Auto-diagnostic de conformité fiscale
             </h3>
             <p className="text-xs text-slate-300 leading-relaxed">
-              Effectuez un audit préventif en 7 piliers avant le dépôt officiel de votre DSF (Liasse OTR). 
-              Joignez vos annexes justificatives (Grand Livre, Balance, Relevés, Quittances) et générez votre certificat CSP certifié SHA-256.
+              Pré-revue automatisée de vos comptes avant le dépôt de votre DSF, avec annexion de vos justificatifs
+              (Grand Livre, Balance, Relevés, Quittances). Outil interne, sans valeur officielle.
             </p>
           </div>
           <Link href={"/fiscal/revue-csp" as any}>
             <Button className="bg-success hover:bg-success text-foreground font-semibold text-xs shadow-md shrink-0 gap-1.5">
-              <ShieldCheck className="h-4 w-4" /> Lancer l&apos;Auto-Évaluation CSP
+              <ShieldCheck className="h-4 w-4" /> Lancer l&apos;auto-diagnostic
             </Button>
           </Link>
         </div>

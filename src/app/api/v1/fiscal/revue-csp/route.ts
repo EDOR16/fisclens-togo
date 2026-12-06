@@ -2,68 +2,103 @@ export const dynamic = "force-dynamic";
 
 /**
  * API /api/v1/fiscal/revue-csp
- * Service de Revue Fiscale & Auto-Évaluation CSP (Conformité & Sécurité Partenariale OTR)
- * Gestion des auto-évaluations et des annexes justificatives du contribuable.
+ * Auto-diagnostic de conformité fiscale (outil interne, sans valeur officielle)
+ * et pièces justificatives annexées par le dossier.
+ *
+ * GET    ?exercice=YYYY  → diagnostic calculé à la volée (aucune écriture en base)
+ * POST   save_evaluation → enregistre un instantané explicite du diagnostic
+ * POST   upload_attachment → annexe une pièce (10 Mo max, PDF/Excel/PNG/JPEG)
+ * DELETE ?id=...         → retire une pièce
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import { withTenantGuard, GuardContext, WRITE_ROLES } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
-import { runCspEvaluation, generateHash } from "@/lib/fiscal/csp-evaluation";
+import { runCspEvaluation, generateHash, exerciceValide } from "@/lib/fiscal/csp-evaluation";
+import { validerPieceJointe, PieceValidee } from "@/lib/fiscal/csp-attachments";
 
-// GET : Récupération de l'évaluation CSP et de la liste des pièces annexées
+/** Marqueur des instantanés enregistrés volontairement (les anciennes lignes « cache » ne l'ont pas). */
+const MARQUEUR_INSTANTANE = '"instantane":true';
+
+function lireExercice(v: unknown): string | null {
+  if (v === undefined || v === null || v === "") return String(new Date().getUTCFullYear());
+  return exerciceValide(v) ? v : null;
+}
+
 export const GET = withTenantGuard(async (req: NextRequest, { tenantId }: GuardContext) => {
   try {
-    const { searchParams } = new URL(req.url);
-    const exercice = searchParams.get("exercice") || String(new Date().getFullYear());
+    const exercice = lireExercice(new URL(req.url).searchParams.get("exercice"));
+    if (!exercice) return NextResponse.json({ error: "Exercice invalide (format AAAA attendu)" }, { status: 400 });
 
-    // Calcul en temps réel de l'auto-évaluation CSP
-    // ── CACHE CSP : vérifier si une évaluation récente existe (< 5 min)
-    const CACHE_TTL_MIN = 5;
-    const cacheLimit = new Date(Date.now() - CACHE_TTL_MIN * 60 * 1000);
+    const [evaluation, attachments, lastSaved] = await Promise.all([
+      runCspEvaluation(tenantId, exercice),
+      prisma.cspAttachment.findMany({
+        where: { tenantId },
+        orderBy: { uploadedAt: "desc" },
+        select: {
+          id: true,
+          fileName: true,
+          fileType: true,
+          mimeType: true,
+          fileSize: true,
+          fileHash: true,
+          notes: true,
+          uploadedAt: true,
+        },
+      }),
+      prisma.cspEvaluation.findFirst({
+        where: { tenantId, exercice, detailsJson: { contains: MARQUEUR_INSTANTANE } },
+        orderBy: { generatedAt: "desc" },
+        select: { id: true, score: true, grade: true, hashCertificat: true, generatedAt: true },
+      }),
+    ]);
 
-    let evaluation: any = null;
-    const cachedCsp = await prisma.cspEvaluation.findFirst({
-      where: {
-        tenantId,
-        exercice,
-        generatedAt: { gte: cacheLimit },
-      },
-      orderBy: { generatedAt: "desc" },
-    });
+    return NextResponse.json({ success: true, data: { evaluation, attachments, lastSaved } });
+  } catch (error: any) {
+    console.error("[CSP] Erreur GET /api/v1/fiscal/revue-csp:", error);
+    return NextResponse.json({ error: "Erreur lors du calcul de l'auto-diagnostic" }, { status: 500 });
+  }
+});
 
-    if (cachedCsp && cachedCsp.detailsJson) {
-      // Reconstruire l'objet depuis le cache DB
-      try {
-        const parsedDetails = JSON.parse(cachedCsp.detailsJson);
-        evaluation = {
-          tenantId,
-          exercice,
-          scoreGlobal: cachedCsp.score,
-          grade: cachedCsp.grade,
-          statutGlobal: cachedCsp.statut,
-          hashCertificat: cachedCsp.hashCertificat,
-          piliers: parsedDetails.piliers || parsedDetails,
-          alertesBloquantes: parsedDetails.alertesBloquantes || [],
-          pointsForts: parsedDetails.pointsForts || [],
-          recommandationsPrioritaires: JSON.parse(cachedCsp.recommendations || "[]"),
-          generatedAt: cachedCsp.generatedAt,
-          fromCache: true,
-        };
-        console.log(`[CSP] Cache hit (${cachedCsp.generatedAt.toISOString()})`);
-      } catch (err) {
-        evaluation = null;
+export const POST = withTenantGuard(
+  async (req: NextRequest, { tenantId }: GuardContext) => {
+    try {
+      const body = await req.json().catch(() => null);
+      if (!body || typeof body !== "object") return NextResponse.json({ error: "Corps JSON invalide" }, { status: 400 });
+
+      if (body.action === "upload_attachment") {
+        const v = validerPieceJointe(body);
+        if (v.ok === false) return NextResponse.json({ error: (v as { erreur: string }).erreur }, { status: 400 });
+
+        let evaluationId: string | undefined;
+        if (body.evaluationId) {
+          const ev = await prisma.cspEvaluation.findFirst({
+            where: { id: String(body.evaluationId), tenantId },
+            select: { id: true },
+          });
+          if (!ev) return NextResponse.json({ error: "Diagnostic de rattachement introuvable" }, { status: 404 });
+          evaluationId = ev.id;
+        }
+
+        const { contenu, ...piece } = (v as { piece: PieceValidee }).piece;
+        const created = await prisma.cspAttachment.create({
+          data: { tenantId, evaluationId, ...piece, fileHash: generateHash(contenu) },
+          select: { id: true, fileName: true, fileType: true, mimeType: true, fileSize: true, fileHash: true, notes: true, uploadedAt: true },
+        });
+
+        return NextResponse.json({
+          success: true,
+          message: `Pièce « ${created.fileName} » annexée (empreinte SHA-256 enregistrée).`,
+          data: created,
+        });
       }
-    }
 
-    if (!evaluation) {
-      // Cache miss → recalcul complet (lent)
-      console.log("[CSP] Cache miss — recalcul complet (20-25s)...");
-      evaluation = await runCspEvaluation(tenantId, exercice);
+      if (body.action === "save_evaluation") {
+        const exercice = lireExercice(body.exercice);
+        if (!exercice) return NextResponse.json({ error: "Exercice invalide (format AAAA attendu)" }, { status: 400 });
 
-      // Sauvegarder automatiquement en cache
-      try {
-        await prisma.cspEvaluation.create({
+        const evaluation = await runCspEvaluation(tenantId, exercice);
+        const saved = await prisma.cspEvaluation.create({
           data: {
             tenantId,
             exercice,
@@ -72,169 +107,47 @@ export const GET = withTenantGuard(async (req: NextRequest, { tenantId }: GuardC
             statut: evaluation.statutGlobal,
             hashCertificat: evaluation.hashCertificat,
             detailsJson: JSON.stringify({
+              instantane: true,
+              couverture: evaluation.couverture,
               piliers: evaluation.piliers,
               alertesBloquantes: evaluation.alertesBloquantes,
               pointsForts: evaluation.pointsForts,
             }),
-            recommendations: JSON.stringify(evaluation.recommandationsPrioritaires || []),
+            recommendations: JSON.stringify(evaluation.recommandationsPrioritaires),
           },
+          select: { id: true, score: true, grade: true, hashCertificat: true, generatedAt: true },
         });
-        console.log("[CSP] Évaluation mise en cache pour 5 min");
-      } catch (err) {
-        console.warn("[CSP] Impossible de mettre en cache:", err);
-      }
-    }
 
-    // Récupération des pièces justificatives annexées par le contribuable
-    const attachments = await prisma.cspAttachment.findMany({
-      where: { tenantId },
-      orderBy: { uploadedAt: "desc" },
-      select: {
-        id: true,
-        fileName: true,
-        fileType: true,
-        mimeType: true,
-        fileSize: true,
-        fileHash: true,
-        notes: true,
-        uploadedAt: true,
-      },
-    });
-
-    // Dernier snapshot enregistré si existant
-    const lastSaved = await prisma.cspEvaluation.findFirst({
-      where: { tenantId, exercice },
-      orderBy: { generatedAt: "desc" },
-    });
-
-    return NextResponse.json({
-      success: true,
-      data: {
-        evaluation,
-        attachments,
-        lastSaved: lastSaved
-          ? {
-              id: lastSaved.id,
-              score: lastSaved.score,
-              grade: lastSaved.grade,
-              hashCertificat: lastSaved.hashCertificat,
-              generatedAt: lastSaved.generatedAt,
-            }
-          : null,
-      },
-    });
-  } catch (error: any) {
-    console.error("[CSP] Erreur GET /api/v1/fiscal/revue-csp:", error);
-    return NextResponse.json(
-      { error: error?.message || "Erreur lors de la revue fiscale CSP" },
-      { status: 500 }
-    );
-  }
-});
-
-// POST : Enregistrement d'un snapshot CSP ou téléversement d'une pièce justificative
-export const POST = withTenantGuard(async (req: NextRequest, { tenantId }: GuardContext) => {
-  try {
-    const body = await req.json();
-    const { action } = body;
-
-    // Action 1 : Annexion d'une pièce justificative par le contribuable
-    if (action === "upload_attachment") {
-      const { fileName, fileType, mimeType, fileSize, fileData, notes, evaluationId } = body;
-
-      if (!fileName || !fileData) {
-        return NextResponse.json(
-          { error: "Le fichier et son contenu sont obligatoires pour l'annexion" },
-          { status: 400 }
-        );
+        return NextResponse.json({
+          success: true,
+          message: "Instantané du diagnostic enregistré.",
+          data: saved,
+        });
       }
 
-      const fileHash = generateHash(fileData);
-
-      const created = await prisma.cspAttachment.create({
-        data: {
-          tenantId,
-          evaluationId: evaluationId || undefined,
-          fileName,
-          fileType: fileType || "DSF",
-          mimeType: mimeType || "application/pdf",
-          fileSize: Number(fileSize) || fileData.length,
-          fileData,
-          fileHash,
-          notes: notes || null,
-        },
-      });
-
-      return NextResponse.json({
-        success: true,
-        message: `Pièce "${fileName}" annexée avec succès. Empreinte SHA-256 certifiée.`,
-        data: created,
-      });
+      return NextResponse.json({ error: "Action inconnue" }, { status: 400 });
+    } catch (error: any) {
+      console.error("[CSP] Erreur POST /api/v1/fiscal/revue-csp:", error);
+      return NextResponse.json({ error: "Erreur lors du traitement" }, { status: 500 });
     }
+  },
+  { roles: WRITE_ROLES }
+);
 
-    // Action 2 : Enregistrement officiel de l'évaluation CSP (génération du certificat)
-    if (action === "save_evaluation") {
-      const exercice = body.exercice || String(new Date().getFullYear());
-      const evaluation = await runCspEvaluation(tenantId, exercice);
+export const DELETE = withTenantGuard(
+  async (req: NextRequest, { tenantId }: GuardContext) => {
+    try {
+      const attachmentId = new URL(req.url).searchParams.get("id");
+      if (!attachmentId) return NextResponse.json({ error: "ID de pièce manquant" }, { status: 400 });
 
-      const saved = await prisma.cspEvaluation.create({
-        data: {
-          tenantId,
-          exercice,
-          score: evaluation.scoreGlobal,
-          grade: evaluation.grade,
-          statut: evaluation.statutGlobal,
-          hashCertificat: evaluation.hashCertificat,
-          detailsJson: JSON.stringify(evaluation.piliers),
-          recommendations: JSON.stringify(evaluation.recommandationsPrioritaires),
-        },
-      });
+      const { count } = await prisma.cspAttachment.deleteMany({ where: { id: attachmentId, tenantId } });
+      if (count === 0) return NextResponse.json({ error: "Pièce introuvable" }, { status: 404 });
 
-      return NextResponse.json({
-        success: true,
-        message: "Certificat d'auto-évaluation CSP enregistré et certifié.",
-        data: {
-          id: saved.id,
-          score: saved.score,
-          grade: saved.grade,
-          hashCertificat: saved.hashCertificat,
-        },
-      });
+      return NextResponse.json({ success: true, message: "Pièce justificative retirée." });
+    } catch (error: any) {
+      console.error("[CSP] Erreur DELETE /api/v1/fiscal/revue-csp:", error);
+      return NextResponse.json({ error: "Erreur lors de la suppression" }, { status: 500 });
     }
-
-    return NextResponse.json({ error: "Action inconnue" }, { status: 400 });
-  } catch (error: any) {
-    console.error("[CSP] Erreur POST /api/v1/fiscal/revue-csp:", error);
-    return NextResponse.json(
-      { error: error?.message || "Erreur lors du traitement CSP" },
-      { status: 500 }
-    );
-  }
-}, { roles: WRITE_ROLES });
-
-// DELETE : Suppression d'une pièce justificative annexée
-export const DELETE = withTenantGuard(async (req: NextRequest, { tenantId }: GuardContext) => {
-  try {
-    const { searchParams } = new URL(req.url);
-    const attachmentId = searchParams.get("id");
-
-    if (!attachmentId) {
-      return NextResponse.json({ error: "ID de pièce manquant" }, { status: 400 });
-    }
-
-    await prisma.cspAttachment.deleteMany({
-      where: { id: attachmentId, tenantId },
-    });
-
-    return NextResponse.json({
-      success: true,
-      message: "Pièce justificative retirée de l'annexe.",
-    });
-  } catch (error: any) {
-    console.error("[CSP] Erreur DELETE /api/v1/fiscal/revue-csp:", error);
-    return NextResponse.json(
-      { error: error?.message || "Erreur lors de la suppression" },
-      { status: 500 }
-    );
-  }
-}, { roles: WRITE_ROLES });
+  },
+  { roles: WRITE_ROLES }
+);

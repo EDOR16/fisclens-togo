@@ -119,8 +119,9 @@ export function RapportIntegreView() {
   const tvaADeclarer = Number(comptaData?.tvaADeclarer || 0);
   const creditTva = Number(comptaData?.creditTva || 0);
 
-  const scoreCSP = fiscalData?.evaluation?.scoreGlobal ?? fiscalData?.lastSaved?.score ?? 95;
-  const gradeCSP = fiscalData?.evaluation?.grade ?? fiscalData?.lastSaved?.grade ?? "B";
+  const scoreCSP: number | null = fiscalData?.evaluation?.scoreGlobal ?? fiscalData?.lastSaved?.score ?? null;
+  const gradeCSP: string = fiscalData?.evaluation?.grade ?? fiscalData?.lastSaved?.grade ?? "—";
+  const couvertureCSP: number | null = fiscalData?.evaluation?.couverture?.pourcentage ?? null;
 
   const totalAnomalies = anomaliesData.length;
   const anomaliesBloquantes = anomaliesData.filter(
@@ -176,7 +177,7 @@ export function RapportIntegreView() {
       </div>
 
       {/* ══════════════════════════════════════════════════════════════════════════
-          DOCUMENT DU RAPPORT OFFICIEL (Zone Imprimable A4)
+          DOCUMENT DU RAPPORT (Zone Imprimable A4)
       ══════════════════════════════════════════════════════════════════════════ */}
       <div className="bg-card text-card-foreground p-6 sm:p-10 rounded-2xl border border-border shadow-md print:border-none print:shadow-none print:p-0 space-y-8 print:space-y-6">
         
@@ -221,16 +222,19 @@ export function RapportIntegreView() {
             <Card className="border-success/30 bg-success/10 dark:bg-emerald-950/20">
               <CardContent className="p-4 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-success dark:text-emerald-300">Conformité Fiscale OTR</span>
+                  <span className="text-xs font-semibold text-success dark:text-emerald-300">Auto-diagnostic fiscal</span>
                   <Badge className="bg-success text-success-foreground text-[10px]">Grade {gradeCSP}</Badge>
                 </div>
                 <div className="text-3xl font-extrabold text-success dark:text-emerald-400 font-mono">
-                  {scoreCSP} / 100
+                  {scoreCSP === null ? "—" : `${scoreCSP} / 100`}
                 </div>
                 <p className="text-xs text-success dark:text-emerald-300/80 leading-snug">
-                  {scoreCSP >= 80
-                    ? "Excellente conformité. Faible probabilité de contrôle contraignant de l'OTR."
-                    : "Vigilance requise : certaines déclarations comportent des anomalies à régulariser."}
+                  {scoreCSP === null
+                    ? "Diagnostic indisponible."
+                    : scoreCSP >= 80
+                    ? "Bon niveau sur les contrôles automatisés évalués."
+                    : "Vigilance : des points sont à régulariser ou à justifier."}
+                  {couvertureCSP !== null && ` Couverture : ${couvertureCSP} % des contrôles.`}
                 </p>
               </CardContent>
             </Card>

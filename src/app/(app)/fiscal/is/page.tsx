@@ -17,6 +17,7 @@ import {
 import { Building, Download, Calendar, Info, Calculator, RefreshCw, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { calculateTogoIS } from "@/lib/fiscal/togo-rules";
+import { useAuth } from "@/lib/auth-context";
 
 type TabType = "simulation" | "acomptes";
 
@@ -43,6 +44,8 @@ type IsApiData = {
 
 export default function IsPage() {
   const [tab, setTab] = useState<TabType>("simulation");
+  const { user, currentTenantId } = useAuth();
+  const nomDossier = user?.tenants.find((t) => t.id === currentTenantId)?.name ?? "Dossier";
   const [exercice, setExercice] = useState(new Date().getFullYear().toString());
 
   // Données chargées depuis la comptabilité
@@ -109,6 +112,16 @@ export default function IsPage() {
   });
 
   const totalAcomptes = impotN1;
+
+  async function exporterPdf() {
+    try {
+      const { exportIsDeclarationPdf } = await import("@/lib/export/pdf-generator");
+      exportIsDeclarationPdf(apiData?.tenant.name || nomDossier, exercice, result);
+      toast.success("Liquidation IS / MFP téléchargée.");
+    } catch {
+      toast.error("La génération du PDF a échoué.");
+    }
+  }
   const soldeAprilN1 = Math.max(0, result.impotExigible - totalAcomptes);
 
   return (
@@ -150,8 +163,8 @@ export default function IsPage() {
             <RefreshCw className={cn("h-4 w-4 mr-1", loadingApi && "animate-spin")} />
             Actualiser
           </Button>
-          <Button size="sm" onClick={() => toast.info("Génération liasse fiscale OTR en cours de déploiement...")}>
-            <Download className="h-4 w-4" /> Liasse fiscale OTR
+          <Button size="sm" onClick={exporterPdf}>
+            <Download className="h-4 w-4" /> Liquidation IS / MFP (PDF)
           </Button>
         </div>
       </div>

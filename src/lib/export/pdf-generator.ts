@@ -1,24 +1,57 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import { formatAmount, formatDate } from "@/lib/utils";
+import { formatAmount as formatAmountUi, formatDate } from "@/lib/utils";
 import type { TvaCalculationResult, PayrollCalculationResult, IsCalculationResult } from "@/lib/fiscal/togo-rules";
 
-// Helper pour ajouter l'en-tête officiel Togo / FiscLens
+/**
+ * Montant lisible par les polices standard de jsPDF : Intl (fr-TG) sépare les
+ * milliers par une espace fine insécable (U+202F) que Helvetica n'affiche pas.
+ */
+export function formatAmount(amount: number): string {
+  return formatAmountUi(amount).replace(/[\u202f\u00a0]/g, " ");
+}
+
+/** Mention portée sur chaque export : ce ne sont pas des formulaires officiels. */
+export const MENTION_DOCUMENT_TRAVAIL =
+  "Document de travail établi par FiscLens à partir de la comptabilité du dossier. " +
+  "Ce n'est pas un formulaire officiel de l'OTR : les montants sont à reporter sur la déclaration officielle.";
+
+function addFooters(doc: jsPDF) {
+  const pages = doc.getNumberOfPages();
+  const w = doc.internal.pageSize.getWidth();
+  const h = doc.internal.pageSize.getHeight();
+  for (let i = 1; i <= pages; i++) {
+    doc.setPage(i);
+    doc.setFontSize(7);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(120, 120, 120);
+    doc.text(doc.splitTextToSize(MENTION_DOCUMENT_TRAVAIL, w - 28), 14, h - 12);
+    doc.text(`Page ${i} / ${pages}`, w - 14, h - 5, { align: "right" });
+  }
+}
+
+/** Nom de fichier sûr. */
+function fichier(...parts: string[]): string {
+  return parts.map((p) => p.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9-]+/g, "_")).join("_") + ".pdf";
+}
+
+// En-tête FiscLens (document de travail, pas un formulaire administratif)
 function addOfficialHeader(doc: jsPDF, title: string, subtitle?: string) {
+  const w = doc.internal.pageSize.getWidth();
   doc.setFontSize(10);
   doc.setTextColor(100, 100, 100);
-  doc.text("RÉPUBLIQUE TOGOLAISE", 14, 15);
-  doc.text("Office Togolais des Recettes (OTR)", 14, 20);
+  doc.text("FiscLens Togo", 14, 15);
+  doc.text("Document de travail — non officiel", 14, 20);
 
   doc.setFontSize(10);
   doc.setTextColor(22, 163, 74); // brand green
-  doc.text("FiscLens Togo — Gestion Fiscale & Comptable", 196, 15, { align: "right" });
+  doc.text("Gestion fiscale & comptable SYSCOHADA", w - 14, 15, { align: "right" });
   doc.setTextColor(100, 100, 100);
-  doc.text(`Édité le : ${formatDate(new Date())}`, 196, 20, { align: "right" });
+  doc.text(`Édité le : ${formatDate(new Date())}`, w - 14, 20, { align: "right" });
 
   doc.setDrawColor(200, 200, 200);
   doc.setLineWidth(0.5);
-  doc.line(14, 24, 196, 24);
+  doc.line(14, 24, w - 14, 24);
 
   doc.setFontSize(16);
   doc.setTextColor(15, 23, 42);
@@ -108,7 +141,8 @@ export function exportBalancePdf(
     styles: { fontSize: 8, cellPadding: 2 },
   });
 
-  doc.save(`Balance_Generale_${companyName.replace(/\s+/g, "_")}_${periode}.pdf`);
+  addFooters(doc);
+  doc.save(fichier("Balance_Generale", companyName, periode));
 }
 
 // ---------------------------------------------------------------------------
@@ -183,7 +217,7 @@ export function exportGrandLivrePdf(
       0: { cellWidth: 20 },
       1: { cellWidth: 22 },
       2: { cellWidth: 18 },
-      3: { cellWidth: 56 },
+      3: { cellWidth: "auto" },
       4: { halign: "right", cellWidth: 22 },
       5: { halign: "right", cellWidth: 22 },
       6: { halign: "right", cellWidth: 22 },
@@ -191,7 +225,8 @@ export function exportGrandLivrePdf(
     styles: { fontSize: 8, cellPadding: 2 },
   });
 
-  doc.save(`Grand_Livre_${accountCode}_${companyName.replace(/\s+/g, "_")}.pdf`);
+  addFooters(doc);
+  doc.save(fichier("Grand_Livre", accountCode, companyName));
 }
 
 // ---------------------------------------------------------------------------
@@ -207,7 +242,7 @@ export function exportTvaDeclarationPdf(
   const doc = new jsPDF();
   addOfficialHeader(
     doc,
-    "DÉCLARATION MENSUELLE DE TVA (FORMULAIRE CA3 - OTR)",
+    "RÉCAPITULATIF TVA DU MOIS — AIDE À LA DÉCLARATION",
     `Entreprise : ${companyName} | NIF : ${nif || "En cours"} | Période : ${periode}`
   );
 
@@ -221,7 +256,7 @@ export function exportTvaDeclarationPdf(
     ["7", "TVA Déductible admise après prorata", formatAmount(tva.tvaDeductibleApresProrata) + " FCFA"],
     ["8", "Crédit de TVA reporté du mois précédent", formatAmount(tva.creditReportePrecedent) + " FCFA"],
     ["9", "TOTAL DÉDUCTIONS & CRÉDITS (Ligne 7 + 8)", formatAmount(tva.tvaDeductibleApresProrata + tva.creditReportePrecedent) + " FCFA"],
-    ["10", "TVA NETTE DUE À REVERSER À L'OTR", formatAmount(tva.tvaNetteDue) + " FCFA"],
+    ["10", "TVA NETTE DUE (à reverser)", formatAmount(tva.tvaNetteDue) + " FCFA"],
     ["11", "CRÉDIT DE TVA À REPORTER SUR LE MOIS SUIVANT", formatAmount(tva.creditReportable) + " FCFA"],
   ];
 
@@ -232,13 +267,14 @@ export function exportTvaDeclarationPdf(
     headStyles: { fillColor: [22, 163, 74], textColor: 255 },
     columnStyles: {
       0: { fontStyle: "bold", cellWidth: 15 },
-      1: { cellWidth: 120 },
+      1: { cellWidth: "auto" },
       2: { halign: "right", fontStyle: "bold", cellWidth: 47 },
     },
     styles: { fontSize: 9, cellPadding: 3 },
   });
 
-  doc.save(`Declaration_TVA_${periode}_${companyName.replace(/\s+/g, "_")}.pdf`);
+  addFooters(doc);
+  doc.save(fichier("Recapitulatif_TVA", periode, companyName));
 }
 
 // ---------------------------------------------------------------------------
@@ -314,7 +350,8 @@ export function exportPayrollPdf(
     styles: { fontSize: 8, cellPadding: 2 },
   });
 
-  doc.save(`Livre_de_Paie_${periode}_${companyName.replace(/\s+/g, "_")}.pdf`);
+  addFooters(doc);
+  doc.save(fichier("Livre_de_Paie", periode, companyName));
 }
 
 // ---------------------------------------------------------------------------
@@ -329,7 +366,7 @@ export function exportIsDeclarationPdf(
   const doc = new jsPDF();
   addOfficialHeader(
     doc,
-    "BORDEREAU D'IMPÔT SUR LES SOCIÉTÉS (IS 27% & MFP 1%)",
+    "LIQUIDATION IS (27%) / MFP (1%) — DOCUMENT DE TRAVAIL",
     `Entreprise : ${companyName} | Exercice fiscal : ${exercice} | CGI Togo`
   );
 
@@ -360,11 +397,140 @@ export function exportIsDeclarationPdf(
     headStyles: { fillColor: [22, 163, 74], textColor: 255 },
     columnStyles: {
       0: { fontStyle: "bold", cellWidth: 15 },
-      1: { cellWidth: 120 },
+      1: { cellWidth: "auto" },
       2: { halign: "right", fontStyle: "bold", cellWidth: 47 },
     },
     styles: { fontSize: 9, cellPadding: 3 },
   });
 
-  doc.save(`Bordereau_IS_MFP_${exercice}_${companyName.replace(/\s+/g, "_")}.pdf`);
+  addFooters(doc);
+  doc.save(fichier("Liquidation_IS_MFP", exercice, companyName));
+}
+
+// ---------------------------------------------------------------------------
+// 6. État récapitulatif annuel IRPP / CNSS (depuis les écritures de paie)
+// ---------------------------------------------------------------------------
+
+export type IrppRecapExport = {
+  totals: {
+    totalBrut: number;
+    totalCnssSalariale: number;
+    totalCnssPatronale: number;
+    totalIrpp: number;
+    totalNet: number;
+    coutTotalEmployeur: number;
+  };
+  mois: Array<{ mois: string; brut: number; cnssPatronale: number; irpp: number; net: number; nbEcritures: number }>;
+};
+
+export function exportIrppRecapPdf(companyName: string, nif: string, exercice: string, data: IrppRecapExport) {
+  const doc = new jsPDF();
+  addOfficialHeader(
+    doc,
+    `ÉTAT RÉCAPITULATIF DES SALAIRES ${exercice} — IRPP / CNSS`,
+    `Entreprise : ${companyName} | NIF : ${nif || "Non renseigné"} | Source : écritures de paie comptabilisées`
+  );
+
+  autoTable(doc, {
+    startY: 44,
+    head: [
+      [
+        "Mois",
+        { content: "Salaires bruts", styles: { halign: "right" } },
+        { content: "CNSS patronale", styles: { halign: "right" } },
+        { content: "IRPP retenu", styles: { halign: "right" } },
+        { content: "Net payé", styles: { halign: "right" } },
+        { content: "Écritures", styles: { halign: "right" } },
+      ],
+    ],
+    body: data.mois.map((m) => [
+      m.mois,
+      formatAmount(m.brut),
+      formatAmount(m.cnssPatronale),
+      formatAmount(m.irpp),
+      formatAmount(m.net),
+      String(m.nbEcritures),
+    ]),
+    foot: [
+      [
+        "TOTAL",
+        formatAmount(data.totals.totalBrut),
+        formatAmount(data.totals.totalCnssPatronale),
+        formatAmount(data.totals.totalIrpp),
+        formatAmount(data.totals.totalNet),
+        "",
+      ],
+    ],
+    headStyles: { fillColor: [22, 163, 74], textColor: 255 },
+    footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: "bold" },
+    columnStyles: { 1: { halign: "right" }, 2: { halign: "right" }, 3: { halign: "right" }, 4: { halign: "right" }, 5: { halign: "right" } },
+    styles: { fontSize: 9, cellPadding: 2.5 },
+  });
+
+  const y = (doc as any).lastAutoTable?.finalY ?? 120;
+  autoTable(doc, {
+    startY: y + 8,
+    head: [["Synthèse annuelle", { content: "Montant FCFA", styles: { halign: "right" } }]],
+    body: [
+      ["Salaires bruts", formatAmount(data.totals.totalBrut)],
+      ["CNSS part salariale", formatAmount(data.totals.totalCnssSalariale)],
+      ["CNSS part patronale", formatAmount(data.totals.totalCnssPatronale)],
+      ["IRPP retenu à la source", formatAmount(data.totals.totalIrpp)],
+      ["Salaires nets", formatAmount(data.totals.totalNet)],
+      ["Coût total employeur", formatAmount(data.totals.coutTotalEmployeur)],
+    ],
+    headStyles: { fillColor: [22, 163, 74], textColor: 255 },
+    columnStyles: { 1: { halign: "right", fontStyle: "bold" } },
+    styles: { fontSize: 9, cellPadding: 2.5 },
+  });
+
+  addFooters(doc);
+  doc.save(fichier("Etat_recapitulatif_salaires", exercice, companyName));
+}
+
+// ---------------------------------------------------------------------------
+// 7. Estimation de la contribution des patentes
+// ---------------------------------------------------------------------------
+
+export function exportPatentePdf(
+  companyName: string,
+  exercice: string,
+  data: { valeurLocative: number; chiffreAffaires: number; droitFixe: number; droitProportionnel: number; total: number }
+) {
+  const doc = new jsPDF();
+  addOfficialHeader(
+    doc,
+    `ESTIMATION DE LA CONTRIBUTION DES PATENTES ${exercice}`,
+    `Entreprise : ${companyName} | Bases issues de la comptabilité (comptes 622 et 70)`
+  );
+
+  autoTable(doc, {
+    startY: 44,
+    head: [["Réf", "Élément", { content: "Montant FCFA", styles: { halign: "right" } }]],
+    body: [
+      ["1", "Valeur locative annuelle (loyers, comptes 622)", formatAmount(data.valeurLocative)],
+      ["2", "Chiffre d'affaires de référence", formatAmount(data.chiffreAffaires)],
+      ["3", "Droit fixe estimé (selon tranche de chiffre d'affaires)", formatAmount(data.droitFixe)],
+      ["4", "Droit proportionnel estimé (15 % de la valeur locative)", formatAmount(data.droitProportionnel)],
+      ["5", "TOTAL ESTIMÉ (3 + 4)", formatAmount(data.total)],
+    ],
+    headStyles: { fillColor: [22, 163, 74], textColor: 255 },
+    columnStyles: { 0: { fontStyle: "bold", cellWidth: 15 }, 1: { cellWidth: "auto" }, 2: { halign: "right", fontStyle: "bold" } },
+    styles: { fontSize: 9, cellPadding: 3 },
+  });
+
+  const y = (doc as any).lastAutoTable?.finalY ?? 100;
+  doc.setFontSize(8);
+  doc.setTextColor(100, 100, 100);
+  doc.text(
+    doc.splitTextToSize(
+      "Estimation indicative : le montant définitif de la patente est arrêté par l'administration selon la nature de l'activité et la commune d'implantation. Déclaration et paiement annuels avant le 31 mars.",
+      180
+    ),
+    14,
+    y + 10
+  );
+
+  addFooters(doc);
+  doc.save(fichier("Estimation_patente", exercice, companyName));
 }

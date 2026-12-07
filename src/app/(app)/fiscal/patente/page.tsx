@@ -9,9 +9,12 @@ import { Badge } from "@/components/ui/badge";
 import { formatAmount } from "@/lib/utils";
 import { AlertCircle, Download, FileCheck, Building2, RefreshCw, Calculator } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/lib/auth-context";
 
 export default function PatentePage() {
   const [valeurLocative, setValeurLocative] = useState(0);
+  const { user, currentTenantId } = useAuth();
+  const nomDossier = user?.tenants.find((t) => t.id === currentTenantId)?.name ?? "Dossier";
   const [chiffreAffaires, setChiffreAffaires] = useState(0);
   const [loading, setLoading] = useState(true);
 
@@ -53,6 +56,22 @@ export default function PatentePage() {
   const droitFixe = chiffreAffaires > 50_000_000 ? 150_000 : chiffreAffaires > 10_000_000 ? 75_000 : 35_000;
   const totalPatenteEstimee = droitProportionnel + droitFixe;
 
+  async function exporterPdf() {
+    try {
+      const { exportPatentePdf } = await import("@/lib/export/pdf-generator");
+      exportPatentePdf(nomDossier, String(new Date().getFullYear()), {
+        valeurLocative,
+        chiffreAffaires,
+        droitFixe,
+        droitProportionnel,
+        total: totalPatenteEstimee,
+      });
+      toast.success("Estimation de patente téléchargée.");
+    } catch {
+      toast.error("La génération du PDF a échoué.");
+    }
+  }
+
   return (
     <div className="max-w-4xl space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -74,8 +93,8 @@ export default function PatentePage() {
             <RefreshCw className={cn("h-4 w-4 mr-1.5", loading && "animate-spin")} />
             Actualiser
           </Button>
-          <Button variant="outline" size="sm" onClick={() => toast.info("Téléchargement formulaire patente OTR...")}>
-            <Download className="h-4 w-4 mr-1.5" /> Formulaire OTR
+          <Button variant="outline" size="sm" onClick={exporterPdf} disabled={loading}>
+            <Download className="h-4 w-4 mr-1.5" /> Estimation (PDF)
           </Button>
         </div>
       </div>

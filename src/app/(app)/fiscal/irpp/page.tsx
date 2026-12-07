@@ -17,6 +17,7 @@ import {
 import { Users, Calculator, Download, Play, Info, RefreshCw, CheckCircle2, FileSpreadsheet, Building } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { calculateTogoPayroll } from "@/lib/fiscal/togo-rules";
+import { useAuth } from "@/lib/auth-context";
 
 type TabType = "simulation" | "runs" | "annuelle";
 
@@ -67,6 +68,8 @@ function computeBaremeTranches(baseImposableAnnuelle: number) {
 
 export default function IrppPage() {
   const [tab, setTab] = useState<TabType>("simulation");
+  const { user, currentTenantId } = useAuth();
+  const nomDossier = user?.tenants.find((t) => t.id === currentTenantId)?.name ?? "Dossier";
   const [exercice, setExercice] = useState(new Date().getFullYear().toString());
 
   // API state
@@ -108,6 +111,23 @@ export default function IrppPage() {
   const irppBrutAnnuel = tranches.reduce((sum, t) => sum + t.impot, 0);
   const reductionAnnuelle = Math.min(nbCharges, 6) * 10_000 * 12;
 
+  async function exporterEtat() {
+    if (!apiData?.hasPayrollEcritures) {
+      toast.error(`Aucune écriture de paie comptabilisée sur ${exercice} : rien à récapituler.`);
+      return;
+    }
+    try {
+      const { exportIrppRecapPdf } = await import("@/lib/export/pdf-generator");
+      exportIrppRecapPdf(apiData.tenant.name || nomDossier, apiData.tenant.nif, exercice, {
+        totals: apiData.totals,
+        mois: apiData.monthlyHistory,
+      });
+      toast.success("État récapitulatif téléchargé.");
+    } catch {
+      toast.error("La génération du PDF a échoué.");
+    }
+  }
+
   return (
     <div className="space-y-6">
       {/* En-tête */}
@@ -147,7 +167,7 @@ export default function IrppPage() {
             <RefreshCw className={cn("h-4 w-4 mr-1", loadingApi && "animate-spin")} />
             Actualiser
           </Button>
-          <Button size="sm" onClick={() => toast.info("Génération de l'état récapitulatif en cours...")}>
+          <Button size="sm" onClick={exporterEtat} disabled={loadingApi}>
             <Download className="h-4 w-4 mr-1" /> Exporter état (PDF)
           </Button>
         </div>

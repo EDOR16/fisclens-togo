@@ -3,6 +3,7 @@
 import { authFetch } from "@/lib/api-client";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useAuth } from "@/lib/auth-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -66,6 +67,7 @@ const SECTEURS_ACTIVITE = [
 ];
 
 export default function ParametresEntreprisePage() {
+  const { refreshSession } = useAuth();
   const [profile, setProfile] = useState<TenantProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -127,10 +129,16 @@ export default function ParametresEntreprisePage() {
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Erreur de mise à jour");
+      if (!res.ok) {
+        if (res.status === 403) throw new Error("Seul le gérant ou le cabinet peut modifier la fiche entreprise.");
+        if (res.status === 422) throw new Error("Certains champs sont invalides (le nom doit faire au moins 2 caractères).");
+        throw new Error(data.message || "Erreur de mise à jour");
+      }
 
-      toast.success("Fiche d'immatriculation fiscale mise à jour !");
       setProfile(data.tenant);
+      // Le nom du dossier est aussi affiché dans le menu et les en-têtes : on recharge la session.
+      await refreshSession();
+      toast.success("Fiche entreprise enregistrée.");
     } catch (err: any) {
       toast.error(err.message || "Erreur lors de la sauvegarde");
     } finally {

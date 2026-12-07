@@ -17,6 +17,7 @@ import {
 import { Receipt, Download, FileText, Calculator, Info, RefreshCw, CheckCircle2, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { calculateTogoTva } from "@/lib/fiscal/togo-rules";
+import { useAuth } from "@/lib/auth-context";
 
 type TabType = "bordereau" | "simulation";
 
@@ -38,6 +39,8 @@ type TvaApiData = {
 
 export default function TvaPage() {
   const [tab, setTab] = useState<TabType>("bordereau");
+  const { user, currentTenantId } = useAuth();
+  const nomDossier = user?.tenants.find((t) => t.id === currentTenantId)?.name ?? "Dossier";
   const [periode, setPeriode] = useState(new Date().toISOString().slice(0, 7));
 
   // État de la donnée comptable chargée depuis l'API
@@ -94,6 +97,16 @@ export default function TvaPage() {
 
   const hasProrata = prorataPct < 100;
 
+  async function exporterPdf() {
+    try {
+      const { exportTvaDeclarationPdf } = await import("@/lib/export/pdf-generator");
+      exportTvaDeclarationPdf(apiData?.tenant.name || nomDossier, apiData?.tenant.nif || "", periode, result);
+      toast.success("Récapitulatif TVA téléchargé.");
+    } catch {
+      toast.error("La génération du PDF a échoué.");
+    }
+  }
+
   return (
     <div className="space-y-6">
       {/* En-tête */}
@@ -121,8 +134,8 @@ export default function TvaPage() {
             <RefreshCw className={cn("h-4 w-4 mr-1", loadingApi && "animate-spin")} />
             Actualiser depuis la comptabilité
           </Button>
-          <Button size="sm" onClick={() => toast.info("Génération formulaire OTR (CA3) en cours de déploiement...")}>
-            <Download className="h-4 w-4" /> Formulaire OTR (PDF)
+          <Button size="sm" onClick={exporterPdf}>
+            <Download className="h-4 w-4" /> Récapitulatif TVA (PDF)
           </Button>
         </div>
       </div>

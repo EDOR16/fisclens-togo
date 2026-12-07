@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableFoo
 import { Search, Download, BookOpen, Loader2, RefreshCw } from "lucide-react";
 import { api } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/lib/auth-context";
 
 type GrandLivreLine = {
   id: string;
@@ -36,6 +37,8 @@ type GrandLivreApiResponse = {
 
 export default function GrandLivrePage() {
   const [selectedAccount, setSelectedAccount] = useState<string>("411000");
+  const { user, currentTenantId } = useAuth();
+  const nomDossier = user?.tenants.find((t) => t.id === currentTenantId)?.name ?? "Dossier";
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [data, setData] = useState<GrandLivreApiResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -78,6 +81,20 @@ export default function GrandLivrePage() {
   const totals = data?.totals || { totalDebit: 0, totalCredit: 0, finalBalance: 0 };
   const soldeFinal = totals.finalBalance;
 
+  async function exporterPdf() {
+    if (!data || lines.length === 0) {
+      toast.error("Aucun mouvement sur ce compte : rien à exporter.");
+      return;
+    }
+    try {
+      const { exportGrandLivrePdf } = await import("@/lib/export/pdf-generator");
+      exportGrandLivrePdf(nomDossier, data.accountCode, data.accountName, lines);
+      toast.success(`Grand livre du compte ${data.accountCode} téléchargé.`);
+    } catch {
+      toast.error("La génération du PDF a échoué.");
+    }
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -94,7 +111,7 @@ export default function GrandLivrePage() {
             <RefreshCw className={cn("h-4 w-4 mr-1", loading && "animate-spin")} />
             Actualiser
           </Button>
-          <Button variant="outline" size="sm" onClick={() => toast.info("Génération du grand livre PDF...")}>
+          <Button variant="outline" size="sm" onClick={exporterPdf} disabled={loading}>
             <Download className="h-4 w-4 mr-1" /> Exporter PDF
           </Button>
         </div>

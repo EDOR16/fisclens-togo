@@ -934,32 +934,34 @@ export default function WorkspaceBIPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-base font-semibold flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-success" /> Répartition par Région & Ville
+                  <MapPin className="h-4 w-4 text-success" /> Répartition par région
                 </CardTitle>
                 <CardDescription>
-                  Part du chiffre d&apos;affaires par zone territoriale au Togo
+                  CA HT de toutes les ventes enregistrées, selon la zone indiquée sur la fiche client
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {salesData?.zones?.length ? (
-                    salesData.zones.map((z: any) => {
-                      const totalCA = salesData.zones.reduce(
-                        (acc: number, curr: any) => acc + curr.ca,
-                        0
-                      );
-                      const pct = totalCA > 0 ? Math.round((z.ca / totalCA) * 100) : 0;
+                  {salesData?.geo?.caTotal > 0 ? (
+                    salesData.geo.zones.map((z: any) => {
+                      const pct = Math.round(z.part);
+                      const nonRenseignee = z.zone === "Non renseignée";
                       return (
                         <div key={z.zone} className="space-y-1 text-xs">
                           <div className="flex justify-between font-medium">
-                            <span>{z.zone}</span>
+                            <span className={nonRenseignee ? "italic text-muted-foreground" : ""}>
+                              {z.zone}
+                              <span className="ml-1.5 font-normal text-muted-foreground">
+                                · {z.clients} client{z.clients > 1 ? "s" : ""}
+                              </span>
+                            </span>
                             <span className="font-mono">
                               {formatCFA(z.ca)} ({pct}%)
                             </span>
                           </div>
                           <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
                             <div
-                              className="bg-sidebar h-2 rounded-full transition-all duration-700"
+                              className={`${nonRenseignee ? "bg-muted-foreground/40" : "bg-success"} h-2 rounded-full transition-all duration-700`}
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -968,8 +970,8 @@ export default function WorkspaceBIPage() {
                     })
                   ) : (
                     <div className="p-6 text-center text-muted-foreground text-xs">
-                      Aucune donnée géographique. Importez les adresses dans{" "}
-                      <code>clients.xlsx</code>.
+                      Aucune vente enregistrée. Importez vos ventes et la zone de chaque client
+                      (colonne <code>zoneGeo</code> de <code>clients.xlsx</code>).
                     </div>
                   )}
                 </div>
@@ -979,36 +981,30 @@ export default function WorkspaceBIPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-base font-semibold flex items-center gap-2">
-                  <Building2 className="h-4 w-4 text-info" /> Pôles Économiques (Togo)
+                  <Building2 className="h-4 w-4 text-info" /> Lecture de la répartition
                 </CardTitle>
-                <CardDescription>Recommandations d&apos;implantation et logistique</CardDescription>
+                <CardDescription>Constats calculés à partir de vos ventes, sans recommandation générique</CardDescription>
               </CardHeader>
               <CardContent className="space-y-3 text-xs">
-                {[
-                  {
-                    zone: "Région Maritime (incluant Grand Lomé)",
-                    badge: "Pôle Principal",
-                    desc: "Forte concentration de la demande. Optimisez les tournées de livraison directe.",
-                  },
-                  {
-                    zone: "Plateaux (Kpalimé, Atakpamé) & Centrale (Sokodé)",
-                    badge: "En expansion",
-                    desc: "Potentiel de pénétration sur les produits de consommation courante.",
-                  },
-                  {
-                    zone: "Kara & Savanes (Dapaong)",
-                    badge: "Corridor Nord",
-                    desc: "Opportunité d'accords grossistes pour amortir les frais de transport.",
-                  },
-                ].map(({ zone, badge, desc }) => (
-                  <div key={zone} className="p-3 border rounded-lg bg-muted/20">
-                    <div className="flex justify-between font-semibold">
-                      <span>{zone}</span>
-                      <Badge variant="outline">{badge}</Badge>
+                {salesData?.geo?.constats?.length ? (
+                  salesData.geo.constats.map((c: any, i: number) => (
+                    <div
+                      key={i}
+                      className={`p-3 border rounded-lg flex gap-2 ${c.niveau === "attention" ? "bg-warning/10 border-warning/30" : "bg-muted/20"}`}
+                    >
+                      {c.niveau === "attention" ? (
+                        <AlertTriangle className="h-3.5 w-3.5 text-warning shrink-0 mt-0.5" />
+                      ) : (
+                        <Info className="h-3.5 w-3.5 text-info shrink-0 mt-0.5" />
+                      )}
+                      <p className="text-[11px] leading-relaxed">{c.texte}</p>
                     </div>
-                    <p className="text-[11px] text-muted-foreground mt-1">{desc}</p>
+                  ))
+                ) : (
+                  <div className="p-6 text-center text-muted-foreground">
+                    Pas assez de données pour un constat.
                   </div>
-                ))}
+                )}
               </CardContent>
             </Card>
           </div>

@@ -3,9 +3,13 @@
  * Grand Lomé est rattaché à la Région Maritime conformément
  * au découpage territorial de la République Togolaise.
  */
+/** Libellé utilisé quand la zone du client est absente : jamais de région attribuée par défaut. */
+export const ZONE_NON_RENSEIGNEE = "Non renseignée";
+
 export function normalizeTogoRegion(rawZone?: string | null): string {
-  if (!rawZone) return "Maritime";
+  if (!rawZone || !rawZone.trim()) return ZONE_NON_RENSEIGNEE;
   const z = rawZone.trim().toLowerCase();
+  if (z === ZONE_NON_RENSEIGNEE.toLowerCase()) return ZONE_NON_RENSEIGNEE;
 
   // Région Maritime — Grand Lomé + préfectures côtières
   if (

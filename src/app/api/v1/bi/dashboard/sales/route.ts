@@ -10,7 +10,7 @@ import { withTenantGuard, GuardContext } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
 import { getTopProducts } from "@/lib/bi/aggregates";
 
-import { normalizeTogoRegion } from "@/lib/bi/togo-regions";
+import { syntheseZones } from "@/lib/bi/zones";
 
 export const GET = withTenantGuard(async (req: NextRequest, { tenantId }: GuardContext) => {
   try {
@@ -19,10 +19,11 @@ export const GET = withTenantGuard(async (req: NextRequest, { tenantId }: GuardC
 
     // 2. Ventes par zone géographique calculées via agrégation SQL
     const [rawZones, rawMonthly] = await Promise.all([
-      prisma.$queryRaw<Array<{ zone: string | null; ca: bigint }>>`
+      prisma.$queryRaw<Array<{ zone: string | null; ca: bigint; clients: bigint }>>`
         SELECT
           c."zoneGeo" AS zone,
-          COALESCE(SUM(s."montantHT"), 0)::bigint AS ca
+          COALESCE(SUM(s."montantHT"), 0)::bigint AS ca,
+          COUNT(DISTINCT s."clientId")::bigint AS clients
         FROM sales s
         LEFT JOIN client_refs c ON s."clientId" = c.id
         WHERE s."tenantId" = ${tenantId}
@@ -39,15 +40,10 @@ export const GET = withTenantGuard(async (req: NextRequest, { tenantId }: GuardC
       `,
     ]);
 
-    const zoneAgg = new Map<string, number>();
-    for (const r of rawZones) {
-      const region = normalizeTogoRegion(r.zone);
-      zoneAgg.set(region, (zoneAgg.get(region) || 0) + Number(r.ca));
-    }
-
-    const zones = Array.from(zoneAgg.entries())
-      .map(([zone, ca]) => ({ zone, ca }))
-      .sort((a, b) => b.ca - a.ca);
+    // Ventes sans client ou sans zone : regroupées sous « Non renseignée », jamais attribuées à une région.
+    const geo = syntheseZones(
+      rawZones.map((r) => ({ zone: r.zone, ca: Number(r.ca), clients: Number(r.clients) }))
+    );
 
     // 3. Saisonnalité (12 derniers mois ou mois historiques)
     const monthlyMap = new Map<string, number>();
@@ -80,7 +76,8 @@ export const GET = withTenantGuard(async (req: NextRequest, { tenantId }: GuardC
       success: true,
       data: {
         topProducts,
-        zones,
+        zones: geo.zones,
+        geo,
         seasonality,
         bcgMatrix,
       },

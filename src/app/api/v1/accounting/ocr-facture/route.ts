@@ -1,4 +1,5 @@
 export const dynamic = "force-dynamic";
+import { normalizeTogoRegion } from "@/lib/bi/togo-regions";
 import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { withGuard, WRITE_ROLES } from "@/lib/server/with-guard";
@@ -245,7 +246,7 @@ export const POST = withGuard(async (req: NextRequest, { tenantId, user }) => {
                   code: clientCode,
                   name: invoiceMeta.tiers,
                   segment: "PME",
-                  zoneGeo: invoiceMeta.zoneGeo || "Lomé",
+                  zoneGeo: normalizeTogoRegion(invoiceMeta.zoneGeo),
                   encoursAutorise: 5000000,
                 },
               });

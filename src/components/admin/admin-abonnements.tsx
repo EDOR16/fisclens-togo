@@ -8,6 +8,7 @@ import {
 import { api } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { FORFAITS, revenuMensuelCatalogue } from "@/lib/plans";
 
 type Tenant = {
   id: string;
@@ -22,33 +23,36 @@ type Tenant = {
   isAdminTenant: boolean;
 };
 
+// Noms et prix : source unique `@/lib/plans` (identiques à la page Tarifs).
+// Les fonctions listées sont celles annoncées sur la page Tarifs ; l'application
+// ne limite pas encore les fonctions selon le forfait.
 const PLAN_CONFIG = {
   STARTER: {
-    label: "Starter",
+    label: FORFAITS.STARTER.nom,
     icon: Star,
     color: "#6B7280",
     bg: "#F9FAFB",
     border: "#D1D5DB",
-    price: 15000,
-    features: ["1 utilisateur", "500 écritures/mois", "Journaux de base"],
+    price: FORFAITS.STARTER.prixMensuel,
+    features: ["Scanner de factures et saisie", "Journaux, grand livre, balance", "Encours clients"],
   },
   PRO: {
-    label: "Pro",
+    label: FORFAITS.PRO.nom,
     icon: Zap,
     color: "#2563EB",
     bg: "#EFF6FF",
     border: "#93C5FD",
-    price: 35000,
-    features: ["5 utilisateurs", "Illimité", "BI & Analyse", "Calendrier fiscal"],
+    price: FORFAITS.PRO.prixMensuel,
+    features: ["Comptabilité classes 1 à 8", "Préparation fiscale OTR", "Workspace BI & analyses"],
   },
   PREMIUM: {
-    label: "Premium",
+    label: FORFAITS.PREMIUM.nom,
     icon: Crown,
     color: "#B45309",
     bg: "#FFFBEB",
     border: "#FCD34D",
-    price: 75000,
-    features: ["Utilisateurs illimités", "Multi-dossiers", "Support prioritaire", "API accès"],
+    price: FORFAITS.PREMIUM.prixMensuel,
+    features: ["Fonctions Pro", "Portefeuille multi-dossiers", "2FA et journal d'audit"],
   },
 };
 
@@ -95,8 +99,15 @@ export function AdminAbonnements() {
     PREMIUM: clientTenants.filter((t) => t.plan === "PREMIUM"),
   };
 
-  const mrr = clientTenants.reduce((acc, t) => acc + PLAN_CONFIG[t.plan].price, 0);
+  // Revenu au prix catalogue : les dossiers Cabinet (sur devis) ne sont pas valorisés,
+  // leur prix réel n'étant pas enregistré. Ce n'est pas un encaissement constaté.
+  const revenu = revenuMensuelCatalogue(clientTenants.map((t) => t.plan));
+  const mrr = revenu.montant;
   const arr = mrr * 12;
+  const horsDevis =
+    revenu.dossiersSurDevis > 0
+      ? `hors ${revenu.dossiersSurDevis} dossier${revenu.dossiersSurDevis > 1 ? "s" : ""} ${FORFAITS.PREMIUM.nom} sur devis`
+      : null;
 
   return (
     <div
@@ -122,7 +133,8 @@ export function AdminAbonnements() {
             </h2>
           </div>
           <p className="font-mono text-[11px] text-[#33604C] tracking-widest uppercase">
-            {clientTenants.length} clients · MRR estimé {mrr.toLocaleString("fr-FR")} FCFA · ARR {Math.round(arr / 1000).toLocaleString("fr-FR")}k FCFA
+            {clientTenants.length} clients · Revenu mensuel au prix catalogue {mrr.toLocaleString("fr-FR")} FCFA
+            {horsDevis ? ` (${horsDevis})` : ""}
           </p>
         </div>
         <Button
@@ -149,23 +161,25 @@ export function AdminAbonnements() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="receipt shadow-sm" style={{ borderTop: "3px solid #157A46", borderRadius: "6px", padding: "1.25rem", background: "#FAF7EE" }}>
           <div className="flex items-start justify-between mb-2">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-[#157A46]">MRR Estimé</p>
+            <p className="font-mono text-[10px] uppercase tracking-wider text-[#157A46]">Revenu mensuel catalogue</p>
             <TrendingUp className="h-4 w-4 text-[#157A46]" />
           </div>
           <div className="text-2xl font-bold font-mono text-[#0B3D2E]">
             {loading ? "..." : `${mrr.toLocaleString("fr-FR")} FCFA`}
           </div>
-          <p className="mt-1 text-xs font-mono text-[#33604C]">Revenu mensuel récurrent</p>
+          <p className="mt-1 text-xs font-mono text-[#33604C]">
+            Prix catalogue × dossiers, pas un encaissement{horsDevis ? ` · ${horsDevis}` : ""}
+          </p>
         </div>
         <div className="receipt shadow-sm" style={{ borderTop: "3px solid #2563EB", borderRadius: "6px", padding: "1.25rem", background: "#FAF7EE" }}>
           <div className="flex items-start justify-between mb-2">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-[#2563EB]">ARR Estimé</p>
+            <p className="font-mono text-[10px] uppercase tracking-wider text-[#2563EB]">Revenu annuel catalogue</p>
             <CreditCard className="h-4 w-4 text-[#2563EB]" />
           </div>
           <div className="text-2xl font-bold font-mono text-[#0B3D2E]">
             {loading ? "..." : `${Math.round(arr / 1000).toLocaleString("fr-FR")}k FCFA`}
           </div>
-          <p className="mt-1 text-xs font-mono text-[#33604C]">Revenu annuel récurrent</p>
+          <p className="mt-1 text-xs font-mono text-[#33604C]">Revenu mensuel catalogue × 12</p>
         </div>
         <div className="receipt shadow-sm" style={{ borderTop: "3px solid #B45309", borderRadius: "6px", padding: "1.25rem", background: "#FAF7EE" }}>
           <div className="flex items-start justify-between mb-2">
@@ -212,7 +226,9 @@ export function AdminAbonnements() {
                   </span>
                 </div>
                 <p className="font-mono text-[11px] mt-1" style={{ color: cfg.color }}>
-                  {cfg.price.toLocaleString("fr-FR")} FCFA/mois · {(cfg.price * group.length).toLocaleString("fr-FR")} FCFA MRR
+                  {cfg.price === null
+                    ? "Sur devis · prix réel non enregistré"
+                    : `${cfg.price.toLocaleString("fr-FR")} FCFA/mois · ${(cfg.price * group.length).toLocaleString("fr-FR")} FCFA/mois au total`}
                 </p>
                 <div className="mt-2 space-y-0.5">
                   {cfg.features.map((f) => (

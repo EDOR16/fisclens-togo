@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/utils";
+import { FORFAITS, prixAffiche, revenuMensuelCatalogue } from "@/lib/plans";
 
 type Tenant = {
   id: string;
@@ -37,12 +38,6 @@ const PLAN_COLORS: Record<string, { bg: string; text: string; border: string }> 
   STARTER: { bg: "#F3F4F6", text: "#374151", border: "#D1D5DB" },
   PRO:     { bg: "#EFF6FF", text: "#1D4ED8", border: "#BFDBFE" },
   PREMIUM: { bg: "#FEF9C3", text: "#854D0E", border: "#FDE68A" },
-};
-
-const PLAN_PRICES: Record<string, number> = {
-  STARTER: 15000,
-  PRO:     35000,
-  PREMIUM: 75000,
 };
 
 export function AdminTenants() {
@@ -98,7 +93,9 @@ export function AdminTenants() {
   };
 
   const clientTenants = tenants.filter((t) => !t.isAdminTenant);
-  const mrr = clientTenants.reduce((acc, t) => acc + (PLAN_PRICES[t.plan] || 0), 0);
+  // Prix catalogue (source unique @/lib/plans) ; les dossiers sur devis ne sont pas valorisés.
+  const revenu = revenuMensuelCatalogue(clientTenants.map((t) => t.plan));
+  const mrr = revenu.montant;
 
   return (
     <div
@@ -124,7 +121,8 @@ export function AdminTenants() {
             </h2>
           </div>
           <p className="font-mono text-[11px] text-[#33604C] tracking-widest uppercase">
-            {clientTenants.length} dossier(s) · MRR estimé : {mrr.toLocaleString("fr-FR")} FCFA/mois
+            {clientTenants.length} dossier(s) · Revenu mensuel au prix catalogue : {mrr.toLocaleString("fr-FR")} FCFA/mois
+            {revenu.dossiersSurDevis > 0 ? ` (hors ${revenu.dossiersSurDevis} sur devis)` : ""}
           </p>
         </div>
         <Button
@@ -156,13 +154,13 @@ export function AdminTenants() {
               onClick={() => setFilterPlan(filterPlan === plan ? "" : plan)}
             >
               <p className="font-mono text-[10px] uppercase tracking-wider" style={{ color: col.text }}>
-                {plan}
+                {FORFAITS[plan].nom} <span className="opacity-60">({plan})</span>
               </p>
               <div className="text-2xl font-bold font-mono mt-1" style={{ color: "#0B3D2E" }}>
                 {planStats[plan]}
               </div>
               <p className="text-[11px] font-mono mt-0.5" style={{ color: col.text }}>
-                {PLAN_PRICES[plan].toLocaleString("fr-FR")} FCFA/mois
+                {prixAffiche(plan)}{FORFAITS[plan].prixMensuel !== null ? " /mois" : ""}
               </p>
             </div>
           );
@@ -285,9 +283,9 @@ export function AdminTenants() {
                                 borderColor: planCol.border,
                               }}
                             >
-                              <option value="STARTER">STARTER</option>
-                              <option value="PRO">PRO</option>
-                              <option value="PREMIUM">PREMIUM</option>
+                              <option value="STARTER">{FORFAITS.STARTER.nom}</option>
+                              <option value="PRO">{FORFAITS.PRO.nom}</option>
+                              <option value="PREMIUM">{FORFAITS.PREMIUM.nom}</option>
                             </select>
                             {isUpdating ? (
                               <Loader2 className="absolute right-1.5 top-1.5 h-3 w-3 animate-spin text-[#33604C]" />

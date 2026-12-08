@@ -24,14 +24,17 @@ export function formatFcfaSmart(value: number | undefined | null): string {
 /**
  * Formatage compact sans unité (pour les axes de graphiques), à la française :
  * 800000000 → "800 M", 1250000000 → "1,3 Mds". Valeur absente → "—".
+ * L'espace avant l'unité est insécable : les graphiques (recharts) coupent les
+ * libellés d'axe sur les espaces ordinaires, ce qui mettait « Mds » à la ligne.
  */
 export function formatFcfaCompact(value: number | undefined | null): string {
   if (value === undefined || value === null || !Number.isFinite(value)) return "—";
   const abs = Math.abs(value);
   const sign = value < 0 ? "-" : "";
   const fr = (n: number, dec: number) => n.toLocaleString("fr-FR", { maximumFractionDigits: dec });
-  if (abs >= 1_000_000_000) return `${sign}${fr(abs / 1_000_000_000, 1)} Mds`;
-  if (abs >= 1_000_000) return `${sign}${fr(abs / 1_000_000, 1)} M`;
-  if (abs >= 1_000) return `${sign}${fr(Math.round(abs / 1_000), 0)} k`;
+  const nbsp = String.fromCharCode(0xa0); // espace insécable
+  if (abs >= 1_000_000_000) return `${sign}${fr(abs / 1_000_000_000, 1)}${nbsp}Mds`;
+  if (abs >= 1_000_000) return `${sign}${fr(abs / 1_000_000, 1)}${nbsp}M`;
+  if (abs >= 1_000) return `${sign}${fr(Math.round(abs / 1_000), 0)}${nbsp}k`;
   return `${sign}${Math.round(abs)}`;
 }

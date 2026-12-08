@@ -98,7 +98,8 @@ export const GET = withTenantGuard(async (req: NextRequest, { tenantId }: GuardC
       });
       const totalAmount = clientSales.reduce((sum, s) => sum + Number(s.montantTTC), 0);
 
-      if (totalAmount > client.encoursAutorise) {
+      // Plafond à 0 = non renseigné : aucune comparaison possible.
+      if (client.encoursAutorise > 0 && totalAmount > client.encoursAutorise) {
         encourseAlerts.push({
           type: "ENCOURS_DEPASSE",
           severity: "WARNING",

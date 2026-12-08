@@ -241,3 +241,15 @@ export function dsoGlobal(lignes: Ligne411[], dateReference: string): Valeur<num
 
 export const RAISON_ENCOURS_ECHU =
   "Les échéances de paiement des factures ne sont pas enregistrées : l'encours échu ne peut pas être calculé";
+
+/**
+ * Valeur stockée quand le plafond d'encours est inconnu. Le schéma impose
+ * une valeur (BigInt non nul) : 0 signifie « non renseigné », jamais un
+ * plafond inventé.
+ */
+export const PLAFOND_NON_RENSEIGNE = 0;
+
+/** Plafond à stocker : la valeur fournie si elle est strictement positive, sinon 0. */
+export function plafondAStocker(valeur: number | null | undefined): number {
+  return valeur != null && Number.isFinite(valeur) && valeur > 0 ? Math.round(valeur) : PLAFOND_NON_RENSEIGNE;
+}

@@ -5,6 +5,7 @@ import {
   encoursClient,
   ligneConcerneClient,
   niveauRisque,
+  plafondAStocker,
   plafondClient,
   rattacherLignes,
   solde411,
@@ -117,5 +118,16 @@ describe("DSO", () => {
   it("aucune facturation sur 12 mois → null", () => {
     expect(dsoGlobal([l("2024-01-01", 1000, 0)], "2026-12-01").valeur).toBeNull();
     expect(dsoGlobal([], "2026-12-01").raison).toMatch(/Aucune écriture/);
+  });
+});
+
+describe("Plafond stocké à l'import", () => {
+  it("plafond absent, vide ou négatif → 0 (non renseigné), jamais 5 000 000", () => {
+    expect(plafondAStocker(undefined)).toBe(0);
+    expect(plafondAStocker(null)).toBe(0);
+    expect(plafondAStocker(Number.NaN)).toBe(0);
+    expect(plafondAStocker(-100)).toBe(0);
+    expect(plafondAStocker(3_000_000.4)).toBe(3_000_000);
+    expect(plafondClient(plafondAStocker(undefined)).valeur).toBeNull();
   });
 });

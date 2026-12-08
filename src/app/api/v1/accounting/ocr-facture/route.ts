@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 import { normalizeTogoRegion } from "@/lib/bi/togo-regions";
+import { PLAFOND_NON_RENSEIGNE } from "@/lib/controle/risque-clients";
 import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { withGuard, WRITE_ROLES } from "@/lib/server/with-guard";
@@ -247,7 +248,7 @@ export const POST = withGuard(async (req: NextRequest, { tenantId, user }) => {
                   name: invoiceMeta.tiers,
                   segment: "PME",
                   zoneGeo: normalizeTogoRegion(invoiceMeta.zoneGeo),
-                  encoursAutorise: 5000000,
+                  encoursAutorise: PLAFOND_NON_RENSEIGNE, // plafond inconnu : non renseigné
                 },
               });
             }

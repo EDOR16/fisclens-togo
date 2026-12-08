@@ -9,6 +9,7 @@
 import { read, utils } from "xlsx";
 import { prisma } from "@/lib/server/prisma";
 import { normalizeTogoRegion } from "@/lib/bi/togo-regions";
+import { PLAFOND_NON_RENSEIGNE, plafondAStocker } from "@/lib/controle/risque-clients";
 
 // ─── Taille des lots d'insertion ───────────────────────────────────────────
 const BATCH_SIZE = 1000;
@@ -211,7 +212,10 @@ export async function processUnifiedExcel(
       const segment = String(r.segment || r.categorie || r.type || "Standard").trim();
       const rawZone = String(r.zonegeo || r.zone || r.ville || r.region || "").trim();
       const zoneGeo = normalizeTogoRegion(rawZone);
-      const encoursAutorise = parseNumber(r.encoursautorise || r.encours || r.plafond, 5000000);
+      // Plafond absent → 0 (« non renseigné »), jamais une valeur forfaitaire.
+      const encoursAutorise = plafondAStocker(
+        parseNumber(r.encoursautorise || r.encours || r.plafond, PLAFOND_NON_RENSEIGNE),
+      );
 
       const c = await prisma.clientRef.upsert({
         where: { tenantId_code: { tenantId, code } },
@@ -337,7 +341,7 @@ export async function processUnifiedExcel(
         name: `Client ${code}`,
         segment: "Standard",
         zoneGeo: zoneByClientCode.get(code) ?? "Maritime",
-        encoursAutorise: 5000000,
+        encoursAutorise: PLAFOND_NON_RENSEIGNE,
       }));
       await prisma.clientRef.createMany({ data: toCreateClients, skipDuplicates: true });
       const createdClients = await prisma.clientRef.findMany({

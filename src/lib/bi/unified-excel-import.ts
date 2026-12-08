@@ -209,7 +209,7 @@ export async function processUnifiedExcel(
 
       const name = String(r.nom || r.name || r.client || r.raisonsociale || code).trim();
       const segment = String(r.segment || r.categorie || r.type || "Standard").trim();
-      const rawZone = String(r.zonegeo || r.zone || r.ville || r.region || "Maritime").trim();
+      const rawZone = String(r.zonegeo || r.zone || r.ville || r.region || "").trim();
       const zoneGeo = normalizeTogoRegion(rawZone);
       const encoursAutorise = parseNumber(r.encoursautorise || r.encours || r.plafond, 5000000);
 
@@ -324,7 +324,7 @@ export async function processUnifiedExcel(
         newClientCodes.add(clientCode);
         if (!zoneByClientCode.has(clientCode)) {
           const saleZone = String(r.regionclient || r.zonegeo || r.zone || r.ville || r.region || "").trim();
-          zoneByClientCode.set(clientCode, saleZone ? normalizeTogoRegion(saleZone) : "Maritime");
+          zoneByClientCode.set(clientCode, normalizeTogoRegion(saleZone));
         }
       }
       if (!productMap.has(productCode)) newSaleProductCodes.add(productCode);

@@ -47,6 +47,7 @@ import { HealthScoreGauge } from "@/components/bi/charts/health-score-gauge";
 import { CategoryPieChart } from "@/components/bi/charts/category-pie-chart";
 import { formatFcfaSmart } from "@/lib/format-money";
 import { RapportIntegreView } from "@/components/bi/rapport-integre-view";
+import { ClientsAnalyseView } from "@/components/bi/clients-analyse-view";
 
 // ─── Utilitaires ──────────────────────────────────────────────────────────────
 
@@ -442,7 +443,7 @@ export default function WorkspaceBIPage() {
 
       {/* ─── Onglets ─── */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-6">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 h-auto p-1 bg-muted/60 rounded-xl">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-8 h-auto p-1 bg-muted/60 rounded-xl">
           <TabsTrigger value="rapport-integre" className="flex items-center gap-2 py-2.5 text-xs font-semibold text-success dark:text-emerald-400">
             <FileText className="h-4 w-4" /><span>Rapport 360°</span>
           </TabsTrigger>
@@ -457,6 +458,9 @@ export default function WorkspaceBIPage() {
           </TabsTrigger>
           <TabsTrigger value="zones" className="flex items-center gap-2 py-2.5 text-xs font-medium">
             <MapPin className="h-4 w-4" /><span>Zones Géo</span>
+          </TabsTrigger>
+          <TabsTrigger value="clients" className="flex items-center gap-2 py-2.5 text-xs font-medium">
+            <Users className="h-4 w-4" /><span>Clients</span>
           </TabsTrigger>
           <TabsTrigger
             value="ai"
@@ -1011,6 +1015,10 @@ export default function WorkspaceBIPage() {
         </TabsContent>
 
         {/* ─── 5. ANALYSE AUTOMATIQUE ─── */}
+        <TabsContent value="clients" className="space-y-6">
+          <ClientsAnalyseView />
+        </TabsContent>
+
         <TabsContent value="ai" className="space-y-6">
           <Card className="border-success/30 bg-gradient-to-br from-success/10 via-white to-success/10 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between pb-3 border-b">

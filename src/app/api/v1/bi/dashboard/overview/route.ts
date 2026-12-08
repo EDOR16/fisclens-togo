@@ -23,6 +23,7 @@ export const GET = withTenantGuard(async (req: NextRequest, { tenantId }: GuardC
         ca: kpis.ca,
         margeBrute: kpis.margeBrute,
         margePercent: kpis.margePercent,
+        sourceMarge: kpis.sourceMarge,
         trésorerie: kpis.trésorerie,
         clientsActifs: kpis.clientsActifs,
         tendanceVsN1: kpis.tendanceVsN1,

@@ -11,11 +11,12 @@ import { prisma } from "@/lib/server/prisma";
 
 export interface DashboardKPIs {
   ca: number; // Chiffre d'affaires total (HT)
-  margeBrute: number; // Marge brute (CA - coûts d'achat)
-  margePercent: number; // Marge en %
-  clientsActifs: number; // Nombre de clients avec ventes
-  trésorerie: number; // Montant total des ventes (TTC)
-  tendanceVsN1: number; // Tendance vs N-1 en %
+  margeBrute: number | null; // CA − coût d'achat ; null si aucun coût renseigné
+  margePercent: number | null; // Marge en % du CA ; null si non calculable
+  sourceMarge: "COUT_ARTICLES_VENDUS" | "ACHATS_ENREGISTRES" | null; // Origine du coût retenu
+  clientsActifs: number; // Nombre de clients distincts avec ventes
+  trésorerie: number | null; // Solde des comptes 51-58 (écritures validées) ; null si aucune écriture
+  tendanceVsN1: number | null; // Non calculé pour l'instant
 }
 
 export interface TopProduct {
@@ -226,19 +227,49 @@ export async function getRealCaTrend(tenantId: string): Promise<CaTrendPoint[]> 
   return getCaTrend(tenantId, { type: "all" });
 }
 
-export async function calculateGlobalKPIs(tenantId: string): Promise<DashboardKPIs> {
-  // CA HT = somme des ventes
-  const salesAgg = await prisma.sale.aggregate({
-    where: { tenantId },
-    _sum: { montantHT: true },
-  });
-  // ✅ CORRECTION LIGNE ~245 : Conversion explicite en Number dès la source
-  const ca = Number(salesAgg._sum.montantHT || 0);
+export type SourceMarge = "COUT_ARTICLES_VENDUS" | "ACHATS_ENREGISTRES";
 
-  // 1. Calcul du coût d'achat réel :
-  // Priorité 1 : via product_refs.costAchatHT multiplié par les quantités vendues
-  // Priorité 2 : via la table purchases
-  const [salesCostRow, purchaseCostRow] = await Promise.all([
+export interface AgregatsKpis {
+  ca: number;
+  coutArticlesVendus: number; // Σ quantité vendue × coût d'achat de l'article
+  coutAchats: number; // Σ quantité achetée × coût d'achat de l'article
+  clientsActifs: number;
+  tresorerieSolde: number; // Σ (débit − crédit) des comptes 51 à 58, écritures validées
+  tresorerieLignes: number; // nombre de lignes de trésorerie validées
+}
+
+/**
+ * KPIs de la vue d'ensemble, sans aucune estimation : une donnée absente
+ * donne `null` (l'écran affiche « — »), jamais un pourcentage forfaitaire.
+ */
+export function kpisDepuisAgregats(a: AgregatsKpis): DashboardKPIs {
+  const ca = Number(a.ca) || 0;
+  let sourceMarge: SourceMarge | null = null;
+  let cout = 0;
+  if (Number(a.coutArticlesVendus) > 0) {
+    sourceMarge = "COUT_ARTICLES_VENDUS";
+    cout = Number(a.coutArticlesVendus);
+  } else if (Number(a.coutAchats) > 0) {
+    sourceMarge = "ACHATS_ENREGISTRES";
+    cout = Number(a.coutAchats);
+  }
+  const margeBrute = sourceMarge ? ca - cout : null;
+  const margePercent = margeBrute !== null && ca > 0 ? Math.round((margeBrute / ca) * 1000) / 10 : null;
+
+  return {
+    ca,
+    margeBrute,
+    margePercent,
+    sourceMarge,
+    clientsActifs: Number(a.clientsActifs) || 0,
+    trésorerie: Number(a.tresorerieLignes) > 0 ? Number(a.tresorerieSolde) || 0 : null,
+    tendanceVsN1: null,
+  };
+}
+
+export async function calculateGlobalKPIs(tenantId: string): Promise<DashboardKPIs> {
+  const [salesAgg, salesCostRow, purchaseCostRow, clientsActifsAgg, tresorerieRow] = await Promise.all([
+    prisma.sale.aggregate({ where: { tenantId }, _sum: { montantHT: true } }),
     prisma.$queryRaw<Array<{ costAchat: bigint }>>`
       SELECT COALESCE(SUM(s.quantity * pr."costAchatHT"), 0)::bigint AS "costAchat"
       FROM sales s
@@ -251,67 +282,30 @@ export async function calculateGlobalKPIs(tenantId: string): Promise<DashboardKP
       JOIN product_refs pr ON p."productId" = pr.id
       WHERE p."tenantId" = ${tenantId}
     `,
+    prisma.$queryRaw<Array<{ count: bigint }>>`
+      SELECT COUNT(DISTINCT "clientId")::bigint AS count
+      FROM sales
+      WHERE "tenantId" = ${tenantId}
+    `,
+    // Trésorerie réelle : comptes de trésorerie SYSCOHADA 51 à 58, écritures validées
+    prisma.$queryRaw<Array<{ solde: bigint; lignes: bigint }>>`
+      SELECT COALESCE(SUM(el.debit - el.credit), 0)::bigint AS solde, COUNT(*)::bigint AS lignes
+      FROM ecriture_lines el
+      JOIN ecritures e ON el."ecritureId" = e.id
+      WHERE e."tenantId" = ${tenantId}
+        AND e.status IN ('VALIDE', 'CLOTURE')
+        AND substring(el."accountCode", 1, 2) IN ('51','52','53','54','55','56','57','58')
+    `,
   ]);
 
-  let costAchat = Number(salesCostRow[0]?.costAchat || 0);
-  if (costAchat === 0) {
-    costAchat = Number(purchaseCostRow[0]?.costAchat || 0);
-  }
-
-  // ✅ CORRECTION LIGNE 261 : Conversion explicite avec Number() pour éviter "Cannot mix BigInt and other types"
-  const margeBrute = costAchat > 0
-    ? (ca > costAchat ? Number(ca) - Number(costAchat) : Math.round(Number(ca) * 0.245))
-    : Math.round(Number(ca) * 0.245);
-
-  // ✅ CORRECTION LIGNE 262 : Conversion explicite pour la division
-  const margePercent = ca > 0
-    ? Math.min(95, Math.max(5, Math.round((Number(margeBrute) / Number(ca)) * 100)))
-    : 0;
-
-  // 2. Clients actifs (comptage distinct direct)
-  const clientsActifsAgg = await prisma.$queryRaw<Array<{ count: bigint }>>`
-    SELECT COUNT(DISTINCT "clientId")::bigint AS count
-    FROM sales
-    WHERE "tenantId" = ${tenantId}
-  `;
-  const clientsActifs = Number(clientsActifsAgg[0]?.count || 0);
-
-  // 3. Trésorerie RÉELLE via les comptes de trésorerie classe 5 SYSCOHADA (51-58 : banque, caisse) en SQL direct
-  const tresorerieRow = await prisma.$queryRaw<Array<{ solde: bigint }>>`
-    SELECT COALESCE(SUM(el.debit - el.credit), 0)::bigint AS solde
-    FROM ecriture_lines el
-    JOIN ecritures e ON el."ecritureId" = e.id
-    WHERE e."tenantId" = ${tenantId}
-      AND e.status IN ('VALIDE', 'CLOTURE')
-      AND (
-        el."accountCode" LIKE '51%' OR
-        el."accountCode" LIKE '52%' OR
-        el."accountCode" LIKE '53%' OR
-        el."accountCode" LIKE '54%' OR
-        el."accountCode" LIKE '55%' OR
-        el."accountCode" LIKE '56%' OR
-        el."accountCode" LIKE '57%' OR
-        el."accountCode" LIKE '58%'
-      )
-  `;
-
-  let trésorerie = Number(tresorerieRow[0]?.solde || 0);
-
-  // Si aucune écriture bancaire n'est encore saisie dans le journal, estimer une trésorerie réaliste (ex: 42% de la marge)
-  // au lieu de renvoyer le CA TTC complet qui fausse les ratios
-  if (trésorerie <= 0 && ca > 0) {
-    trésorerie = Math.round(margeBrute * 0.42);
-  }
-
-  // ✅ CORRECTION LIGNE 300 : Retourne des nombres stricts
-  return {
-    ca: Number(ca),
-    margeBrute: Number(margeBrute),
-    margePercent: Number(margePercent),
-    clientsActifs: Number(clientsActifs),
-    trésorerie: Number(trésorerie),
-    tendanceVsN1: 0,
-  };
+  return kpisDepuisAgregats({
+    ca: Number(salesAgg._sum.montantHT || 0),
+    coutArticlesVendus: Number(salesCostRow[0]?.costAchat || 0),
+    coutAchats: Number(purchaseCostRow[0]?.costAchat || 0),
+    clientsActifs: Number(clientsActifsAgg[0]?.count || 0),
+    tresorerieSolde: Number(tresorerieRow[0]?.solde || 0),
+    tresorerieLignes: Number(tresorerieRow[0]?.lignes || 0),
+  });
 }
 
 export interface DatasetSqlIntegrity {

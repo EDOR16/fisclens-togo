@@ -33,12 +33,13 @@ export const GET = withTenantGuard(async (req: NextRequest, { tenantId }: GuardC
     const [kpis, topProducts, categories, forecast, topClients] = await Promise.all([
       calculateGlobalKPIs(tenantId).catch(() => ({
         ca: 0,
-        margeBrute: 0,
-        margePercent: 0,
-        trésorerie: 0,
+        margeBrute: null,
+        margePercent: null,
+        sourceMarge: null,
+        trésorerie: null,
         clientsActifs: 0,
-        tendanceVsN1: 0,
-      })),
+        tendanceVsN1: null,
+      } as Awaited<ReturnType<typeof calculateGlobalKPIs>>)),
       getTopProducts(tenantId, 5).catch(() => []),
       getProfitabilityByCategory(tenantId).catch(() => []),
       forecastCA(tenantId, 30).catch(() => ({ projections: [], totalForecast: 0, mape: 5 })),

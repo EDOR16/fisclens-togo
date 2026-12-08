@@ -4,6 +4,7 @@ vi.mock("@/lib/server/prisma", () => ({ prisma: {} }));
 
 import { margeLigne, seuilRentabilite } from "@/lib/bi/rentabilite";
 import { prevoirCA, projeterTresorerie, calculerScenario } from "@/lib/bi/forecasting";
+import { retourSoldePositif } from "@/lib/bi/retour-solde";
 
 const today = new Date("2026-12-08T00:00:00Z");
 const iso = (n: number) => new Date(today.getTime() - n * 86400000).toISOString().slice(0, 10);
@@ -70,5 +71,14 @@ describe("Prévisions", () => {
     expect(s.projectedCA).toBe(1_100_000);
     expect(s.projectedMargin).toBe(500_000);
     expect(calculerScenario({ ca: 1_000_000, cout: null }, { volumeChange: 10 }).projectedMargin).toBeNull();
+  });
+});
+
+describe("Retour à un solde positif", () => {
+  it("donne la date calculée ou la raison de son absence, jamais une date inventée", () => {
+    expect(retourSoldePositif(-100, "2027-01-15")).toEqual({ date: "2027-01-15", raison: null });
+    expect(retourSoldePositif(null, undefined).raison).toMatch(/Aucun solde bancaire/);
+    expect(retourSoldePositif(500, undefined).raison).toMatch(/déjà positif/);
+    expect(retourSoldePositif(-500, undefined).raison).toMatch(/reste négatif sur les 90 jours/);
   });
 });

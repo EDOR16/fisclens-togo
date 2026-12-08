@@ -28,13 +28,20 @@ interface ForecastChartProps {
   data: ForecastPoint[];
   height?: number;
   mape?: number | null;
+  /** Libellé de la courbe (légende et infobulle) */
+  serieLabel?: string;
+  /**
+   * La borne basse est-elle ramenée à 0 par le calcul ? Vrai pour un CA (jamais
+   * négatif), faux pour une trésorerie (une borne négative est réelle).
+   */
+  borneBasseAZero?: boolean;
 }
 
 import { formatFcfaCompact } from "@/lib/format-money";
 
 const formatFCFA = (v: number) => formatFcfaCompact(v);
 
-const CustomTooltip = ({ active, payload, label }: any) => {
+const CustomTooltip = ({ active, payload, label, serieLabel }: any) => {
   if (!active || !payload?.length) return null;
   const proj = payload.find((p: any) => p.dataKey === "projectedCA");
   const point = payload[0]?.payload as { lowerBound: number; upperBound: number } | undefined;
@@ -44,7 +51,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
       <p className="font-semibold text-foreground">{label}</p>
       {proj && (
         <div className="flex justify-between gap-4">
-          <span className="text-success font-medium">CA prévu :</span>
+          <span className="text-success font-medium">{serieLabel} :</span>
           <span className="font-mono font-bold">{proj.value.toLocaleString("fr-FR")} FCFA</span>
         </div>
       )}
@@ -60,7 +67,13 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   );
 };
 
-export function ForecastChart({ data, height = 300, mape }: ForecastChartProps) {
+export function ForecastChart({
+  data,
+  height = 300,
+  mape,
+  serieLabel = "CA prévu",
+  borneBasseAZero = true,
+}: ForecastChartProps) {
   if (!data.length) {
     return (
       <div
@@ -83,7 +96,7 @@ export function ForecastChart({ data, height = 300, mape }: ForecastChartProps) 
 
   // La borne basse est ramenée à 0 par le calcul quand la variabilité dépasse la moyenne
   // (un CA journalier ne peut pas être négatif) : on le dit au lieu de le laisser deviner.
-  const borneBasseRameneeAZero = data.some((d) => d.lowerBound <= 0 && d.projectedCA > 0);
+  const borneBasseRameneeAZero = borneBasseAZero && data.some((d) => d.lowerBound <= 0 && d.projectedCA > 0);
 
   return (
     <div className="space-y-1">
@@ -105,11 +118,12 @@ export function ForecastChart({ data, height = 300, mape }: ForecastChartProps) 
           />
           <YAxis
             tickFormatter={formatFCFA}
+            width={60}
             tick={{ fontSize: 9, fill: "#888" }}
             axisLine={false}
             tickLine={false}
           />
-          <Tooltip content={<CustomTooltip />} />
+          <Tooltip content={<CustomTooltip serieLabel={serieLabel} />} />
           <Legend iconSize={8} wrapperStyle={{ fontSize: 10, paddingTop: 8 }} />
 
           {/* Fourchette à 95 % : aire entre borne basse et borne haute */}
@@ -129,7 +143,7 @@ export function ForecastChart({ data, height = 300, mape }: ForecastChartProps) 
           <Line
             type="monotone"
             dataKey="projectedCA"
-            name="CA prévu"
+            name={serieLabel}
             stroke="#0B3D2E"
             strokeWidth={2.5}
             dot={false}

@@ -5,118 +5,118 @@ import { hash } from "bcryptjs";
 import crypto from "crypto";
 import { Resend } from "resend";
 import { rateLimit, clientIp } from "@/lib/server/rate-limit";
-
-// ✅ Lazy init : le client n'est créé qu'au moment de l'appel réel,
-// jamais au chargement du module — évite de casser `next build`
-// (étape "Collecting page data") quand RESEND_API_KEY est absente.
-function getResendClient(): Resend {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    throw new Error("RESEND_API_KEY manquant — configurez-le dans .env pour activer l'envoi d'emails");
-  }
-  return new Resend(apiKey);
-}
+import { DUREE_LIEN_MS, lienReinitialisation, urlApplication } from "@/lib/auth/reinitialisation";
 
 // Validation stricte de l'email entrant
 const ForgotPasswordSchema = z.object({
   email: z.string().email("Format d'email invalide").toLowerCase().trim(),
 });
 
+const MESSAGE_GENERIQUE =
+  "Si cet email est associé à un compte, vous recevrez un lien de réinitialisation valable 15 minutes.";
+
+/**
+ * Expéditeur des emails. Avec le domaine de test de Resend (onboarding@resend.dev),
+ * Resend n'accepte d'envoyer qu'à l'adresse du compte Resend : pour écrire aux
+ * utilisateurs, vérifiez un domaine dans Resend et renseignez RESEND_FROM
+ * (ex. « FiscLens Togo <no-reply@votre-domaine.tg> »).
+ */
+const EXPEDITEUR = process.env.RESEND_FROM || "FiscLens Togo <onboarding@resend.dev>";
+
 export async function POST(req: NextRequest) {
   try {
     const limited = rateLimit([{ key: `forgot:ip:${clientIp(req)}`, limit: 5, windowMs: 15 * 60_000 }]);
     if (limited) return limited;
 
-    const body = await req.json();
-    const parsed = ForgotPasswordSchema.safeParse(body);
+    // Vérifié AVANT de chercher le compte : la réponse ne dépend pas de son existence.
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json(
+        {
+          error: "EMAIL_NOT_CONFIGURED",
+          message:
+            "L'envoi d'emails n'est pas encore configuré sur cette plateforme. Contactez l'administrateur pour réinitialiser votre mot de passe.",
+        },
+        { status: 503 }
+      );
+    }
 
+    const body = await req.json().catch(() => ({}));
+    const parsed = ForgotPasswordSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "VALIDATION_ERROR", details: parsed.error.format() },
+        { error: "VALIDATION_ERROR", message: "Adresse email invalide" },
         { status: 422 }
       );
     }
 
     const { email } = parsed.data;
 
-    // 1. Rechercher l'utilisateur (sans exposer son existence)
+    // 1. Rechercher l'utilisateur. On renvoie toujours le même message pour ne pas
+    //    révéler si un compte existe.
     const user = await prisma.user.findUnique({ where: { email } });
-
-    // NOTE DE SÉCURITÉ : On renvoie toujours 200 OK pour éviter l'énumération de comptes.
     if (!user) {
-      return NextResponse.json(
-        { message: "Si cet email est associé à un compte, vous recevrez un lien de réinitialisation." },
-        { status: 200 }
-      );
+      return NextResponse.json({ message: MESSAGE_GENERIQUE }, { status: 200 });
     }
 
-    // 2. Générer un token cryptographique sécurisé (valable 15 minutes)
+    // 2. Jeton aléatoire ; seule son empreinte bcrypt est stockée.
     const resetToken = crypto.randomBytes(32).toString("hex");
     const hashedToken = await hash(resetToken, 10);
-    const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 min
+    const expiresAt = new Date(Date.now() + DUREE_LIEN_MS);
 
-    // 3. Sauvegarder le token hashé dans la base
     await prisma.user.update({
       where: { id: user.id },
-      data: {
-        resetToken: hashedToken,
-        resetTokenExpiry: expiresAt,
-      },
+      data: { resetToken: hashedToken, resetTokenExpiry: expiresAt },
     });
 
-    // 4. Construire le lien de réinitialisation
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-    const resetLink = `${appUrl}/reset-password?token=${resetToken}&uid=${user.id}`;
+    // 3. Lien vers la page /reset-password de CETTE application
+    const base = urlApplication(process.env.NEXT_PUBLIC_APP_URL, new URL(req.url).origin);
+    const resetLink = lienReinitialisation(base, resetToken, user.id);
 
-    // 5. Envoi de l'email transactionnel via Resend SANDBOX
-    // ⚠️ MODE TEST : L'email sera délivré à une adresse de test Resend, pas à user.email
-    const resend = getResendClient();
-    const response = await resend.emails.send({
-      from: "FiscLens Togo <onboarding@resend.dev>", // Domaine sandbox gratuit
-      to: ["delivered@resend.dev"], // Adresse de test obligatoire en sandbox
-      subject: `[TEST] Réinitialisation de votre mot de passe - FiscLens`,
+    // 4. Envoi au titulaire du compte
+    const resend = new Resend(apiKey);
+    const { error: envoiErreur } = await resend.emails.send({
+      from: EXPEDITEUR,
+      to: [user.email],
+      subject: "Réinitialisation de votre mot de passe — FiscLens Togo",
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px;">
-          <h2 style="color: #0B3D2E;">FiscLens Togo (Mode Test)</h2>
+          <h2 style="color: #0B3D2E;">FiscLens Togo</h2>
           <p>Bonjour,</p>
-          <p>Ceci est un email de test. Le lien ci-dessous est valide :</p>
-          <a href="${resetLink}" 
-             style="display: inline-block; background: #0B3D2E; color: white; 
-                    padding: 12px 24px; text-decoration: none; border-radius: 6px; 
+          <p>Une réinitialisation du mot de passe a été demandée pour ce compte.</p>
+          <a href="${resetLink}"
+             style="display: inline-block; background: #0B3D2E; color: white;
+                    padding: 12px 24px; text-decoration: none; border-radius: 6px;
                     font-weight: bold; margin: 20px 0;">
-            Réinitialiser mon mot de passe
+            Choisir un nouveau mot de passe
           </a>
           <p style="color: #666; font-size: 12px; margin-top: 20px;">
-            Ce lien expire dans 15 minutes.<br/>
-            Email original demandé pour : <strong>${user.email}</strong>
+            Ce lien expire dans 15 minutes et ne sert qu'une fois.<br/>
+            Si vous n'êtes pas à l'origine de cette demande, ignorez cet email : votre mot de passe reste inchangé.
           </p>
         </div>
       `,
     });
 
-    // Log de debug pour vérifier que Resend a accepté la requête
-    console.log("[RESEND_SANDBOX]", response);
-
-    // 6. Audit log (Section 8 - Traçabilité obligatoire)
+    // 5. Journal d'audit (succès ou échec de l'envoi)
     await prisma.auditLog.create({
       data: {
         userId: user.id,
-        action: "PASSWORD_RESET_REQUESTED",
+        action: envoiErreur ? "PASSWORD_RESET_EMAIL_FAILED" : "PASSWORD_RESET_REQUESTED",
         entity: "USER",
         entityId: user.id,
         details: JSON.stringify({
           ip: req.headers.get("x-forwarded-for"),
-          sandboxMode: true,
-          deliveredTo: "delivered@resend.dev"
+          ...(envoiErreur ? { erreur: envoiErreur.message } : {}),
         }),
       },
     });
 
-    return NextResponse.json(
-      { message: "Si cet email est associé à un compte, vous recevrez un lien de réinitialisation." },
-      { status: 200 }
-    );
+    if (envoiErreur) console.error("[FORGOT_PASSWORD_EMAIL_ERROR]", envoiErreur);
 
+    // Même réponse que pour un compte inconnu (pas d'énumération) ; l'échec éventuel
+    // est tracé dans le journal d'audit.
+    return NextResponse.json({ message: MESSAGE_GENERIQUE }, { status: 200 });
   } catch (error) {
     console.error("[FORGOT_PASSWORD_ERROR]", error);
     return NextResponse.json(

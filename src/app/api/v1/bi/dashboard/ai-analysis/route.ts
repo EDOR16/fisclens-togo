@@ -42,7 +42,7 @@ export const GET = withTenantGuard(async (req: NextRequest, { tenantId }: GuardC
       } as Awaited<ReturnType<typeof calculateGlobalKPIs>>)),
       getTopProducts(tenantId, 5).catch(() => []),
       getProfitabilityByCategory(tenantId).catch(() => []),
-      forecastCA(tenantId, 30).catch(() => ({ projections: [], totalForecast: 0, mape: 5 })),
+      forecastCA(tenantId, 30).catch(() => ({ projections: [], mape: null, joursActifs: 0, insuffisant: true })),
       // SQL agrégé — plus de findMany+include
       getTopClients(tenantId, 1).catch(() => []),
     ]);
@@ -50,17 +50,10 @@ export const GET = withTenantGuard(async (req: NextRequest, { tenantId }: GuardC
     // ── 2. Concentration du 1er client (déjà calculé via SQL) ────────────────
     const topClientShare = topClients[0]?.weight ?? 0;
 
-    // ── 3. Estimer la tendance des ventes ─────────────────────────────────────
-    let forecastTotal = 0;
-    for (const p of forecast.projections ?? []) {
-      forecastTotal += (p as any).value ?? 0;
-    }
-    const salesTrend: "hausse" | "baisse" | "stable" =
-      forecastTotal > kpis.ca * 0.05
-        ? "hausse"
-        : forecastTotal < -kpis.ca * 0.05
-          ? "baisse"
-          : "stable";
+    // ── 3. Prévision CA 30 jours (vide si historique insuffisant) ─────────────
+    const forecastTotal = (forecast.projections ?? []).reduce((acc, p) => acc + (p.value ?? 0), 0);
+    // Tendance non estimée : la prévision est une moyenne glissante, elle ne mesure pas une évolution.
+    const salesTrend = undefined;
 
     // ── 4. Construire le contexte BI ─────────────────────────────────────────
     const biContext: BIDataContext = {
@@ -71,7 +64,8 @@ export const GET = withTenantGuard(async (req: NextRequest, { tenantId }: GuardC
         clientsActifs: kpis.clientsActifs,
         trésorerie: kpis.trésorerie,
       },
-      topProducts: topProducts.map((p) => ({
+      // Produits sans coût d'achat exclus : leur « marge » serait de 100 %.
+      topProducts: topProducts.filter((p) => p.coutRenseigne).map((p) => ({
         designation: p.designation,
         ca: p.ca,
         margePercent: p.margePercent,
@@ -80,10 +74,9 @@ export const GET = withTenantGuard(async (req: NextRequest, { tenantId }: GuardC
       forecastTotal,
       topClientShare,
       salesTrend,
-      categories: categories.map((c) => ({
-        category: c.category,
-        margePercent: c.margePercent,
-      })),
+      categories: categories
+        .filter((c) => c.margePercent !== null)
+        .map((c) => ({ category: c.category, margePercent: c.margePercent as number })),
     };
 
     // ── 5. Analyse via moteur de règles SQL déterministe (pas d'appel API externe) ──

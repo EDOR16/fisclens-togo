@@ -349,12 +349,10 @@ export function fallbackRulesAnalysis(ctx: BIDataContext): BIAnalysisResult {
     healthScore: score,
     summary,
     insights,
-    fiscalAlerts:
-      ctx.kpis.ca > 50_000_000
-        ? ["CA > 50M FCFA : vérifiez le seuil d'assujettissement à l'IS (27%) auprès de l'OTR"]
-        : [],
+    // Pas d'alerte fiscale sur seuil : les seuils de régime doivent être confirmés par un professionnel.
+    fiscalAlerts: [],
     generatedAt: new Date().toISOString(),
-    model: "rules-engine-fallback",
-    provider: "Local",
+    model: "règles locales",
+    provider: "FiscLens",
   };
 }

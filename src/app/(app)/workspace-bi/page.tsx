@@ -292,13 +292,16 @@ export default function WorkspaceBIPage() {
     return { key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, label: MOIS_LONGS[d.getMonth()] };
   });
 
+  // Seuls les produits dont le coût d'achat est renseigné ont une marge significative.
   const marginChartData =
-    profitabilityData?.productMargins?.map((p: any) => ({
-      name: p.productName ?? p.productCode,
-      marge: p.margin ?? 0,
-      margePercent: p.marginPercent ?? 0,
-      ca: p.ca ?? 0,
-    })) ?? [];
+    profitabilityData?.productMargins
+      ?.filter((p: any) => p.margin !== null && p.margin !== undefined)
+      .map((p: any) => ({
+        name: p.productName ?? p.productCode,
+        marge: p.margin,
+        margePercent: p.marginPercent ?? 0,
+        ca: p.ca ?? 0,
+      })) ?? [];
 
   const forecastChartData =
     forecastData?.caForecast?.projections?.map((p: any) => {
@@ -306,8 +309,8 @@ export default function WorkspaceBIPage() {
       return {
         date: p.date ?? "",
         projectedCA: val,
-        lowerBound: p.lowerBound ?? Math.round(val * 0.88),
-        upperBound: p.upperBound ?? Math.round(val * 1.12),
+        lowerBound: p.lowerBound ?? val,
+        upperBound: p.upperBound ?? val,
       };
     }) ?? [];
 
@@ -697,54 +700,57 @@ export default function WorkspaceBIPage() {
         {/* ─── 2. RENTABILITÉ ─── */}
         <TabsContent value="profitability" className="space-y-6">
           <div className="grid gap-6 md:grid-cols-3">
-            {/* Point Mort */}
+            {/* Seuil de rentabilité */}
             {(() => {
-              const marginPct = profitabilityData?.breakEvenAnalysis?.contributionMarginPercent ?? 0;
-              const breakEven = profitabilityData?.breakEvenAnalysis?.breakEvenPoint;
-              const isAchievable = marginPct > 0 && breakEven !== null && breakEven !== undefined;
-
+              const be = profitabilityData?.breakEvenAnalysis;
+              const taux: number | null = be?.contributionMarginPercent ?? null;
+              const MESSAGES: Record<string, string> = {
+                SANS_VENTES: "Aucune vente sur les 12 derniers mois.",
+                COUT_INCONNU: "Coûts d'achat non renseignés (articles ou achats) : marge contributive non calculable.",
+                CHARGES_FIXES_INCONNUES:
+                  "Aucune charge de structure comptabilisée (comptes 62 à 68) sur les 12 derniers mois : seuil non calculable.",
+                MARGE_NEGATIVE: "Marge contributive négative : chaque vente coûte plus qu'elle ne rapporte, le seuil n'est pas atteignable.",
+              };
               return (
                 <Card className="md:col-span-1">
                   <CardHeader>
-                    <CardTitle className="text-base font-semibold">Point Mort & Coûts Fixes</CardTitle>
-                    <CardDescription>Seuil de rentabilité d&apos;exploitation</CardDescription>
+                    <CardTitle className="text-base font-semibold">Seuil de rentabilité</CardTitle>
+                    <CardDescription>Sur les 12 derniers mois</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4 text-xs">
                     <div className="p-3 bg-muted/40 rounded-lg space-y-2">
                       <div className="flex justify-between">
-                        <span className="text-muted-foreground">Coûts fixes estimés :</span>
-                        <span className="font-mono font-semibold">
-                          {formatCFA(profitabilityData?.breakEvenAnalysis?.estimatedFixedCosts)}
-                        </span>
+                        <span className="text-muted-foreground">CA des ventes (12 mois) :</span>
+                        <span className="font-mono font-semibold">{be ? formatCFA(be.caDouzeMois) : "—"}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-muted-foreground">Taux marge contributive :</span>
-                        <span className={`font-mono font-semibold ${marginPct < 0 ? "text-destructive" : ""}`}>
-                          {marginPct}%
+                        <span className="text-muted-foreground">Charges de structure (comptes 62–68) :</span>
+                        <span className="font-mono font-semibold">{formatCFAouTiret(be?.chargesFixes)}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Taux de marge contributive :</span>
+                        <span className={`font-mono font-semibold ${taux !== null && taux < 0 ? "text-destructive" : ""}`}>
+                          {taux === null ? "—" : `${taux.toLocaleString("fr-FR")} %`}
                         </span>
                       </div>
                       <div className="flex justify-between border-t pt-2 text-foreground font-bold">
                         <span>Seuil de rentabilité :</span>
-                        {isAchievable ? (
-                          <span className="font-mono text-success">
-                            {formatCFA(breakEven)}
-                          </span>
-                        ) : (
-                          <span className="font-mono text-destructive font-bold bg-destructive/10 px-2 py-0.5 rounded border border-destructive/30">
-                            Non atteignable
-                          </span>
-                        )}
+                        <span className={`font-mono ${be?.atteint === false ? "text-destructive" : be?.atteint ? "text-success" : ""}`}>
+                          {formatCFAouTiret(be?.breakEvenPoint)}
+                        </span>
                       </div>
                     </div>
-                    {isAchievable ? (
+                    {be?.raison === "OK" ? (
                       <p className="text-[11px] text-muted-foreground leading-normal">
-                        Dès que votre CA dépasse ce montant, votre entreprise couvre ses charges fixes et génère du bénéfice net.
+                        CA annuel nécessaire pour couvrir les charges de structure comptabilisées.{" "}
+                        {be.atteint ? "Il est atteint sur les 12 derniers mois." : "Il n'est pas atteint sur les 12 derniers mois."}
+                        {be.sourceCout === "ACHATS_ENREGISTRES" && " Coûts : achats enregistrés (hors variation de stock)."}
                       </p>
-                    ) : (
-                      <p className="text-[11px] text-destructive leading-normal font-medium">
-                        Marge contributive négative ({marginPct}%) : chaque vente génère une perte avant couverture des coûts fixes. Seuil non atteignable sans redressement des marges.
+                    ) : be?.raison ? (
+                      <p className={`text-[11px] leading-normal ${be.raison === "MARGE_NEGATIVE" ? "text-destructive font-medium" : "text-muted-foreground"}`}>
+                        {MESSAGES[be.raison]}
                       </p>
-                    )}
+                    ) : null}
                   </CardContent>
                 </Card>
               );
@@ -753,8 +759,12 @@ export default function WorkspaceBIPage() {
             {/* Marges par produit — BarChart */}
             <Card className="md:col-span-2">
               <CardHeader>
-                <CardTitle className="text-base font-semibold">Top Produits par Marge Nette</CardTitle>
-                <CardDescription>Classement des 8 meilleures contributions au résultat</CardDescription>
+                <CardTitle className="text-base font-semibold">Produits par marge brute</CardTitle>
+                <CardDescription>
+                  CA − coût d&apos;achat des articles vendus
+                  {profitabilityData?.produitsSansCout > 0 &&
+                    ` — ${profitabilityData.produitsSansCout} produit(s) exclu(s) faute de coût d'achat renseigné`}
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <MarginBarChart data={marginChartData} height={280} />
@@ -784,7 +794,7 @@ export default function WorkspaceBIPage() {
                   <TrendingUp className="h-4 w-4 text-success" /> Projections CA 30 jours
                 </CardTitle>
                 <CardDescription>
-                  Modélisation prédictive avec intervalle de confiance (lissage exponentiel)
+                  Moyenne glissante des ventes des 28 derniers jours, fourchette à 95 % de la variabilité observée
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -794,30 +804,38 @@ export default function WorkspaceBIPage() {
                       CA Prévu (30 prochains jours)
                     </p>
                     <p className="text-2xl font-bold font-mono text-foreground mt-1">
-                      {formatCFA(
-                        forecastData?.caForecast?.projections?.reduce(
-                          (acc: number, p: any) => acc + (p.projectedCA ?? p.value ?? 0),
-                          0
-                        )
-                      )}
+                      {forecastData?.caForecast?.projections?.length
+                        ? formatCFA(
+                            forecastData.caForecast.projections.reduce(
+                              (acc: number, p: any) => acc + (p.projectedCA ?? p.value ?? 0),
+                              0
+                            )
+                          )
+                        : "—"}
                     </p>
-                    <p className="text-[11px] text-success mt-1">
-                      Précision MAPE : {forecastData?.caForecast?.mape ?? 5.0}%
+                    <p className="text-[11px] text-muted-foreground mt-1">
+                      {forecastData?.caForecast?.insuffisant
+                        ? `Historique insuffisant (${forecastData.caForecast.joursActifs ?? 0} jour(s) de ventes sur 90, 7 minimum)`
+                        : forecastData?.caForecast?.mape !== null && forecastData?.caForecast?.mape !== undefined
+                        ? `Erreur moyenne mesurée sur les 14 derniers jours : ${forecastData.caForecast.mape.toLocaleString("fr-FR")} %`
+                        : "Erreur de prévision non mesurable"}
                     </p>
                   </div>
                   <div className="p-4 rounded-xl border bg-muted/20">
                     <p className="text-xs text-muted-foreground uppercase font-medium">
-                      Trésorerie Prévisionnelle (90j)
+                      {forecastData?.treasuryForecast?.soldeInitial === null
+                        ? "Variation de trésorerie (90 j)"
+                        : "Trésorerie projetée (90 j)"}
                     </p>
-                    <p className="text-2xl font-bold font-mono text-success mt-1">
-                      {formatCFA(
-                        forecastData?.treasuryForecast?.projections?.slice(-1)[0]?.projectedBalance ??
-                        forecastData?.treasuryForecast?.projections?.slice(-1)[0]?.value ??
-                        0
-                      )}
+                    <p className="text-2xl font-bold font-mono text-foreground mt-1">
+                      {formatCFAouTiret(forecastData?.treasuryForecast?.projections?.slice(-1)[0]?.projectedBalance)}
                     </p>
                     <p className="text-[11px] text-muted-foreground mt-1">
-                      Solde estimé en fin de trimestre
+                      {!forecastData?.treasuryForecast?.projections?.length
+                        ? "Aucune vente ni achat sur les 90 derniers jours"
+                        : forecastData.treasuryForecast.soldeInitial === null
+                        ? "Flux ventes − achats TTC projetés ; aucun solde bancaire comptabilisé comme point de départ"
+                        : `Départ : solde réel des comptes 5x (${formatCFA(forecastData.treasuryForecast.soldeInitial)}) + flux ventes − achats TTC`}
                     </p>
                   </div>
                 </div>
@@ -837,7 +855,7 @@ export default function WorkspaceBIPage() {
                   <Target className="h-4 w-4 text-success" /> Simulateur What-If
                 </CardTitle>
                 <CardDescription>
-                  Estimez l&apos;impact de vos décisions de prix et volume
+                  Impact d&apos;une variation de prix et de volume sur le CA et la marge de toutes les ventes enregistrées
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4 text-xs">
@@ -875,23 +893,36 @@ export default function WorkspaceBIPage() {
                   />
                 </div>
 
-                <div className="p-3.5 bg-success/10 rounded-xl border border-success/30 space-y-2">
-                  <p className="font-semibold text-success">Impact Estimé :</p>
-                  <p className="text-sm font-mono font-bold text-success">
-                    {formatCFA(
-                      ((overviewData?.ca ?? 0) *
-                        (1 + simPriceChange / 100) *
-                        (1 + simVolumeChange / 100)) -
-                      (overviewData?.ca ?? 0)
-                    )}
-                  </p>
-                  <p className={`text-[10px] flex items-center gap-1 ${(simPriceChange + simVolumeChange) >= 0 ? "text-success" : "text-destructive"}`}>
-                    {(simPriceChange + simVolumeChange) >= 0
-                      ? <ArrowUpRight className="h-3 w-3" />
-                      : <TrendingDown className="h-3 w-3" />}
-                    {(simPriceChange + simVolumeChange) >= 0 ? "Gain" : "Perte"} estimé(e) sur votre CA actuel
-                  </p>
-                </div>
+                {(() => {
+                  const base = forecastData?.simulation as { ca: number; cout: number | null } | undefined;
+                  if (!base || !(base.ca > 0)) {
+                    return <p className="text-muted-foreground">Aucune vente enregistrée : simulation impossible.</p>;
+                  }
+                  const fv = 1 + simVolumeChange / 100;
+                  const nouveauCA = base.ca * (1 + simPriceChange / 100) * fv;
+                  const deltaCA = nouveauCA - base.ca;
+                  const deltaMarge = base.cout === null ? null : nouveauCA - base.cout * fv - (base.ca - base.cout);
+                  return (
+                    <div className="p-3.5 bg-muted/40 rounded-xl border space-y-2">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Variation du CA :</span>
+                        <span className={`font-mono font-bold ${deltaCA >= 0 ? "text-success" : "text-destructive"}`}>
+                          {deltaCA >= 0 ? "+" : ""}{formatCFA(deltaCA)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Variation de la marge brute :</span>
+                        <span className={`font-mono font-bold ${deltaMarge === null ? "" : deltaMarge >= 0 ? "text-success" : "text-destructive"}`}>
+                          {deltaMarge === null ? "—" : `${deltaMarge >= 0 ? "+" : ""}${formatCFA(deltaMarge)}`}
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-muted-foreground">
+                        Base : {formatCFA(base.ca)} de CA HT. Le coût d&apos;achat suit les volumes, pas les prix.
+                        {deltaMarge === null && " Marge non calculable : coûts d'achat non renseignés."}
+                      </p>
+                    </div>
+                  );
+                })()}
               </CardContent>
             </Card>
           </div>
@@ -983,22 +1014,24 @@ export default function WorkspaceBIPage() {
           </div>
         </TabsContent>
 
-        {/* ─── 5. ANALYSE IA (QWEN) ─── */}
+        {/* ─── 5. ANALYSE AUTOMATIQUE ─── */}
         <TabsContent value="ai" className="space-y-6">
           <Card className="border-success/30 bg-gradient-to-br from-success/10 via-white to-success/10 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between pb-3 border-b">
               <div className="space-y-1">
                 <CardTitle className="text-lg font-bold flex items-center gap-2 text-success">
                   <Sparkles className="h-5 w-5 text-success" />
-                  Rapport d&apos;Intelligence Stratégique & Financière
+                  Analyse automatique des ventes
                 </CardTitle>
                 <CardDescription>
-                  Généré par{" "}
-                  <Badge variant="outline" className="text-[10px] ml-1">
-                    <Brain className="h-3 w-3 mr-1" />
-                    {aiData?.meta?.provider ?? "DeepSeek"} · {aiData?.meta?.model ?? "deepseek-chat"}
-                  </Badge>{" "}
-                  à partir de vos données de ventes, achats et fiscalité
+                  Règles d&apos;analyse appliquées aux ventes et achats enregistrés
+                  {aiData?.meta?.provider && (
+                    <Badge variant="outline" className="text-[10px] ml-1">
+                      <Brain className="h-3 w-3 mr-1" />
+                      {aiData.meta.provider} · {aiData.meta.model}
+                    </Badge>
+                  )}
+                  . Indice de santé indicatif, à interpréter avec votre comptable.
                 </CardDescription>
               </div>
 
@@ -1010,7 +1043,7 @@ export default function WorkspaceBIPage() {
               {/* Diagnostic exécutif */}
               <div className="rounded-xl bg-card border border-success/30 p-4 shadow-sm">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-success mb-1.5 flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-success" /> Diagnostic Exécutif
+                  <ShieldCheck className="h-4 w-4 text-success" /> Synthèse
                 </h3>
                 <p className="text-xs text-foreground/90 leading-relaxed">
                   {aiData?.summary ?? "Chargement de l'analyse…"}
@@ -1021,7 +1054,7 @@ export default function WorkspaceBIPage() {
               {aiData?.fiscalAlerts?.length > 0 && (
                 <div className="rounded-xl bg-warning/10 border border-warning/30 p-4">
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-warning mb-2 flex items-center gap-1.5">
-                    <AlertTriangle className="h-4 w-4 text-warning" /> Alertes Fiscales OTR
+                    <AlertTriangle className="h-4 w-4 text-warning" /> Points fiscaux à vérifier
                   </h3>
                   <ul className="space-y-1">
                     {aiData.fiscalAlerts.map((alert: string, i: number) => (
@@ -1036,7 +1069,7 @@ export default function WorkspaceBIPage() {
               {/* Insights & Recommandations */}
               <div className="space-y-3">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Recommandations Actionnables Prioritaires
+                  Constats et pistes
                 </h3>
 
                 <div className="grid gap-3 md:grid-cols-2">
@@ -1053,9 +1086,6 @@ export default function WorkspaceBIPage() {
                           </span>
                           <div className="flex items-center gap-1.5 shrink-0">
                             {insight.priority && priorityBadge(insight.priority)}
-                            <span className="text-[9px] opacity-60 font-mono whitespace-nowrap">
-                              {insight.confidence}%
-                            </span>
                           </div>
                         </div>
                         <p className="text-[11px] leading-relaxed opacity-90">
@@ -1075,7 +1105,7 @@ export default function WorkspaceBIPage() {
                       <p>
                         {isLoading
                           ? "Analyse en cours…"
-                          : "Aucune donnée — importez vos fichiers pour générer un rapport IA"}
+                          : "Aucune donnée — importez vos fichiers de ventes pour générer l'analyse"}
                       </p>
                     </div>
                   )}

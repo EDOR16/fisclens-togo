@@ -54,31 +54,40 @@ export default function TresoreriePrevisionPage() {
         <h2 className="text-lg font-semibold flex items-center gap-2">
           <Wallet className="h-5 w-5 text-primary" /> Prévisionnel de Trésorerie & BFR
         </h2>
-        <p className="text-sm text-muted-foreground">Projection glissante sur 90 jours des encaissements / décaissements</p>
+        <p className="text-sm text-muted-foreground">
+          Projection sur 90 jours : solde réel des comptes 5x + flux moyen ventes − achats TTC des 90 derniers jours
+        </p>
       </div>
 
       <div className="grid md:grid-cols-3 gap-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs uppercase">Trésorerie Projetée (90j)</CardDescription>
-            <CardTitle className="text-2xl font-mono text-success">
-              {formatFcfaSmart(lastProjection?.projectedBalance || 0)}
+            <CardDescription className="text-xs uppercase">
+              {data?.treasuryForecast?.soldeInitial === null ? "Variation projetée (90j)" : "Trésorerie projetée (90j)"}
+            </CardDescription>
+            <CardTitle className="text-2xl font-mono">
+              {lastProjection ? formatFcfaSmart(lastProjection.projectedBalance) : "—"}
             </CardTitle>
+            {data?.treasuryForecast?.soldeInitial === null && (
+              <p className="px-6 pb-3 text-[11px] text-muted-foreground">Aucun solde bancaire comptabilisé comme point de départ.</p>
+            )}
           </CardHeader>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs uppercase">Point d'Équilibre</CardDescription>
+            <CardDescription className="text-xs uppercase">Retour à un solde positif</CardDescription>
             <CardTitle className="text-xl font-mono flex items-center gap-2">
               <Calendar className="h-4 w-4" />
-              {breakEven || "N/A"}
+              {breakEven || "—"}
             </CardTitle>
           </CardHeader>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs uppercase">Précision MAPE</CardDescription>
-            <CardTitle className="text-xl font-mono">{data?.caForecast?.mape || 0}%</CardTitle>
+            <CardDescription className="text-xs uppercase">Erreur moyenne de prévision du CA</CardDescription>
+            <CardTitle className="text-xl font-mono">
+              {data?.caForecast?.mape === null || data?.caForecast?.mape === undefined ? "—" : `${data.caForecast.mape} %`}
+            </CardTitle>
           </CardHeader>
         </Card>
       </div>
@@ -88,7 +97,7 @@ export default function TresoreriePrevisionPage() {
           <CardTitle className="text-base flex items-center gap-2">
             <TrendingUp className="h-4 w-4 text-success" /> Projection Trésorerie 90 Jours
           </CardTitle>
-          <CardDescription>Intervalle de confiance basé sur l'historique réel</CardDescription>
+          <CardDescription>Fourchette à 95 % calculée sur la variabilité des flux observés</CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -101,7 +110,7 @@ export default function TresoreriePrevisionPage() {
             <ForecastChart
               data={projections.map((p: any) => ({
                 date: p.date,
-                projectedCA: p.projectedBalance || p.value,
+                projectedCA: p.projectedBalance ?? p.value,
                 lowerBound: p.lowerBound,
                 upperBound: p.upperBound,
               }))}

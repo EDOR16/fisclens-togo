@@ -26,6 +26,7 @@ export interface TopProduct {
   ca: number; // CA HT
   marge: number; // Marge absolue
   margePercent: number; // Marge %
+  coutRenseigne: boolean; // false : coût d'achat absent, marge non significative
 }
 
 export interface RFMSegment {
@@ -373,10 +374,12 @@ export async function getTopProducts(
     ca: bigint;
     marge: bigint;
     margePercent: number;
+    cout: bigint;
   }>>`
     SELECT
       pr.code,
       pr.designation,
+      COALESCE(SUM(s.quantity * pr."costAchatHT"), 0)::bigint                     AS cout,
       COALESCE(SUM(s.quantity), 0)::bigint                                        AS volume,
       COALESCE(SUM(s."montantHT"), 0)::bigint                                     AS ca,
       COALESCE(SUM(s."montantHT") - SUM(s.quantity * pr."costAchatHT"), 0)::bigint AS marge,
@@ -402,6 +405,7 @@ export async function getTopProducts(
     ca: Number(r.ca),
     marge: Number(r.marge),
     margePercent: Number(r.margePercent),
+    coutRenseigne: Number(r.cout) > 0,
   }));
 }
 
@@ -537,8 +541,8 @@ export async function getProfitabilityByCategory(
   category: string;
   ca: number;
   costAchat: number;
-  marge: number;
-  margePercent: number;
+  marge: number | null;
+  margePercent: number | null;
 }>> {
   const rows = await prisma.$queryRaw<Array<{
     category: string;
@@ -566,11 +570,16 @@ export async function getProfitabilityByCategory(
     ORDER BY ca DESC
   `;
 
-  return rows.map((r) => ({
-    category: r.category,
-    ca: Number(r.ca),
-    costAchat: Number(r.costAchat),
-    marge: Number(r.marge),
-    margePercent: Number(r.margePercent),
-  }));
+  // Coût non renseigné → marge null (et non 100 %).
+  return rows.map((r) => {
+    const costAchat = Number(r.costAchat);
+    const connu = costAchat > 0;
+    return {
+      category: r.category,
+      ca: Number(r.ca),
+      costAchat,
+      marge: connu ? Number(r.marge) : null,
+      margePercent: connu ? Number(r.margePercent) : null,
+    };
+  });
 }

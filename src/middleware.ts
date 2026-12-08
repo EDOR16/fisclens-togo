@@ -17,7 +17,7 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Routes publiques — pas de protection
-  const PUBLIC_PATHS = ["/login", "/register", "/2fa", "/api/v1/auth", "/api/v1/health"];
+  const PUBLIC_PATHS = ["/login", "/register", "/2fa", "/forgot", "/reset-password", "/api/v1/auth", "/api/v1/health"];
   const isPublic = pathname === "/" || PUBLIC_PATHS.some((p) => pathname.startsWith(p));
 
   const requestHeaders = new Headers(request.headers);

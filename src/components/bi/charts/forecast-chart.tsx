@@ -15,7 +15,6 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
-  ReferenceLine,
 } from "recharts";
 
 interface ForecastPoint {
@@ -38,8 +37,7 @@ const formatFCFA = (v: number) => formatFcfaCompact(v);
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null;
   const proj = payload.find((p: any) => p.dataKey === "projectedCA");
-  const low = payload.find((p: any) => p.dataKey === "lowerBound");
-  const high = payload.find((p: any) => p.dataKey === "upperBound");
+  const point = payload[0]?.payload as { lowerBound: number; upperBound: number } | undefined;
 
   return (
     <div className="bg-card border border-border rounded-xl shadow-lg p-3 text-xs space-y-1.5">
@@ -50,11 +48,11 @@ const CustomTooltip = ({ active, payload, label }: any) => {
           <span className="font-mono font-bold">{proj.value.toLocaleString("fr-FR")} FCFA</span>
         </div>
       )}
-      {low && high && (
+      {point && (
         <div className="flex justify-between gap-4 text-muted-foreground">
-          <span>Fourchette :</span>
+          <span>Fourchette à 95 % :</span>
           <span className="font-mono">
-            [{low.value.toLocaleString("fr-FR")} — {high.value.toLocaleString("fr-FR")}]
+            {point.lowerBound.toLocaleString("fr-FR")} à {point.upperBound.toLocaleString("fr-FR")}
           </span>
         </div>
       )}
@@ -83,12 +81,14 @@ export function ForecastChart({ data, height = 300, mape }: ForecastChartProps) 
     upperBound: Math.round(d.upperBound),
   }));
 
-  const avgCA = data.reduce((s, d) => s + d.projectedCA, 0) / data.length;
+  // La borne basse est ramenée à 0 par le calcul quand la variabilité dépasse la moyenne
+  // (un CA journalier ne peut pas être négatif) : on le dit au lieu de le laisser deviner.
+  const borneBasseRameneeAZero = data.some((d) => d.lowerBound <= 0 && d.projectedCA > 0);
 
   return (
     <div className="space-y-1">
       <ResponsiveContainer width="100%" height={height}>
-        <ComposedChart data={chartData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+        <ComposedChart data={chartData} margin={{ top: 8, right: 16, left: 4, bottom: 0 }}>
           <defs>
             <linearGradient id="gradCI" x1="0" y1="0" x2="0" y2="1">
               <stop offset="5%" stopColor="#16a34a" stopOpacity={0.12} />
@@ -112,30 +112,17 @@ export function ForecastChart({ data, height = 300, mape }: ForecastChartProps) 
           <Tooltip content={<CustomTooltip />} />
           <Legend iconSize={8} wrapperStyle={{ fontSize: 10, paddingTop: 8 }} />
 
-          {/* Zone de confiance */}
+          {/* Fourchette à 95 % : aire entre borne basse et borne haute */}
           <Area
             type="monotone"
-            dataKey="upperBound"
-            name="Borne haute"
-            stroke="none"
+            dataKey="ci"
+            name="Fourchette à 95 %"
+            stroke="#16a34a"
+            strokeOpacity={0.25}
+            strokeWidth={1}
+            legendType="square"
             fill="url(#gradCI)"
-            legendType="none"
-          />
-          <Area
-            type="monotone"
-            dataKey="lowerBound"
-            name="Borne basse"
-            stroke="none"
-            fill="#fff"
-            legendType="none"
-          />
-
-          {/* Ligne moyenne */}
-          <ReferenceLine
-            y={avgCA}
-            stroke="#94a3b8"
-            strokeDasharray="4 4"
-            label={{ value: "Moy.", position: "right", fontSize: 9, fill: "#94a3b8" }}
+            activeDot={false}
           />
 
           {/* Ligne de prévision principale */}
@@ -151,9 +138,14 @@ export function ForecastChart({ data, height = 300, mape }: ForecastChartProps) 
         </ComposedChart>
       </ResponsiveContainer>
 
+      {borneBasseRameneeAZero && (
+        <p className="text-[10px] text-muted-foreground text-right pr-4">
+          Borne basse ramenée à 0 : la variabilité des ventes journalières dépasse le CA moyen.
+        </p>
+      )}
       {mape !== undefined && mape !== null && (
         <p className="text-[10px] text-muted-foreground text-right pr-4">
-          Erreur moyenne mesurée (14 derniers jours) : {mape.toFixed(1)} %
+          Erreur moyenne mesurée (14 derniers jours) : {mape.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %
         </p>
       )}
     </div>

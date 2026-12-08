@@ -22,14 +22,16 @@ export function formatFcfaSmart(value: number | undefined | null): string {
 }
 
 /**
- * Formatage compact sans unité (pour les axes de graphiques).
+ * Formatage compact sans unité (pour les axes de graphiques), à la française :
+ * 800000000 → "800 M", 1250000000 → "1,3 Mds". Valeur absente → "—".
  */
 export function formatFcfaCompact(value: number | undefined | null): string {
-  if (value === undefined || value === null || !Number.isFinite(value)) return "0";
+  if (value === undefined || value === null || !Number.isFinite(value)) return "—";
   const abs = Math.abs(value);
   const sign = value < 0 ? "-" : "";
-  if (abs >= 1_000_000_000) return `${sign}${(abs / 1_000_000_000).toFixed(1)} Mds`;
-  if (abs >= 1_000_000) return `${sign}${(abs / 1_000_000).toFixed(1)} M`;
-  if (abs >= 1_000) return `${sign}${(abs / 1_000).toFixed(0)} k`;
+  const fr = (n: number, dec: number) => n.toLocaleString("fr-FR", { maximumFractionDigits: dec });
+  if (abs >= 1_000_000_000) return `${sign}${fr(abs / 1_000_000_000, 1)} Mds`;
+  if (abs >= 1_000_000) return `${sign}${fr(abs / 1_000_000, 1)} M`;
+  if (abs >= 1_000) return `${sign}${fr(Math.round(abs / 1_000), 0)} k`;
   return `${sign}${Math.round(abs)}`;
 }

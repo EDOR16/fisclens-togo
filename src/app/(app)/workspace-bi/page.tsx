@@ -54,6 +54,10 @@ const formatCFA = (val: number | undefined | null) => {
   return formatFcfaSmart(val);
 };
 
+/** Montant ou « — » quand la donnée n'existe pas (jamais 0 par défaut). */
+const formatCFAouTiret = (val: number | undefined | null) =>
+  val === undefined || val === null || !Number.isFinite(val) ? "—" : formatFcfaSmart(val);
+
 const insightIcon = (type: string) => {
   switch (type) {
     case "warning": return <AlertTriangle className="h-3.5 w-3.5 text-warning shrink-0" />;
@@ -470,7 +474,7 @@ export default function WorkspaceBIPage() {
               <div className="flex flex-wrap items-center gap-2 text-success font-medium">
                 <span className="flex items-center gap-1 text-success font-semibold">
                   <Database className="h-4 w-4 text-success" />
-                  Consolidation SQL Certifiée :
+                  Données du module Ventes :
                 </span>
                 <span className="font-mono font-bold text-success">
                   {overviewData.sqlIntegrity.salesCount.toLocaleString()} lignes de ventes
@@ -484,9 +488,8 @@ export default function WorkspaceBIPage() {
                   {overviewData.sqlIntegrity.clientsCount} clients
                 </span>
               </div>
-              <div className="flex items-center gap-2 text-[11px] text-success font-mono">
-                <ShieldCheck className="h-3.5 w-3.5 text-success" />
-                <span>Exactitude Mathématique 100% (SQL Natif)</span>
+              <div className="text-[11px] text-success/80">
+                Ventes et achats saisis ou importés — distincts des écritures comptables
               </div>
             </div>
           )}
@@ -505,7 +508,7 @@ export default function WorkspaceBIPage() {
                   {formatCFA(overviewData?.ca)}
                 </div>
                 <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                  <ArrowUpRight className="h-3 w-3 text-success" /> Ventes réconciliées
+                  Total HT des ventes enregistrées
                 </p>
               </CardContent>
             </Card>
@@ -519,11 +522,20 @@ export default function WorkspaceBIPage() {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold font-mono text-foreground">
-                  {formatCFA(overviewData?.margeBrute)}
+                  {formatCFAouTiret(overviewData?.margeBrute)}
                 </div>
-                <Badge variant="secondary" className="bg-info/10 text-info text-[10px] font-mono mt-1">
-                  {overviewData?.margePercent ?? 0}% de marge
-                </Badge>
+                {overviewData?.margePercent !== null && overviewData?.margePercent !== undefined && (
+                  <Badge variant="secondary" className="bg-info/10 text-info text-[10px] font-mono mt-1">
+                    {overviewData.margePercent.toLocaleString("fr-FR")} % du CA
+                  </Badge>
+                )}
+                <p className="text-xs text-muted-foreground mt-1">
+                  {overviewData?.sourceMarge === "COUT_ARTICLES_VENDUS"
+                    ? "CA − coût d'achat des articles vendus"
+                    : overviewData?.sourceMarge === "ACHATS_ENREGISTRES"
+                    ? "CA − achats enregistrés (hors variation de stock)"
+                    : "Non calculable : coûts d'achat des articles non renseignés"}
+                </p>
               </CardContent>
             </Card>
 
@@ -538,22 +550,26 @@ export default function WorkspaceBIPage() {
                 <div className="text-2xl font-bold font-mono text-foreground">
                   {overviewData?.clientsActifs ?? 0}
                 </div>
-                <p className="text-xs text-muted-foreground mt-1">Sur la période analysée</p>
+                <p className="text-xs text-muted-foreground mt-1">Clients distincts ayant au moins une vente</p>
               </CardContent>
             </Card>
 
             <Card className="border shadow-sm">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-xs font-medium text-muted-foreground uppercase">
-                  Trésorerie Estimée
+                  Trésorerie
                 </CardTitle>
                 <ShieldCheck className="h-4 w-4 text-warning" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold font-mono text-foreground">
-                  {formatCFA(overviewData?.trésorerie)}
+                  {formatCFAouTiret(overviewData?.trésorerie)}
                 </div>
-                <p className="text-xs text-muted-foreground mt-1">Cash flow disponible</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {overviewData?.trésorerie === null
+                    ? "Aucune écriture de banque ou de caisse validée"
+                    : "Solde des comptes 51 à 58 (écritures validées)"}
+                </p>
               </CardContent>
             </Card>
           </div>
@@ -616,20 +632,19 @@ export default function WorkspaceBIPage() {
             {/* Synthèse Flash IA */}
             {(() => {
               const isNegative =
-                (overviewData?.margeBrute !== undefined && overviewData.margeBrute < 0) ||
-                (overviewData?.margePercent !== undefined && overviewData.margePercent < 0);
+                typeof overviewData?.margeBrute === "number" && overviewData.margeBrute < 0;
 
               const defaultSummary = isNegative
-                ? `Alerte rentabilité : Vos données enregistrent une marge brute négative (${overviewData?.margePercent ?? 0}%). Vos coûts d'achat dépassent vos prix de facturation. Une révision d'urgence des prix de vente et des conditions d'achat fournisseurs est indispensable pour enrayer l'exploitation à perte.`
-                : "Vos données de ventes reflètent une rentabilité saine. Pour maximiser la marge, focalisez vos efforts sur les produits à plus forte marge et étendez la distribution dans les régions à fort potentiel.";
+                ? `Marge brute négative (${overviewData?.margePercent ?? "N/A"} %) : les coûts d'achat enregistrés dépassent le chiffre d'affaires.`
+                : "Analyse en cours de chargement ou indisponible.";
 
               return (
                 <Card className={isNegative ? "border-warning/30 bg-warning/10" : ""}>
                   <CardHeader>
                     <CardTitle className="text-base font-semibold flex items-center gap-2">
-                      <Sparkles className={`h-4 w-4 ${isNegative ? "text-warning" : "text-success"}`} /> Synthèse Flash IA
+                      <Sparkles className={`h-4 w-4 ${isNegative ? "text-warning" : "text-success"}`} /> Synthèse automatique
                     </CardTitle>
-                    <CardDescription>Diagnostic instantané via Qwen AI</CardDescription>
+                    <CardDescription>Règles d&apos;analyse appliquées à vos ventes enregistrées</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <div
@@ -638,14 +653,7 @@ export default function WorkspaceBIPage() {
                           : "bg-success/10 border-success/30 text-success"
                         }`}
                     >
-                      <strong>État de santé commerciale :</strong>{" "}
                       {aiData?.summary ?? defaultSummary}
-                    </div>
-                    <div className="flex items-center justify-between text-xs pt-2 border-t text-muted-foreground">
-                      <span>Conformité OTR & Déclarations</span>
-                      <span className="text-success font-semibold flex items-center gap-1">
-                        <CheckCircle2 className="h-3.5 w-3.5" /> TVA 18% & SYSCOHADA synchronisés
-                      </span>
                     </div>
                   </CardContent>
                 </Card>
@@ -678,7 +686,7 @@ export default function WorkspaceBIPage() {
                   onClick={() => setActiveTab("ai")}
                   className="w-full text-left p-2.5 rounded-lg border border-success/30 bg-success/10 hover:bg-success/15 transition flex items-center justify-between text-xs text-success"
                 >
-                  <span className="font-semibold">Consulter le rapport complet Qwen AI</span>
+                  <span className="font-semibold">Consulter l&apos;analyse détaillée</span>
                   <Sparkles className="h-4 w-4 text-success" />
                 </button>
               </CardContent>
@@ -871,10 +879,10 @@ export default function WorkspaceBIPage() {
                   <p className="font-semibold text-success">Impact Estimé :</p>
                   <p className="text-sm font-mono font-bold text-success">
                     {formatCFA(
-                      ((overviewData?.ca ?? 1_000_000) *
+                      ((overviewData?.ca ?? 0) *
                         (1 + simPriceChange / 100) *
                         (1 + simVolumeChange / 100)) -
-                      (overviewData?.ca ?? 1_000_000)
+                      (overviewData?.ca ?? 0)
                     )}
                   </p>
                   <p className={`text-[10px] flex items-center gap-1 ${(simPriceChange + simVolumeChange) >= 0 ? "text-success" : "text-destructive"}`}>
@@ -1005,7 +1013,7 @@ export default function WorkspaceBIPage() {
                   <ShieldCheck className="h-4 w-4 text-success" /> Diagnostic Exécutif
                 </h3>
                 <p className="text-xs text-foreground/90 leading-relaxed">
-                  {aiData?.summary ?? "Chargement de la synthèse analytique Qwen..."}
+                  {aiData?.summary ?? "Chargement de l'analyse…"}
                 </p>
               </div>
 
@@ -1066,7 +1074,7 @@ export default function WorkspaceBIPage() {
                       <Brain className="h-8 w-8 mx-auto opacity-30" />
                       <p>
                         {isLoading
-                          ? "Analyse Qwen AI en cours..."
+                          ? "Analyse en cours…"
                           : "Aucune donnée — importez vos fichiers pour générer un rapport IA"}
                       </p>
                     </div>

@@ -29,10 +29,10 @@ export interface BIAnalysisResult {
 export interface BIDataContext {
   kpis: {
     ca: number;
-    margeBrute: number;
-    margePercent: number;
+    margeBrute: number | null; // null : aucun coût d'achat renseigné
+    margePercent: number | null;
     clientsActifs: number;
-    trésorerie: number;
+    trésorerie: number | null; // null : aucune écriture de trésorerie validée
   };
   topProducts?: Array<{
     designation: string;
@@ -191,8 +191,8 @@ function buildUserPrompt(ctx: BIDataContext): string {
 
 INDICATEURS CLÉS (KPIs) :
 - Chiffre d'affaires HT : ${ctx.kpis.ca.toLocaleString("fr-FR")} FCFA
-- Marge brute : ${ctx.kpis.margeBrute.toLocaleString("fr-FR")} FCFA (${ctx.kpis.margePercent}%)
-- Trésorerie estimée : ${ctx.kpis.trésorerie.toLocaleString("fr-FR")} FCFA
+- Marge brute : ${ctx.kpis.margeBrute === null ? "non calculable (coûts d'achat non renseignés)" : `${ctx.kpis.margeBrute.toLocaleString("fr-FR")} FCFA (${ctx.kpis.margePercent ?? "N/A"}%)`}
+- Trésorerie (comptes 5x) : ${ctx.kpis.trésorerie === null ? "non disponible" : `${ctx.kpis.trésorerie.toLocaleString("fr-FR")} FCFA`}
 - Clients actifs : ${ctx.kpis.clientsActifs}
 - Part du 1er client dans le CA : ${ctx.topClientShare ?? "N/A"}%
 - Tendance des ventes : ${ctx.salesTrend ?? "inconnue"}
@@ -258,24 +258,36 @@ export async function analyzeBusinessData(ctx: BIDataContext): Promise<BIAnalysi
 
 export function fallbackRulesAnalysis(ctx: BIDataContext): BIAnalysisResult {
   const insights: BIInsight[] = [];
-  const isNegativeMargin = ctx.kpis.margeBrute < 0 || ctx.kpis.margePercent < 0;
+  const margeBrute = ctx.kpis.margeBrute;
+  const margePercent = ctx.kpis.margePercent;
+  const margeConnue = margeBrute !== null;
+  const isNegativeMargin = margeConnue && (margeBrute < 0 || (margePercent ?? 0) < 0);
   let score = isNegativeMargin ? 35 : 70;
 
-  if (isNegativeMargin) {
+  if (!margeConnue) {
+    insights.push({
+      type: "recommendation",
+      title: "Marge brute non calculable",
+      description:
+        "Aucun coût d'achat n'est renseigné sur les articles vendus ou achetés. Complétez le coût d'achat HT des articles pour obtenir une marge réelle.",
+      confidence: 100,
+      priority: "medium",
+    });
+  } else if (isNegativeMargin) {
     insights.push({
       type: "warning",
-      title: "Alerte critique : Marge brute négative (Vente à perte)",
-      description: `Marge actuelle de ${ctx.kpis.margePercent}% (${ctx.kpis.margeBrute.toLocaleString("fr-FR")} FCFA). Vos coûts d'achat dépassent vos prix de facturation. Une révision d'urgence des grilles tarifaires et une renégociation avec les fournisseurs sont indispensables.`,
-      impact: `Déficit brut d'exploitation de ${Math.abs(ctx.kpis.margeBrute).toLocaleString("fr-FR")} FCFA`,
+      title: "Marge brute négative",
+      description: `Marge actuelle de ${margePercent ?? "N/A"} % (${margeBrute.toLocaleString("fr-FR")} FCFA) : les coûts d'achat enregistrés dépassent le chiffre d'affaires. Vérifiez les prix de vente, les coûts d'achat saisis et les conditions fournisseurs.`,
+      impact: `Écart de ${Math.abs(margeBrute).toLocaleString("fr-FR")} FCFA`,
       confidence: 99,
       priority: "high",
     });
-  } else if (ctx.kpis.margePercent >= 30) {
+  } else if ((margePercent ?? 0) >= 30) {
     score += 12;
     insights.push({
       type: "success",
-      title: "Marge brute robuste",
-      description: `Taux de marge de ${ctx.kpis.margePercent}% — supérieur à la moyenne sectorielle togolaise (25%). Les coûts d'achat sont bien maîtrisés.`,
+      title: "Marge brute élevée",
+      description: `Taux de marge brute de ${margePercent} % sur les ventes enregistrées.`,
       confidence: 92,
       priority: "low",
     });
@@ -283,9 +295,8 @@ export function fallbackRulesAnalysis(ctx: BIDataContext): BIAnalysisResult {
     score -= 10;
     insights.push({
       type: "warning",
-      title: "Pression sur les marges",
-      description: `Marge actuelle de ${ctx.kpis.margePercent}%. Une renégociation tarifaire avec les fournisseurs permettrait de récupérer 3 à 5 points.`,
-      impact: `+${Math.round(ctx.kpis.ca * 0.04).toLocaleString("fr-FR")} FCFA de résultat net`,
+      title: "Marge brute à surveiller",
+      description: `Taux de marge brute de ${margePercent ?? "N/A"} % sur les ventes enregistrées. Examinez les articles les moins rentables dans l'onglet Rentabilité.`,
       confidence: 87,
       priority: "high",
     });
@@ -308,8 +319,7 @@ export function fallbackRulesAnalysis(ctx: BIDataContext): BIAnalysisResult {
     insights.push({
       type: "opportunity",
       title: `Levier de croissance : ${best.designation}`,
-      description: `Ce produit génère ${best.margePercent}% de marge sur ${best.volume} unités. Augmenter le stock tampon permettrait d'éviter les ruptures.`,
-      impact: "Gain estimé de 15% sur les volumes",
+      description: `Ce produit génère ${best.margePercent}% de marge sur ${best.volume} unités vendues.`,
       confidence: 88,
       priority: "medium",
     });
@@ -317,21 +327,23 @@ export function fallbackRulesAnalysis(ctx: BIDataContext): BIAnalysisResult {
 
   insights.push({
     type: "recommendation",
-    title: "Conformité OTR & TVA 18%",
+    title: "Rapprocher ventes et comptabilité",
     description:
-      "Réconciliez systématiquement les bordereaux de vente avec les journaux SYSCOHADA pour garantir un crédit de TVA déductible sans rejet fiscal OTR.",
-    impact: "Zéro pénalité sur déclarations mensuelles",
-    confidence: 96,
+      "Les ventes de ce module ne sont pas des écritures comptables : rapprochez-les régulièrement du journal des ventes et des déclarations de TVA.",
+    confidence: 90,
     priority: "high",
   });
 
   score = Math.max(10, Math.min(98, score));
 
-  const summary = isNegativeMargin
-    ? `Alerte rentabilité : Votre activité affiche une marge brute négative de ${ctx.kpis.margePercent}% (${ctx.kpis.margeBrute.toLocaleString("fr-FR")} FCFA). L'entreprise vend actuellement en dessous de ses coûts d'achat : un réajustement immédiat des prix et la maîtrise des coûts fournisseurs s'imposent.`
-    : `L'analyse de vos données révèle une structure commerciale ${
-        score >= 75 ? "saine et dynamique" : "stable avec des leviers d'optimisation prioritaires"
-      }. CA consolidé : ${ctx.kpis.ca.toLocaleString("fr-FR")} FCFA avec ${ctx.kpis.clientsActifs} clients actifs. (Analyse locale — configurez BI_AI_PROVIDER dans .env)`;
+  const summary =
+    ctx.kpis.ca <= 0
+      ? "Aucune vente enregistrée dans le module Ventes : pas d'analyse commerciale possible."
+      : isNegativeMargin
+      ? `Marge brute négative de ${margePercent ?? "N/A"} % (${(margeBrute ?? 0).toLocaleString("fr-FR")} FCFA) : les coûts d'achat enregistrés dépassent le chiffre d'affaires.`
+      : `CA enregistré : ${ctx.kpis.ca.toLocaleString("fr-FR")} FCFA HT avec ${ctx.kpis.clientsActifs} client(s) distinct(s). ${
+          margeConnue ? `Marge brute : ${margePercent ?? "N/A"} %.` : "Marge non calculable (coûts d'achat non renseignés)."
+        } Analyse automatique par règles, à interpréter avec votre comptable.`;
 
   return {
     healthScore: score,

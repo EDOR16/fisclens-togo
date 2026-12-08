@@ -28,6 +28,7 @@ import {
   PieChart,
 } from "lucide-react";
 import { formatFcfa } from "@/lib/utils";
+import { prixAffiche } from "@/lib/plans";
 
 // Badge de référence légale (Principe 6.5)
 function LegalRef({ children, warn }: { children: React.ReactNode; warn?: boolean }) {
@@ -813,7 +814,7 @@ export default function GrandLivreLandingPage() {
 
               <div className="py-6">
                 <p className="text-3xl font-extrabold text-[#0B3D2E]">
-                  45 000 F <span className="text-xs font-normal text-[#33604C]">/mois</span>
+                  {prixAffiche("STARTER")} <span className="text-xs font-normal text-[#33604C]">/mois</span>
                 </p>
                 <p className="text-[11px] text-[#33604C] mt-2">
                   Idéal pour indépendants, artisans et micro-entreprises assujettis à la TPU ou au RSI.
@@ -822,13 +823,13 @@ export default function GrandLivreLandingPage() {
 
               <div className="border-t border-dashed border-[#0B3D2E]/20 pt-4 space-y-2 text-xs">
                 <div className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#157A46]" /> Devis & Factures Normalisées
+                  <Check className="h-4 w-4 text-[#157A46]" /> Scanner de factures (IA) & saisie des écritures
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#157A46]" /> Livre-journal des recettes
+                  <Check className="h-4 w-4 text-[#157A46]" /> Journaux, grand livre & balance
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#157A46]" /> Suivi des encours clients
+                  <Check className="h-4 w-4 text-[#157A46]" /> Suivi des encours clients (compte 411)
                 </div>
               </div>
             </div>
@@ -864,10 +865,10 @@ export default function GrandLivreLandingPage() {
 
               <div className="py-6">
                 <p className="text-3xl font-extrabold text-[#0B3D2E]">
-                  75 000 F <span className="text-xs font-normal text-[#33604C]">/mois</span>
+                  {prixAffiche("PRO")} <span className="text-xs font-normal text-[#33604C]">/mois</span>
                 </p>
                 <p className="text-[11px] text-[#33604C] mt-2">
-                  La solution complète pour entreprises au Réel Normal : comptabilité SYSCOHADA et déclarations OTR.
+                  La solution complète pour entreprises au Réel Normal : comptabilité SYSCOHADA et préparation des déclarations OTR.
                 </p>
               </div>
 
@@ -876,16 +877,16 @@ export default function GrandLivreLandingPage() {
                   <Check className="h-4 w-4 text-[#157A46]" /> Comptabilité Classes 1 à 8
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#157A46]" /> Déclaration TVA 18% automatique
+                  <Check className="h-4 w-4 text-[#157A46]" /> TVA 18 % calculée et document de travail prêt à déclarer
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#157A46]" /> Bilan, Résultat & Liasse OTR
+                  <Check className="h-4 w-4 text-[#157A46]" /> Bilan & compte de résultat SYSCOHADA
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#157A46]" /> Balance 6 colonnes & Grand Livre
+                  <Check className="h-4 w-4 text-[#157A46]" /> Balance & grand livre
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#157A46]" /> Fiscalité complète OTR (IS, IRPP, Patente, Foncier, Retenues)
+                  <Check className="h-4 w-4 text-[#157A46]" /> Calculs IS, IRPP, Patente, Foncier & Retenues (documents de travail)
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-[#157A46]" /> Workspace BI décisionnel (Rentabilité, Prévisions & Trésorerie)
@@ -930,13 +931,10 @@ export default function GrandLivreLandingPage() {
                   <Check className="h-4 w-4 text-[#157A46]" /> Toutes les fonctionnalités Pro incluses
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#157A46]" /> Portefeuille Multi-Dossiers illimité (Hub Cabinet)
+                  <Check className="h-4 w-4 text-[#157A46]" /> Portefeuille multi-dossiers (Hub Cabinet)
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#157A46]" /> Sécurité 2FA Obligatoire & Audit
-                </div>
-                <div className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#157A46]" /> Portail de collaboration client
+                  <Check className="h-4 w-4 text-[#157A46]" /> Double authentification (2FA) & journal d&apos;audit
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-[#157A46]" /> Support dédié & formation Lomé
@@ -955,6 +953,16 @@ export default function GrandLivreLandingPage() {
               </div>
             </div>
           </div>
+        </div>
+
+        <div className="max-w-3xl mx-auto text-center space-y-2 font-mono">
+          <p className="text-xs text-[#0B3D2E]">
+            <span className="font-bold">Grands comptes, banques, organismes publics :</span> offre sur mesure, sur devis.
+          </p>
+          <p className="text-[11px] text-[#33604C]">
+            FiscLens calcule les montants et prépare les documents de travail ; le dépôt des déclarations se fait
+            sur les services en ligne de l&apos;OTR.
+          </p>
         </div>
       </section>
 

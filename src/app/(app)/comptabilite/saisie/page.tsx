@@ -38,6 +38,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { VentilationDialog } from "@/components/analytique/ventilation-dialog";
 import { isVentilable, type PartSaisie } from "@/lib/analytique";
+import { indexerComptes, trouverLibelle, doitRemplir, type IndexComptes } from "@/lib/plan-comptable";
 
 // ---------------------------------------------------------------------------
 // Types & Schémas
@@ -193,6 +194,44 @@ function SaisieContent() {
 
   const { fields, append, remove } = useFieldArray({ control, name: "lines" });
   const lines = watch("lines");
+
+  // Plan comptable du dossier : libellé automatique à la saisie du numéro de compte
+  const [indexComptes, setIndexComptes] = useState<IndexComptes>(new Map());
+  const [comptesPostables, setComptesPostables] = useState<{ code: string; libelle: string }[]>([]);
+  const libellesAuto = useRef<Record<string, string>>({});
+
+  useEffect(() => {
+    let actif = true;
+    api
+      .get<{ comptes: { code: string; libelle: string; archived?: boolean; postable?: boolean }[] }>("/accounting/comptes")
+      .then((r) => {
+        if (!actif) return;
+        setIndexComptes(indexerComptes(r.comptes));
+        setComptesPostables(r.comptes.filter((c) => !c.archived && c.postable !== false).map((c) => ({ code: c.code, libelle: c.libelle })));
+      })
+      .catch(() => {
+        /* sans plan comptable, la saisie reste possible : pas de libellé automatique */
+      });
+    return () => {
+      actif = false;
+    };
+  }, []);
+
+  function appliquerLibelleCompte(i: number, code: string) {
+    const fieldId = fields[i]?.id;
+    if (!fieldId) return;
+    const actuel = lines?.[i]?.libelle ?? "";
+    const dernierAuto = libellesAuto.current[fieldId];
+    const trouve = trouverLibelle(code, indexComptes);
+    if (trouve && doitRemplir(actuel, dernierAuto)) {
+      setValue(`lines.${i}.libelle`, trouve.libelle, { shouldValidate: true, shouldDirty: true });
+      libellesAuto.current[fieldId] = trouve.libelle;
+    } else if (!trouve && dernierAuto !== undefined && actuel.trim() === dernierAuto.trim()) {
+      // Le compte ne correspond plus : on retire le libellé posé automatiquement.
+      setValue(`lines.${i}.libelle`, "", { shouldDirty: true });
+      delete libellesAuto.current[fieldId];
+    }
+  }
 
   // Ventilation analytique facultative, par ligne (clé = identifiant de champ)
   const [ventilations, setVentilations] = useState<Record<string, PartSaisie[]>>({});
@@ -625,17 +664,44 @@ if (foundPreferred) {
                   <span />
                 </div>
 
+                <datalist id="comptes-plan">
+                  {comptesPostables.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.libelle}
+                    </option>
+                  ))}
+                </datalist>
+
                 {fields.map((field, i) => (
                   <div
                     key={field.id}
                     className="grid grid-cols-[120px_1fr_130px_130px_36px_36px] gap-2 items-start"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <Input
                         placeholder="Ex: 601100"
                         className="font-mono text-sm"
-                        {...register(`lines.${i}.accountCode`)}
+                        list="comptes-plan"
+                        autoComplete="off"
+                        {...register(`lines.${i}.accountCode`, {
+                          onChange: (e) => appliquerLibelleCompte(i, e.target.value),
+                        })}
                       />
+                      {(() => {
+                        const code = lines?.[i]?.accountCode ?? "";
+                        if (code.replace(/\s/g, "").length < 2 || indexComptes.size === 0) return null;
+                        const t = trouverLibelle(code, indexComptes);
+                        return t ? (
+                          <p
+                            className="text-[11px] text-muted-foreground mt-0.5 truncate"
+                            title={`${t.code} — ${t.libelle}`}
+                          >
+                            {t.exact ? t.libelle : `↳ ${t.code} ${t.libelle}`}
+                          </p>
+                        ) : code.replace(/\s/g, "").length >= 3 ? (
+                          <p className="text-[11px] text-warning mt-0.5">Compte absent du plan</p>
+                        ) : null;
+                      })()}
                       {errors.lines?.[i]?.accountCode && (
                         <p className="text-xs text-destructive mt-0.5">
                           {errors.lines[i]?.accountCode?.message}

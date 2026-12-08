@@ -28,7 +28,7 @@ interface ForecastPoint {
 interface ForecastChartProps {
   data: ForecastPoint[];
   height?: number;
-  mape?: number;
+  mape?: number | null;
 }
 
 import { formatFcfaCompact } from "@/lib/format-money";
@@ -151,9 +151,9 @@ export function ForecastChart({ data, height = 300, mape }: ForecastChartProps) 
         </ComposedChart>
       </ResponsiveContainer>
 
-      {mape !== undefined && (
+      {mape !== undefined && mape !== null && (
         <p className="text-[10px] text-muted-foreground text-right pr-4">
-          Précision du modèle : MAPE {mape.toFixed(1)}%
+          Erreur moyenne mesurée (14 derniers jours) : {mape.toFixed(1)} %
         </p>
       )}
     </div>

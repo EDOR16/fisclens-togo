@@ -101,7 +101,8 @@ export default function GrandLivreLandingPage() {
   const [margeEstimee, setMargeEstimee] = useState(30); // 30%
   const [activePersona, setActivePersona] = useState<"gerant" | "expert" | "artisan" | "daf">("gerant");
 
-  const bgClass = theme === "ink"
+  const ink = theme === "ink";
+  const bgClass = ink
     ? "bg-slate-950 text-slate-100"
     : "bg-[#FBF7EC] text-[#0B3D2E]";
 
@@ -794,10 +795,10 @@ export default function GrandLivreLandingPage() {
       <section id="tarifs" className="py-20 px-4 sm:px-6 max-w-7xl mx-auto space-y-12">
         <div className="text-center space-y-3 max-w-2xl mx-auto">
           <Stamp>FORFAITS TRANSPARENTS</Stamp>
-          <h2 className="font-hand text-5xl sm:text-6xl text-[#0B3D2E]">
+          <h2 className={`font-hand text-5xl sm:text-6xl ${ink ? "text-[#E9F5EE]" : "text-[#0B3D2E]"}`}>
             Tarifs clairs, quittance en main.
           </h2>
-          <p className="text-xs sm:text-sm text-[#33604C]">
+          <p className={`text-xs sm:text-sm ${ink ? "text-slate-300" : "text-[#33604C]"}`}>
             Aucun frais caché. Choisissez l&apos;offre adaptée à la taille de votre structure.
           </p>
         </div>
@@ -805,7 +806,7 @@ export default function GrandLivreLandingPage() {
         {/* Grille des 3 reçus (Mockup 2) */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch max-w-5xl mx-auto">
           {/* REÇU 1 : ACTIVE (45 000 F /mois) */}
-          <div className="receipt-perforated p-6 sm:p-8 rounded-lg font-mono flex flex-col justify-between hover:translate-y-[-4px] transition-transform shadow-xl">
+          <div className="receipt-perforated text-[#0B3D2E] p-6 sm:p-8 rounded-lg font-mono flex flex-col justify-between hover:translate-y-[-4px] transition-transform shadow-xl">
             <div>
               <div className="border-b-2 border-dashed border-[#0B3D2E]/30 pb-4">
                 <span className="text-xs text-[#33604C] uppercase tracking-wider block">FORFAIT TPE & ARTISANS</span>
@@ -848,7 +849,7 @@ export default function GrandLivreLandingPage() {
           </div>
 
           {/* REÇU 2 : PRO (75 000 F /mois) — TAMPON "MEILLEUR CHOIX" */}
-          <div className="receipt-perforated p-6 sm:p-8 rounded-lg font-mono flex flex-col justify-between hover:translate-y-[-4px] transition-transform shadow-2xl border-2 border-[#157A46] relative">
+          <div className="receipt-perforated text-[#0B3D2E] p-6 sm:p-8 rounded-lg font-mono flex flex-col justify-between hover:translate-y-[-4px] transition-transform shadow-2xl border-2 border-[#157A46] relative">
             <div className="absolute top-4 right-4">
               <Stamp color="#D4AF37" variant="circle">
                 MEILLEUR CHOIX
@@ -910,7 +911,7 @@ export default function GrandLivreLandingPage() {
           </div>
 
           {/* REÇU 3 : CABINET (SUR DEVIS) */}
-          <div className="receipt-perforated p-6 sm:p-8 rounded-lg font-mono flex flex-col justify-between hover:translate-y-[-4px] transition-transform shadow-xl">
+          <div className="receipt-perforated text-[#0B3D2E] p-6 sm:p-8 rounded-lg font-mono flex flex-col justify-between hover:translate-y-[-4px] transition-transform shadow-xl">
             <div>
               <div className="border-b-2 border-dashed border-[#0B3D2E]/30 pb-4">
                 <span className="text-xs text-[#33604C] uppercase tracking-wider block">EXPERTS-COMPTABLES</span>
@@ -956,10 +957,10 @@ export default function GrandLivreLandingPage() {
         </div>
 
         <div className="max-w-3xl mx-auto text-center space-y-2 font-mono">
-          <p className="text-xs text-[#0B3D2E]">
+          <p className={`text-xs ${ink ? "text-slate-100" : "text-[#0B3D2E]"}`}>
             <span className="font-bold">Grands comptes, banques, organismes publics :</span> offre sur mesure, sur devis.
           </p>
-          <p className="text-[11px] text-[#33604C]">
+          <p className={`text-[11px] ${ink ? "text-slate-300" : "text-[#33604C]"}`}>
             FiscLens calcule les montants et prépare les documents de travail ; le dépôt des déclarations se fait
             sur les services en ligne de l&apos;OTR.
           </p>

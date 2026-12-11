@@ -101,7 +101,7 @@ export function verifierEligibiliteSmt(chiffreAffaires: number, secteurActivite?
 // ---------------------------------------------------------------------------
 
 export type SensSmt = "RECETTE" | "DEPENSE";
-export type MoyenSmt = "CAISSE" | "BANQUE";
+export type MoyenSmt = "CAISSE" | "BANQUE" | "TMONEY";
 
 export type NatureSmt = {
   code: string;
@@ -133,10 +133,44 @@ export const NATURES_SMT: ReadonlyArray<NatureSmt> = [
   { code: "REMBOURSEMENT_EMPRUNT", sens: "DEPENSE", libelle: "Remboursement d'emprunt", compte: "162000", exploitation: false },
 ];
 
+/**
+ * Comptes de trésorerie du SMT. T-Money (Togocom) est de la monnaie électronique :
+ * compte 552 « Monnaie électronique téléphone portable » du SYSCOHADA révisé.
+ */
 export const COMPTES_TRESORERIE_SMT: Record<MoyenSmt, string> = {
   CAISSE: "571100",
   BANQUE: "521100",
+  TMONEY: "552100",
 };
+
+export const LIBELLES_MOYEN_SMT: Record<MoyenSmt, string> = {
+  CAISSE: "Caisse (espèces)",
+  BANQUE: "Banque",
+  TMONEY: "T-Money",
+};
+
+/** Le journal reste BANQUE pour T-Money : la liste des journaux de FiscLens est fixe. */
+export const JOURNAL_MOYEN_SMT: Record<MoyenSmt, "CAISSE" | "BANQUE"> = {
+  CAISSE: "CAISSE",
+  BANQUE: "BANQUE",
+  TMONEY: "BANQUE",
+};
+
+const LIBELLES_COMPTES_TRESORERIE: Record<string, string> = {
+  "571100": "Caisse principale",
+  "521100": "Banque",
+  "552100": "T-Money (monnaie électronique)",
+};
+
+export type CompteRequisSmt = { code: string; libelle: string; classe: number };
+
+/** Tous les comptes dont le livre SMT a besoin : à créer dans le plan du dossier s'ils manquent. */
+export function comptesRequisSmt(): CompteRequisSmt[] {
+  const map = new Map<string, string>();
+  for (const [code, libelle] of Object.entries(LIBELLES_COMPTES_TRESORERIE)) map.set(code, libelle);
+  for (const n of NATURES_SMT) if (!map.has(n.compte)) map.set(n.compte, n.libelle);
+  return [...map.entries()].map(([code, libelle]) => ({ code, libelle, classe: Number(code[0]) }));
+}
 
 export function natureSmt(code: string): NatureSmt | undefined {
   return NATURES_SMT.find((n) => n.code === code);
@@ -168,7 +202,7 @@ export function construireEcritureSmt(m: MouvementSmt): EcritureSmt {
   if (!Number.isFinite(montant) || montant <= 0) throw new MouvementSmtError("Le montant doit être supérieur à zéro");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(m.date || "")) throw new MouvementSmtError("Date invalide (AAAA-MM-JJ)");
   if (!m.piece?.trim()) throw new MouvementSmtError("Le numéro de reçu ou de pièce est obligatoire");
-  if (m.moyen !== "CAISSE" && m.moyen !== "BANQUE") throw new MouvementSmtError("Moyen de paiement inconnu");
+  if (!Object.prototype.hasOwnProperty.call(COMPTES_TRESORERIE_SMT, m.moyen)) throw new MouvementSmtError("Moyen de paiement inconnu");
 
   const libelle = (m.libelle || "").trim() || nature.libelle;
   const tresorerie = COMPTES_TRESORERIE_SMT[m.moyen];
@@ -182,7 +216,7 @@ export function construireEcritureSmt(m: MouvementSmt): EcritureSmt {
           { accountCode: nature.compte, libelle, debit: montant, credit: 0 },
           { accountCode: tresorerie, libelle, debit: 0, credit: montant },
         ];
-  return { journal: m.moyen, date: m.date, piece: m.piece.trim(), lines: lignes };
+  return { journal: JOURNAL_MOYEN_SMT[m.moyen], date: m.date, piece: m.piece.trim(), lines: lignes };
 }
 
 // ---------------------------------------------------------------------------
@@ -223,7 +257,7 @@ export type SyntheseTresorerie = {
   parCategorie: TotalCategorie[];
 };
 
-const estTresorerie = (code: string) => code.startsWith("52") || code.startsWith("53") || code.startsWith("57");
+const estTresorerie = (code: string) => code.startsWith("52") || code.startsWith("53") || code.startsWith("55") || code.startsWith("57");
 
 function categorieDeCompte(code: string): { libelle: string; exploitation: boolean } {
   const exact = NATURES_SMT.find((n) => n.compte === code);
@@ -269,7 +303,13 @@ export function syntheseTresorerie(avant: EcritureLue[], exercice: EcritureLue[]
     if (contreparties.length === 0) continue; // virement interne
 
     const moyenCode = treso[0].accountCode;
-    const moyen: LigneLivre["moyen"] = moyenCode.startsWith("57") ? "CAISSE" : moyenCode.startsWith("52") ? "BANQUE" : "AUTRE";
+    const moyen: LigneLivre["moyen"] = moyenCode.startsWith("57")
+      ? "CAISSE"
+      : moyenCode.startsWith("52")
+        ? "BANQUE"
+        : moyenCode.startsWith("552")
+          ? "TMONEY"
+          : "AUTRE";
 
     for (const c of contreparties) {
       const net = n(c.credit) - n(c.debit); // > 0 : recette ; < 0 : dépense

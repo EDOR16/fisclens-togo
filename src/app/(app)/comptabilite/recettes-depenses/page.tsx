@@ -195,6 +195,7 @@ export default function RecettesDepensesPage() {
                   <select value={moyen} onChange={(e) => setMoyen(e.target.value as MoyenSmt)} className="mt-1 w-full rounded-md border border-border bg-card px-3 py-2">
                     <option value="CAISSE">Caisse (espèces)</option>
                     <option value="BANQUE">Banque</option>
+                    <option value="TMONEY">T-Money</option>
                   </select>
                 </label>
               </div>
@@ -271,7 +272,7 @@ export default function RecettesDepensesPage() {
                   <TableCell>{l.piece}</TableCell>
                   <TableCell>{l.libelle}</TableCell>
                   <TableCell><Badge variant="outline">{l.categorie}</Badge></TableCell>
-                  <TableCell>{l.moyen === "CAISSE" ? "Caisse" : l.moyen === "BANQUE" ? "Banque" : "Autre"}</TableCell>
+                  <TableCell>{l.moyen === "CAISSE" ? "Caisse" : l.moyen === "BANQUE" ? "Banque" : l.moyen === "TMONEY" ? "T-Money" : "Autre"}</TableCell>
                   <TableCell className="text-right tabular-nums">{l.recette ? formatAmount(l.recette) : ""}</TableCell>
                   <TableCell className="text-right tabular-nums">{l.depense ? formatAmount(l.depense) : ""}</TableCell>
                 </TableRow>

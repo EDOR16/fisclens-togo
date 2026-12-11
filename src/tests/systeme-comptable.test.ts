@@ -1,11 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "fs";
-import path from "path";
 import {
   NATURES_SMT,
   COMPTES_TRESORERIE_SMT,
   SEUILS_SMT,
   categorieSmt,
+  comptesRequisSmt,
   construireEcritureSmt,
   MouvementSmtError,
   normaliserSysteme,
@@ -82,10 +81,46 @@ describe("système minimal : saisie d'une recette ou d'une dépense", () => {
     expect(() => construireEcritureSmt({ ...ok, nature: "INCONNUE" })).toThrow(MouvementSmtError);
   });
 
-  it("n'utilise que des comptes créés pour chaque nouveau dossier", () => {
-    const src = readFileSync(path.resolve(__dirname, "../lib/server/provisioning.ts"), "utf8");
-    const comptes = [...NATURES_SMT.map((n) => n.compte), ...Object.values(COMPTES_TRESORERIE_SMT)];
-    for (const c of comptes) expect(src, `compte ${c}`).toContain(`code: "${c}"`);
+  it("liste chaque compte utilisé, une seule fois, pour le créer s'il manque au dossier", () => {
+    const requis = comptesRequisSmt();
+    const codes = requis.map((c) => c.code);
+    expect(new Set(codes).size).toBe(codes.length);
+    for (const c of [...NATURES_SMT.map((n) => n.compte), ...Object.values(COMPTES_TRESORERIE_SMT)]) {
+      expect(codes, `compte ${c}`).toContain(c);
+    }
+    for (const c of requis) expect(c.classe).toBe(Number(c.code[0]));
+  });
+
+  it("une recette T-Money débite le compte 552100 et passe au journal BANQUE", () => {
+    const e = construireEcritureSmt({ nature: "PRESTATIONS", moyen: "TMONEY", montant: 25000, date: "2026-04-01", piece: "TM-1", libelle: "" });
+    expect(e.journal).toBe("BANQUE");
+    expect(e.lines[0]).toMatchObject({ accountCode: "552100", debit: 25000, credit: 0 });
+    expect(e.lines[1]).toMatchObject({ accountCode: "706100", debit: 0, credit: 25000 });
+  });
+
+  it("refuse un moyen de paiement inconnu", () => {
+    const m = { nature: "LOYER", moyen: "toString" as never, montant: 1, date: "2026-01-01", piece: "P", libelle: "" };
+    expect(() => construireEcritureSmt(m)).toThrow(MouvementSmtError);
+  });
+});
+
+describe("système minimal : T-Money dans le livre", () => {
+  const s = syntheseTresorerie([], [
+    ecr("t1", "2026-02-01", [
+      { accountCode: "552100", debit: 30000, credit: 0 },
+      { accountCode: "706100", debit: 0, credit: 30000 },
+    ]),
+    ecr("t2", "2026-02-02", [
+      { accountCode: "571100", debit: 10000, credit: 0 },
+      { accountCode: "552100", debit: 0, credit: 10000 },
+    ]),
+  ]);
+
+  it("compte T-Money comme de la trésorerie et ignore le retrait vers la caisse", () => {
+    expect(s.lignes).toHaveLength(1);
+    expect(s.lignes[0].moyen).toBe("TMONEY");
+    expect(s.totalRecettes).toBe(30000);
+    expect(s.soldeCloture).toBe(30000);
   });
 });
 

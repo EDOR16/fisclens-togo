@@ -72,6 +72,7 @@ export const SYSCOHADA_OFFICIAL_ACCOUNTS = [
   // CLASSE 5 : COMPTES DE TRÉSORERIE
   { code: "521100", libelle: "Banque locale Togo (Ecobank/Orabank/BTCI)", classe: 5 },
   { code: "531100", libelle: "Chèques postaux et trésor", classe: 5 },
+  { code: "552100", libelle: "T-Money (monnaie électronique)", classe: 5 },
   { code: "571100", libelle: "Caisse principale Lomé", classe: 5 },
   { code: "585000", libelle: "Virements de fonds internes", classe: 5 },
 

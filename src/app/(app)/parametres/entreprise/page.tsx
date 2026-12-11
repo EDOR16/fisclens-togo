@@ -4,6 +4,7 @@ import { authFetch } from "@/lib/api-client";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth-context";
+import { SYSTEMES_COMPTABLES, SEUILS_SMT, LIBELLES_CATEGORIE_SMT, categorieSmt, normaliserSysteme, type SystemeComptable } from "@/lib/systeme-comptable";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,6 +16,7 @@ type TenantProfile = {
   id: string;
   name: string;
   regime: "REEL_NORMAL" | "RSI" | "TPU";
+  systemeComptable?: SystemeComptable;
   nif: string | null;
   rccm: string | null;
   cnssNumber: string | null;
@@ -76,6 +78,7 @@ export default function ParametresEntreprisePage() {
   const [form, setForm] = useState({
     name: "",
     regime: "REEL_NORMAL" as "REEL_NORMAL" | "RSI" | "TPU",
+    systemeComptable: "NORMAL" as SystemeComptable,
     nif: "",
     rccm: "",
     cnssNumber: "",
@@ -97,6 +100,7 @@ export default function ParametresEntreprisePage() {
       setForm({
         name: data.tenant.name || "",
         regime: data.tenant.regime || "REEL_NORMAL",
+        systemeComptable: normaliserSysteme(data.tenant.systemeComptable),
         nif: data.tenant.nif || "",
         rccm: data.tenant.rccm || "",
         cnssNumber: data.tenant.cnssNumber || "",
@@ -369,6 +373,29 @@ export default function ParametresEntreprisePage() {
                 <option value="RSI">Régime Simplifié d'Imposition (RSI) — CA moyen</option>
                 <option value="TPU">Taxe Professionnelle Unique (TPU / Synthétique)</option>
               </select>
+            </div>
+
+            {/* Système comptable (AUDCIF révisé) */}
+            <div className="md:col-span-2">
+              <label className="block text-muted-foreground font-bold uppercase tracking-wider mb-1">
+                Système comptable *
+              </label>
+              <select
+                value={form.systemeComptable}
+                onChange={(e) => setForm({ ...form, systemeComptable: e.target.value as SystemeComptable })}
+                className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+              >
+                {SYSTEMES_COMPTABLES.map((s) => (
+                  <option key={s.value} value={s.value}>{s.label}</option>
+                ))}
+              </select>
+              <span className="text-[10px] text-muted-foreground mt-1 block">
+                {SYSTEMES_COMPTABLES.find((s) => s.value === form.systemeComptable)?.description}
+                {form.systemeComptable === "SMT" && (() => {
+                  const c = categorieSmt(form.secteurActivite);
+                  return ` Seuil pour le secteur choisi (${LIBELLES_CATEGORIE_SMT[c]}) : ${SEUILS_SMT[c].toLocaleString("fr-FR")} F CFA de chiffre d'affaires par an. Indépendant du régime fiscal ; à confirmer avec votre comptable.`;
+                })()}
+              </span>
             </div>
 
             {/* Centre des Impôts OTR de rattachement */}

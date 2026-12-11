@@ -8,6 +8,7 @@ import { withGuard, MANAGER_ROLES } from "@/lib/server/with-guard";
 const TenantProfileUpdateSchema = z.object({
   name: z.string().min(2, "Le nom de l'entreprise est requis"),
   regime: z.enum(["REEL_NORMAL", "RSI", "TPU"]).default("REEL_NORMAL"),
+  systemeComptable: z.enum(["NORMAL", "SMT", "SYCEBNL"]).optional(),
   nif: z.string().optional().nullable(),
   rccm: z.string().optional().nullable(),
   cnssNumber: z.string().optional().nullable(),
@@ -31,6 +32,7 @@ export const GET = withGuard(async (_req, ctx) => {
         id: true,
         name: true,
         regime: true,
+        systemeComptable: true,
         nif: true,
         rccm: true,
         cnssNumber: true,
@@ -78,6 +80,7 @@ export const PUT = withGuard(async (req, ctx) => {
       data: {
         name: parsed.data.name,
         regime: parsed.data.regime,
+        ...(parsed.data.systemeComptable ? { systemeComptable: parsed.data.systemeComptable } : {}),
         nif: parsed.data.nif || null,
         rccm: parsed.data.rccm || null,
         cnssNumber: parsed.data.cnssNumber || null,

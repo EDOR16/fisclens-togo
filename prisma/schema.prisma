@@ -44,6 +44,7 @@ model Tenant {
   id              String           @id @default(cuid())
   name            String
   regime          String           @default("REEL_NORMAL") // REEL_NORMAL, RSI, TPU
+  systemeComptable String          @default("NORMAL") // NORMAL, SMT (système minimal de trésorerie), SYCEBNL
   nif             String?
   rccm            String?
   cnssNumber      String?

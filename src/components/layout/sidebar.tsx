@@ -8,7 +8,7 @@ import {
   BarChart3, CalendarDays, Settings, LogOut, ChevronsUpDown,
   Users, ChevronRight, Building2, Sun, Moon, Calculator,
   Menu, X, ShieldCheck, CreditCard, Activity, Sparkles, ChevronDown,
-  Briefcase, ExternalLink,
+  Briefcase, ExternalLink, Wallet,
 } from "lucide-react";
 import { useAuth, useHasRole, type Role } from "@/lib/auth-context";
 import { useAppTheme } from "@/components/theme/theme-provider";
@@ -82,6 +82,7 @@ type NavItem = {
   href: string;
   icon: React.ComponentType<{ className?: string }>;
   roles?: Role[];           // undefined = accessible à tous les rôles connectés
+  systemes?: string[];      // undefined = tous les systèmes comptables (NORMAL, SMT, SYCEBNL)
   children?: NavItem[];
 };
 
@@ -102,6 +103,7 @@ const NAV_ITEMS: NavItem[] = [
     href: "/comptabilite",
     icon: BookOpen,
     children: [
+      { label: "Recettes & dépenses", href: "/comptabilite/recettes-depenses", icon: Wallet, systemes: ["SMT"] },
       { label: "Scanner Facture (IA)", href: "/comptabilite/saisie?tab=ocr", icon: Sparkles, roles: ["GERANT", "COMPTABLE"] },
       { label: "Saisie d'écritures", href: "/comptabilite/saisie?tab=manual", icon: ChevronRight, roles: ["GERANT", "COMPTABLE"] },
       { label: "Journaux", href: "/comptabilite/journaux", icon: ChevronRight },
@@ -180,12 +182,17 @@ const NAV_ITEMS: NavItem[] = [
 
 function NavLink({ item, depth = 0 }: { item: NavItem; depth?: number }) {
   const pathname = usePathname();
-  const { user } = useAuth();
+  const { user, currentTenantId } = useAuth();
   const { close } = useSidebar();
   const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
 
   // Filtre par rôle côté UI
   if (item.roles && user && !item.roles.includes(user.role)) return null;
+  // Filtre par système comptable du dossier ouvert (défaut : système normal)
+  if (item.systemes) {
+    const tenant = user?.tenants.find((t) => t.id === currentTenantId) ?? user?.tenants[0];
+    if (!item.systemes.includes(tenant?.systemeComptable || "NORMAL")) return null;
+  }
 
   const Icon = item.icon;
 

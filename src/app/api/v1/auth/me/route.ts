@@ -11,6 +11,7 @@ export const GET = withGuard(async (req, ctx) => {
     id: string;
     name: string;
     regime: string;
+    systemeComptable: string;
     exerciceOuvert: boolean;
     plan: any;
   }> = [];
@@ -24,6 +25,7 @@ export const GET = withGuard(async (req, ctx) => {
       id: t.id,
       name: t.name,
       regime: t.regime,
+      systemeComptable: t.systemeComptable,
       exerciceOuvert: t.exerciceOuvert,
       plan: t.plan,
     }));
@@ -37,6 +39,7 @@ export const GET = withGuard(async (req, ctx) => {
       id: ut.tenant.id,
       name: ut.tenant.name,
       regime: ut.tenant.regime,
+      systemeComptable: ut.tenant.systemeComptable,
       exerciceOuvert: ut.tenant.exerciceOuvert,
       plan: ut.tenant.plan,
     }));

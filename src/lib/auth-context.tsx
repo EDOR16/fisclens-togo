@@ -21,6 +21,8 @@ export type TenantSummary = {
   id: string;
   name: string;
   regime: string;
+  /** NORMAL, SMT ou SYCEBNL ; absent avec une ancienne session. */
+  systemeComptable?: string;
   exerciceOuvert: boolean;
   plan: SubscriptionPlan;
 };

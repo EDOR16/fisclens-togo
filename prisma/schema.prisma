@@ -56,6 +56,7 @@ model Tenant {
   city            String?          @default("Lomé")
   exerciceOuvert  Boolean          @default(true)
   plan            SubscriptionPlan @default(STARTER)
+  abonnementFin   DateTime?        // fin de la période payée (paiement validé par l'administrateur)
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
@@ -82,6 +83,8 @@ model Tenant {
   ventilations        Ventilation[]
   reglesVentilation   RegleVentilation[]
   budgetsAnalytiques  BudgetAnalytique[]
+  // Abonnement
+  paiementsAbonnement PaiementAbonnement[]
 
   @@map("tenants")
 }
@@ -584,4 +587,31 @@ model BudgetAnalytique {
   @@unique([sectionId, exercice, rubrique])
   @@index([tenantId, exercice])
   @@map("budgets_analytiques")
+}
+
+// ============================================================================
+// ABONNEMENT : paiement T-Money déclaré par le client, validé à la main par l'administrateur
+// ============================================================================
+
+model PaiementAbonnement {
+  id            String           @id @default(cuid())
+  tenantId      String
+  demandeParId  String?
+  plan          SubscriptionPlan
+  mois          Int
+  montant       Int // F CFA, calculé par le serveur depuis le catalogue
+  moyen         String           @default("TMONEY")
+  numeroPayeur  String // +228XXXXXXXX
+  reference     String // identifiant de la transaction dans le SMS de confirmation T-Money
+  statut        String           @default("EN_ATTENTE") // EN_ATTENTE, VALIDE, REFUSE
+  motifRefus    String?
+  traiteParId   String?
+  traiteLe      DateTime?
+  createdAt     DateTime         @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([moyen, reference])
+  @@index([statut, createdAt])
+  @@map("paiements_abonnement")
 }

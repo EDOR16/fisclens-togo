@@ -9,6 +9,7 @@ import { api } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { FORFAITS, revenuMensuelCatalogue } from "@/lib/plans";
+import { AdminPaiementsTmoney } from "@/components/admin/admin-paiements-tmoney";
 
 type Tenant = {
   id: string;
@@ -156,6 +157,9 @@ export function AdminAbonnements() {
           {toast}
         </div>
       )}
+
+      {/* Paiements T-Money à vérifier */}
+      <AdminPaiementsTmoney onTraite={fetchData} />
 
       {/* Métriques MRR/ARR */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

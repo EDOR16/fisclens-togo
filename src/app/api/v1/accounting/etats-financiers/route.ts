@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { withGuard } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
 import { resolveExercice, STATUTS_COMPTABILISES } from "@/lib/server/exercice";
+import { normaliserSysteme, termesEtats } from "@/lib/systeme-comptable";
 
 const ACCOUNT_LABELS: Record<string, string> = {
   "101": "Capital social",
@@ -103,6 +104,9 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
   let lignesExercice = 0;
 
   const planComptes = await prisma.comptePlan.findMany({ where: { tenantId } });
+  const tenantInfo = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { systemeComptable: true } });
+  const systemeComptable = normaliserSysteme(tenantInfo?.systemeComptable);
+  const termes = termesEtats(systemeComptable);
   const planMap = new Map(planComptes.map((c) => [c.code, c.libelle]));
 
   const accountsMap = new Map<string, AccountEntry>();
@@ -216,7 +220,7 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
   if (resultatNet !== 0) {
     capPropresLines.push({
       code: resultatNet > 0 ? "121" : "129",
-      libelle: resultatNet > 0 ? "Résultat net de l'exercice (Bénéfice)" : "Résultat net de l'exercice (Perte)",
+      libelle: resultatNet > 0 ? termes.benefice : termes.perte,
       montantBrut: Math.abs(resultatNet),
       amortissement: 0,
       montantNet: resultatNet, // positif si bénéfice, négatif si perte
@@ -254,6 +258,8 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
 
   return NextResponse.json({
     exercice: String(exercice),
+    systemeComptable,
+    termes,
     exercicesDisponibles,
     periode: { debut, fin },
     hasData: lignesExercice > 0,
@@ -265,7 +271,7 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
         { titre: "Trésorerie – Actif", lignes: tresoActifLines, total: totalTresoActif } satisfies BilanSection,
       ],
       passif: [
-        { titre: "Capitaux propres et ressources nettes", lignes: capPropresLines, total: totalCapPropres } satisfies BilanSection,
+        { titre: termes.capitauxPropres, lignes: capPropresLines, total: totalCapPropres } satisfies BilanSection,
         { titre: "Dettes financières", lignes: dettesFiLines, total: totalDettesFi } satisfies BilanSection,
         { titre: "Dettes d'exploitation et fiscales (Passif circulant)", lignes: dettesLines, total: totalDettes } satisfies BilanSection,
         { titre: "Trésorerie – Passif", lignes: tresoPassifLines, total: totalTresoPassif } satisfies BilanSection,

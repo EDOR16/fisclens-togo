@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import Link from "next/link";
 
 type TabType = "bilan" | "compte-resultat" | "tafire" | "annexe";
 
@@ -48,6 +49,8 @@ type CRSection = {
 
 type EtatsFinanciersData = {
   exercice: string;
+  systemeComptable?: "NORMAL" | "SMT" | "SYCEBNL";
+  termes?: { resultat: string; benefice: string; perte: string; capitauxPropres: string };
   exercicesDisponibles?: number[];
   periode?: { debut: string; fin: string };
   hasData: boolean;
@@ -81,6 +84,7 @@ export default function EtatsFinanciersPage() {
   const [activeTab, setActiveTab] = useState<TabType>("bilan");
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<EtatsFinanciersData | null>(null);
+  const [bandeauVu, setBandeauVu] = useState(false);
   const [exercice, setExercice] = useState<string>("");
 
   async function loadData(ex: string = exercice) {
@@ -244,6 +248,24 @@ export default function EtatsFinanciersPage() {
         <Card className="p-12 text-center">
           <RefreshCw className="h-8 w-8 animate-spin mx-auto text-primary mb-3" />
           <p className="text-sm font-medium">Calcul des états financiers en cours...</p>
+        </Card>
+      ) : data && data.systemeComptable && data.systemeComptable !== "NORMAL" && !bandeauVu ? (
+        <Card className="border-info/40 bg-info/5">
+          <CardContent className="p-4 text-sm space-y-2">
+            {data.systemeComptable === "SMT" ? (
+              <p>
+                Ce dossier tient le <strong>système minimal de trésorerie</strong>. Sa comptabilité principale est le{" "}
+                <Link href={"/comptabilite/recettes-depenses" as any} className="underline">livre des recettes et des dépenses</Link>.
+                Les états ci-dessous sont calculés à partir des mêmes écritures, à titre indicatif.
+              </p>
+            ) : (
+              <p>
+                Dossier <strong>SYCEBNL</strong> (entité à but non lucratif) : le résultat est présenté en excédent ou déficit.
+                Les états propres au SYCEBNL (fonds dédiés, contributions volontaires en nature) ne sont pas encore produits.
+              </p>
+            )}
+            <Button size="sm" variant="outline" onClick={() => setBandeauVu(true)}>Afficher les états</Button>
+          </CardContent>
         </Card>
       ) : !data || !data.hasData ? (
         <Card>
@@ -441,7 +463,7 @@ export default function EtatsFinanciersPage() {
                 )}>
                   <CardHeader className="pb-2">
                     <CardDescription className="text-xs uppercase font-semibold">
-                      {data.compteResultat.resultatNet >= 0 ? "Résultat Net (Bénéfice)" : "Résultat Net (Perte)"}
+                      {data.compteResultat.resultatNet >= 0 ? (data.termes?.benefice ?? "Résultat Net (Bénéfice)") : (data.termes?.perte ?? "Résultat Net (Perte)")}
                     </CardDescription>
                     <CardTitle className={cn(
                       "text-2xl font-mono font-bold",

@@ -13,6 +13,7 @@ import {
 import { useAuth, useHasRole, type Role } from "@/lib/auth-context";
 import { useAppTheme } from "@/components/theme/theme-provider";
 import { cn } from "@/lib/utils";
+import { api } from "@/lib/api-client";
 import { NetworkStatus } from "@/components/offline-badge";
 const ROLE_SHORT: Record<string, string> = {
   GERANT: "Gérant",
@@ -172,6 +173,7 @@ const NAV_ITEMS: NavItem[] = [
       { label: "Paramètres fiscaux", href: "/parametres/parametres-fiscaux", icon: ChevronRight, roles: ["ADMIN_SYS"] },
       { label: "Utilisateurs", href: "/parametres/utilisateurs", icon: ChevronRight, roles: ["GERANT"] },
       { label: "Sécurité", href: "/parametres/securite", icon: ChevronRight },
+      { label: "Abonnement", href: "/parametres/abonnement", icon: ChevronRight, roles: ["GERANT", "CABINET"] },
     ],
   },
 ];
@@ -349,6 +351,23 @@ const ADMIN_NAV: Array<{ label: string; href: string; icon: React.ComponentType<
 
 function AdminNavSection({ onClose }: { onClose: () => void }) {
   const pathname = usePathname();
+  // Paiements T-Money déclarés par les clients et pas encore vérifiés.
+  const [paiementsEnAttente, setPaiementsEnAttente] = useState(0);
+
+  useEffect(() => {
+    let actif = true;
+    const lire = () =>
+      api
+        .get<{ enAttente: number }>("/admin/paiements?statut=EN_ATTENTE")
+        .then((r) => actif && setPaiementsEnAttente(r.enAttente || 0))
+        .catch(() => undefined);
+    lire();
+    const minuterie = window.setInterval(lire, 60_000);
+    return () => {
+      actif = false;
+      window.clearInterval(minuterie);
+    };
+  }, [pathname]);
 
   return (
     <div className="mt-4 pt-3 border-t border-sidebar-border">
@@ -375,6 +394,14 @@ function AdminNavSection({ onClose }: { onClose: () => void }) {
           >
             <Icon className="h-3.5 w-3.5 shrink-0" />
             {item.label}
+            {item.href === "/admin/abonnements" && paiementsEnAttente > 0 && (
+              <span
+                className="ml-auto rounded-full bg-amber-500 px-1.5 text-[10px] font-bold leading-4 text-white"
+                title="Paiements T-Money à vérifier"
+              >
+                {paiementsEnAttente}
+              </span>
+            )}
           </Link>
         );
       })}

@@ -67,3 +67,66 @@ describe("le moteur lit bien les paramètres datés", () => {
     expect(calculateTogoPayroll({ salaireBrut: 100_000, dateEffet: "2025-01-15" }).cnssSalariale).toBe(4_000);
   });
 });
+
+// Barèmes et retenues (phase 2, deuxième partie) : valeurs attendues écrites à la main.
+import {
+  BAREME_IRPP_ANNUEL,
+  calculatePrelevementBIC,
+  calculateRetenueLoyers,
+  calculateRSNR,
+  calculateRSR,
+  calculateTogoPatente,
+  calculateTogoTPU,
+} from "@/lib/fiscal/togo-rules";
+import { PARAMETRES, controlerBareme, controlerParametres, valeurTranche } from "@/lib/pays/parametres";
+
+describe("barèmes à tranches", () => {
+  it("le jeu de paramètres, barèmes compris, est cohérent", () => {
+    expect(controlerParametres(PARAMETRES)).toEqual([]);
+    expect(controlerBareme([{ jusqua: 10, valeur: 0.1 }], true)).toEqual(["la dernière tranche doit être sans limite"]);
+    expect(controlerBareme([{ jusqua: 10, valeur: 0 }, { jusqua: 5, valeur: 0 }, { jusqua: null, valeur: 0 }], true)).toContain("tranche 2 : bornes non croissantes");
+    expect(valeurTranche([{ jusqua: 10, valeur: 1 }, { jusqua: null, valeur: 2 }], 10)).toBe(1);
+    expect(valeurTranche([{ jusqua: 10, valeur: 1 }, { jusqua: null, valeur: 2 }], 11)).toBe(2);
+  });
+
+  it("barème IRPP : 8 tranches, de 0 % à 35 %, libellés comme avant", () => {
+    expect(BAREME_IRPP_ANNUEL).toHaveLength(8);
+    expect(BAREME_IRPP_ANNUEL[0].label).toBe("0 à 900 000 FCFA : Exonéré");
+    expect(BAREME_IRPP_ANNUEL[1].label).toBe("900 001 à 3 000 000 FCFA : 3%");
+    expect(BAREME_IRPP_ANNUEL[7]).toMatchObject({ min: 20_000_000, max: Infinity, taux: 0.35, label: "Au-delà de 20 000 000 FCFA : 35%" });
+  });
+
+  it("IRPP sur un salaire de 500 000 F avec 2 charges de famille", () => {
+    const p = calculateTogoPayroll({ salaireBrut: 500_000, nombreChargesFamille: 2 });
+    // cotisations salariales 9 % = 45 000 ; abattement 28 % de 455 000 = 127 400 ; base arrondie au millier = 327 000
+    expect(p.abattementFraisPro).toBe(127_400);
+    expect(p.baseImposableIrpp).toBe(327_000);
+    // tranches mensuelles : 75 000 à 250 000 à 3 % = 5 250 ; 250 000 à 327 000 à 10 % = 7 700
+    expect(p.irppBrut).toBe(12_950);
+    // réduction pour 2 charges : 2 × 10 000 = 20 000, plus que l'impôt : IRPP net = 0
+    expect(p.irppNet).toBe(0);
+  });
+
+  it("TPU : barème forfaitaire et régime déclaratif", () => {
+    expect(calculateTogoTPU({ typeRegime: "FORFAITAIRE", secteur: "COMMERCE", chiffreAffairesHt: 5_000_000 }).montantAnnuel).toBe(30_000);
+    expect(calculateTogoTPU({ typeRegime: "FORFAITAIRE", secteur: "COMMERCE", chiffreAffairesHt: 5_000_001 }).montantAnnuel).toBe(80_000);
+    expect(calculateTogoTPU({ typeRegime: "DECLARATIF", secteur: "SERVICES", chiffreAffairesHt: 40_000_000 })).toMatchObject({ montantAnnuel: 3_200_000, tauxOuTarif: "8% (Services)" });
+    expect(calculateTogoTPU({ typeRegime: "DECLARATIF", secteur: "COMMERCE", chiffreAffairesHt: 40_000_000 }).montantAnnuel).toBe(800_000);
+  });
+
+  it("patente : taux par tranche et réduction des revendeurs de tissus", () => {
+    expect(calculateTogoPatente({ chiffreAffairesHt: 100_000_000 })).toMatchObject({ tauxMoyen: 0.7, montantBrut: 700_000, montantNet: 700_000 });
+    expect(calculateTogoPatente({ chiffreAffairesHt: 1_000_000_000 }).montantBrut).toBe(8_000_000);
+    expect(calculateTogoPatente({ chiffreAffairesHt: 100_000_000, secteur: "REVENDEDEUR_TISSUS" }).montantNet).toBe(280_000);
+  });
+
+  it("retenues à la source", () => {
+    expect(calculateRSR(1_000_000, "AVEC_ATTESTATION").retenueRSR).toBe(30_000);
+    expect(calculateRSR(1_000_000, "AVEC_NIF_SANS_ATTESTATION").retenueRSR).toBe(50_000);
+    expect(calculateRSR(1_000_000, "SANS_NIF").retenueRSR).toBe(200_000);
+    expect(calculateRSNR(1_000_000).retenueRSNR).toBe(200_000);
+    expect(calculateRetenueLoyers(1_000_000)).toMatchObject({ tauxPct: 8.75, retenueTotale: 87_500, ventilationTfpb: 37_500, ventilationIrpp: 50_000 });
+    expect(calculatePrelevementBIC(1_000_000, "CARTE_IMMATRICULATION").montantPrelevement).toBe(10_000);
+    expect(calculatePrelevementBIC(1_000_000, "SANS_NIF").montantPrelevement).toBe(200_000);
+  });
+});

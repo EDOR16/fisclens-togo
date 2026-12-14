@@ -9,7 +9,7 @@ import {
   paysSelectionnables,
   CODES_PAYS_SELECTIONNABLES,
 } from "@/lib/pays/registre";
-import { PARAMETRES, ParametreIndisponible, controlerParametres, parametre, type ParametreDate } from "@/lib/pays/parametres";
+import { PARAMETRES, ParametreIndisponible, controlerParametres, parametre, parametreNombre, type ParametreDate } from "@/lib/pays/parametres";
 import { TAUX_SOCIAUX_TOGO, calculateTogoIS, calculateTogoTva } from "@/lib/fiscal/togo-rules";
 
 describe("registre des pays OHADA", () => {
@@ -65,7 +65,7 @@ describe("paramètres datés", () => {
   });
 
   it("reprend exactement les valeurs déjà utilisées par le moteur Togo", () => {
-    const v = (cle: Parameters<typeof parametre>[1]) => parametre("TG", cle, "2026-06-01").valeur;
+    const v = (cle: Parameters<typeof parametre>[1]) => parametreNombre("TG", cle, "2026-06-01");
     expect(v("CNSS_SALARIALE")).toBe(TAUX_SOCIAUX_TOGO.CNSS_SALARIALE);
     expect(v("CNSS_PATRONALE")).toBe(TAUX_SOCIAUX_TOGO.CNSS_PATRONALE);
     expect(v("AMU_SALARIALE")).toBe(TAUX_SOCIAUX_TOGO.AMU_SALARIALE);

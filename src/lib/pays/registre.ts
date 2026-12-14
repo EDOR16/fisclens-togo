@@ -53,20 +53,20 @@ export const ZONES: Record<ZoneCode, Zone> = {
 
 /** Les 17 États membres de l'OHADA. */
 export const PAYS_OHADA: ReadonlyArray<Pays> = [
-  { code: "BJ", nom: "Bénin", zone: "UEMOA", monnaie: "XOF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
-  { code: "BF", nom: "Burkina Faso", zone: "UEMOA", monnaie: "XOF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
-  { code: "CI", nom: "Côte d'Ivoire", zone: "UEMOA", monnaie: "XOF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
-  { code: "GW", nom: "Guinée-Bissau", zone: "UEMOA", monnaie: "XOF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
-  { code: "ML", nom: "Mali", zone: "UEMOA", monnaie: "XOF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
-  { code: "NE", nom: "Niger", zone: "UEMOA", monnaie: "XOF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
-  { code: "SN", nom: "Sénégal", zone: "UEMOA", monnaie: "XOF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
+  { code: "BJ", nom: "Bénin", zone: "UEMOA", monnaie: "XOF", niveau: "COMPTABILITE", administrationFiscale: null },
+  { code: "BF", nom: "Burkina Faso", zone: "UEMOA", monnaie: "XOF", niveau: "COMPTABILITE", administrationFiscale: null },
+  { code: "CI", nom: "Côte d'Ivoire", zone: "UEMOA", monnaie: "XOF", niveau: "COMPTABILITE", administrationFiscale: null },
+  { code: "GW", nom: "Guinée-Bissau", zone: "UEMOA", monnaie: "XOF", niveau: "COMPTABILITE", administrationFiscale: null },
+  { code: "ML", nom: "Mali", zone: "UEMOA", monnaie: "XOF", niveau: "COMPTABILITE", administrationFiscale: null },
+  { code: "NE", nom: "Niger", zone: "UEMOA", monnaie: "XOF", niveau: "COMPTABILITE", administrationFiscale: null },
+  { code: "SN", nom: "Sénégal", zone: "UEMOA", monnaie: "XOF", niveau: "COMPTABILITE", administrationFiscale: null },
   { code: "TG", nom: "Togo", zone: "UEMOA", monnaie: "XOF", niveau: "CALCULS", administrationFiscale: "Office togolais des recettes (OTR)" },
-  { code: "CM", nom: "Cameroun", zone: "CEMAC", monnaie: "XAF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
-  { code: "CF", nom: "Centrafrique", zone: "CEMAC", monnaie: "XAF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
-  { code: "CG", nom: "Congo", zone: "CEMAC", monnaie: "XAF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
-  { code: "GA", nom: "Gabon", zone: "CEMAC", monnaie: "XAF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
-  { code: "GQ", nom: "Guinée équatoriale", zone: "CEMAC", monnaie: "XAF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
-  { code: "TD", nom: "Tchad", zone: "CEMAC", monnaie: "XAF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
+  { code: "CM", nom: "Cameroun", zone: "CEMAC", monnaie: "XAF", niveau: "COMPTABILITE", administrationFiscale: null },
+  { code: "CF", nom: "Centrafrique", zone: "CEMAC", monnaie: "XAF", niveau: "COMPTABILITE", administrationFiscale: null },
+  { code: "CG", nom: "Congo", zone: "CEMAC", monnaie: "XAF", niveau: "COMPTABILITE", administrationFiscale: null },
+  { code: "GA", nom: "Gabon", zone: "CEMAC", monnaie: "XAF", niveau: "COMPTABILITE", administrationFiscale: null },
+  { code: "GQ", nom: "Guinée équatoriale", zone: "CEMAC", monnaie: "XAF", niveau: "COMPTABILITE", administrationFiscale: null },
+  { code: "TD", nom: "Tchad", zone: "CEMAC", monnaie: "XAF", niveau: "COMPTABILITE", administrationFiscale: null },
   { code: "KM", nom: "Comores", zone: "HORS_ZONE", monnaie: "KMF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
   { code: "GN", nom: "Guinée", zone: "HORS_ZONE", monnaie: "GNF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
   { code: "CD", nom: "République démocratique du Congo", zone: "HORS_ZONE", monnaie: "CDF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
@@ -88,6 +88,24 @@ export function normaliserPays(code: string | null | undefined): Pays {
 export function calculsFiscauxAutorises(code: string | null | undefined): boolean {
   return paysParCode(code)?.niveau === "CALCULS";
 }
+
+/**
+ * Pays proposés à la création d'un dossier : ceux où la comptabilité est active.
+ * UEMOA et CEMAC sont en francs CFA sans décimales, comme le reste de FiscLens ;
+ * Comores, Guinée et RDC attendent la gestion de leur monnaie (niveau BIBLIOTHEQUE).
+ */
+export function paysSelectionnables(): Pays[] {
+  return PAYS_OHADA.filter((p) => p.niveau !== "BIBLIOTHEQUE").sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+}
+
+export const CODES_PAYS_SELECTIONNABLES = PAYS_OHADA.filter((p) => p.niveau !== "BIBLIOTHEQUE").map((p) => p.code) as [string, ...string[]];
+
+export const SECTEURS_REGLEMENTAIRES: ReadonlyArray<{ code: SecteurReglementaire; libelle: string; disponible: boolean }> = [
+  { code: "GENERAL", libelle: "Entreprise ou association (SYSCOHADA)", disponible: true },
+  { code: "ASSURANCE_CIMA", libelle: "Assurance (Code CIMA)", disponible: false },
+  { code: "BANQUE", libelle: "Banque (plan comptable bancaire)", disponible: false },
+  { code: "MICROFINANCE", libelle: "Microfinance (SFD)", disponible: false },
+];
 
 /** La comptabilité SYSCOHADA est active dès le niveau COMPTABILITE. */
 export function comptabiliteActive(code: string | null | undefined): boolean {

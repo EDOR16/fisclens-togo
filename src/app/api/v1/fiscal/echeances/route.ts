@@ -36,7 +36,7 @@ export const GET = withTenantGuard(async (_req: NextRequest, { tenantId }) => {
   });
 
   return NextResponse.json({ today, regime, echeances });
-});
+}, { calculsFiscaux: true });
 
 const MarkSchema = z.object({
   key: z.string().trim().min(1).max(100),
@@ -102,5 +102,5 @@ export const POST = withTenantGuard(
 
     return NextResponse.json({ success: true, key, status });
   },
-  { roles: WRITE_ROLES }
+  { roles: WRITE_ROLES, calculsFiscaux: true }
 );

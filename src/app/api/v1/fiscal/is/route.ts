@@ -94,4 +94,4 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
       totalCharges: base.totalCharges,
     },
   });
-});
+}, { calculsFiscaux: true });

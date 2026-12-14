@@ -41,6 +41,18 @@ Rien ne change encore pour les utilisateurs : ces modules ne sont branchés null
 
 **Choix provisoire :** les paramètres sont dans le code, pas en base. Chaque changement passe donc par une pull request relue et testée. Le passage en base, avec saisie dans l'administration, est la phase 3.
 
+### Phase 1 (fait)
+
+- `Tenant.pays` (défaut `TG`) et `Tenant.secteurReglementaire` (défaut `GENERAL`), migration `20261214100000_add_pays_dossier`. Les dossiers existants sont au Togo.
+- Les 13 autres pays UEMOA et CEMAC passent au niveau `COMPTABILITE` : le SYSCOHADA est le même partout, mais aucun calcul fiscal n'est fait. Comores, Guinée et RDC restent au niveau `BIBLIOTHEQUE` tant que leur monnaie n'est pas gérée.
+- Le pays se choisit à l'inscription (formulaire et Google), à la création d'un dossier client par un cabinet et dans la fiche entreprise. Le centre des impôts OTR n'est proposé qu'au Togo.
+- Hors Togo :
+  - le menu Fiscal et le Calendrier sont masqués ;
+  - les routes `/api/v1/fiscal/*` répondent `403 PAYS_SANS_CALCULS` (option `calculsFiscaux` de `withGuard`) ;
+  - aucun calendrier fiscal togolais n'est créé.
+- Monnaie : tous les pays proposés sont en franc CFA (XOF ou XAF), sans décimales, comme le reste de FiscLens. L'affichage « F CFA » reste donc juste.
+- Le secteur réglementaire est enregistré, mais pas encore proposé à l'écran : seul `GENERAL` est disponible.
+
 ## 4. Ce qui est « Togo en dur » aujourd'hui (relevé du 13/12/2026)
 
 | Élément | Où | Fichiers concernés (hors tests) |
@@ -59,7 +71,7 @@ Rien ne change encore pour les utilisateurs : ces modules ne sont branchés null
 | Phase | Contenu | Base de données | Changement visible |
 |---|---|---|---|
 | 0 (cette PR) | Registre des pays, paramètres datés Togo, tests | non | aucun |
-| 1 | `Tenant.pays` (défaut `TG`) et `Tenant.secteurReglementaire` (défaut `GENERAL`). Choix du pays à la création du dossier et dans la fiche entreprise. Format des montants selon la monnaie du dossier. | migration à appliquer avant la fusion | choix du pays ; dossiers existants = Togo |
+| 1 (fait) | `Tenant.pays` (défaut `TG`) et `Tenant.secteurReglementaire` (défaut `GENERAL`). Choix du pays à la création du dossier et dans la fiche entreprise. Format des montants selon la monnaie du dossier. | migration à appliquer avant la fusion | choix du pays ; dossiers existants = Togo |
 | 2 | Brancher le moteur Togo sur `parametre()` à la place des valeurs écrites en dur. Menus fiscaux, calendrier et noms d'administration lus depuis le pack. Menus fiscaux masqués si le pays n'a pas `CALCULS`. | non | aucun pour le Togo ; les autres pays voient « Comptabilité seulement » |
 | 3 | Paramètres en base (`parametres_pays`), saisie et validation dans l'administration. La page « Paramètres fiscaux » devient réelle. | migration | l'administrateur met les taux à jour sans déploiement |
 | 4 | Premier pays UEMOA de plus (Bénin, Sénégal, Côte d'Ivoire ou Burkina Faso), avec un professionnel de ce pays qui valide les paramètres | non (paramètres) | nouveau pays au niveau `CALCULS` |

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyJwt } from "@/lib/server/jwt";
 import { prisma } from "@/lib/server/prisma";
+import { calculsFiscauxAutorises, normaliserPays } from "@/lib/pays/registre";
 
 export interface AuthenticatedContext {
   params: Record<string, string>;
@@ -22,6 +23,8 @@ export interface GuardOptions {
   roles?: string[];
   requireTenant?: boolean;
   requireSuperAdmin?: boolean;
+  /** Refuse la route si le pays du dossier n'a pas de calculs fiscaux validés. */
+  calculsFiscaux?: boolean;
 }
 
 type Handler = (
@@ -177,7 +180,22 @@ export function withGuard(
         );
       }
 
-      // 8. Contexte final
+      // 8. Pays du dossier : pas de calcul fiscal sans pack pays validé
+      if (options?.calculsFiscaux && requestedTenantId) {
+        const t = await prisma.tenant.findUnique({ where: { id: requestedTenantId }, select: { pays: true } });
+        if (!calculsFiscauxAutorises(t?.pays ?? "TG")) {
+          const pays = normaliserPays(t?.pays);
+          return NextResponse.json(
+            {
+              error: "PAYS_SANS_CALCULS",
+              message: `Les calculs fiscaux ne sont pas encore disponibles pour ce pays (${pays.nom}) : seuls ceux du Togo sont validés.`,
+            },
+            { status: 403 }
+          );
+        }
+      }
+
+      // 9. Contexte final
       return handler(req, {
         params: context.params,
         tenantId: requestedTenantId,

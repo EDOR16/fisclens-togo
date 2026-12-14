@@ -6,6 +6,8 @@ import {
   comptabiliteActive,
   normaliserPays,
   paysParCode,
+  paysSelectionnables,
+  CODES_PAYS_SELECTIONNABLES,
 } from "@/lib/pays/registre";
 import { PARAMETRES, ParametreIndisponible, controlerParametres, parametre, type ParametreDate } from "@/lib/pays/parametres";
 import { TAUX_SOCIAUX_TOGO, calculateTogoIS, calculateTogoTva } from "@/lib/fiscal/togo-rules";
@@ -28,10 +30,27 @@ describe("registre des pays OHADA", () => {
     expect(PAYS_OHADA.filter((p) => p.niveau === "CALCULS").map((p) => p.code)).toEqual(["TG"]);
     expect(calculsFiscauxAutorises("tg")).toBe(true);
     expect(calculsFiscauxAutorises("SN")).toBe(false);
-    expect(comptabiliteActive("SN")).toBe(false);
+    expect(comptabiliteActive("SN")).toBe(true);
+    expect(comptabiliteActive("CD")).toBe(false);
     expect(normaliserPays(undefined).code).toBe("TG");
     expect(normaliserPays("XX").code).toBe("TG");
     expect(paysParCode("ci")?.nom).toBe("Côte d'Ivoire");
+  });
+});
+
+describe("choix du pays d'un dossier", () => {
+  it("propose les 14 pays en franc CFA, pas encore Comores, Guinée ni RDC", () => {
+    const codes = paysSelectionnables().map((p) => p.code);
+    expect(codes).toHaveLength(14);
+    expect(codes).toContain("TG");
+    for (const c of ["KM", "GN", "CD"]) expect(codes).not.toContain(c);
+    for (const p of paysSelectionnables()) expect(["XOF", "XAF"]).toContain(p.monnaie);
+    expect([...CODES_PAYS_SELECTIONNABLES].sort()).toEqual([...codes].sort());
+  });
+
+  it("trie les pays par nom", () => {
+    const noms = paysSelectionnables().map((p) => p.nom);
+    expect(noms).toEqual([...noms].sort((a, b) => a.localeCompare(b, "fr")));
   });
 });
 

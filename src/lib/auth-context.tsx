@@ -23,6 +23,7 @@ export type TenantSummary = {
   regime: string;
   /** NORMAL, SMT ou SYCEBNL ; absent avec une ancienne session. */
   systemeComptable?: string;
+  pays?: string;
   exerciceOuvert: boolean;
   plan: SubscriptionPlan;
 };

@@ -14,6 +14,7 @@ import { useAuth, useHasRole, type Role } from "@/lib/auth-context";
 import { useAppTheme } from "@/components/theme/theme-provider";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api-client";
+import { calculsFiscauxAutorises } from "@/lib/pays/registre";
 import { NetworkStatus } from "@/components/offline-badge";
 const ROLE_SHORT: Record<string, string> = {
   GERANT: "Gérant",
@@ -84,6 +85,7 @@ type NavItem = {
   icon: React.ComponentType<{ className?: string }>;
   roles?: Role[];           // undefined = accessible à tous les rôles connectés
   systemes?: string[];      // undefined = tous les systèmes comptables (NORMAL, SMT, SYCEBNL)
+  fiscal?: boolean;         // true = masqué si le pays du dossier n'a pas de calculs fiscaux validés
   children?: NavItem[];
 };
 
@@ -120,6 +122,7 @@ const NAV_ITEMS: NavItem[] = [
     label: "Fiscal",
     href: "/fiscal",
     icon: Receipt,
+    fiscal: true,
     children: [
       { label: "TVA & Précompte", href: "/fiscal/tva", icon: ChevronRight },
       { label: "IS / MFP", href: "/fiscal/is", icon: ChevronRight },
@@ -161,6 +164,7 @@ const NAV_ITEMS: NavItem[] = [
     label: "Calendrier",
     href: "/calendrier",
     icon: CalendarDays,
+    fiscal: true,
   },
   {
     label: "Paramètres",
@@ -195,6 +199,11 @@ function NavLink({ item, depth = 0 }: { item: NavItem; depth?: number }) {
     const tenant = user?.tenants.find((t) => t.id === currentTenantId) ?? user?.tenants[0];
     if (!item.systemes.includes(tenant?.systemeComptable || "NORMAL")) return null;
   }
+  // Fiscalité : seulement pour un pays dont les règles sont validées (défaut : Togo)
+  if (item.fiscal) {
+    const tenant = user?.tenants.find((t) => t.id === currentTenantId) ?? user?.tenants[0];
+    if (!calculsFiscauxAutorises(tenant?.pays || "TG")) return null;
+  }
 
   const Icon = item.icon;
 
@@ -227,7 +236,7 @@ function NavLink({ item, depth = 0 }: { item: NavItem; depth?: number }) {
 
 function NavSection({ item }: { item: NavItem }) {
   const pathname = usePathname();
-  const { user } = useAuth();
+  const { user, currentTenantId } = useAuth();
   const { close } = useSidebar();
 
   // Le groupe est actif si on est sur sa page ou une sous-page
@@ -242,6 +251,10 @@ function NavSection({ item }: { item: NavItem }) {
   }, [isGroupActive]);
 
   if (item.roles && user && !item.roles.includes(user.role)) return null;
+  if (item.fiscal) {
+    const tenant = user?.tenants.find((t) => t.id === currentTenantId) ?? user?.tenants[0];
+    if (!calculsFiscauxAutorises(tenant?.pays || "TG")) return null;
+  }
 
   const Icon = item.icon;
   const hasChildren = !!item.children && item.children.length > 0;

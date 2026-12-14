@@ -74,4 +74,4 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
       creditReportable,
     },
   });
-});
+}, { calculsFiscaux: true });

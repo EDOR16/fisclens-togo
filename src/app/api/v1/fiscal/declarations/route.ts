@@ -84,7 +84,7 @@ export const POST = withTenantGuard(
       );
     }
   },
-  { roles: WRITE_ROLES },
+  { roles: WRITE_ROLES, calculsFiscaux: true },
 );
 
 // GET : liste des obligations du dossier courant
@@ -103,5 +103,5 @@ export const GET = withTenantGuard(
         { status: 500 },
       );
     }
-  },
+  }, { calculsFiscaux: true },
 );

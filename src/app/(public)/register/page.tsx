@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Highlight, LegalRef, Stamp } from "@/components/landing/ui";
 import { useUI, Switchers } from "@/lib/ui-providers";
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
+import { paysSelectionnables } from "@/lib/pays/registre";
 import { Building2, Landmark, ShieldCheck, CheckCircle2, ChevronDown, ChevronUp } from "lucide-react";
 
 // ─── Données constantes CFE & OTR Togo ──────────────────────────────────────────
@@ -61,6 +62,7 @@ export default function RegisterPage() {
     companyName: "",
     email: "",
     regime: "REEL_NORMAL",
+    pays: "TG",
     formeJuridique: "SARL",
     nif: "",
     rccm: "",
@@ -99,13 +101,14 @@ export default function RegisterPage() {
           companyName: f.companyName,
           email: f.email,
           regime: f.regime,
+          pays: f.pays,
           formeJuridique: f.formeJuridique,
           nif: f.nif || undefined,
           rccm: f.rccm || undefined,
           cnssNumber: f.cnssNumber || undefined,
-          centreFiscal: f.centreFiscal,
+          centreFiscal: f.pays === "TG" ? f.centreFiscal : undefined,
           phone: f.phone || undefined,
-          city: f.city,
+          city: f.pays === "TG" ? f.city : undefined,
           password: f.password,
           cgu: f.cgu,
           confidentialite: f.conf,
@@ -266,7 +269,30 @@ export default function RegisterPage() {
                 </label>
               </div>
 
-              {/* 3. Centre des Impôts OTR de rattachement */}
+              {/* Pays du dossier : fixe la fiscalité, le social et la monnaie */}
+              <label className="block font-mono text-xs uppercase tracking-widest text-inkSoft">
+                Pays de l'entreprise *
+                <select
+                  className={inputCls + " cursor-pointer"}
+                  value={f.pays}
+                  onChange={(e) => set("pays", e.target.value)}
+                  required
+                >
+                  {paysSelectionnables().map((p) => (
+                    <option key={p.code} value={p.code}>
+                      {p.nom}{p.niveau === "CALCULS" ? "" : " — comptabilité seulement"}
+                    </option>
+                  ))}
+                </select>
+                {f.pays !== "TG" && (
+                  <span className="mt-1 block normal-case tracking-normal text-[11px]">
+                    La comptabilité SYSCOHADA est disponible. Les calculs fiscaux de ce pays arriveront plus tard.
+                  </span>
+                )}
+              </label>
+
+              {/* 3. Centre des Impôts OTR de rattachement (Togo) */}
+              {f.pays === "TG" && (
               <label className="block font-mono text-xs uppercase tracking-widest text-inkSoft">
                 Division / Centre des Impôts (OTR) *
                 <select
@@ -279,6 +305,7 @@ export default function RegisterPage() {
                   ))}
                 </select>
               </label>
+              )}
 
               {/* 4. Accordéon Identifiants Officiels CFE (Optionnel lors de l'inscription) */}
               <div className="rounded border border-dashed border-[#0B3D2E]/30 p-3 bg-white/40">
@@ -438,6 +465,7 @@ export default function RegisterPage() {
               <GoogleSignInButton
                 companyName={f.companyName}
                 regime={(f.regime || "REEL_NORMAL") as "REEL_NORMAL" | "RSI" | "TPU"}
+                pays={f.pays}
                 cguAccepted={f.cgu}
                 confidentialiteAccepted={f.conf}
                 disabled={!googleReady}

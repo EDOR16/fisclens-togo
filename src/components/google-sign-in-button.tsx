@@ -9,6 +9,7 @@ type GoogleSignInButtonProps = {
     // Fournis uniquement sur l'écran d'inscription — nécessaire pour créer un nouvel espace
     companyName?: string;
     regime?: "REEL_NORMAL" | "RSI" | "TPU";
+    pays?: string;
     nif?: string;
     role?: "GERANT" | "COMPTABLE" | "CABINET";
     cguAccepted?: boolean;
@@ -36,6 +37,7 @@ export function GoogleSignInButton(props: GoogleSignInButtonProps) {
                     idToken,
                     companyName: props.companyName,
                     regime: props.regime,
+                    pays: props.pays,
                     nif: props.nif,
                     role: props.role,
                     cgu: props.cguAccepted,

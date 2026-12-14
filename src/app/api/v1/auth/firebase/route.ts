@@ -6,11 +6,13 @@ import { prisma } from "@/lib/server/prisma";
 import { signJwt, sign2faChallenge } from "@/lib/server/jwt";
 import { rateLimit, clientIp as getClientIp } from "@/lib/server/rate-limit";
 import { provisionTenant } from "@/lib/server/provisioning";
+import { CODES_PAYS_SELECTIONNABLES } from "@/lib/pays/registre";
 
 const FirebaseInputSchema = z.object({
   idToken: z.string().min(10, "Token Firebase requis"),
   companyName: z.string().optional(),
   regime: z.enum(["REEL_NORMAL", "RSI", "TPU"]).optional().default("REEL_NORMAL"),
+  pays: z.enum(CODES_PAYS_SELECTIONNABLES).optional().default("TG"),
   nif: z.string().optional(),
   role: z.enum(["GERANT", "COMPTABLE", "CABINET"]).optional().default("GERANT"),
   cgu: z.boolean().optional(),
@@ -82,7 +84,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { idToken, companyName, regime, nif, role } = parsed.data;
+    const { idToken, companyName, regime, pays, nif, role } = parsed.data;
 
     const limited = rateLimit([{ key: `firebase:ip:${getClientIp(req)}`, limit: 30, windowMs: 15 * 60_000 }]);
     if (limited) return limited;
@@ -137,6 +139,7 @@ export async function POST(req: NextRequest) {
           tenantName: targetCompanyName,
           ownerUserId: existingUser.id,
           regime: regime || "REEL_NORMAL",
+          pays,
           nif,
           role: userRole,
           ip: clientIp,
@@ -173,6 +176,7 @@ export async function POST(req: NextRequest) {
         tenantName: targetCompanyName,
         ownerUserId: newUser.id,
         regime: regime || "REEL_NORMAL",
+        pays,
         nif,
         role: userRole,
         ip: clientIp,

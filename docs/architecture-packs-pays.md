@@ -53,6 +53,23 @@ Rien ne change encore pour les utilisateurs : ces modules ne sont branchés null
 - Monnaie : tous les pays proposés sont en franc CFA (XOF ou XAF), sans décimales, comme le reste de FiscLens. L'affichage « F CFA » reste donc juste.
 - Le secteur réglementaire est enregistré, mais pas encore proposé à l'écran : seul `GENERAL` est disponible.
 
+### Phase 2 (fait, première partie)
+
+- Le moteur du Togo (`src/lib/fiscal/togo-rules.ts`) lit ses taux dans les paramètres datés : TVA normale, IS, MFP (taux et minimum), CNSS et AMU (parts salariale et patronale). Le rapport mensuel de TVA (`tva-report.ts`) fait de même.
+- `calculateTogoTva`, `calculateTogoIS` et `calculateTogoPayroll` acceptent un `dateEffet` (AAAA-MM-JJ, défaut : aujourd'hui).
+- Une date sans paramètre est refusée (`ParametreIndisponible`) : FiscLens n'applique jamais un taux au hasard.
+- Contrôles :
+  - tests sur des valeurs écrites à la main ;
+  - comparaison de l'ancien et du nouveau moteur sur 2 000 cas tirés au hasard : résultats identiques.
+
+**Encore en dur** (à traiter avant d'ouvrir un deuxième pays aux calculs) :
+- barème IRPP et abattement de 28 % ;
+- patente, TPU, taxes foncières, retenues à la source, taxes diverses, précompte TVA de 50 % ;
+- calendrier fiscal ;
+- mentions « OTR » dans les pages et les exports.
+
+**Dates :** les routes ne passent pas encore la date de l'exercice. Les paramètres ne commencent qu'au 1er janvier 2024 : il faut d'abord saisir les taux des années antérieures, faute de quoi le calcul d'un exercice 2023 serait refusé.
+
 ## 4. Ce qui est « Togo en dur » aujourd'hui (relevé du 13/12/2026)
 
 | Élément | Où | Fichiers concernés (hors tests) |
@@ -72,7 +89,7 @@ Rien ne change encore pour les utilisateurs : ces modules ne sont branchés null
 |---|---|---|---|
 | 0 (cette PR) | Registre des pays, paramètres datés Togo, tests | non | aucun |
 | 1 (fait) | `Tenant.pays` (défaut `TG`) et `Tenant.secteurReglementaire` (défaut `GENERAL`). Choix du pays à la création du dossier et dans la fiche entreprise. Format des montants selon la monnaie du dossier. | migration à appliquer avant la fusion | choix du pays ; dossiers existants = Togo |
-| 2 | Brancher le moteur Togo sur `parametre()` à la place des valeurs écrites en dur. Menus fiscaux, calendrier et noms d'administration lus depuis le pack. Menus fiscaux masqués si le pays n'a pas `CALCULS`. | non | aucun pour le Togo ; les autres pays voient « Comptabilité seulement » |
+| 2 (en cours) | Brancher le moteur Togo sur `parametre()` à la place des valeurs écrites en dur. Menus fiscaux, calendrier et noms d'administration lus depuis le pack. Menus fiscaux masqués si le pays n'a pas `CALCULS`. | non | aucun pour le Togo ; les autres pays voient « Comptabilité seulement » |
 | 3 | Paramètres en base (`parametres_pays`), saisie et validation dans l'administration. La page « Paramètres fiscaux » devient réelle. | migration | l'administrateur met les taux à jour sans déploiement |
 | 4 | Premier pays UEMOA de plus (Bénin, Sénégal, Côte d'Ivoire ou Burkina Faso), avec un professionnel de ce pays qui valide les paramètres | non (paramètres) | nouveau pays au niveau `CALCULS` |
 | 5 | Zone CEMAC (Cameroun, Gabon…) : directives, XAF, douane | selon besoin | — |

@@ -7,7 +7,24 @@
  * 
  * Tous les impôts, droits, taxes, retenues à la source, prélèvements et régimes
  * sont indexés avec leurs références exactes d'articles CGI et LPF.
+ *
+ * Les taux de TVA, d'IS, de MFP et de cotisations sociales sont lus dans les
+ * paramètres datés du pack pays (src/lib/pays/parametres.ts), à la date
+ * `dateEffet` (AAAA-MM-JJ, défaut : aujourd'hui).
  */
+
+import { parametre, type CleParametre } from "@/lib/pays/parametres";
+
+/** Date du jour au format AAAA-MM-JJ. */
+const aujourdhui = () => new Date().toISOString().slice(0, 10);
+
+/** Valeur d'un paramètre du Togo en vigueur à la date donnée. */
+export function parametreTogo(cle: CleParametre, dateEffet?: string): number {
+  return parametre("TG", cle, dateEffet ?? aujourdhui()).valeur;
+}
+
+/** Arrondi à 6 décimales : évite 0.22499999999999998 pour 0,175 + 0,05. */
+const arrondiTaux = (x: number) => Math.round(x * 1e6) / 1e6;
 
 // ═════════════════════════════════════════════════════════════════════════════
 // 1. IMPÔTS DIRECTS
@@ -42,17 +59,28 @@ export const BAREME_IRPP_MENSUEL = BAREME_IRPP_ANNUEL.map((t) => ({
 //   AMU salariale   :  5.00%
 //   Total salarial  :  9.00%
 //   Total patronal  : 22.50%
-export const TAUX_SOCIAUX_TOGO = {
-  CNSS_SALARIALE: 0.04,     // 4%
-  CNSS_PATRONALE: 0.175,    // 17.5% — 3% PF + 2% RP + 12.5% PV
-  AMU_SALARIALE: 0.05,      // 5%
-  AMU_PATRONALE: 0.05,      // 5%
-  TOTAL_SALARIAL: 0.09,     // 9%
-  TOTAL_PATRONAL: 0.225,    // 22.5%
-} as const;
+export function tauxSociauxTogo(dateEffet?: string) {
+  const CNSS_SALARIALE = parametreTogo("CNSS_SALARIALE", dateEffet);
+  const CNSS_PATRONALE = parametreTogo("CNSS_PATRONALE", dateEffet);
+  const AMU_SALARIALE = parametreTogo("AMU_SALARIALE", dateEffet);
+  const AMU_PATRONALE = parametreTogo("AMU_PATRONALE", dateEffet);
+  return {
+    CNSS_SALARIALE,
+    CNSS_PATRONALE,
+    AMU_SALARIALE,
+    AMU_PATRONALE,
+    TOTAL_SALARIAL: arrondiTaux(CNSS_SALARIALE + AMU_SALARIALE),
+    TOTAL_PATRONAL: arrondiTaux(CNSS_PATRONALE + AMU_PATRONALE),
+  };
+}
+
+/** Taux en vigueur aujourd'hui (affichage). Les calculs passent par tauxSociauxTogo(dateEffet). */
+export const TAUX_SOCIAUX_TOGO = tauxSociauxTogo();
 
 export type PayrollCalculationInput = {
   salaireBrut: number;
+  /** Date des paramètres à appliquer (AAAA-MM-JJ), défaut : aujourd'hui. */
+  dateEffet?: string;
   avantagesEnNature?: number;
   nombreChargesFamille?: number; // CGI art. 72-73 : 10 000 FCFA/pers/mois, max 6
 };
@@ -77,12 +105,13 @@ export type PayrollCalculationResult = {
 
 export function calculateTogoPayroll(input: PayrollCalculationInput): PayrollCalculationResult {
   const { salaireBrut } = input;
-  const cnssSalariale = Math.round(salaireBrut * TAUX_SOCIAUX_TOGO.CNSS_SALARIALE);
-  const amuSalariale = Math.round(salaireBrut * TAUX_SOCIAUX_TOGO.AMU_SALARIALE);
+  const taux = tauxSociauxTogo(input.dateEffet);
+  const cnssSalariale = Math.round(salaireBrut * taux.CNSS_SALARIALE);
+  const amuSalariale = Math.round(salaireBrut * taux.AMU_SALARIALE);
   const totalRetenueSalariale = cnssSalariale + amuSalariale;
 
-  const cnssPatronale = Math.round(salaireBrut * TAUX_SOCIAUX_TOGO.CNSS_PATRONALE);
-  const amuPatronale = Math.round(salaireBrut * TAUX_SOCIAUX_TOGO.AMU_PATRONALE);
+  const cnssPatronale = Math.round(salaireBrut * taux.CNSS_PATRONALE);
+  const amuPatronale = Math.round(salaireBrut * taux.AMU_PATRONALE);
   const totalChargePatronale = cnssPatronale + amuPatronale;
   const coutTotalEmployeur = salaireBrut + totalChargePatronale;
 
@@ -134,6 +163,8 @@ export type IsCalculationInput = {
   reintegrationsFiscales?: number;
   deductionsFiscales?: number;
   impotExercicePrecedent?: number;
+  /** Date des paramètres à appliquer (AAAA-MM-JJ), défaut : aujourd'hui. */
+  dateEffet?: string;
 };
 
 export type IsCalculationResult = {
@@ -160,11 +191,12 @@ export function calculateTogoIS(input: IsCalculationInput): IsCalculationResult 
   const deductions = input.deductionsFiscales || 0;
   const resultatFiscal = Math.max(0, resultatComptable + reintegrations - deductions);
 
-  const tauxIs = 0.27; // CGI art. 113
+  const tauxIs = parametreTogo("IS_TAUX", input.dateEffet); // CGI art. 113
   const isTheorique = Math.floor((resultatFiscal * tauxIs) / 1000) * 1000;
 
-  const tauxMfp = 0.01; // CGI art. 120 (1% du CA HT)
-  const mfpTheorique = Math.max(20_000, Math.round(input.chiffreAffairesHt * tauxMfp));
+  const tauxMfp = parametreTogo("MFP_TAUX", input.dateEffet); // CGI art. 120 (% du CA HT)
+  const mfpMinimum = parametreTogo("MFP_MINIMUM", input.dateEffet);
+  const mfpTheorique = Math.max(mfpMinimum, Math.round(input.chiffreAffairesHt * tauxMfp));
 
   const impotRetenu = isTheorique >= mfpTheorique ? "IS" : "MFP";
   const impotExigible = Math.max(isTheorique, mfpTheorique);
@@ -178,9 +210,9 @@ export function calculateTogoIS(input: IsCalculationInput): IsCalculationResult 
     reintegrations,
     deductions,
     resultatFiscal,
-    tauxIs: 27,
+    tauxIs: arrondiTaux(tauxIs * 100),
     isTheorique,
-    tauxMfp: 1,
+    tauxMfp: arrondiTaux(tauxMfp * 100),
     mfpTheorique,
     impotRetenu,
     impotExigible,
@@ -476,6 +508,8 @@ export type TvaCalculationInput = {
   creditReportePrecedent?: number;
   prorataDeductionPct?: number;
   marchesPublicsTvaFacturee?: number; // Pour précompte 50% marchés publics (CGI art. 201)
+  /** Date des paramètres à appliquer (AAAA-MM-JJ), défaut : aujourd'hui. */
+  dateEffet?: string;
 };
 
 export type TvaCalculationResult = {
@@ -493,12 +527,12 @@ export type TvaCalculationResult = {
 };
 
 export function calculateTogoTva(input: TvaCalculationInput): TvaCalculationResult {
-  const tauxTva = 0.18; // CGI art. 195
+  const tauxTva = parametreTogo("TVA_TAUX_NORMAL", input.dateEffet); // CGI art. 195
 
   const tvaDeductibleImmo = Math.round(input.achatsImmoTva);
   const tvaDeductibleBiensServices = Math.round(input.achatsBiensServicesTva);
   const tvaDeductibleTotale = tvaDeductibleImmo + tvaDeductibleBiensServices;
-  const tvaCollectee = Math.round(input.ventesTaxablesHt * 0.18);
+  const tvaCollectee = Math.round(input.ventesTaxablesHt * tauxTva);
 
   const prorata = input.prorataDeductionPct !== undefined ? input.prorataDeductionPct : 100;
   const tvaDeductibleApresProrata = Math.round((tvaDeductibleTotale * prorata) / 100);
@@ -512,7 +546,7 @@ export function calculateTogoTva(input: TvaCalculationInput): TvaCalculationResu
   const creditReportable = Math.max(0, totalDeductionsEtCredits - tvaCollectee);
 
   return {
-    tauxTva: 18,
+    tauxTva: arrondiTaux(tauxTva * 100),
     tvaCollectee,
     tvaDeductibleImmo,
     tvaDeductibleBiensServices,

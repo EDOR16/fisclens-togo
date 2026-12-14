@@ -3,6 +3,9 @@
  * et report du crédit de TVA d'un mois sur l'autre (CGI Togo : le crédit non
  * imputé est reporté sur les déclarations suivantes).
  */
+
+import { parametreTogo } from "./togo-rules";
+
 export type LigneTva = { mois: string; accountCode: string; debit: number; credit: number };
 
 export type TvaMois = {
@@ -14,7 +17,6 @@ export type TvaMois = {
   tvaDeductible: number;
 };
 
-const TAUX_TVA = 0.18;
 
 export function tvaMensuelle(lignes: LigneTva[]): TvaMois {
   let ventes = 0, col = 0, immo = 0, bs = 0;
@@ -27,7 +29,7 @@ export function tvaMensuelle(lignes: LigneTva[]): TvaMois {
     else if (c.startsWith("4452") || c.startsWith("4453") || c.startsWith("4454")) bs += l.debit - l.credit;
   }
   const ventesHt = Math.max(0, ventes);
-  const tvaCollectee = has443 ? Math.max(0, Math.round(col)) : Math.round(ventesHt * TAUX_TVA);
+  const tvaCollectee = has443 ? Math.max(0, Math.round(col)) : Math.round(ventesHt * parametreTogo("TVA_TAUX_NORMAL"));
   const tvaImmo = Math.max(0, Math.round(immo));
   const tvaBiensServices = Math.max(0, Math.round(bs));
   return { ventesHt, tvaCollectee, tvaComptabilisee: has443, tvaImmo, tvaBiensServices, tvaDeductible: tvaImmo + tvaBiensServices };

@@ -62,11 +62,23 @@ Rien ne change encore pour les utilisateurs : ces modules ne sont branchés null
   - tests sur des valeurs écrites à la main ;
   - comparaison de l'ancien et du nouveau moteur sur 2 000 cas tirés au hasard : résultats identiques.
 
+### Phase 2 (fait, deuxième partie)
+
+- Les paramètres datés acceptent des **barèmes à tranches** (`BAREME_TAUX`, `BAREME_MONTANT`), contrôlés par `controlerBareme`.
+- Lus désormais dans les paramètres :
+  - IRPP : barème annuel en 8 tranches, abattement de 28 % et son plafond, réduction pour charges de famille et nombre maximal de charges ;
+  - TPU : seuil du forfait, barème forfaitaire, taux commerce/production et services, minimum ;
+  - patente : taux par tranche de chiffre d'affaires, réduction pour les revendeurs de tissus ;
+  - retenues à la source : RSR (3 taux), RSNR, retenue sur loyers et sa part TFPB, prélèvement BIC (3 taux).
+- Contrôle : comparaison de l'ancien et du nouveau moteur sur 3 000 cas, y compris les bornes des tranches. Tous les montants sont identiques. Seul l'affichage du taux moyen de patente perd ses imprécisions de calcul (0,7000000000000001 devient 0,7).
+
 **Encore en dur** (à traiter avant d'ouvrir un deuxième pays aux calculs) :
-- barème IRPP et abattement de 28 % ;
-- patente, TPU, taxes foncières, retenues à la source, taxes diverses, précompte TVA de 50 % ;
+- taxes foncières, taxe d'habitation, TPV, TAF, TCA, TVM, accises, petites taxes, précompte TVA de 50 %, pénalités ;
+- répartition des recettes entre l'État, les collectivités et l'OTR (patente, TPU) ;
 - calendrier fiscal ;
 - mentions « OTR » dans les pages et les exports.
+
+**À vérifier :** `BAREME_PATENTE_TOGO` (affichage) indique des fourchettes de taux (0,55 % à 0,85 %, etc.). Le moteur applique 0,70 %, 0,80 %, 0,90 % et 1,00 %, qui ne sont pas toujours le milieu de ces fourchettes. Le comportement n'a pas été changé : le taux à retenir reste à confirmer.
 
 **Dates :** les routes ne passent pas encore la date de l'exercice. Les paramètres ne commencent qu'au 1er janvier 2024 : il faut d'abord saisir les taux des années antérieures, faute de quoi le calcul d'un exercice 2023 serait refusé.
 

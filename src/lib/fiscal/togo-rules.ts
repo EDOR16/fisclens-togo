@@ -13,14 +13,46 @@
  * `dateEffet` (AAAA-MM-JJ, défaut : aujourd'hui).
  */
 
-import { parametre, type CleParametre } from "@/lib/pays/parametres";
+import { parametreBareme, parametreNombre, valeurTranche, type CleParametre, type Tranche } from "@/lib/pays/parametres";
 
 /** Date du jour au format AAAA-MM-JJ. */
 const aujourdhui = () => new Date().toISOString().slice(0, 10);
 
 /** Valeur d'un paramètre du Togo en vigueur à la date donnée. */
 export function parametreTogo(cle: CleParametre, dateEffet?: string): number {
-  return parametre("TG", cle, dateEffet ?? aujourdhui()).valeur;
+  return parametreNombre("TG", cle, dateEffet ?? aujourdhui());
+}
+
+/** Barème à tranches du Togo en vigueur à la date donnée. */
+export function baremeTogo(cle: CleParametre, dateEffet?: string): Tranche[] {
+  return parametreBareme("TG", cle, dateEffet ?? aujourdhui());
+}
+
+const fcfa = (n: number) => n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ");
+
+/** Barème IRPP annuel au format { min, max, taux, label } à partir des paramètres datés. */
+export function baremeIrppAnnuel(dateEffet?: string) {
+  let min = 0;
+  return baremeTogo("IRPP_BAREME_ANNUEL", dateEffet).map((t) => {
+    const max = t.jusqua ?? Infinity;
+    const pct = `${Math.round(t.valeur * 10_000) / 100}%`;
+    const label =
+      max === Infinity
+        ? `Au-delà de ${fcfa(min)} FCFA : ${pct}`
+        : `${min === 0 ? "0" : fcfa(min + 1)} à ${fcfa(max)} FCFA : ${t.valeur === 0 ? "Exonéré" : pct}`;
+    const tranche = { min, max, taux: t.valeur, label };
+    min = max;
+    return tranche;
+  });
+}
+
+/** Barème IRPP mensuel : bornes annuelles divisées par 12 et arrondies. */
+export function baremeIrppMensuel(dateEffet?: string) {
+  return baremeIrppAnnuel(dateEffet).map((t) => ({
+    min: Math.round(t.min / 12),
+    max: t.max === Infinity ? Infinity : Math.round(t.max / 12),
+    taux: t.taux,
+  }));
 }
 
 /** Arrondi à 6 décimales : évite 0.22499999999999998 pour 0,175 + 0,05. */
@@ -32,22 +64,9 @@ const arrondiTaux = (x: number) => Math.round(x * 1e6) / 1e6;
 
 // ─── 1.1 IRPP (Impôt sur le Revenu des Personnes Physiques) ───────────────────
 // CGI art. 74 : Barème progressif officiel 2026 (8 tranches)
-export const BAREME_IRPP_ANNUEL = [
-  { min: 0, max: 900_000, taux: 0.00, label: "0 à 900 000 FCFA : Exonéré" },
-  { min: 900_000, max: 3_000_000, taux: 0.03, label: "900 001 à 3 000 000 FCFA : 3%" },
-  { min: 3_000_000, max: 6_000_000, taux: 0.10, label: "3 000 001 à 6 000 000 FCFA : 10%" },
-  { min: 6_000_000, max: 9_000_000, taux: 0.15, label: "6 000 001 à 9 000 000 FCFA : 15%" },
-  { min: 9_000_000, max: 12_000_000, taux: 0.20, label: "9 000 001 à 12 000 000 FCFA : 20%" },
-  { min: 12_000_000, max: 15_000_000, taux: 0.25, label: "12 000 001 à 15 000 000 FCFA : 25%" },
-  { min: 15_000_000, max: 20_000_000, taux: 0.30, label: "15 000 001 à 20 000 000 FCFA : 30%" },
-  { min: 20_000_000, max: Infinity, taux: 0.35, label: "Au-delà de 20 000 000 FCFA : 35%" },
-] as const;
-
-export const BAREME_IRPP_MENSUEL = BAREME_IRPP_ANNUEL.map((t) => ({
-  min: Math.round(t.min / 12),
-  max: t.max === Infinity ? Infinity : Math.round(t.max / 12),
-  taux: t.taux,
-}));
+/** Barèmes en vigueur aujourd'hui (affichage). Les calculs passent par baremeIrppMensuel(dateEffet). */
+export const BAREME_IRPP_ANNUEL = baremeIrppAnnuel();
+export const BAREME_IRPP_MENSUEL = baremeIrppMensuel();
 
 // Taux de cotisations sociales Togo 2026 — CONFIRMÉS
 // Sources : CNSS Togo (cnss.tg) + CLEISS (cleiss.fr/docs/cotisations/togo.html)
@@ -116,13 +135,16 @@ export function calculateTogoPayroll(input: PayrollCalculationInput): PayrollCal
   const coutTotalEmployeur = salaireBrut + totalChargePatronale;
 
   const brutApresCotisations = salaireBrut - totalRetenueSalariale;
-  const maxAbattementMensuel = Math.round(10_000_000 / 12);
-  const abattementFraisPro = Math.min(Math.round(brutApresCotisations * 0.28), maxAbattementMensuel);
+  const maxAbattementMensuel = Math.round(parametreTogo("IRPP_ABATTEMENT_PLAFOND_ANNUEL", input.dateEffet) / 12);
+  const abattementFraisPro = Math.min(
+    Math.round(brutApresCotisations * parametreTogo("IRPP_ABATTEMENT_FRAIS_PRO", input.dateEffet)),
+    maxAbattementMensuel
+  );
 
   const baseImposableIrpp = Math.max(0, Math.floor((brutApresCotisations - abattementFraisPro) / 1000) * 1000);
 
   let irppBrut = 0;
-  for (const t of BAREME_IRPP_MENSUEL) {
+  for (const t of baremeIrppMensuel(input.dateEffet)) {
     if (baseImposableIrpp > t.min) {
       const taxable = Math.min(baseImposableIrpp, t.max) - t.min;
       irppBrut += taxable * t.taux;
@@ -130,8 +152,8 @@ export function calculateTogoPayroll(input: PayrollCalculationInput): PayrollCal
   }
   irppBrut = Math.round(irppBrut);
 
-  const charges = Math.min(input.nombreChargesFamille || 0, 6);
-  const reductionChargeFamille = charges * 10_000;
+  const charges = Math.min(input.nombreChargesFamille || 0, parametreTogo("IRPP_CHARGES_MAX", input.dateEffet));
+  const reductionChargeFamille = charges * parametreTogo("IRPP_REDUCTION_PAR_CHARGE_MENSUELLE", input.dateEffet);
   const irppNet = Math.max(0, irppBrut - reductionChargeFamille);
   const netAPayer = salaireBrut - totalRetenueSalariale - irppNet;
 
@@ -277,6 +299,8 @@ export type TpuInput = {
   secteur: "COMMERCE" | "SERVICES" | "PRODUCTION";
   chiffreAffairesHt: number;
   anneeActivite?: number; // Exonération 24 premiers mois si enregistré au CFE (CGI art. 128)
+  /** Date des paramètres à appliquer (AAAA-MM-JJ), défaut : aujourd'hui. */
+  dateEffet?: string;
 };
 
 export type TpuResult = {
@@ -296,17 +320,18 @@ export function calculateTogoTPU(input: TpuInput): TpuResult {
   let montantAnnuel = 0;
   let tauxOuTarif = "";
 
-  if (input.typeRegime === "FORFAITAIRE" || input.chiffreAffairesHt <= 30_000_000) {
-    // Régime forfaitaire : barème par tranche de secteur
+  const d = input.dateEffet;
+  if (input.typeRegime === "FORFAITAIRE" || input.chiffreAffairesHt <= parametreTogo("TPU_SEUIL_FORFAIT", d)) {
+    // Régime forfaitaire : barème par tranche de chiffre d'affaires
     tauxOuTarif = "Barème forfaitaire sectoriel";
-    if (input.chiffreAffairesHt <= 5_000_000) montantAnnuel = 30_000;
-    else if (input.chiffreAffairesHt <= 15_000_000) montantAnnuel = 80_000;
-    else montantAnnuel = 180_000;
+    montantAnnuel = valeurTranche(baremeTogo("TPU_BAREME_FORFAIT", d), input.chiffreAffairesHt);
   } else {
-    // Régime déclaratif (30M < CA ≤ 60M) : 2% commerce, 8% services (CGI art. 134, minimum 20 000 FCFA)
-    const taux = input.secteur === "COMMERCE" || input.secteur === "PRODUCTION" ? 0.02 : 0.08;
-    tauxOuTarif = input.secteur === "COMMERCE" || input.secteur === "PRODUCTION" ? "2% (Commerce/Production)" : "8% (Services)";
-    montantAnnuel = Math.max(20_000, Math.round(input.chiffreAffairesHt * taux));
+    // Régime déclaratif : taux commerce/production ou services (CGI art. 134), avec un minimum
+    const commerce = input.secteur === "COMMERCE" || input.secteur === "PRODUCTION";
+    const taux = parametreTogo(commerce ? "TPU_TAUX_COMMERCE_PRODUCTION" : "TPU_TAUX_SERVICES", d);
+    const pct = `${arrondiTaux(taux * 100)}%`;
+    tauxOuTarif = commerce ? `${pct} (Commerce/Production)` : `${pct} (Services)`;
+    montantAnnuel = Math.max(parametreTogo("TPU_MINIMUM", d), Math.round(input.chiffreAffairesHt * taux));
   }
 
   if (isExonere) montantAnnuel = 0;
@@ -344,6 +369,8 @@ export type PatenteInput = {
   chiffreAffairesHt: number;
   secteur?: "COMMERCE" | "SERVICES" | "INDUSTRIE" | "REVENDEDEUR_TISSUS";
   anneeActivite?: number; // Exonération 24 premiers mois (CGI art. 253)
+  /** Date des paramètres à appliquer (AAAA-MM-JJ), défaut : aujourd'hui. */
+  dateEffet?: string;
 };
 
 export type PatenteResult = {
@@ -367,23 +394,19 @@ export function calculateTogoPatente(input: PatenteInput): PatenteResult {
   const isExonere = (input.anneeActivite ?? 3) <= 2;
   const ca = input.chiffreAffairesHt;
 
-  let taux = 0.0070;
-  if (ca <= 500_000_000) taux = 0.0070;
-  else if (ca <= 10_000_000_000) taux = 0.0080;
-  else if (ca <= 50_000_000_000) taux = 0.0090;
-  else taux = 0.0100;
+  const taux = valeurTranche(baremeTogo("PATENTE_BAREME", input.dateEffet), ca);
 
   let montantBrut = Math.round(ca * taux);
   let reduction = 0;
   if (input.secteur === "REVENDEDEUR_TISSUS") {
-    reduction = Math.round(montantBrut * 0.60); // CGI art. 254
+    reduction = Math.round(montantBrut * parametreTogo("PATENTE_REDUCTION_REVENDEUR_TISSUS", input.dateEffet)); // CGI art. 254
   }
 
   let montantNet = isExonere ? 0 : Math.max(0, montantBrut - reduction);
 
   return {
     chiffreAffairesHt: ca,
-    tauxMoyen: taux * 100,
+    tauxMoyen: arrondiTaux(taux * 100),
     montantBrut,
     reductionRevendeurTissus: reduction,
     montantNet,
@@ -672,41 +695,42 @@ export const ACCISES_PRODUITS_TOGO = [
 // ─── 5.1 Retenues sur Prestations de Services (RSR & RSNR) ────────────────────
 export type RsrStatus = "AVEC_ATTESTATION" | "AVEC_NIF_SANS_ATTESTATION" | "SANS_NIF";
 
-export function calculateRSR(montantBrutPrestation: number, statut: RsrStatus): { base: number; tauxPct: number; retenueRSR: number; article: string } {
-  // LPF art. 99 : 3% avec attestation de régularité fiscale, 5% avec NIF sans attestation, 20% sans NIF
-  let taux = 0.05;
-  if (statut === "AVEC_ATTESTATION") taux = 0.03;
-  if (statut === "SANS_NIF") taux = 0.20;
+export function calculateRSR(montantBrutPrestation: number, statut: RsrStatus, dateEffet?: string): { base: number; tauxPct: number; retenueRSR: number; article: string } {
+  // LPF art. 99 : taux selon l'attestation de régularité fiscale et le NIF
+  const cle: CleParametre =
+    statut === "AVEC_ATTESTATION" ? "RSR_TAUX_AVEC_ATTESTATION" : statut === "SANS_NIF" ? "RSR_TAUX_SANS_NIF" : "RSR_TAUX_NIF_SANS_ATTESTATION";
+  const taux = parametreTogo(cle, dateEffet);
 
   return {
     base: montantBrutPrestation,
-    tauxPct: taux * 100,
+    tauxPct: arrondiTaux(taux * 100),
     retenueRSR: Math.round(montantBrutPrestation * taux),
     article: "LPF art. 99 (RSR)",
   };
 }
 
-export function calculateRSNR(montantBrutNonResident: number): { base: number; tauxPct: number; retenueRSNR: number; article: string } {
-  // LPF art. 98 : 20% sur les sommes brutes versées aux non-résidents
-  const taux = 0.20;
+export function calculateRSNR(montantBrutNonResident: number, dateEffet?: string): { base: number; tauxPct: number; retenueRSNR: number; article: string } {
+  // LPF art. 98 : sommes brutes versées aux non-résidents
+  const taux = parametreTogo("RSNR_TAUX", dateEffet);
   return {
     base: montantBrutNonResident,
-    tauxPct: 20,
+    tauxPct: arrondiTaux(taux * 100),
     retenueRSNR: Math.round(montantBrutNonResident * taux),
     article: "LPF art. 98 (RSNR 20%)",
   };
 }
 
 // ─── 5.2 Retenue sur Revenus Locatifs — LPF art. 100 ──────────────────────────
-export function calculateRetenueLoyers(montantLoyerBrut: number): { base: number; tauxPct: number; retenueTotale: number; ventilationTfpb: number; ventilationIrpp: number; article: string } {
-  // LPF art. 100 : 8,75% sur le montant brut des loyers (ventilé en 3,75% TFPB + 5% IRPP)
-  const total = Math.round(montantLoyerBrut * 0.0875);
-  const partTfpb = Math.round(montantLoyerBrut * 0.0375);
+export function calculateRetenueLoyers(montantLoyerBrut: number, dateEffet?: string): { base: number; tauxPct: number; retenueTotale: number; ventilationTfpb: number; ventilationIrpp: number; article: string } {
+  // LPF art. 100 : retenue sur le montant brut des loyers, ventilée entre TFPB et IRPP
+  const taux = parametreTogo("RETENUE_LOYERS_TAUX", dateEffet);
+  const total = Math.round(montantLoyerBrut * taux);
+  const partTfpb = Math.round(montantLoyerBrut * parametreTogo("RETENUE_LOYERS_PART_TFPB", dateEffet));
   const partIrpp = total - partTfpb;
 
   return {
     base: montantLoyerBrut,
-    tauxPct: 8.75,
+    tauxPct: arrondiTaux(taux * 100),
     retenueTotale: total,
     ventilationTfpb: partTfpb,
     ventilationIrpp: partIrpp,
@@ -715,15 +739,15 @@ export function calculateRetenueLoyers(montantLoyerBrut: number): { base: number
 }
 
 // ─── 5.3 Prélèvement BIC Douanier & Achats en Gros — LPF art. 102, 103 ─────────
-export function calculatePrelevementBIC(valeurCafOuAchatGros: number, statut: "CARTE_IMMATRICULATION" | "NIF_SEUL" | "SANS_NIF") {
-  // LPF art. 103 : 1% carte en cours de validité, 5% avec NIF sans carte, 20% sans NIF
-  let taux = 0.05;
-  if (statut === "CARTE_IMMATRICULATION") taux = 0.01;
-  if (statut === "SANS_NIF") taux = 0.20;
+export function calculatePrelevementBIC(valeurCafOuAchatGros: number, statut: "CARTE_IMMATRICULATION" | "NIF_SEUL" | "SANS_NIF", dateEffet?: string) {
+  // LPF art. 103 : taux selon la carte d'importateur et le NIF
+  const cle: CleParametre =
+    statut === "CARTE_IMMATRICULATION" ? "PRELEVEMENT_BIC_TAUX_CARTE" : statut === "SANS_NIF" ? "PRELEVEMENT_BIC_TAUX_SANS_NIF" : "PRELEVEMENT_BIC_TAUX_NIF";
+  const taux = parametreTogo(cle, dateEffet);
 
   return {
     base: valeurCafOuAchatGros,
-    tauxPct: taux * 100,
+    tauxPct: arrondiTaux(taux * 100),
     montantPrelevement: Math.round(valeurCafOuAchatGros * taux),
     article: "LPF art. 102, 103 (Prélèvement BIC 1%, 5%, 20%)",
   };

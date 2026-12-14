@@ -98,6 +98,18 @@ export function paysSelectionnables(): Pays[] {
   return PAYS_OHADA.filter((p) => p.niveau !== "BIBLIOTHEQUE").sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
 }
 
+/** Ce que FiscLens propose pour ce pays, en une ligne lisible dans les listes. */
+export function libelleNiveauPack(p: Pays): string {
+  switch (p.niveau) {
+    case "CALCULS":
+      return "Comptabilité et fiscalité";
+    case "COMPTABILITE":
+      return "Comptabilité SYSCOHADA · fiscalité à venir";
+    default:
+      return "Consultation des textes";
+  }
+}
+
 export const CODES_PAYS_SELECTIONNABLES = PAYS_OHADA.filter((p) => p.niveau !== "BIBLIOTHEQUE").map((p) => p.code) as [string, ...string[]];
 
 export const SECTEURS_REGLEMENTAIRES: ReadonlyArray<{ code: SecteurReglementaire; libelle: string; disponible: boolean }> = [

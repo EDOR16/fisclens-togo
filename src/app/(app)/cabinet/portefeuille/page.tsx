@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api-client";
-import { paysSelectionnables } from "@/lib/pays/registre";
+import { SelecteurPays } from "@/components/ui/selecteur-pays";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -579,10 +579,10 @@ export default function CabinetPortefeuillePage() {
 
               <div>
                 <label className="block text-muted-foreground mb-1 font-medium">Pays du dossier *</label>
-                <select
+                <SelecteurPays
                   value={newDossier.pays}
-                  onChange={(e) => {
-                    const pays = e.target.value;
+                  aria-label="Pays du dossier"
+                  onChange={(pays) => {
                     setNewDossier({
                       ...newDossier,
                       pays,
@@ -591,13 +591,7 @@ export default function CabinetPortefeuillePage() {
                     });
                   }}
                   className="w-full px-3 py-2 bg-background border border-border dark:border-white/20 rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
-                >
-                  {paysSelectionnables().map((p) => (
-                    <option key={p.code} value={p.code}>
-                      {p.nom}{p.niveau === "CALCULS" ? "" : " — comptabilité seulement"}
-                    </option>
-                  ))}
-                </select>
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-3">

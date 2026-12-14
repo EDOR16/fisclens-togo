@@ -4,7 +4,8 @@ import { authFetch } from "@/lib/api-client";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth-context";
-import { calculsFiscauxAutorises, normaliserPays, paysSelectionnables } from "@/lib/pays/registre";
+import { calculsFiscauxAutorises, normaliserPays } from "@/lib/pays/registre";
+import { SelecteurPays } from "@/components/ui/selecteur-pays";
 import { SYSTEMES_COMPTABLES, SEUILS_SMT, LIBELLES_CATEGORIE_SMT, categorieSmt, normaliserSysteme, type SystemeComptable } from "@/lib/systeme-comptable";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -367,10 +368,11 @@ export default function ParametresEntreprisePage() {
               <label className="block text-muted-foreground font-bold uppercase tracking-wider mb-1">
                 Pays du dossier *
               </label>
-              <select
+              <SelecteurPays
                 value={form.pays}
-                onChange={(e) => {
-                  const pays = e.target.value;
+                afficherZone
+                aria-label="Pays du dossier"
+                onChange={(pays) => {
                   setForm({
                     ...form,
                     pays,
@@ -379,13 +381,7 @@ export default function ParametresEntreprisePage() {
                   });
                 }}
                 className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
-              >
-                {paysSelectionnables().map((p) => (
-                  <option key={p.code} value={p.code}>
-                    {p.nom} ({p.zone === "UEMOA" ? "UEMOA" : "CEMAC"}){p.niveau === "CALCULS" ? "" : " — comptabilité seulement"}
-                  </option>
-                ))}
-              </select>
+              />
               <span className="text-[10px] text-muted-foreground mt-1 block">
                 {calculsFiscauxAutorises(form.pays)
                   ? "Comptabilité SYSCOHADA, calculs et déclarations fiscales actifs."

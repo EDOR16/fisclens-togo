@@ -45,6 +45,8 @@ model Tenant {
   name            String
   regime          String           @default("REEL_NORMAL") // REEL_NORMAL, RSI, TPU
   systemeComptable String          @default("NORMAL") // NORMAL, SMT (système minimal de trésorerie), SYCEBNL
+  pays            String           @default("TG") // ISO 3166-1 alpha-2, voir src/lib/pays/registre.ts
+  secteurReglementaire String      @default("GENERAL") // GENERAL, ASSURANCE_CIMA, BANQUE, MICROFINANCE
   nif             String?
   rccm            String?
   cnssNumber      String?

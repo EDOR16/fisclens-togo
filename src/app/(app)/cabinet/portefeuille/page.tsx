@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api-client";
+import { paysSelectionnables } from "@/lib/pays/registre";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -105,6 +106,7 @@ export default function CabinetPortefeuillePage() {
   const [newDossier, setNewDossier] = useState({
     name: "",
     regime: "REEL_NORMAL",
+    pays: "TG",
     formeJuridique: "SARL",
     nif: "",
     rccm: "",
@@ -184,7 +186,8 @@ export default function CabinetPortefeuillePage() {
     try {
       const res = await api.post<{ success: boolean; tenant: { id: string; name: string } }>(
         "/api/v1/cabinet/portefeuille",
-        newDossier
+        // Hors Togo, pas de centre OTR ni de ville par défaut.
+        newDossier.pays === "TG" ? newDossier : { ...newDossier, centreFiscal: newDossier.centreFiscal || undefined, city: newDossier.city || undefined }
       );
 
       toast.success(`Dossier "${res.tenant.name}" initialisé avec succès !`);
@@ -192,6 +195,7 @@ export default function CabinetPortefeuillePage() {
       setNewDossier({
         name: "",
         regime: "REEL_NORMAL",
+        pays: "TG",
         formeJuridique: "SARL",
         nif: "",
         rccm: "",
@@ -573,10 +577,33 @@ export default function CabinetPortefeuillePage() {
                 />
               </div>
 
+              <div>
+                <label className="block text-muted-foreground mb-1 font-medium">Pays du dossier *</label>
+                <select
+                  value={newDossier.pays}
+                  onChange={(e) => {
+                    const pays = e.target.value;
+                    setNewDossier({
+                      ...newDossier,
+                      pays,
+                      centreFiscal: pays === "TG" ? "DPME Lomé" : "",
+                      city: pays === "TG" ? "Lomé" : "",
+                    });
+                  }}
+                  className="w-full px-3 py-2 bg-background border border-border dark:border-white/20 rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
+                >
+                  {paysSelectionnables().map((p) => (
+                    <option key={p.code} value={p.code}>
+                      {p.nom}{p.niveau === "CALCULS" ? "" : " — comptabilité seulement"}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-muted-foreground mb-1 font-medium">
-                    Régime Fiscal Togo *
+                    Régime fiscal *
                   </label>
                   <select
                     value={newDossier.regime}
@@ -625,6 +652,7 @@ export default function CabinetPortefeuillePage() {
                   <label className="block text-muted-foreground mb-1 font-medium">
                     Centre Fiscal de rattachement
                   </label>
+{newDossier.pays === "TG" ? (
                   <select
                     value={newDossier.centreFiscal}
                     onChange={(e) => setNewDossier({ ...newDossier, centreFiscal: e.target.value })}
@@ -640,6 +668,15 @@ export default function CabinetPortefeuillePage() {
                     <option value="DPI Kara">DPI Kara</option>
                     <option value="DPI Savanes">DPI Savanes (Dapaong)</option>
                   </select>
+                  ) : (
+                    <input
+                      type="text"
+                      value={newDossier.centreFiscal}
+                      onChange={(e) => setNewDossier({ ...newDossier, centreFiscal: e.target.value })}
+                      placeholder="Centre des impôts"
+                      className="w-full px-3 py-2 bg-background border border-border dark:border-white/20 rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
+                    />
+                  )}
                 </div>
               </div>
 

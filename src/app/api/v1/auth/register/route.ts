@@ -6,6 +6,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/server/prisma";
 import { signJwt } from "@/lib/server/jwt";
 import { provisionTenant } from "@/lib/server/provisioning";
+import { CODES_PAYS_SELECTIONNABLES } from "@/lib/pays/registre";
 import { rateLimit, clientIp as getClientIp } from "@/lib/server/rate-limit";
 
 const RegisterInputSchema = z.object({
@@ -15,6 +16,7 @@ const RegisterInputSchema = z.object({
     .string()
     .min(10, "Le mot de passe doit contenir au moins 10 caractères pour la sécurité des données financières"),
   regime: z.enum(["REEL_NORMAL", "RSI", "TPU"]).default("REEL_NORMAL"),
+  pays: z.enum(CODES_PAYS_SELECTIONNABLES).default("TG"),
   nif: z.string().optional(),
   rccm: z.string().optional(),
   cnssNumber: z.string().optional(),
@@ -55,6 +57,7 @@ export async function POST(req: NextRequest) {
       email,
       password,
       regime,
+      pays,
       nif,
       rccm,
       cnssNumber,
@@ -101,6 +104,7 @@ export async function POST(req: NextRequest) {
       tenantName: companyName,
       ownerUserId: user.id,
       regime,
+      pays,
       nif,
       rccm,
       cnssNumber,

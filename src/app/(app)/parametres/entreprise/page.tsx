@@ -4,6 +4,7 @@ import { authFetch } from "@/lib/api-client";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth-context";
+import { calculsFiscauxAutorises, normaliserPays, paysSelectionnables } from "@/lib/pays/registre";
 import { SYSTEMES_COMPTABLES, SEUILS_SMT, LIBELLES_CATEGORIE_SMT, categorieSmt, normaliserSysteme, type SystemeComptable } from "@/lib/systeme-comptable";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -79,6 +80,7 @@ export default function ParametresEntreprisePage() {
     name: "",
     regime: "REEL_NORMAL" as "REEL_NORMAL" | "RSI" | "TPU",
     systemeComptable: "NORMAL" as SystemeComptable,
+    pays: "TG",
     nif: "",
     rccm: "",
     cnssNumber: "",
@@ -101,15 +103,16 @@ export default function ParametresEntreprisePage() {
         name: data.tenant.name || "",
         regime: data.tenant.regime || "REEL_NORMAL",
         systemeComptable: normaliserSysteme(data.tenant.systemeComptable),
+        pays: normaliserPays(data.tenant.pays).code,
         nif: data.tenant.nif || "",
         rccm: data.tenant.rccm || "",
         cnssNumber: data.tenant.cnssNumber || "",
-        centreFiscal: data.tenant.centreFiscal || "DPME Lomé (Direction des Petites et Moyennes Entreprises)",
+        centreFiscal: data.tenant.centreFiscal || (normaliserPays(data.tenant.pays).code === "TG" ? "DPME Lomé (Direction des Petites et Moyennes Entreprises)" : ""),
         formeJuridique: data.tenant.formeJuridique || "SARL",
         secteurActivite: data.tenant.secteurActivite || "Commerce général & Distribution",
         phone: data.tenant.phone || "",
         address: data.tenant.address || "",
-        city: data.tenant.city || "Lomé",
+        city: data.tenant.city || (normaliserPays(data.tenant.pays).code === "TG" ? "Lomé" : ""),
       });
     } catch (err) {
       toast.error("Erreur lors de la récupération des données de l'entreprise");
@@ -359,6 +362,37 @@ export default function ParametresEntreprisePage() {
               />
             </div>
 
+            {/* Pays du dossier : fixe les règles fiscales, sociales et la monnaie */}
+            <div className="md:col-span-2">
+              <label className="block text-muted-foreground font-bold uppercase tracking-wider mb-1">
+                Pays du dossier *
+              </label>
+              <select
+                value={form.pays}
+                onChange={(e) => {
+                  const pays = e.target.value;
+                  setForm({
+                    ...form,
+                    pays,
+                    // Le centre des impôts dépend du pays : on le vide en changeant de pays.
+                    centreFiscal: pays === "TG" ? "DPME Lomé (Direction des Petites et Moyennes Entreprises)" : "",
+                  });
+                }}
+                className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+              >
+                {paysSelectionnables().map((p) => (
+                  <option key={p.code} value={p.code}>
+                    {p.nom} ({p.zone === "UEMOA" ? "UEMOA" : "CEMAC"}){p.niveau === "CALCULS" ? "" : " — comptabilité seulement"}
+                  </option>
+                ))}
+              </select>
+              <span className="text-[10px] text-muted-foreground mt-1 block">
+                {calculsFiscauxAutorises(form.pays)
+                  ? "Comptabilité SYSCOHADA, calculs et déclarations fiscales actifs."
+                  : "Comptabilité SYSCOHADA active. Les calculs fiscaux de ce pays ne sont pas encore disponibles : le menu Fiscal et le calendrier fiscal sont masqués pour ce dossier."}
+              </span>
+            </div>
+
             {/* Régime Fiscal */}
             <div>
               <label className="block text-muted-foreground font-bold uppercase tracking-wider mb-1">
@@ -398,7 +432,8 @@ export default function ParametresEntreprisePage() {
               </span>
             </div>
 
-            {/* Centre des Impôts OTR de rattachement */}
+            {/* Centre des impôts de rattachement : liste OTR au Togo, saisie libre ailleurs */}
+            {form.pays === "TG" ? (
             <div className="md:col-span-2">
               <label className="block text-muted-foreground font-bold uppercase tracking-wider mb-1">
                 Division / Centre des Impôts de Rattachement (OTR) *
@@ -414,6 +449,20 @@ export default function ParametresEntreprisePage() {
               </select>
               <span className="text-[10px] text-muted-foreground mt-1 block">Détermine le destinataire de vos déclarations e-Tax et acomptes provisionnels</span>
             </div>
+            ) : (
+              <div className="md:col-span-2">
+                <label className="block text-muted-foreground font-bold uppercase tracking-wider mb-1">
+                  Centre des impôts de rattachement
+                </label>
+                <input
+                  type="text"
+                  value={form.centreFiscal}
+                  onChange={(e) => setForm({ ...form, centreFiscal: e.target.value })}
+                  className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+                  placeholder="Ex. : centre des impôts des moyennes entreprises"
+                />
+              </div>
+            )}
 
             {/* Secteur d'activité */}
             <div>

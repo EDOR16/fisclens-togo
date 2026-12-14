@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/server/prisma";
 import { generateCalendar, type Regime } from "./calendar-rules";
+import { calculsFiscauxAutorises, normaliserPays } from "@/lib/pays/registre";
 import { SYSCOHADA_REF, type SyscohadaReference } from "../../../prisma/seed/syscohadaRef";
 
 export interface ProvisionInput {
@@ -12,6 +13,8 @@ export interface ProvisionInput {
   centreFiscal?: string;
   formeJuridique?: string;
   secteurActivite?: string;
+  /** Code ISO du pays du dossier (défaut : Togo). */
+  pays?: string;
   phone?: string;
   address?: string;
   city?: string;
@@ -146,12 +149,13 @@ export async function provisionTenant(input: ProvisionInput) {
           nif: input.nif || null,
           rccm: input.rccm || null,
           cnssNumber: input.cnssNumber || null,
-          centreFiscal: input.centreFiscal || "DPME Lomé",
+          centreFiscal: input.centreFiscal || (normaliserPays(input.pays).code === "TG" ? "DPME Lomé" : null),
           formeJuridique: input.formeJuridique || "SARL",
           secteurActivite: input.secteurActivite || null,
+          pays: normaliserPays(input.pays).code,
           phone: input.phone || null,
           address: input.address || null,
-          city: input.city || "Lomé",
+          city: input.city || (normaliserPays(input.pays).code === "TG" ? "Lomé" : null),
           exerciceOuvert: true,
         },
       });
@@ -189,7 +193,10 @@ export async function provisionTenant(input: ProvisionInput) {
 
       // 4. Calendrier fiscal
       const currentYear = new Date().getFullYear();
-      await generateCalendar(tx, tenant.id, input.regime, currentYear);
+      // Calendrier fiscal : seulement pour un pays dont les règles sont validées (Togo).
+      if (calculsFiscauxAutorises(tenant.pays)) {
+        await generateCalendar(tx, tenant.id, input.regime, currentYear);
+      }
 
       // 5. Consentements
       for (const consentType of ["CGU", "CONFIDENTIALITE"]) {

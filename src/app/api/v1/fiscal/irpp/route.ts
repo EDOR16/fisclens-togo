@@ -29,7 +29,7 @@ export const POST = withGuard(async (req: NextRequest) => {
   });
 
   return NextResponse.json(result);
-});
+}, { calculsFiscaux: true });
 
 export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
   const url = new URL(req.url);
@@ -166,4 +166,4 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
     },
     monthlyHistory,
   });
-});
+}, { calculsFiscaux: true });

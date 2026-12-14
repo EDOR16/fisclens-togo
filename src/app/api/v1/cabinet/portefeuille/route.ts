@@ -4,21 +4,23 @@ import { NextRequest, NextResponse } from "next/server";
 import { withGuard } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
 import { provisionTenant } from "@/lib/server/provisioning";
+import { CODES_PAYS_SELECTIONNABLES } from "@/lib/pays/registre";
 import { z } from "zod";
 
 // Schéma de validation pour l'ajout d'un nouveau dossier client par un cabinet
 const createDossierSchema = z.object({
   name: z.string().min(2, "Le nom du dossier / client est requis"),
   regime: z.enum(["REEL_NORMAL", "RSI", "TPU"]).default("REEL_NORMAL"),
+  pays: z.enum(CODES_PAYS_SELECTIONNABLES).default("TG"),
   nif: z.string().optional(),
   rccm: z.string().optional(),
   cnssNumber: z.string().optional(),
-  centreFiscal: z.string().default("DPME Lomé"),
+  centreFiscal: z.string().optional(),
   formeJuridique: z.string().default("SARL"),
   secteurActivite: z.string().optional(),
   phone: z.string().optional(),
   address: z.string().optional(),
-  city: z.string().default("Lomé"),
+  city: z.string().optional(),
 });
 
 /**
@@ -203,6 +205,7 @@ export const POST = withGuard(
         tenantName: data.name,
         ownerUserId: ctx.userId,
         regime: data.regime as any,
+        pays: data.pays,
         nif: data.nif,
         rccm: data.rccm,
         cnssNumber: data.cnssNumber,

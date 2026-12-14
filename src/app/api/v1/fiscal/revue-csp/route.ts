@@ -58,7 +58,7 @@ export const GET = withTenantGuard(async (req: NextRequest, { tenantId }: GuardC
     console.error("[CSP] Erreur GET /api/v1/fiscal/revue-csp:", error);
     return NextResponse.json({ error: "Erreur lors du calcul de l'auto-diagnostic" }, { status: 500 });
   }
-});
+}, { calculsFiscaux: true });
 
 export const POST = withTenantGuard(
   async (req: NextRequest, { tenantId }: GuardContext) => {
@@ -131,7 +131,7 @@ export const POST = withTenantGuard(
       return NextResponse.json({ error: "Erreur lors du traitement" }, { status: 500 });
     }
   },
-  { roles: WRITE_ROLES }
+  { roles: WRITE_ROLES, calculsFiscaux: true }
 );
 
 export const DELETE = withTenantGuard(
@@ -149,5 +149,5 @@ export const DELETE = withTenantGuard(
       return NextResponse.json({ error: "Erreur lors de la suppression" }, { status: 500 });
     }
   },
-  { roles: WRITE_ROLES }
+  { roles: WRITE_ROLES, calculsFiscaux: true }
 );

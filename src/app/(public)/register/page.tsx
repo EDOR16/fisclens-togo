@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Highlight, LegalRef, Stamp } from "@/components/landing/ui";
 import { useUI, Switchers } from "@/lib/ui-providers";
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
-import { paysSelectionnables } from "@/lib/pays/registre";
+import { SelecteurPays } from "@/components/ui/selecteur-pays";
 import { Building2, Landmark, ShieldCheck, CheckCircle2, ChevronDown, ChevronUp } from "lucide-react";
 
 // ─── Données constantes CFE & OTR Togo ──────────────────────────────────────────
@@ -272,18 +272,13 @@ export default function RegisterPage() {
               {/* Pays du dossier : fixe la fiscalité, le social et la monnaie */}
               <label className="block font-mono text-xs uppercase tracking-widest text-inkSoft">
                 Pays de l'entreprise *
-                <select
-                  className={inputCls + " cursor-pointer"}
+                <SelecteurPays
+                  className={inputCls + " cursor-pointer font-normal"}
                   value={f.pays}
-                  onChange={(e) => set("pays", e.target.value)}
+                  onChange={(code) => set("pays", code)}
                   required
-                >
-                  {paysSelectionnables().map((p) => (
-                    <option key={p.code} value={p.code}>
-                      {p.nom}{p.niveau === "CALCULS" ? "" : " — comptabilité seulement"}
-                    </option>
-                  ))}
-                </select>
+                  aria-label="Pays de l'entreprise"
+                />
                 {f.pays !== "TG" && (
                   <span className="mt-1 block normal-case tracking-normal text-[11px]">
                     La comptabilité SYSCOHADA est disponible. Les calculs fiscaux de ce pays arriveront plus tard.

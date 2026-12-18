@@ -62,7 +62,7 @@ const T = {
 function Recherche({ langue, q, code, codeFixe }: { langue: Langue; q: string; code: string; codeFixe?: boolean }) {
   const t = T[langue];
   return (
-    <form method="get" className="flex max-w-3xl flex-wrap gap-2">
+    <form method="get" action={BASE_TEXTES[langue]} className="flex max-w-3xl flex-wrap gap-2">
       <input name="q" defaultValue={q} placeholder={t.placeholder} className="min-w-[16rem] flex-1 rounded-md border bg-background px-3 py-2 text-sm" />
       {codeFixe ? (
         <input type="hidden" name="code" value={code} />
@@ -138,7 +138,8 @@ export async function VueAccueilTextes({ langue, q, code }: { langue: Langue; q:
   );
 }
 
-export async function VueCode({ langue, id, q }: { langue: Langue; id: string; q: string }) {
+/** Sommaire d'un code, sans recherche : la page peut être construite à l'avance. */
+export async function VueCode({ langue, id }: { langue: Langue; id: string }) {
   const c = codeArticles(id);
   if (!c) notFound();
   const t = T[langue];
@@ -166,24 +167,34 @@ export async function VueCode({ langue, id, q }: { langue: Langue; id: string; q
       </div>
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">{t.chercherDans}</h2>
-        <Recherche langue={langue} q={q} code={id} codeFixe />
-        <Resultats langue={langue} q={q} code={id} />
+        <Recherche langue={langue} q="" code={id} codeFixe />
       </section>
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">{t.sommaire}</h2>
-        <div className="divide-y rounded-lg border" lang={c.langue}>
-          {groupes.map((g) => (
-            <div key={`${g.chemin}-${g.articles[0].index}`} className="space-y-1 p-3">
-              <p className="text-sm font-medium">{g.chemin || t.sansIntitule}</p>
-              <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                {g.articles.map((a) => (
-                  <Link key={a.index} href={`${BASE_TEXTES[langue]}/${id}/${a.index}` as Route} className="text-primary hover:underline">
-                    {langue === "fr" ? "Art." : "Art."} {a.numero}
-                  </Link>
+        <div className="rounded-lg border p-3 text-sm" lang={c.langue}>
+          {groupes.map((g, gi) => {
+            // N'affiche que les niveaux d'intitulé qui changent par rapport au groupe précédent.
+            const niveaux = g.chemin ? g.chemin.split(" › ") : [t.sansIntitule];
+            const avant = gi > 0 && groupes[gi - 1].chemin ? groupes[gi - 1].chemin.split(" › ") : [];
+            let k = 0;
+            while (k < niveaux.length && niveaux[k] === avant[k]) k++;
+            return (
+              <div key={g.articles[0].index} className="py-1">
+                {niveaux.slice(k).map((n, j) => (
+                  <p key={j} className={k + j === 0 ? "mt-3 font-semibold" : "mt-1 font-medium"} style={{ paddingLeft: `${(k + j) * 0.75}rem` }}>
+                    {n}
+                  </p>
                 ))}
-              </p>
-            </div>
-          ))}
+                <p style={{ paddingLeft: `${niveaux.length * 0.75}rem` }}>
+                  {g.articles.map((a) => (
+                    <a key={a.index} href={`${BASE_TEXTES[langue]}/${id}/${a.index}`} className="mr-3 inline-block text-primary hover:underline">
+                      Art. {a.numero}
+                    </a>
+                  ))}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </section>
     </div>

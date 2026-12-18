@@ -7,6 +7,8 @@ import { paysParCode } from "@/lib/pays/registre";
 import { TEXTES, type TexteBibliotheque } from "@/lib/bibliotheque/sources";
 import { NOMS_ANGLAIS, synthesePays } from "@/lib/bibliotheque/synthese";
 import { codesDuPays } from "@/lib/bibliotheque/textes-articles";
+import { inventaireDuPays } from "@/lib/bibliotheque/inventaire-impots";
+import { EnTeteFiche, EtatsVoisins } from "@/components/bibliotheque/fiche-entete";
 import { InventaireImpotsPays } from "@/components/bibliotheque/vues-impots";
 import { DrapeauPays } from "@/components/ui/selecteur-pays";
 import { Badge } from "@/components/ui/badge";
@@ -77,19 +79,19 @@ export default function CountrySummaryPage({ params }: Props) {
 
   return (
     <div className="space-y-8">
-      <div className="space-y-2">
-        <Link href="/library" className="text-sm text-muted-foreground hover:underline">
-          ← All States
-        </Link>
-        <h1 className="flex items-center gap-3 text-3xl font-semibold">
-          <DrapeauPays code={pays.code} className="h-6 w-9 rounded-sm" /> {s.nom}
-        </h1>
-        <Link href={`/bibliotheque/${pays.code.toLowerCase()}` as Route} className="text-sm underline" hrefLang="fr">
-          Full sheet in French
-        </Link>
-      </div>
+      <EnTeteFiche
+        pays={pays}
+        langue="en"
+        sousTitre={`${pays.zone === "UEMOA" ? "WAEMU" : pays.zone === "CEMAC" ? "CEMAC" : "OHADA"} · ${pays.monnaie}${pays.administrationFiscale ? ` · ${pays.administrationFiscale}` : ""}`}
+        sections={[
+          { id: "synthese", label: "Summary" },
+          { id: "en-bref", label: "Key figures" },
+          ...(inventaireDuPays(pays.code).length > 0 ? [{ id: "impots", label: "Taxes and rates" }] : []),
+          { id: "textes", label: "Texts" },
+        ]}
+      />
 
-      <section className="space-y-2">
+      <section id="synthese" className="space-y-2">
         <h2 className="text-xl font-semibold">Summary</h2>
         {s.paragraphes.map((p) => (
           <p key={p} className="max-w-3xl text-sm leading-relaxed">
@@ -98,7 +100,7 @@ export default function CountrySummaryPage({ params }: Props) {
         ))}
       </section>
 
-      <section className="space-y-3">
+      <section id="en-bref" className="space-y-3">
         <h2 className="text-xl font-semibold">Key figures</h2>
         <div className="grid gap-3 md:grid-cols-2">
           {s.chiffres.map((c) => (
@@ -131,7 +133,7 @@ export default function CountrySummaryPage({ params }: Props) {
 
       <InventaireImpotsPays pays={pays.code} langue="en" />
 
-      <section className="space-y-3">
+      <section id="textes" className="space-y-3">
         <h2 className="text-xl font-semibold">Reference texts</h2>
         <p className="text-sm text-muted-foreground">Titles are given in the language of the official text.</p>
         {codesDuPays(pays.code).map((c) => (
@@ -147,6 +149,8 @@ export default function CountrySummaryPage({ params }: Props) {
           </>
         )}
       </section>
+
+      <EtatsVoisins pays={pays} langue="en" />
     </div>
   );
 }

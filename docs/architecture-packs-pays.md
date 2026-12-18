@@ -615,6 +615,18 @@ Les 13 pays préparés (niveau COMPTABILITE) ont maintenant leurs règles enregi
 
 La comptabilité SYSCOHADA et l'analyse ne dépendent pas du pays et fonctionnent déjà pour les 13 pays.
 
+### Bibliothèque fiscale et douanière (18/12/2026, première étape)
+
+Espace public `/bibliotheque` pour les acteurs internationaux : comprendre les similitudes et divergences entre États.
+
+- **Ouvert à tous :** liste des 17 États ; fiche « en bref » par pays (administration, TVA, IS, impôts suivis, textes de référence) ; comparateur sur la TVA normale et l'IS.
+- **Abonnés** (un dossier avec `abonnementFin` non échue) : autres thèmes du comparateur (TVA réduite, impôt minimum, barème des salaires, cotisations) et détail de toutes les règles d'un pays.
+- `src/lib/bibliotheque/sources.ts` : catalogue des textes réellement lus (statut, source officielle ou secondaire, adresse vérifiée seulement). Les codes des douanes UEMOA et CEMAC sont « à collecter ».
+- `src/lib/bibliotheque/comparateur.ts` : thèmes, valeur la plus courante par zone (égalités gérées), fourchettes communautaires UEMOA (TVA 15–20 %, directive 02/2009 ; IS 25–30 %, directive 08/2008), centimes additionnels signalés.
+- Routes `GET /api/v1/bibliotheque/comparer` (gratuit ou abonnés selon le thème) et `GET /api/v1/bibliotheque/pays/[code]/regles` (abonnés, 402 sinon).
+
+Étapes suivantes : textes article par article et recherche, codes des douanes et tarif extérieur commun, synthèses en anglais, forfait dédié aux lecteurs de la bibliothèque.
+
 ## 4. Ce qui est « Togo en dur » aujourd'hui (relevé du 13/12/2026)
 
 | Élément | Où | Fichiers concernés (hors tests) |

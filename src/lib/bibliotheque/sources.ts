@@ -1,0 +1,121 @@
+/**
+ * Catalogue des textes de la bibliothèque fiscale et douanière.
+ *
+ * Seuls figurent ici les textes réellement lus pour préparer les packs pays
+ * (voir docs/architecture-packs-pays.md) : aucune référence, date ou adresse
+ * n'est inventée. Un texte non encore collecté a le statut « A_COLLECTER » et
+ * pas d'adresse. Une source secondaire (cabinet, CLEISS, site privé) est
+ * signalée par `officielle: false`.
+ */
+
+export type NatureTexte =
+  | "CGI"
+  | "LOI_DE_FINANCES"
+  | "SECURITE_SOCIALE"
+  | "DOUANE"
+  | "COMMUNAUTAIRE";
+
+export const LIBELLES_NATURE: Record<NatureTexte, string> = {
+  CGI: "Code général des impôts",
+  LOI_DE_FINANCES: "Lois de finances",
+  SECURITE_SOCIALE: "Sécurité sociale",
+  DOUANE: "Douane",
+  COMMUNAUTAIRE: "Textes communautaires",
+};
+
+export type StatutTexte =
+  /** Texte lu ; ses taux sont repris dans FiscLens. */
+  | "INTEGRE"
+  /** Texte lu en partie, ou version ancienne : à compléter. */
+  | "PARTIEL"
+  /** Texte identifié, pas encore collecté. */
+  | "A_COLLECTER";
+
+export type TexteBibliotheque = {
+  /** Code ISO du pays, ou UEMOA / CEMAC pour un texte communautaire. */
+  portee: string;
+  nature: NatureTexte;
+  titre: string;
+  /** Version ou date de mise à jour, telle que publiée. */
+  version: string | null;
+  /** Adresse officielle de consultation, si elle a été vérifiée. */
+  url: string | null;
+  langue: "fr" | "pt" | "es";
+  officielle: boolean;
+  statut: StatutTexte;
+  note?: string;
+};
+
+export const TEXTES: ReadonlyArray<TexteBibliotheque> = [
+  // ─── Togo ───
+  { portee: "TG", nature: "CGI", titre: "Code général des impôts du Togo", version: "LF 2026 intégrée", url: null, langue: "fr", officielle: true, statut: "INTEGRE" },
+
+  // ─── Bénin ───
+  { portee: "BJ", nature: "CGI", titre: "Code général des impôts (loi n° 2021-15)", version: "à jour de la loi n° 2025-22 (LF 2026)", url: null, langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "BJ", nature: "SECURITE_SOCIALE", titre: "CNSS : procédure de recouvrement des cotisations", version: "non datée", url: null, langue: "fr", officielle: true, statut: "INTEGRE" },
+
+  // ─── Côte d'Ivoire ───
+  { portee: "CI", nature: "CGI", titre: "Code général des impôts consolidé", version: "édition à jour au 03/01/2026", url: null, langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "CI", nature: "LOI_DE_FINANCES", titre: "Annexe fiscale 2026 (loi n° 2025-987 du 19/12/2025)", version: "2026", url: null, langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "CI", nature: "SECURITE_SOCIALE", titre: "CNPS : recouvrement", version: "avril 2021", url: null, langue: "fr", officielle: true, statut: "INTEGRE" },
+
+  // ─── Sénégal ───
+  { portee: "SN", nature: "CGI", titre: "Code général des impôts (loi n° 2012-31)", version: "à jour de janvier 2025", url: "https://www.dgid.sn/storage/docs/CGI-2025.pdf", langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "SN", nature: "LOI_DE_FINANCES", titre: "Loi de finances rectificative 2026", version: "décret n° 2026-2416 du 19/11/2026", url: null, langue: "fr", officielle: true, statut: "INTEGRE", note: "Un nouveau CGI a été adopté en Conseil des ministres le 10/12/2026, pas encore voté." },
+  { portee: "SN", nature: "SECURITE_SOCIALE", titre: "IPRES et CSS : tableau du CLEISS", version: "01/01/2026", url: null, langue: "fr", officielle: false, statut: "INTEGRE" },
+
+  // ─── Burkina Faso ───
+  { portee: "BF", nature: "CGI", titre: "Code général des impôts (loi n° 058-2017/AN)", version: "version 2024", url: "https://dgi.bf/verification/CGI", langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "BF", nature: "LOI_DE_FINANCES", titre: "Lois de finances 2025, LFR 2025 et LF 2026", version: "exposés des motifs seulement", url: null, langue: "fr", officielle: true, statut: "PARTIEL" },
+  { portee: "BF", nature: "SECURITE_SOCIALE", titre: "CNSS : cotisations sociales", version: "décret n° 2023-0129", url: "https://cnssbf.org/cotisations-sociales/", langue: "fr", officielle: true, statut: "INTEGRE" },
+
+  // ─── Mali ───
+  { portee: "ML", nature: "CGI", titre: "Code général des impôts (loi n° 06-067)", version: "à jour du 02/08/2017", url: "https://www.dgi.gouv.ml/CGI/", langue: "fr", officielle: true, statut: "PARTIEL", note: "La DGI ne publie pas de version plus récente." },
+  { portee: "ML", nature: "SECURITE_SOCIALE", titre: "INPS et AMO : tableau du CLEISS", version: "01/01/2025", url: null, langue: "fr", officielle: false, statut: "INTEGRE" },
+
+  // ─── Niger ───
+  { portee: "NE", nature: "CGI", titre: "Code général des impôts 2026", version: "à jour de l'ordonnance n° 2025-44 (LF 2026)", url: "https://www.impots.ne/#/cgis", langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "NE", nature: "SECURITE_SOCIALE", titre: "CNSS : tableau du CLEISS", version: "01/01/2024", url: null, langue: "fr", officielle: false, statut: "INTEGRE" },
+
+  // ─── Guinée-Bissau ───
+  { portee: "GW", nature: "CGI", titre: "Código da Contribuição Industrial", version: "à jour de la Lei nº 1/2022", url: "https://kontaktu.mef.gw/legislation", langue: "pt", officielle: true, statut: "INTEGRE" },
+  { portee: "GW", nature: "CGI", titre: "Código do Imposto Profissional", version: "barème de la Lei nº 1/2021", url: "https://kontaktu.mef.gw/legislation", langue: "pt", officielle: true, statut: "INTEGRE" },
+  { portee: "GW", nature: "CGI", titre: "Código do IVA (Lei nº 4/2022)", version: "appliqué depuis le 01/01/2025", url: "https://kontaktu.mef.gw/legislation", langue: "pt", officielle: true, statut: "INTEGRE" },
+
+  // ─── Cameroun ───
+  { portee: "CM", nature: "CGI", titre: "Code général des impôts 2026", version: "à jour de la loi n° 2025/012 (LF 2026)", url: "https://www.impots.cm/fr/publications/49", langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "CM", nature: "SECURITE_SOCIALE", titre: "CNPS : tableau du CLEISS", version: "01/01/2024", url: null, langue: "fr", officielle: false, statut: "INTEGRE" },
+
+  // ─── Gabon ───
+  { portee: "GA", nature: "CGI", titre: "Code général des impôts 2025", version: "2025 (pas d'édition 2026)", url: "https://dgi.ga/document/code-general-des-impots-2025/", langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "GA", nature: "LOI_DE_FINANCES", titre: "LF 2026 et loi n° 002/2026 portant LFR 2026", version: "17/07/2026", url: null, langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "GA", nature: "SECURITE_SOCIALE", titre: "Cotisations : tableau du CLEISS", version: "01/01/2026", url: null, langue: "fr", officielle: false, statut: "INTEGRE" },
+
+  // ─── Congo ───
+  { portee: "CG", nature: "LOI_DE_FINANCES", titre: "Loi n° 42-2025 portant loi de finances 2026", version: "JO spécial n° 3-2026", url: null, langue: "fr", officielle: true, statut: "INTEGRE", note: "Transpose la directive CEMAC n° 0119/25 (ITS à la place de l'IRPP)." },
+  { portee: "CG", nature: "CGI", titre: "Code général des impôts, tome 1", version: "2021", url: null, langue: "fr", officielle: true, statut: "PARTIEL" },
+  { portee: "CG", nature: "SECURITE_SOCIALE", titre: "Cotisations : tableau du CLEISS", version: "01/01/2023", url: null, langue: "fr", officielle: false, statut: "INTEGRE" },
+
+  // ─── Tchad ───
+  { portee: "TD", nature: "CGI", titre: "Code général des impôts, édition 2026", version: "LF 2026 intégrée (loi n° 008/AN/SENAT/2025)", url: null, langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "TD", nature: "LOI_DE_FINANCES", titre: "Loi n° 016/AN-SENAT/2026 portant LF 2027", version: "applicable au 01/01/2027", url: null, langue: "fr", officielle: true, statut: "PARTIEL" },
+  { portee: "TD", nature: "SECURITE_SOCIALE", titre: "CNPS : taux et plafond", version: "décrets de 2007 et 2009", url: null, langue: "fr", officielle: false, statut: "INTEGRE" },
+
+  // ─── Centrafrique ───
+  { portee: "CF", nature: "CGI", titre: "Code général des impôts 2017, mis à jour en 2023", version: "2023", url: null, langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "CF", nature: "LOI_DE_FINANCES", titre: "LF 2024, LF 2025, LFR 2025 et LF 2026", version: "partie fiscale", url: null, langue: "fr", officielle: true, statut: "PARTIEL" },
+  { portee: "CF", nature: "SECURITE_SOCIALE", titre: "CNSS : les cotisations sociales", version: "page officielle, sans plafond", url: "https://cnssrca.org/les-cotisations-sociales/", langue: "fr", officielle: true, statut: "INTEGRE" },
+
+  // ─── Guinée équatoriale ───
+  { portee: "GQ", nature: "CGI", titre: "Ley n° 1/2024, de 19 de noviembre, General Tributaria", version: "2024", url: null, langue: "es", officielle: true, statut: "INTEGRE" },
+  { portee: "GQ", nature: "SECURITE_SOCIALE", titre: "INSESO et Fondo de Protección al Trabajador", version: "PwC Worldwide Tax Summaries", url: null, langue: "es", officielle: false, statut: "INTEGRE" },
+
+  // ─── Douane : identifiés, à collecter ───
+  { portee: "UEMOA", nature: "DOUANE", titre: "Code des douanes de l'UEMOA et tarif extérieur commun", version: null, url: null, langue: "fr", officielle: true, statut: "A_COLLECTER" },
+  { portee: "CEMAC", nature: "DOUANE", titre: "Code des douanes de la CEMAC et tarif extérieur commun", version: null, url: null, langue: "fr", officielle: true, statut: "A_COLLECTER" },
+  { portee: "CEMAC", nature: "COMMUNAUTAIRE", titre: "Directive CEMAC n° 0119/25 (impôts sur les revenus)", version: "2025", url: null, langue: "fr", officielle: true, statut: "PARTIEL", note: "Connue par sa transposition au Congo (LF 2026)." },
+];
+
+export function textesDe(portee: string): TexteBibliotheque[] {
+  return TEXTES.filter((t) => t.portee === portee);
+}

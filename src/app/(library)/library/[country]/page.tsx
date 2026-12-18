@@ -1,0 +1,140 @@
+import Link from "next/link";
+import type { Route } from "next";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ExternalLink } from "lucide-react";
+import { paysParCode } from "@/lib/pays/registre";
+import { TEXTES, type TexteBibliotheque } from "@/lib/bibliotheque/sources";
+import { NOMS_ANGLAIS, synthesePays } from "@/lib/bibliotheque/synthese";
+import { DrapeauPays } from "@/components/ui/selecteur-pays";
+import { Badge } from "@/components/ui/badge";
+
+export const revalidate = 86400;
+
+type Props = { params: { country: string } };
+
+export function generateMetadata({ params }: Props): Metadata {
+  const p = paysParCode(params.country);
+  return { title: p ? `${NOMS_ANGLAIS[p.code] ?? p.nom} tax summary · FiscLens` : "FiscLens Tax Library" };
+}
+
+const NATURE_EN: Record<TexteBibliotheque["nature"], string> = {
+  CGI: "Tax code",
+  LOI_DE_FINANCES: "Finance act",
+  SECURITE_SOCIALE: "Social security",
+  DOUANE: "Customs",
+  COMMUNAUTAIRE: "Community law",
+};
+
+const STATUS_EN: Record<TexteBibliotheque["statut"], string> = {
+  INTEGRE: "Included in FiscLens",
+  PARTIEL: "Partly read",
+  IDENTIFIE: "Reference checked",
+  A_COLLECTER: "To be collected",
+};
+
+const LANGUE_EN: Record<TexteBibliotheque["langue"], string> = { fr: "French", pt: "Portuguese", es: "Spanish" };
+
+function Texts({ textes }: { textes: TexteBibliotheque[] }) {
+  return (
+    <ul className="divide-y rounded-lg border">
+      {textes.map((t) => (
+        <li key={`${t.portee}-${t.titre}`} className="flex flex-wrap items-start justify-between gap-2 p-3 text-sm">
+          <div>
+            <p className="font-medium" lang={t.langue}>
+              {t.url ? (
+                <a href={t.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline">
+                  {t.titre} <ExternalLink className="h-3 w-3" />
+                </a>
+              ) : (
+                t.titre
+              )}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {NATURE_EN[t.nature]} · in {LANGUE_EN[t.langue]}
+              {t.version && <span lang="fr"> · {t.version}</span>}
+            </p>
+          </div>
+          <div className="flex gap-1">
+            {!t.officielle && <Badge variant="outline">Secondary source</Badge>}
+            <Badge variant="outline">{STATUS_EN[t.statut]}</Badge>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function CountrySummaryPage({ params }: Props) {
+  const pays = paysParCode(params.country);
+  if (!pays) notFound();
+  const date = new Date().toISOString().slice(0, 10);
+  const s = synthesePays(pays.code, "en", date)!;
+  const textesPays = TEXTES.filter((t) => t.portee === pays.code);
+  const textesZone = TEXTES.filter((t) => t.portee === pays.zone);
+
+  return (
+    <div className="space-y-8">
+      <div className="space-y-2">
+        <Link href="/library" className="text-sm text-muted-foreground hover:underline">
+          ← All States
+        </Link>
+        <h1 className="flex items-center gap-3 text-3xl font-semibold">
+          <DrapeauPays code={pays.code} className="h-6 w-9 rounded-sm" /> {s.nom}
+        </h1>
+        <Link href={`/bibliotheque/${pays.code.toLowerCase()}` as Route} className="text-sm underline" hrefLang="fr">
+          Full sheet in French
+        </Link>
+      </div>
+
+      <section className="space-y-2">
+        <h2 className="text-xl font-semibold">Summary</h2>
+        {s.paragraphes.map((p) => (
+          <p key={p} className="max-w-3xl text-sm leading-relaxed">
+            {p}
+          </p>
+        ))}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Key figures</h2>
+        <div className="grid gap-3 md:grid-cols-2">
+          {s.chiffres.map((c) => (
+            <div key={c.theme} className="rounded-lg border p-4">
+              <p className="text-sm text-muted-foreground">{c.libelle}</p>
+              <p className="text-2xl font-semibold">{c.valeur ?? "not recorded"}</p>
+              {c.complement && <p className="text-sm">{c.complement}</p>}
+              {c.position && <p className="text-xs text-muted-foreground">{c.position}</p>}
+              {c.reference && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Source: <span lang="fr">{c.reference}</span>
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+        {s.autresThemes.length > 0 && (
+          <p className="text-sm text-muted-foreground">
+            Subscribers also see the {s.autresThemes.join(", ")}, with every rule&apos;s legal reference and dates of
+            application.{" "}
+            <Link href="/register" className="underline">
+              Subscribe
+            </Link>
+          </p>
+        )}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Reference texts</h2>
+        <p className="text-sm text-muted-foreground">Titles are given in the language of the official text.</p>
+        {textesPays.length ? <Texts textes={textesPays} /> : <p className="text-sm text-muted-foreground">No text referenced yet.</p>}
+        {textesZone.length > 0 && (
+          <>
+            <h3 className="pt-2 font-medium">Texts shared across {pays.zone === "UEMOA" ? "WAEMU" : pays.zone}</h3>
+            <Texts textes={textesZone} />
+          </>
+        )}
+      </section>
+    </div>
+  );
+}

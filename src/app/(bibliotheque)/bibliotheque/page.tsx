@@ -1,37 +1,31 @@
 import Link from "next/link";
 import type { Route } from "next";
 import { PAYS_OHADA, type Pays } from "@/lib/pays/registre";
-import { PARAMETRES } from "@/lib/pays/parametres";
+import { PARAMETRES_BIBLIOTHEQUE } from "@/lib/bibliotheque/regles-hors-zone";
 import { DrapeauPays } from "@/components/ui/selecteur-pays";
 
 export const revalidate = 86400;
 
 function taux(pays: string, cle: "TVA_TAUX_NORMAL" | "IS_TAUX", date: string): string {
-  const p = PARAMETRES.find((x) => x.pays === pays && x.cle === cle && x.debut <= date && (x.fin === null || x.fin >= date));
+  const p = PARAMETRES_BIBLIOTHEQUE.find((x) => x.pays === pays && x.cle === cle && x.debut <= date && (x.fin === null || x.fin >= date));
   return p && typeof p.valeur === "number" ? `${(p.valeur * 100).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} %` : "—";
 }
 
 function CartePays({ p, date }: { p: Pays; date: string }) {
-  const ouvert = p.niveau !== "BIBLIOTHEQUE";
-  const contenu = (
-    <div className={`h-full rounded-lg border p-4 ${ouvert ? "transition hover:border-primary hover:shadow-sm" : "opacity-60"}`}>
-      <p className="flex items-center gap-2 font-semibold">
-        {ouvert && <DrapeauPays code={p.code} className="h-4 w-6 rounded-sm" />}
-        {p.nom}
-      </p>
-      {ouvert ? (
-        <>
-          <p className="mt-1 text-xs text-muted-foreground">{p.administrationFiscale}</p>
-          <p className="mt-3 text-sm">
-            TVA {taux(p.code, "TVA_TAUX_NORMAL", date)} · IS {taux(p.code, "IS_TAUX", date)}
-          </p>
-        </>
-      ) : (
-        <p className="mt-1 text-xs text-muted-foreground">Monnaie {p.monnaie} · textes à venir</p>
-      )}
-    </div>
+  return (
+    <Link href={`/bibliotheque/${p.code.toLowerCase()}` as Route}>
+      <div className="h-full rounded-lg border p-4 transition hover:border-primary hover:shadow-sm">
+        <p className="flex items-center gap-2 font-semibold">
+          <DrapeauPays code={p.code} className="h-4 w-6 rounded-sm" />
+          {p.nom}
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">{p.administrationFiscale ?? `Monnaie ${p.monnaie}`}</p>
+        <p className="mt-3 text-sm">
+          TVA {taux(p.code, "TVA_TAUX_NORMAL", date)} · IS {taux(p.code, "IS_TAUX", date)}
+        </p>
+      </div>
+    </Link>
   );
-  return ouvert ? <Link href={`/bibliotheque/${p.code.toLowerCase()}` as Route}>{contenu}</Link> : contenu;
 }
 
 export default function BibliothequePage() {

@@ -8,7 +8,8 @@
  * Rien n'est calculé pour une entreprise : seules des règles sont comparées.
  */
 
-import { PARAMETRES, type CleParametre, type ParametreDate, type Tranche } from "@/lib/pays/parametres";
+import type { CleParametre, ParametreDate, Tranche } from "@/lib/pays/parametres";
+import { PARAMETRES_BIBLIOTHEQUE } from "@/lib/bibliotheque/regles-hors-zone";
 import { PAYS_OHADA, type Pays, type ZoneCode } from "@/lib/pays/registre";
 import { MOTEURS, MOTEURS_EN_PREPARATION } from "@/lib/fiscal/moteur";
 import { valeurAffichee } from "@/lib/pays/regles-pays";
@@ -60,7 +61,8 @@ export const NORMES_COMMUNAUTAIRES: ReadonlyArray<{ zone: ZoneCode; theme: CodeT
   { zone: "UEMOA", theme: "IS", min: 0.25, max: 0.3, reference: "Directive n° 08/2008/CM/UEMOA" },
 ];
 
-export type Divergence = "CONFORME" | "AU_DESSUS" | "EN_DESSOUS" | "HORS_NORME" | "ABSENT";
+/** HORS_UNION : État sans union fiscale (Guinée, RDC, Comores), donc sans valeur de zone à laquelle se comparer. */
+export type Divergence = "CONFORME" | "AU_DESSUS" | "EN_DESSOUS" | "HORS_NORME" | "HORS_UNION" | "ABSENT";
 
 export type LigneComparaison = {
   pays: Pick<Pays, "code" | "nom" | "zone">;
@@ -72,6 +74,8 @@ export type LigneComparaison = {
   divergence: Divergence;
   /** Précision utile à la comparaison (ex. centimes additionnels en sus du taux). */
   note: string | null;
+  /** Taux des centimes additionnels perçus en sus, quand il y en a. */
+  centimes: number | null;
 };
 
 export type StatistiquesZone = {
@@ -91,9 +95,9 @@ export type Comparaison = {
   zones: StatistiquesZone[];
 };
 
-/** Pays dont les règles sont enregistrées (UEMOA et CEMAC). */
+/** Les dix-sept États de l'OHADA ; ceux dont aucune règle n'est enregistrée apparaissent « non enregistré ». */
 export function paysComparables(): Pays[] {
-  return PAYS_OHADA.filter((p) => p.niveau !== "BIBLIOTHEQUE");
+  return [...PAYS_OHADA];
 }
 
 function enVigueur(pays: string, cles: CleParametre[], date: string, source: ReadonlyArray<ParametreDate>): ParametreDate | null {
@@ -108,19 +112,23 @@ const pourcent = (t: number) => `${(Math.round(t * 1e6) / 1e4).toLocaleString("f
 
 type LigneBrute = Omit<LigneComparaison, "divergence">;
 
-/** Centimes additionnels perçus en sus du principal (Cameroun, Congo, Tchad). */
-function noteCentimes(p: Pays, theme: Theme, valeur: number | null, date: string, source: ReadonlyArray<ParametreDate>): string | null {
+/** Taux des centimes additionnels perçus en sus du principal (Cameroun, Congo, Tchad). */
+function tauxCentimes(p: Pays, theme: Theme, valeur: number | null, date: string, source: ReadonlyArray<ParametreDate>): number | null {
   if (valeur === null || !["TVA_NORMAL", "TVA_REDUIT", "IS"].includes(theme.code)) return null;
   const c = enVigueur(p.code, ["CENTIMES_ADDITIONNELS_TAUX"], date, source);
   if (!c || Array.isArray(c.valeur)) return null;
   if (theme.code === "IS" && !/\bIS\b/.test(c.reference)) return null;
-  const taux = c.valeur as number;
+  return c.valeur as number;
+}
+
+function noteCentimes(valeur: number | null, taux: number | null): string | null {
+  if (valeur === null || taux === null) return null;
   return `plus centimes additionnels de ${pourcent(taux)} du principal, soit ${pourcent(Math.round(valeur * (1 + taux) * 1e6) / 1e6)} au total`;
 }
 
 function ligneCotisations(p: Pays, theme: Theme, date: string): LigneBrute {
   const moteur = MOTEURS[p.code] ?? MOTEURS_EN_PREPARATION[p.code];
-  const base = { pays: { code: p.code, nom: p.nom, zone: p.zone }, note: null };
+  const base = { pays: { code: p.code, nom: p.nom, zone: p.zone }, note: null, centimes: null };
   if (!moteur) return { ...base, valeur: null, affichage: "non enregistré", reference: null, valide: false };
   try {
     const taux = moteur.cotisationsSociales(date);
@@ -141,7 +149,7 @@ export function comparer(
   codeTheme: CodeTheme,
   date: string,
   codesPays?: string[],
-  source: ReadonlyArray<ParametreDate> = PARAMETRES
+  source: ReadonlyArray<ParametreDate> = PARAMETRES_BIBLIOTHEQUE
 ): Comparaison {
   const theme = themeParCode(codeTheme);
   if (!theme) throw new Error(`Thème inconnu : ${codeTheme}`);
@@ -151,14 +159,15 @@ export function comparer(
   const brutes = choisis.map((p): LigneBrute => {
     if (!theme.cles) return ligneCotisations(p, theme, date);
     const param = enVigueur(p.code, theme.cles, date, source);
-    const base = { pays: { code: p.code, nom: p.nom, zone: p.zone }, note: null };
+    const base = { pays: { code: p.code, nom: p.nom, zone: p.zone }, note: null, centimes: null };
     if (!param) return { ...base, valeur: null, affichage: "non prévu ou non enregistré", reference: null, valide: false };
     const valeur = Array.isArray(param.valeur)
       ? ((param.valeur as Tranche[]).at(-1)?.valeur ?? null)
       : (param.valeur as number);
     let affichage = valeurAffichee(param, p.monnaie);
     if (theme.mesure === "TAUX_MARGINAL" && valeur !== null) affichage = `dernière tranche ${pourcent(valeur)} · ${affichage}`;
-    return { ...base, valeur, affichage, reference: param.reference, valide: Boolean(param.validePar), note: noteCentimes(p, theme, valeur, date, source) };
+    const centimes = tauxCentimes(p, theme, valeur, date, source);
+    return { ...base, valeur, affichage, reference: param.reference, valide: Boolean(param.validePar), note: noteCentimes(valeur, centimes), centimes };
   });
 
   // Statistiques par zone, calculées sur TOUS les pays de la zone pour rester stables quand on filtre.
@@ -185,7 +194,8 @@ export function comparer(
   const lignes = brutes.map((l): LigneComparaison => {
     const z = zones.find((s) => s.zone === l.pays.zone);
     let divergence: Divergence = "ABSENT";
-    if (l.valeur !== null && z) {
+    if (l.valeur !== null && !z) divergence = "HORS_UNION";
+    else if (l.valeur !== null && z) {
       if (z.norme && (l.valeur < z.norme.min - 1e-9 || l.valeur > z.norme.max + 1e-9)) divergence = "HORS_NORME";
       else if (z.courantes.length === 0 || z.courantes.some((c) => Math.abs((l.valeur as number) - c) < 1e-9)) divergence = "CONFORME";
       else divergence = l.valeur > Math.max(...z.courantes) ? "AU_DESSUS" : "EN_DESSOUS";

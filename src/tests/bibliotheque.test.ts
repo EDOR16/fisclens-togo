@@ -7,11 +7,11 @@ import type { ParametreDate } from "@/lib/pays/parametres";
 const DATE = "2026-12-18";
 
 describe("comparateur entre États", () => {
-  it("compare les 14 pays enregistrés sur chaque thème", () => {
-    expect(paysComparables()).toHaveLength(14);
+  it("compare les 17 États de l'OHADA sur chaque thème", () => {
+    expect(paysComparables()).toHaveLength(17);
     for (const t of THEMES) {
       const c = comparer(t.code, DATE);
-      expect(c.lignes).toHaveLength(14);
+      expect(c.lignes).toHaveLength(17);
       expect(c.zones.map((z) => z.zone)).toEqual(["UEMOA", "CEMAC"]);
     }
   });

@@ -3,13 +3,15 @@ import type { Route } from "next";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ExternalLink } from "lucide-react";
-import { paysParCode, reglesFiscalesConsultables, ZONES } from "@/lib/pays/registre";
+import { paysParCode, ZONES } from "@/lib/pays/registre";
 import { reglesDuPays } from "@/lib/pays/regles-pays";
 import { LIBELLES_NATURE, TEXTES, type TexteBibliotheque } from "@/lib/bibliotheque/sources";
 import { THEMES, comparer } from "@/lib/bibliotheque/comparateur";
 import { DrapeauPays } from "@/components/ui/selecteur-pays";
 import { Badge } from "@/components/ui/badge";
 import { ReglesAbonnes } from "@/components/bibliotheque/regles-abonnes";
+import { PARAMETRES_BIBLIOTHEQUE } from "@/lib/bibliotheque/regles-hors-zone";
+import { MONNAIES, synthesePays } from "@/lib/bibliotheque/synthese";
 
 export const revalidate = 86400;
 
@@ -61,9 +63,10 @@ function ListeTextes({ textes }: { textes: TexteBibliotheque[] }) {
 
 export default function FichePaysPage({ params }: Props) {
   const pays = paysParCode(params.pays);
-  if (!pays || !reglesFiscalesConsultables(pays.code)) notFound();
+  if (!pays) notFound();
   const date = new Date().toISOString().slice(0, 10);
-  const regles = reglesDuPays(pays.code, date);
+  const regles = reglesDuPays(pays.code, date, PARAMETRES_BIBLIOTHEQUE);
+  const synthese = synthesePays(pays.code, "fr", date)!;
   const gratuits = THEMES.filter((t) => t.gratuit).map((t) => ({
     theme: t,
     ligne: comparer(t.code, date, [pays.code]).lignes[0],
@@ -82,9 +85,22 @@ export default function FichePaysPage({ params }: Props) {
           <DrapeauPays code={pays.code} className="h-6 w-9 rounded-sm" /> {pays.nom}
         </h1>
         <p className="text-muted-foreground">
-          {ZONES[pays.zone].nom} · franc CFA ({pays.monnaie}) · {pays.administrationFiscale}
+          {ZONES[pays.zone].nom} · {MONNAIES[pays.monnaie]?.fr ?? pays.monnaie}
+          {pays.administrationFiscale && ` · ${pays.administrationFiscale}`}
         </p>
+        <Link href={`/library/${pays.code.toLowerCase()}` as Route} className="text-sm underline" hrefLang="en">
+          English summary
+        </Link>
       </div>
+
+      <section className="space-y-2">
+        <h2 className="text-xl font-semibold">Synthèse</h2>
+        {synthese.paragraphes.map((p) => (
+          <p key={p} className="max-w-3xl text-sm leading-relaxed">
+            {p}
+          </p>
+        ))}
+      </section>
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">En bref</h2>
@@ -125,6 +141,7 @@ export default function FichePaysPage({ params }: Props) {
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Textes de référence</h2>
         <ListeTextes textes={textesPays} />
+        {textesPays.length === 0 && <p className="text-sm text-muted-foreground">Aucun texte référencé pour l&apos;instant.</p>}
         {textesZone.length > 0 && (
           <>
             <h3 className="pt-2 font-medium">Textes communs à la {pays.zone}</h3>
@@ -133,6 +150,7 @@ export default function FichePaysPage({ params }: Props) {
         )}
       </section>
 
+      {regles.nombreRegles > 0 && (
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Toutes les règles enregistrées ({regles.nombreRegles})</h2>
         <p className="text-sm text-muted-foreground">
@@ -140,6 +158,7 @@ export default function FichePaysPage({ params }: Props) {
         </p>
         <ReglesAbonnes code={pays.code} />
       </section>
+      )}
     </div>
   );
 }

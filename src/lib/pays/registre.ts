@@ -67,9 +67,9 @@ export const PAYS_OHADA: ReadonlyArray<Pays> = [
   { code: "GA", nom: "Gabon", zone: "CEMAC", monnaie: "XAF", niveau: "COMPTABILITE", administrationFiscale: "Direction générale des Impôts (DGI)" },
   { code: "GQ", nom: "Guinée équatoriale", zone: "CEMAC", monnaie: "XAF", niveau: "COMPTABILITE", administrationFiscale: "Dirección General de Impuestos y Contribuciones (DGIC)" },
   { code: "TD", nom: "Tchad", zone: "CEMAC", monnaie: "XAF", niveau: "COMPTABILITE", administrationFiscale: "Direction générale des impôts (DGI)" },
-  { code: "KM", nom: "Comores", zone: "HORS_ZONE", monnaie: "KMF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
-  { code: "GN", nom: "Guinée", zone: "HORS_ZONE", monnaie: "GNF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
-  { code: "CD", nom: "République démocratique du Congo", zone: "HORS_ZONE", monnaie: "CDF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
+  { code: "KM", nom: "Comores", zone: "HORS_ZONE", monnaie: "KMF", niveau: "BIBLIOTHEQUE", administrationFiscale: "Administration générale des impôts et des domaines (AGID)" },
+  { code: "GN", nom: "Guinée", zone: "HORS_ZONE", monnaie: "GNF", niveau: "BIBLIOTHEQUE", administrationFiscale: "Direction générale des impôts (DGI)" },
+  { code: "CD", nom: "République démocratique du Congo", zone: "HORS_ZONE", monnaie: "CDF", niveau: "BIBLIOTHEQUE", administrationFiscale: "Direction générale des impôts (DGI)" },
 ];
 
 export const PAYS_PAR_DEFAUT = "TG";

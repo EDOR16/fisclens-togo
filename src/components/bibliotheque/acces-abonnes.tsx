@@ -1,0 +1,71 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { Lock } from "lucide-react";
+import { api, ApiException } from "@/lib/api-client";
+
+type Etat<T> = { statut: "chargement" } | { statut: "ok"; data: T } | { statut: "connexion" } | { statut: "abonnement" } | { statut: "erreur"; message: string };
+
+/** Charge un contenu réservé aux abonnés et affiche l'invitation adaptée sinon. */
+export function ContenuAbonnes<T>({
+  endpoint,
+  titre,
+  retour,
+  children,
+}: {
+  endpoint: string;
+  titre: string;
+  retour: string;
+  children: (data: T) => ReactNode;
+}) {
+  const [etat, setEtat] = useState<Etat<T>>({ statut: "chargement" });
+
+  useEffect(() => {
+    let annule = false;
+    setEtat({ statut: "chargement" });
+    api
+      .get<T>(endpoint)
+      .then((data) => !annule && setEtat({ statut: "ok", data }))
+      .catch((e: unknown) => {
+        if (annule) return;
+        const s = e instanceof ApiException ? e.status : 0;
+        if (s === 401) setEtat({ statut: "connexion" });
+        else if (s === 402) setEtat({ statut: "abonnement" });
+        else setEtat({ statut: "erreur", message: e instanceof Error ? e.message : "Chargement impossible" });
+      });
+    return () => {
+      annule = true;
+    };
+  }, [endpoint]);
+
+  if (etat.statut === "ok") return <>{children(etat.data)}</>;
+  if (etat.statut === "chargement") return <p className="text-sm text-muted-foreground">Chargement…</p>;
+  if (etat.statut === "erreur") return <p className="text-sm text-destructive">{etat.message}</p>;
+
+  return (
+    <div className="rounded-lg border border-dashed p-6 text-center">
+      <Lock className="mx-auto h-6 w-6 text-muted-foreground" />
+      <p className="mt-2 font-medium">{titre} : réservé aux abonnés</p>
+      {etat.statut === "connexion" ? (
+        <p className="mt-1 text-sm text-muted-foreground">
+          <Link href={`/login?redirect=${encodeURIComponent(retour)}`} className="underline">
+            Connectez-vous
+          </Link>{" "}
+          ou{" "}
+          <Link href="/register" className="underline">
+            créez un compte
+          </Link>{" "}
+          pour vous abonner.
+        </p>
+      ) : (
+        <p className="mt-1 text-sm text-muted-foreground">
+          Votre compte n&apos;a pas d&apos;abonnement actif.{" "}
+          <Link href="/parametres/abonnement" className="underline">
+            S&apos;abonner
+          </Link>
+        </p>
+      )}
+    </div>
+  );
+}

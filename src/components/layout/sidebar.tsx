@@ -163,6 +163,11 @@ const NAV_ITEMS: NavItem[] = [
     ],
   },
   {
+    label: "Bibliothèque fiscale",
+    href: "/bibliotheque",
+    icon: BookOpen,
+  },
+  {
     label: "Calendrier",
     href: "/calendrier",
     icon: CalendarDays,

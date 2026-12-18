@@ -23,6 +23,9 @@ export default function BibliothequeLayout({ children }: { children: React.React
             <Link href="/bibliotheque/comparer" className="hover:underline">
               Comparer
             </Link>
+            <Link href="/bibliotheque/textes" className="hover:underline">
+              Textes
+            </Link>
             <Link href="/bibliotheque/douane" className="hover:underline">
               Douane
             </Link>

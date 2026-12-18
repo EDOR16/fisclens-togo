@@ -6,6 +6,7 @@ import { ExternalLink } from "lucide-react";
 import { paysParCode } from "@/lib/pays/registre";
 import { TEXTES, type TexteBibliotheque } from "@/lib/bibliotheque/sources";
 import { NOMS_ANGLAIS, synthesePays } from "@/lib/bibliotheque/synthese";
+import { codesDuPays } from "@/lib/bibliotheque/textes-articles";
 import { DrapeauPays } from "@/components/ui/selecteur-pays";
 import { Badge } from "@/components/ui/badge";
 
@@ -130,6 +131,11 @@ export default function CountrySummaryPage({ params }: Props) {
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Reference texts</h2>
         <p className="text-sm text-muted-foreground">Titles are given in the language of the official text.</p>
+        {codesDuPays(pays.code).map((c) => (
+          <Link key={c.id} href={`/library/texts/${c.id}` as Route} className="block text-sm underline">
+            Read and search the <span lang={c.langue}>{c.titre}</span> article by article
+          </Link>
+        ))}
         {textesPays.length ? <Texts textes={textesPays} /> : <p className="text-sm text-muted-foreground">No text referenced yet.</p>}
         {textesZone.length > 0 && (
           <>

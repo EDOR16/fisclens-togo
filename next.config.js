@@ -17,6 +17,12 @@ const nextConfig = {
       bodySizeLimit: "50mb",
     },
     typedRoutes: true,
+    // Textes des codes découpés en articles, lus sur disque par la bibliothèque.
+    outputFileTracingIncludes: {
+      "/api/v1/bibliotheque/textes/**": ["./src/data/textes/**"],
+      "/bibliotheque/textes/**": ["./src/data/textes/**"],
+      "/library/texts/**": ["./src/data/textes/**"],
+    },
   },
   typescript: {
     ignoreBuildErrors: false,

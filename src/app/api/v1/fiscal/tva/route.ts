@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic';
 import { NextRequest, NextResponse } from "next/server";
 import { withGuard } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
-import { calculateTogoTva } from "@/lib/fiscal/togo-rules";
+import { moteurFiscal } from "@/lib/fiscal/moteur";
 import { STATUTS_COMPTABILISES } from "@/lib/server/exercice";
 import { tvaMensuelle, creditTvaReporte, type LigneTva } from "@/lib/fiscal/tva-report";
 
@@ -43,17 +43,17 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
   const courant = tvaMensuelle(lignes.filter((l) => l.mois === periode));
   const creditReportePrecedent = creditTvaReporte(lignes, periode);
 
-  const result = calculateTogoTva({
+  const { synthese, detail } = moteurFiscal(tenant?.pays).tva({
     ventesTaxablesHt: courant.ventesHt,
-    achatsImmoTva: courant.tvaImmo,
-    achatsBiensServicesTva: courant.tvaBiensServices,
+    tvaDeductibleImmobilisations: courant.tvaImmo,
+    tvaDeductibleBiensServices: courant.tvaBiensServices,
     creditReportePrecedent,
     prorataDeductionPct: 100,
   });
 
-  // TVA collectée : montant comptabilisé en 443 s'il existe, sinon 18 % des ventes.
+  // TVA collectée : montant comptabilisé en 443 s'il existe, sinon ventes × taux normal.
   const tvaCollectee = courant.tvaCollectee;
-  const totalDeductions = result.tvaDeductibleApresProrata + creditReportePrecedent;
+  const totalDeductions = synthese.tvaDeductibleApresProrata + creditReportePrecedent;
   const tvaNetteDue = Math.max(0, tvaCollectee - totalDeductions);
   const creditReportable = Math.max(0, totalDeductions - tvaCollectee);
 
@@ -64,8 +64,9 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
       regime: tenant?.regime || "REEL_NORMAL",
     },
     periode,
+    synthese: { ...synthese, tvaCollectee, tvaNetteDue, creditReportable },
     calculation: {
-      ...result,
+      ...detail,
       ventesTaxablesHt: courant.ventesHt,
       tvaCollectee,
       tvaCollecteeComptabilisee: courant.tvaComptabilisee,

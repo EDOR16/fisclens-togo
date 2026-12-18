@@ -41,7 +41,7 @@ export type Pays = {
   zone: ZoneCode;
   monnaie: string; // ISO 4217
   niveau: NiveauPack;
-  /** Administration fiscale, renseignée seulement quand le pack est préparé. */
+  /** Administration fiscale, renseignée quand le pack pays est préparé. */
   administrationFiscale: string | null;
 };
 
@@ -53,20 +53,20 @@ export const ZONES: Record<ZoneCode, Zone> = {
 
 /** Les 17 États membres de l'OHADA. */
 export const PAYS_OHADA: ReadonlyArray<Pays> = [
-  { code: "BJ", nom: "Bénin", zone: "UEMOA", monnaie: "XOF", niveau: "COMPTABILITE", administrationFiscale: null },
-  { code: "BF", nom: "Burkina Faso", zone: "UEMOA", monnaie: "XOF", niveau: "COMPTABILITE", administrationFiscale: null },
-  { code: "CI", nom: "Côte d'Ivoire", zone: "UEMOA", monnaie: "XOF", niveau: "COMPTABILITE", administrationFiscale: null },
-  { code: "GW", nom: "Guinée-Bissau", zone: "UEMOA", monnaie: "XOF", niveau: "COMPTABILITE", administrationFiscale: null },
-  { code: "ML", nom: "Mali", zone: "UEMOA", monnaie: "XOF", niveau: "COMPTABILITE", administrationFiscale: null },
-  { code: "NE", nom: "Niger", zone: "UEMOA", monnaie: "XOF", niveau: "COMPTABILITE", administrationFiscale: null },
-  { code: "SN", nom: "Sénégal", zone: "UEMOA", monnaie: "XOF", niveau: "COMPTABILITE", administrationFiscale: null },
+  { code: "BJ", nom: "Bénin", zone: "UEMOA", monnaie: "XOF", niveau: "COMPTABILITE", administrationFiscale: "Direction générale des impôts (DGI)" },
+  { code: "BF", nom: "Burkina Faso", zone: "UEMOA", monnaie: "XOF", niveau: "COMPTABILITE", administrationFiscale: "Direction générale des Impôts (DGI)" },
+  { code: "CI", nom: "Côte d'Ivoire", zone: "UEMOA", monnaie: "XOF", niveau: "COMPTABILITE", administrationFiscale: "Direction générale des Impôts (DGI)" },
+  { code: "GW", nom: "Guinée-Bissau", zone: "UEMOA", monnaie: "XOF", niveau: "COMPTABILITE", administrationFiscale: "Direção-Geral das Contribuições e Impostos (DGCI)" },
+  { code: "ML", nom: "Mali", zone: "UEMOA", monnaie: "XOF", niveau: "COMPTABILITE", administrationFiscale: "Direction générale des Impôts (DGI)" },
+  { code: "NE", nom: "Niger", zone: "UEMOA", monnaie: "XOF", niveau: "COMPTABILITE", administrationFiscale: "Direction générale des Impôts (DGI)" },
+  { code: "SN", nom: "Sénégal", zone: "UEMOA", monnaie: "XOF", niveau: "COMPTABILITE", administrationFiscale: "Direction générale des Impôts et des Domaines (DGID)" },
   { code: "TG", nom: "Togo", zone: "UEMOA", monnaie: "XOF", niveau: "CALCULS", administrationFiscale: "Office togolais des recettes (OTR)" },
-  { code: "CM", nom: "Cameroun", zone: "CEMAC", monnaie: "XAF", niveau: "COMPTABILITE", administrationFiscale: null },
-  { code: "CF", nom: "Centrafrique", zone: "CEMAC", monnaie: "XAF", niveau: "COMPTABILITE", administrationFiscale: null },
-  { code: "CG", nom: "Congo", zone: "CEMAC", monnaie: "XAF", niveau: "COMPTABILITE", administrationFiscale: null },
-  { code: "GA", nom: "Gabon", zone: "CEMAC", monnaie: "XAF", niveau: "COMPTABILITE", administrationFiscale: null },
-  { code: "GQ", nom: "Guinée équatoriale", zone: "CEMAC", monnaie: "XAF", niveau: "COMPTABILITE", administrationFiscale: null },
-  { code: "TD", nom: "Tchad", zone: "CEMAC", monnaie: "XAF", niveau: "COMPTABILITE", administrationFiscale: null },
+  { code: "CM", nom: "Cameroun", zone: "CEMAC", monnaie: "XAF", niveau: "COMPTABILITE", administrationFiscale: "Direction générale des Impôts (DGI)" },
+  { code: "CF", nom: "Centrafrique", zone: "CEMAC", monnaie: "XAF", niveau: "COMPTABILITE", administrationFiscale: "Direction générale des impôts et des domaines (DGID)" },
+  { code: "CG", nom: "Congo", zone: "CEMAC", monnaie: "XAF", niveau: "COMPTABILITE", administrationFiscale: "Direction générale des impôts et des domaines (DGID)" },
+  { code: "GA", nom: "Gabon", zone: "CEMAC", monnaie: "XAF", niveau: "COMPTABILITE", administrationFiscale: "Direction générale des Impôts (DGI)" },
+  { code: "GQ", nom: "Guinée équatoriale", zone: "CEMAC", monnaie: "XAF", niveau: "COMPTABILITE", administrationFiscale: "Dirección General de Impuestos y Contribuciones (DGIC)" },
+  { code: "TD", nom: "Tchad", zone: "CEMAC", monnaie: "XAF", niveau: "COMPTABILITE", administrationFiscale: "Direction générale des impôts (DGI)" },
   { code: "KM", nom: "Comores", zone: "HORS_ZONE", monnaie: "KMF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
   { code: "GN", nom: "Guinée", zone: "HORS_ZONE", monnaie: "GNF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
   { code: "CD", nom: "République démocratique du Congo", zone: "HORS_ZONE", monnaie: "CDF", niveau: "BIBLIOTHEQUE", administrationFiscale: null },
@@ -90,6 +90,16 @@ export function calculsFiscauxAutorises(code: string | null | undefined): boolea
 }
 
 /**
+ * Les règles fiscales du pays sont-elles enregistrées et consultables ?
+ * Vrai dès que le pack est préparé (niveau COMPTABILITE ou CALCULS) : on affiche
+ * alors les taux, barèmes et références, sans rien calculer.
+ */
+export function reglesFiscalesConsultables(code: string | null | undefined): boolean {
+  const niveau = paysParCode(code)?.niveau;
+  return niveau === "CALCULS" || niveau === "COMPTABILITE";
+}
+
+/**
  * Pays proposés à la création d'un dossier : ceux où la comptabilité est active.
  * UEMOA et CEMAC sont en francs CFA sans décimales, comme le reste de FiscLens ;
  * Comores, Guinée et RDC attendent la gestion de leur monnaie (niveau BIBLIOTHEQUE).
@@ -104,7 +114,7 @@ export function libelleNiveauPack(p: Pays): string {
     case "CALCULS":
       return "Comptabilité et fiscalité";
     case "COMPTABILITE":
-      return "Comptabilité SYSCOHADA · fiscalité à venir";
+      return "Comptabilité SYSCOHADA · règles fiscales en validation";
     default:
       return "Consultation des textes";
   }

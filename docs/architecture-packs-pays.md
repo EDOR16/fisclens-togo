@@ -72,6 +72,34 @@ Rien ne change encore pour les utilisateurs : ces modules ne sont branchés null
   - retenues à la source : RSR (3 taux), RSNR, retenue sur loyers et sa part TFPB, prélèvement BIC (3 taux).
 - Contrôle : comparaison de l'ancien et du nouveau moteur sur 3 000 cas, y compris les bornes des tranches. Tous les montants sont identiques. Seul l'affichage du taux moyen de patente perd ses imprécisions de calcul (0,7000000000000001 devient 0,7).
 
+### Phase 2 (fait, troisième partie) : l'interface `MoteurFiscal`
+
+Changer les taux ne suffit pas pour ouvrir un deuxième pays : la structure des impôts change aussi. Par exemple, le Cameroun a des centimes additionnels communaux et la Côte d'Ivoire calcule l'ITS autrement que l'IRPP togolais. Chaque pays a donc son propre moteur, derrière une interface commune.
+
+- `src/lib/fiscal/moteur.ts` :
+  - l'interface `MoteurFiscal` : `tva`, `impotSocietes`, `paie`, `cotisationsSociales`, l'administration fiscale et la liste des impôts calculés ;
+  - le registre `MOTEURS` et `moteurFiscal(pays)`, qui lève `MoteurIndisponible` si le pays n'est pas au niveau `CALCULS` ou n'a pas de moteur.
+- Chaque résultat a deux parties :
+  - `synthese` : des champs communs à tous les pays. Par exemple, l'impôt minimum s'appelle `minimum` partout (MFP au Togo, IMF ou minimum de perception ailleurs), les acomptes forment une liste de longueur variable, et les cotisations sont des lignes ;
+  - `detail` : le résultat propre au pays, que ses écrans et ses exports affichent.
+- `src/lib/fiscal/moteurs/togo.ts` : le moteur du Togo. Il appelle `togo-rules.ts` sans rien changer aux calculs.
+- Les routes `/api/v1/fiscal/tva`, `/is` et `/irpp` appellent le moteur du pays du dossier :
+  - leur réponse garde la même forme, avec un champ `synthese` en plus ;
+  - les taux de 4 % et 9 % que la route IRPP avait en dur viennent maintenant du moteur.
+- `src/tests/moteur-fiscal.test.ts` vérifie que les pays au niveau `CALCULS` et les moteurs se correspondent, et que le moteur du Togo donne les mêmes montants que les fonctions d'origine sur 1 500 cas.
+
+**Ajouter un pays aux calculs :**
+1. Saisir ses paramètres datés dans `parametres.ts`, validés par un professionnel du pays.
+2. Écrire `moteurs/<pays>.ts`, qui implémente `MoteurFiscal`.
+3. L'inscrire dans `MOTEURS`.
+4. Passer le pays au niveau `CALCULS` dans le registre. Le test refuse un pays au niveau `CALCULS` sans moteur, et un moteur dont le pays n'est pas à ce niveau.
+
+**Pas encore passé par le moteur :**
+- les pages de simulation (`/fiscal/*`), qui appellent encore `calculateTogo*` dans le navigateur ;
+- les exports PDF et Excel, qui utilisent les types du Togo.
+
+Ces écrans sont masqués hors du Togo, mais il faudra les faire passer par `synthese` avant d'ouvrir un deuxième pays.
+
 **Encore en dur** (à traiter avant d'ouvrir un deuxième pays aux calculs) :
 - taxes foncières, taxe d'habitation, TPV, TAF, TCA, TVM, accises, petites taxes, précompte TVA de 50 %, pénalités ;
 - répartition des recettes entre l'État, les collectivités et l'OTR (patente, TPU) ;
@@ -81,6 +109,511 @@ Rien ne change encore pour les utilisateurs : ces modules ne sont branchés null
 **À vérifier :** `BAREME_PATENTE_TOGO` (affichage) indique des fourchettes de taux (0,55 % à 0,85 %, etc.). Le moteur applique 0,70 %, 0,80 %, 0,90 % et 1,00 %, qui ne sont pas toujours le milieu de ces fourchettes. Le comportement n'a pas été changé : le taux à retenir reste à confirmer.
 
 **Dates :** les routes ne passent pas encore la date de l'exercice. Les paramètres ne commencent qu'au 1er janvier 2024 : il faut d'abord saisir les taux des années antérieures, faute de quoi le calcul d'un exercice 2023 serait refusé.
+
+### Phase 4 (en préparation) : Bénin
+
+Le Bénin reste au niveau `COMPTABILITE` : ses utilisateurs ne voient aucun calcul. Son moteur est écrit et testé, mais il ne sera servi qu'une fois ses paramètres validés.
+
+**Sources lues :**
+- le CGI du Bénin (loi n° 2021-15, à jour de la loi n° 2025-22, loi de finances 2026), texte consolidé de 2026 ;
+- la page « Procédure de recouvrement des cotisations » de cnss.bj, non datée.
+
+Seul le texte de 2026 a été lu : les paramètres commencent au 1er janvier 2026, et un exercice 2025 est refusé.
+
+**Ce qui est en place :**
+- `parametres.ts` : 18 paramètres `BJ`, tous avec `validePar` vide :
+  - TVA 18 % (art. 241) ;
+  - IS 30 %, ou 25 % pour l'industrie hors extraction et l'enseignement privé (art. 46) ;
+  - minimum de perception : 1 %, 3 % pour le BTP, 10 % pour les sociétés immobilières, plancher de 250 000 (art. 47) ;
+  - redevance ORTB de 4 000 sur l'IS ;
+  - barème mensuel de l'ITS en 5 tranches (art. 125) et redevance ORTB de 1 000 en mars et 3 000 en juin ;
+  - VPS 4 %, ou 2 % pour l'enseignement privé (art. 194) ;
+  - CNSS : pension 3,6 % salarié et 6,4 % employeur, prestations familiales 9 %, risques professionnels de 1 à 4 %.
+- `lecteurParametres(pays, { preparation: true })` lit les paramètres d'un pays qui n'est pas encore au niveau `CALCULS`. `parametre()` les refuse toujours.
+- `moteurs/benin.ts`, rangé dans `MOTEURS_EN_PREPARATION`. `moteurFiscal("BJ")` lève toujours `MoteurIndisponible`.
+- Arrondis (art. 514) : la base est arrondie au millier inférieur et le montant à la dizaine la plus proche pour l'IS, l'ITS et la VPS. Le prorata de TVA est arrondi à l'unité supérieure.
+- `src/lib/fiscal/produits-encaissables.ts` calcule la base du minimum à partir des écritures. La route IS la calcule déjà, ce qui ne change rien pour le Togo.
+- `src/tests/moteur-benin.test.ts` contient 14 cas calculés à la main.
+
+**L'interface a été étendue pour le Bénin.** Le Togo ne change pas :
+- entrée de l'IS : `produitsEncaissables`, `activite` ;
+- entrée de la paie : `activite`, `tauxRisquesProfessionnels`, `exonereTaxePatronale` ;
+- synthèse de l'IS : `accessoires` ;
+- synthèse de la paie : `impotsEmployeur`, `totalImpotsEmployeur`.
+
+**Points à faire valider par un professionnel béninois :**
+1. **Minimum d'IS.** Des cabinets et une fiche pays 2026 annoncent 1,5 % avec un plancher de 500 000, en citant l'« art. 55 ». Le CGI 2026 consolidé donne 1 % des produits encaissables et 250 000 (art. 47), et son art. 55 porte sur l'IBA. FiscLens retient le texte du CGI.
+2. **Base de l'ITS.** Le CGI ne prévoit aucune déduction de la cotisation CNSS salariale (art. 120, 122 et 124), contrairement à certains simulateurs. FiscLens l'applique au brut, avantages en nature compris.
+3. **Redevance ORTB de mars** (1 000) : le texte n'exonère que celle de juin pour les revenus de la première tranche. FiscLens prélève donc celle de mars sur tous les salaires.
+4. **Correspondance SYSCOHADA des produits encaissables** : comptes retenus et exclus, listés dans `produits-encaissables.ts`.
+5. **Taux CNSS** : la page de la CNSS n'est pas datée. Il faut aussi confirmer l'absence de plafond.
+6. **Pas traité :** le minimum des stations-service (0,60 F par litre), le régime des véhicules d'occasion, la TPS, l'IBA, l'AIB, la patente et l'atténuation des rémunérations exceptionnelles (art. 126).
+
+**Ouvrir le Bénin, une fois les paramètres validés :**
+1. Renseigner `validePar` sur chaque paramètre.
+2. Déplacer le moteur dans `MOTEURS` avec `lecteurParametres("BJ")`.
+3. Passer le Bénin au niveau `CALCULS`.
+4. Faire passer les écrans `/fiscal/*` et les exports par `synthese`.
+5. Fournir aux routes le taux de risques professionnels et l'activité du dossier, qui ne sont pas encore enregistrés.
+6. Tenir le calendrier béninois : acomptes d'IS les 10 mars, juin, septembre et décembre.
+
+**À noter dans le plan comptable de FiscLens :** `prisma/seed/syscohadaRef.ts` nomme 78 « Reprises » et 79 « Transferts de charges ». C'est l'inverse du SYSCOHADA révisé. Sans effet ici, car les deux sont exclus des produits encaissables, mais c'est à corriger.
+
+### Phase 4 (en préparation) : Côte d'Ivoire
+
+Même principe que le Bénin : tout est en place, mais rien n'est servi. Le moteur `src/lib/fiscal/moteurs/cote-divoire.ts` est dans `MOTEURS_EN_PREPARATION`. Ses 26 paramètres commencent le 01/01/2026, avec `validePar: null`. La Côte d'Ivoire reste au niveau `COMPTABILITE`. Il y a 27 cas calculés à la main dans `src/tests/moteur-cote-divoire.test.ts`.
+
+**Sources :**
+- CGI 2026 consolidé (dgi.cgici.com, édition à jour au 03/01/2026, lien donné par dgi.gouv.ci) : art. 39 (IMF), 51 (BIC), 52 (paiement), 118 à 120 bis (ITS), 134 à 146 (contribution des employeurs), 359 (TVA).
+- Annexe fiscale 2026 (loi n° 2025-987 du 19/12/2025, dgbf.ci) : elle ne change aucun de ces taux.
+- Brochure DGI « Impôts et taxes en Côte d'Ivoire » (juin 2025).
+- CNPS : document « Recouvrement » de cnps.ci (avril 2021).
+
+**Ce que fait le moteur :**
+- **TVA.** 18 %, et 9 % sur les ventes déclarées en `ventesTauxReduitHt`. Le Togo et le Bénin refusent désormais ce champ au lieu de l'ignorer.
+- **BIC.** 25 %, ou 30 % pour les télécoms, les TIC et les jeux de hasard. Le bénéfice est arrondi à la centaine inférieure.
+- **IMF.** Il s'applique au réel normal : 0,5 % du chiffre d'affaires TTC, avec un minimum de 3 M (500 000 pour les stations-service et le gaz butane) et un maximum de 35 M. Les taux sont de 0,10 % pour le pétrole, l'eau et l'électricité, et de 0,15 % pour les banques et assurances. Paiement en trois fractions égales.
+- **ITS.**
+  - Barème mensuel de l'art. 119 bis sur la rémunération brute, avantages en nature compris, sans déduction de la CNPS.
+  - On retire ensuite la RICF : 5 500 par demi-part au-delà d'une part.
+  - `partsCoteDIvoire()` calcule le nombre de parts (art. 120-2) ; il y en a 5 au plus.
+- **Contribution des employeurs** (même base que l'ITS) :
+  - contribution nationale 1,2 %, sauf exonération (premier emploi, stagiaire) ;
+  - taxe d'apprentissage 0,4 % ;
+  - formation continue 1,2 % ;
+  - contribution employeur de 9,2 %, pour le personnel expatrié seulement.
+- **CNPS.**
+  - Retraite 6,3 % (salarié) et 7,7 % (employeur), plafonnée à 3 375 000 par mois.
+  - Prestations familiales 5 %, maternité 0,75 % et accident du travail (2 à 5 %, à fournir) : plafond de 70 000.
+  - Plancher : le SMIG (75 000).
+
+**Ce que l'interface a gagné** (champs facultatifs ; le Togo et le Bénin sont inchangés) :
+- TVA : `ventesTauxReduitHt`.
+- IS : `chiffreAffairesTtc`.
+- Paie : `nombreParts` et `personnelExpatrie`.
+- Activités : `TELECOMS_TIC`, `JEUX_HASARD`, `PETROLE_EAU_ELECTRICITE`, `STATION_SERVICE_GAZ` et `BANQUE_ASSURANCE`.
+
+**Points à faire valider par un professionnel ivoirien :**
+1. **Plafonds CNPS.** Le document de la CNPS (2021) donne 2 700 000 pour la retraite et 70 000 pour les autres branches. 3 375 000 correspond à 45 × le SMIG de 75 000, le chiffre repris par les simulateurs. Le plafond de 70 000 a-t-il été relevé avec le SMIG ? La CMU n'est pas traitée.
+2. **Base de l'ITS.** L'art. 119 retient le total des rémunérations, sans déduire la CNPS salariale ni appliquer d'abattement. FiscLens fait de même.
+3. **Arrondis.** Le CGI n'en prévoit que pour le bénéfice. FiscLens arrondit les autres montants au franc.
+4. **IMF.** Le moteur ne traite que le réel normal et le cas a) de l'art. 39 ; la majoration du cas b) n'est pas traitée. Les entreprises nouvelles (art. 40) en sont exonérées la première année, ce que le moteur ne sait pas encore.
+5. **Pas traité :** le réel simplifié (art. 53), l'impôt des microentreprises, les retraités de plus de 70 ans (abattement de 75 %), les dockers (1,5 %), les exonérations de l'art. 116 et les zones ou secteurs exonérés de la contribution nationale.
+
+**Ouvrir la Côte d'Ivoire** se fait comme pour le Bénin. Les routes doivent aussi fournir le chiffre d'affaires TTC, le nombre de parts et le statut expatrié de chaque salarié, qui ne sont pas encore enregistrés.
+
+### Phase 4 (en préparation) : Sénégal
+
+Même principe que le Bénin et la Côte d'Ivoire. Le moteur `src/lib/fiscal/moteurs/senegal.ts` est dans `MOTEURS_EN_PREPARATION`. Ses 31 paramètres ont `validePar: null` ; le Sénégal reste au niveau `COMPTABILITE`. Il y a 24 cas calculés à la main dans `src/tests/moteur-senegal.test.ts`.
+
+**Sources :**
+- CGI (loi n° 2012-31) annoté à jour d'octobre 2025, loi n° 2025-17 comprise (copie publiée par coinrh.sn). Le CGI à jour de janvier 2025 publié par la DGID ([dgid.sn](https://www.dgid.sn/storage/docs/CGI-2025.pdf)) donne les mêmes articles.
+- LFR 2026, art. 28 (IMF) : projet de loi n° 40/2026, mis en vigueur par le décret n° 2026-2416 du 19/11/2026.
+- IPRES et CSS : tableau du CLEISS au 01/01/2026. Aucune page officielle de l'IPRES ou de la CSS n'a pu être lue.
+
+**Le droit change :** un nouveau CGI a été adopté en Conseil des ministres le 10/12/2026. Il n'est pas encore voté. Quand il entrera en vigueur, ses valeurs seront ajoutées comme nouvelles périodes, sans écraser celles-ci.
+
+**Ce que fait le moteur :**
+- **TVA.** 18 %, et 10 % pour l'hébergement touristique agréé (`ventesTauxReduitHt`). Le prorata est arrondi à l'excès à la deuxième décimale.
+- **IS.** 30 % du bénéfice, arrondi au millier inférieur.
+- **IMF.** 0,5 % du chiffre d'affaires HT. L'impôt dû est le plus élevé de l'IS et de l'IMF.
+  - Jusqu'au 18/11/2026 : maximum de 5 M, sans minimum.
+  - Depuis le 19/11/2026 : bornes selon le service de rattachement (`serviceFiscal`). Grandes entreprises : 1 M à 10 M ; moyennes : 500 000 à 5 M ; autres : 250 000 à 5 M.
+  - Acomptes de l'année suivante : deux fois le tiers de l'impôt, arrondis à la centaine inférieure.
+- **IR sur salaires.** Calculé sur l'année puis divisé par 12 :
+  - abattement de 30 %, plafonné à 900 000 par an ;
+  - revenu arrondi au millier inférieur ;
+  - barème de l'art. 173 ;
+  - réduction pour charges de famille (taux, minimum et maximum selon les parts), qui ne peut pas dépasser l'impôt ;
+  - impôt plafonné à 43 % du revenu imposable.
+  - `partsSenegal()` calcule le nombre de parts (art. 174).
+- **TRIMF.** Tarif annuel selon le brut annuel, divisé par 12, et doublé si le conjoint n'a pas de revenus (`conjointSansRevenu`).
+- **CFCE.** 3 % du brut, sauf exonération (`exonereTaxePatronale`).
+- **IPRES.**
+  - Régime général : 5,6 % (salarié) et 8,4 % (employeur), plafond de 432 000.
+  - Cadres (`regimeCadre`) : 2,4 % et 3,6 % sur la part du salaire comprise entre 432 000 et 1 296 000.
+- **CSS.** Prestations familiales 7 % et accidents du travail 1 à 5 %, plafond de 63 000.
+
+**Ce que l'interface a gagné** (champs facultatifs) :
+- IS : `serviceFiscal`.
+- Paie : `regimeCadre` et `conjointSansRevenu`.
+
+**Points à faire valider par un professionnel sénégalais :**
+1. **IMF de la LFR 2026.** Le texte a été rejeté par l'Assemblée nationale puis mis en vigueur par décret. Ses bornes s'appliquent-elles, et à partir de quel exercice ?
+2. **Assiette IPRES cadres.** Est-ce seulement la tranche de 432 000 à 1 296 000, ou tout le salaire jusqu'à 1 296 000 ?
+3. **Calcul mensuel de l'IR et de la TRIMF.** Calcul annuel divisé par 12, arrondi au franc. Quelle méthode les logiciels de paie agréés appliquent-ils ?
+4. **TRIMF du conjoint** (art. 276) : faut-il bien la doubler ?
+5. **Plafonds CSS et IPRES** de 2026, plancher au SMIG ; taux AT limités à 1, 3 ou 5 % ?
+6. **Pas traité :** l'IPM (maladie, taux propre à chaque institution), la CGU et le réel simplifié, les exonérations de CFCE et d'IMF des entreprises nouvelles, les non-résidents (1,5 part au plus) et les pensions.
+
+**Ouvrir le Sénégal** se fait comme pour le Bénin. Les routes doivent aussi fournir le service de rattachement de l'entreprise, ainsi que le statut cadre et la situation du conjoint de chaque salarié, qui ne sont pas encore enregistrés.
+
+### Phase 4 (en préparation) : Burkina Faso
+
+Même principe que les trois pays précédents. Le moteur `src/lib/fiscal/moteurs/burkina.ts` est dans `MOTEURS_EN_PREPARATION`. Ses 24 paramètres ont `validePar: null` ; le Burkina Faso reste au niveau `COMPTABILITE`. Il y a 14 tests, avec des montants calculés à la main, dans `src/tests/moteur-burkina.test.ts`.
+
+**Sources :**
+- CGI (loi n° 058-2017/AN), version 2024 publiée par la DGI ([dgi.bf/verification/CGI](https://dgi.bf/verification/CGI)), qui intègre les lois n° 042-2023/ALT et 038-2023/ALT.
+- Exposés des motifs de la LF 2025, de la LFR 2025 et de la LF 2026 (dgi.bf). Aucun ne touche aux taux repris ici ; ils étendent seulement le taux réduit de TVA de 10 % au transport.
+- CNSS : page « Cotisations sociales » de [cnssbf.org](https://cnssbf.org/cotisations-sociales/) (décret n° 2023-0129 pour les taux, arrêté n° 2022-067 pour le plafond).
+
+**Ce que fait le moteur :**
+- **TVA (art. 317).** 18 %, et 10 % pour l'hébergement et la restauration agréés (`ventesTauxReduitHt`). Les fractions de franc sont arrondies au franc inférieur.
+- **IS (art. 87).** 27,5 % du bénéfice, arrondi au millier inférieur.
+- **Minimum forfaitaire de perception (art. 88 à 90).**
+  - 0,5 % du chiffre d'affaires HT, arrondi aux 100 000 inférieurs.
+  - Minimum de 1 000 000 au réel normal et de 300 000 au réel simplifié (`regimeImposition`).
+  - Les stations-service paient le minimum seul.
+  - L'impôt dû est le plus élevé de l'IS et du minimum.
+- **Acomptes (art. 91).** Trois acomptes égaux l'exercice suivant, sur 75 % de l'impôt.
+- **IUTS (art. 105 à 113).**
+  - Revenu imposable = rémunération − cotisation retraite (au plus 8 % du salaire de base) − abattement de 25 % du salaire de base (20 % pour les catégories supérieures, `categorieSuperieure`) − indemnités exonérées (logement, fonction, transport, chacune limitée en pourcentage du brut et en montant).
+  - Le revenu est arrondi à la centaine inférieure, puis le barème mensuel est appliqué.
+  - Réduction pour charges de famille de 8, 10, 12 ou 14 % de l'impôt.
+- **TPA (art. 229).** 3 % des rémunérations, sauf exonération (`exonereTaxePatronale`).
+- **CNSS.**
+  - Assurance vieillesse : 5,5 % (salarié) et 8,5 % (employeur).
+  - Prestations familiales : 6 %. Risques professionnels : 1,5 %, taux unique.
+  - Plafond de 800 000 par mois.
+
+**Ce que l'interface a gagné** (champs facultatifs) :
+- IS : `regimeImposition`.
+- Paie : `salaireBase`, `indemniteLogement`, `indemniteFonction`, `indemniteTransport` et `categorieSuperieure`.
+- La paie refuse de calculer sans salaire de base, car les abattements de l'IUTS en dépendent.
+
+**Points à faire valider par un professionnel burkinabè :**
+1. **Barème de l'IUTS.** Les tranches sont publiées de 100 en 100 (« 30 100 à 50 000 »). Le moteur arrondit le revenu à la centaine inférieure et applique 12,1 % au-delà de 30 000. Est-ce la pratique ?
+2. **Base des indemnités exonérées.** Le moteur prend le brut diminué des cotisations salariales, comme le dit l'art. 106. Est-ce bien ce que font les employeurs ?
+3. **Charges de famille.** Le conjoint compte-t-il comme une charge, et au-delà de 4 charges la réduction reste-t-elle à 14 % ?
+4. **Acomptes.** Sur 75 % de l'IS ou du minimum de l'exercice précédent : pour un exercice clos en 2026, les acomptes de 2027 sont-ils bien calculés ainsi ?
+5. **CNSS.** Les taux de 2023 et le plafond de 800 000 sont-ils toujours en vigueur en 2026 ? Faut-il appliquer le plancher du SMIG ?
+6. **Pas traité :** l'assurance maladie universelle (RAMU), les centres de gestion agréés (minimum réduit de 50 %, TPA réduite de 20 %), la contribution des micro-entreprises, l'exonération du minimum la première année et les mesures PME de la LFR 2026.
+
+**Ouvrir le Burkina Faso** se fait comme pour le Bénin. Les routes doivent aussi fournir le régime d'imposition de l'entreprise, ainsi que le salaire de base, les indemnités et la catégorie de chaque salarié, qui ne sont pas encore enregistrés.
+
+### Phase 4 (en préparation) : Mali
+
+Même principe que les pays précédents. Le moteur `src/lib/fiscal/moteurs/mali.ts` est dans `MOTEURS_EN_PREPARATION`. Ses 23 paramètres ont `validePar: null` ; le Mali reste au niveau `COMPTABILITE`. Il y a 12 tests, avec des montants calculés à la main, dans `src/tests/moteur-mali.test.ts`.
+
+**Sources, et leur limite :**
+- CGI (loi n° 06-067) dans la version publiée par la DGI ([dgi.gouv.ml/CGI](https://www.dgi.gouv.ml/CGI/)), **à jour du 02/08/2017 seulement**. La DGI ne publie pas de version plus récente. Ses rapports d'activité 2024 et 2025 sont des scans sans texte, et le Journal officiel ne donne que les lois de ratification des ordonnances de 2025, pas leur contenu.
+- INPS et AMO : tableau du CLEISS au 01/01/2025. Le site de l'INPS n'a pas pu être lu.
+- Un simulateur commercial (AfroTools) publie un autre barème de l'ITS pour 2026 (5 tranches, de 0 à 40 %), sans citer de texte. Il n'a pas été retenu ; c'est la première question pour l'expert.
+
+**Ce que fait le moteur :**
+- **TVA (art. 229).** 18 %, et 5 % pour les produits de la liste D (`ventesTauxReduitHt`).
+- **IS (art. 85).** 30 % du bénéfice, arrondi au millier inférieur.
+- **Minimum (art. 86).**
+  - 1 % du chiffre d'affaires HT, arrondi au millier inférieur, dû même en cas de déficit.
+  - L'impôt dû est le plus élevé de l'IS et du minimum.
+- **Acomptes (LPF art. 278 et 280).** Trois acomptes l'année suivante (mars, juillet, novembre), chacun du quart de l'impôt.
+- **ITS (art. 1 à 12-B).** Calcul annuel, retenu par douzième :
+  - avantages en nature retenus pour moitié ;
+  - cotisation retraite déduite dans la limite de 4 % du brut ;
+  - barème annuel de la loi n° 2016-10 ;
+  - réduction de 10 % si le salarié est marié (`marie`), plus 2,5 % par enfant, dix enfants au plus ;
+  - le taux réel (impôt sur revenu) est ensuite diminué de deux points (art. 12-A et 12-B).
+- **Taxes sur les salaires.** Contribution forfaitaire 3,5 %, formation professionnelle 2 % et emploi jeunes 2 %, sur la base arrondie au millier inférieur. Taxe logement 1 %. Toutes sont supprimées si `exonereTaxePatronale`.
+- **INPS** (sans plafond) :
+  - vieillesse, invalidité et décès : 3,6 % (salarié) et 5,4 % (employeur) ;
+  - AMO : 3,06 % (salarié) et 3,5 % (employeur) ;
+  - prestations familiales : 8 % ;
+  - accidents du travail : 1 à 4 %, taux obligatoire (`tauxRisquesProfessionnels`).
+
+**Ce que l'interface a gagné** (champ facultatif) : paie, `marie`.
+
+**Points à faire valider par un professionnel malien :**
+1. **Barème de l'ITS.** Celui de la loi n° 2016-10 est-il toujours en vigueur en 2026, ou a-t-il été remplacé ?
+2. **Les deux points des art. 12-A et 12-B.** Le moteur retient impôt = revenu × (taux réel − 2 points). Est-ce la lecture pratiquée ?
+3. **Déductions de l'ITS.** L'AMO salariale est-elle déductible, comme la retraite ?
+4. **Lois de finances 2018 à 2026 et ordonnances de 2025.** Ont-elles changé l'IS, le minimum de 1 %, la TVA ou les taxes sur les salaires ?
+5. **INPS.** Les taux du CLEISS sont-ils ceux de 2026 ? N'y a-t-il vraiment aucun plafond ? La « taxe ANPE » de 1 % citée par le CLEISS fait-elle partie de la contribution forfaitaire de 3,5 %, ou s'y ajoute-t-elle ?
+6. **Pas traité :** l'impôt synthétique et le réel simplifié, les indemnités exonérées (transport, caisse, représentation…), l'indemnité de dépaysement des expatriés, les enfants majeurs infirmes, et les exonérations temporaires de contribution forfaitaire.
+
+**Ouvrir le Mali** se fait comme pour le Bénin. Les routes doivent aussi fournir la situation matrimoniale de chaque salarié et le taux d'accident du travail de l'entreprise, qui ne sont pas encore enregistrés.
+
+### Phase 4 (en préparation) : Niger
+
+Même principe que les pays précédents. Le moteur `src/lib/fiscal/moteurs/niger.ts` est dans `MOTEURS_EN_PREPARATION`. Ses 18 paramètres ont `validePar: null` ; le Niger reste au niveau `COMPTABILITE`. Il y a 14 tests, avec des montants calculés à la main, dans `src/tests/moteur-niger.test.ts`.
+
+**Sources :**
+- CGI 2026 publié par la DGI ([impots.ne](https://www.impots.ne/#/cgis)), à jour de l'ordonnance n° 2025-44 du 31/12/2025 portant loi de finances pour 2026. Elle a changé le barème de l'ITS (art. 150).
+- CNSS : tableau du CLEISS au 01/01/2024. La page « cotisations » de la CNSS ne donne pas les taux.
+
+**Ce que fait le moteur :**
+- **TVA (art. 336).** 19 %, et 10 % pour le transport terrestre, l'hébergement et la restauration (`ventesTauxReduitHt`). Le taux de 5 % (sucre, huile, lait, farines, aliments du bétail) n'est pas traité.
+- **IS (art. 58).** 30 % du bénéfice, arrondi au millier inférieur. 26 % pour l'industrie manufacturière et l'enseignement (`activite`).
+- **Impôt minimum forfaitaire (art. 59 à 62).**
+  - 1,75 % du chiffre d'affaires HT ; 0,75 % pour l'industrie ; l'enseignement est exonéré.
+  - Il n'y a pas de montant minimum.
+  - L'impôt dû est le plus élevé de l'IS et de l'IMF.
+- **Acomptes (art. 67).** Trois acomptes l'exercice suivant, chacun de 20 % de l'impôt.
+- **ITS (art. 143 à 150).** Calcul mensuel :
+  - cotisation retraite déduite, au plus 6 % du salaire de base (`salaireBase`, par défaut le brut) ;
+  - abattement de 13 % pour frais professionnels ;
+  - abattement pour charges de famille, de 7 % (1 charge) à 30 % (7 charges) ;
+  - revenu arrondi au millier inférieur, puis barème mensuel de la LF 2026 (de 1 % à 35 %).
+- **Taxe d'apprentissage (art. 238 à 242).** 3 % des rémunérations. Sont exonérés l'enseignement et la première année d'un salarié nigérien (`exonereTaxePatronale`).
+- **CNSS**, plafond de 500 000 par mois :
+  - pension : 5,25 % (salarié) et 6,25 % (employeur) ;
+  - prestations familiales : 8,4 % ;
+  - accidents du travail : 1,75 % ;
+  - ANPE : 1 %.
+
+**Ce que l'interface a gagné :** rien de nouveau. Le moteur réutilise `salaireBase` et `activite`.
+
+**Points à faire valider par un professionnel nigérien :**
+1. **Charges de famille.** L'art. 148 parle d'un abattement « pour la détermination du revenu net imposable ». Le moteur l'applique au revenu, pas à l'impôt. Est-ce la pratique ?
+2. **Ordre des abattements.** Le moteur déduit d'abord la retraite, puis 13 %, puis les charges de famille. Le barème commence à 1 % dès le premier franc : est-ce bien le cas ?
+3. **IS à 26 % et IMF à 0,75 %.** La même notion d'« industrie » vaut-elle pour les deux articles ?
+4. **CNSS.** Les taux et le plafond du CLEISS (2024) sont-ils ceux de 2026 ? La contribution ANPE est-elle bien versée à la CNSS ?
+5. **Taux de 5 % de TVA** et minimum sur la marge brute : sont-ils prioritaires ?
+6. **Pas traité :** abattement de 17 % des expatriés, primes d'assurance, forfaits d'avantages en nature, déductions de la base de la taxe d'apprentissage, centres de gestion agréés, entreprises nouvelles (exonérées d'IMF deux ans), santé.
+
+**Ouvrir le Niger** se fait comme pour le Bénin. Les routes doivent aussi fournir l'activité de l'entreprise, ainsi que le salaire de base et les charges de famille de chaque salarié, qui ne sont pas encore enregistrés.
+
+### Phase 4 (en préparation) : Guinée-Bissau
+
+Dernier pays de l'UEMOA. Le moteur `src/lib/fiscal/moteurs/guinee-bissau.ts` est dans `MOTEURS_EN_PREPARATION`. Ses 10 paramètres ont `validePar: null` ; la Guinée-Bissau reste au niveau `COMPTABILITE`. Il y a 10 tests, avec des montants calculés à la main, dans `src/tests/moteur-guinee-bissau.test.ts`.
+
+**Sources :** les codes publiés en texte par la DGCI sur [kontaktu.mef.gw](https://kontaktu.mef.gw/legislation) (rubrique Legislação) :
+- Código da Contribuição Industrial, à jour de la Lei nº 1/2022 ;
+- Código do Imposto Profissional, avec le barème de la Lei nº 1/2021 ;
+- Código do IVA (Lei nº 4/2022), appliqué depuis le 01/01/2025 ;
+- les instructions de la DECIRF (déclaration mensuelle des retenues).
+
+Le site n'a pas de version consolidée plus récente que 2022. La part patronale de l'INSS (14 %) vient de l'OIT et du FMI, pas d'un texte de l'INSS.
+
+**Ce que fait le moteur :**
+- **TVA (art. 18).** 19 %, et 10 % pour l'annexe I (`ventesTauxReduitHt`).
+- **Contribution industrielle (art. 49 à 51).**
+  - 25 % du bénéfice ; au moins 1 % du volume d'affaires annuel.
+  - Derrama municipale de 2 % du bénéfice imposable, en accessoire.
+  - Quatre paiements par conta de 25 % (mars, juin, septembre, décembre).
+- **Imposto Profissional (art. 27).** Barème mensuel de 1 % à 20 %, appliqué au revenu entier, moins la parcelle à abattre. La base est le brut payé, avantages en nature compris, sans déduction de l'INSS (formule de la DECIRF). Il n'y a pas d'abattement pour charges de famille.
+- **INSS.** 8 % salarié, 14 % employeur, sans plafond connu.
+
+**Ce que l'interface a gagné :** rien.
+
+**Points à faire valider par un professionnel bissau-guinéen :**
+1. **Barème de l'IP.** Avec la parcelle de 37 947 publiée pour la tranche à 14 %, un salaire de 400 600 paie 18 137 d'impôt alors qu'un salaire de 400 500 en paie 34 143. La valeur continue serait 21 927. La valeur publiée est-elle une erreur ?
+2. **Base de l'IP.** Est-ce le brut payé (DECIRF), sans déduction de la cotisation INSS ?
+3. **INSS.** Les taux de 14 % et 8 %, l'absence de plafond, l'assurance accidents du travail (2 à 10 % selon le FMI).
+4. **Impôt de démocratie (Lei nº 1/2021 art. 14) et timbre de 0,3 % sur les reçus de salaires.** Montants et charge à confirmer ; ils ne sont pas calculés.
+5. **Lois de finances 2023 à 2026.** Ont-elles modifié ces taux ?
+6. **Pas traité :** pagamento especial por conta (art. 51-A), imposition autonome de 30 % des dépenses non justifiées, ACI, régimes simplifiés.
+
+**Ouvrir la Guinée-Bissau** se fait comme pour le Bénin.
+
+### Phase 5 (en préparation) : Cameroun
+
+Premier pays de la CEMAC. Le moteur `src/lib/fiscal/moteurs/cameroun.ts` est dans `MOTEURS_EN_PREPARATION`. Ses 26 paramètres ont `validePar: null` ; le Cameroun reste au niveau `COMPTABILITE`. Il y a 13 tests, avec des montants calculés à la main, dans `src/tests/moteur-cameroun.test.ts`. Les montants sont en francs CFA (XAF).
+
+**Sources :**
+- CGI 2026 publié par la DGI ([impots.cm](https://www.impots.cm/fr/publications/49)), à jour de la loi n° 2025/012 du 17/12/2025 portant loi de finances pour 2026. Il reproduit aussi la loi n° 77/10 modifiée (Crédit Foncier et FNE) et la loi sur la redevance audiovisuelle.
+- CNPS : tableau du CLEISS au 01/01/2024.
+
+**Ce que fait le moteur :**
+- **Centimes additionnels communaux (art. C 83).** 10 % du principal de l'IS, de l'IRPP et de la TVA.
+- **TVA (art. 142).** 17,5 % plus 10 %, soit 19,25 % ; taux réduit de 10 % plus 10 %.
+- **IS (art. 17 à 23).**
+  - 30 %, ou 25 % si le chiffre d'affaires ne dépasse pas 3 milliards ; bénéfice arrondi au millier.
+  - Minimum de perception de 2 % du chiffre d'affaires (5 % au régime simplifié).
+  - Les centimes additionnels sont rendus en accessoire. Les acomptes mensuels ne sont pas répartis.
+- **IRPP sur salaires (art. 29, 34, 69, 71, 81).** Calcul mensuel :
+  - 30 % de frais professionnels (400 000 par mois au plus) et la pension CNPS sont déduits ;
+  - le revenu est annualisé, diminué de 500 000, puis soumis au barème annuel (10 % à 35 %) et divisé par 12 ;
+  - pas de retenue sous 62 000 de brut ; 10 % de centimes additionnels en plus.
+- **Autres retenues sur le salarié :** Crédit Foncier 1 %, redevance audiovisuelle (barème mensuel) et taxe de développement local (barème annuel selon le salaire de base, divisé par 12).
+- **Taxes patronales :** Crédit Foncier 1,5 % et FNE 1 %. L'enseignement privé en est exonéré, ainsi que les employeurs marqués `exonereTaxePatronale`.
+- **CNPS :**
+  - pension 4,2 % + 4,2 % et prestations familiales 7 % (3,7 % dans l'enseignement privé), plafonnées à 750 000 ;
+  - accidents du travail de 1,75 %, 2,5 % ou 5 % (`tauxRisquesProfessionnels`, obligatoire) sur la totalité du salaire.
+
+**Ce que l'interface a gagné :** rien.
+
+**Points à faire valider par un professionnel camerounais :**
+1. **Pension déduite de l'IRPP.** L'algorithme indicatif de la DGI, en annexe du CGI, déduit 2,8 % du brut. Le moteur déduit la cotisation réelle (4,2 % dans la limite de 750 000), comme le dit l'art. 34. Laquelle appliquez-vous ?
+2. **Plafond des frais professionnels.** L'algorithme de la DGI ne plafonne pas les 30 % ; l'art. 34 les plafonne à 4 800 000 par an.
+3. **Centimes additionnels sur le taux réduit de TVA** (11 % ?).
+4. **Minimum de perception.** Le moteur le calcule sur le chiffre d'affaires de l'exercice, alors que l'art. 23 vise celui de l'exercice précédent.
+5. **CNPS.** Les taux de 2024 sont-ils ceux de 2026 ? Les accidents du travail sont-ils bien calculés sans plafond ?
+6. **Bases des taxes sur salaires.** Redevance audiovisuelle sur le brut, taxe de développement local sur le salaire de base.
+
+**Ouvrir le Cameroun** demande en plus la gestion du franc CFA d'Afrique centrale (XAF) dans les écrans et les exports.
+
+### Phase 5 (en préparation) : Gabon
+
+Même principe que le Cameroun. Le moteur `src/lib/fiscal/moteurs/gabon.ts` est dans `MOTEURS_EN_PREPARATION`. Ses 23 paramètres ont `validePar: null` ; le Gabon reste au niveau `COMPTABILITE`. Il y a 12 tests, avec des montants calculés à la main, dans `src/tests/moteur-gabon.test.ts`.
+
+**Sources :**
+- CGI 2025 publié par la DGI ([dgi.ga](https://dgi.ga/document/code-general-des-impots-2025/)). Aucune édition 2026 n'est publiée. Il a été vérifié contre la loi de finances 2026 (JO n° 96 quater du 30/12/2025) et la loi n° 002/2026 du 17/07/2026 portant LFR 2026.
+- Cotisations : tableau du CLEISS au 01/01/2026.
+
+**Ce que fait le moteur :**
+- **TVA (art. 221).** 18 % et 10 %. La LFR 2026 a réduit la liste du taux de 10 % et créé un taux de 3 % ; les taux de 5 % et 3 % ne sont pas traités.
+- **IS (art. 16 à 26).**
+  - 30 % du bénéfice arrondi au millier.
+  - Impôt minimum de 1 % du chiffre d'affaires global, et au moins 500 000.
+  - Deux acomptes l'année suivante, le quart puis le tiers de l'impôt.
+- **IRPP sur salaires (art. 92 à 94, 168 à 174).** Calcul mensuel :
+  - cotisations CNSS et CNAMGS déduites, puis taxe complémentaire, puis 20 % de frais professionnels (10 000 000 par an au plus) ;
+  - revenu annualisé, arrondi au millier, divisé par le nombre de parts, barème annuel de 0 à 35 %.
+  - Les parts suivent l'art. 170 (`marie`, `nombreChargesFamille`) ou sont saisies (`nombreParts`).
+- **Taxe complémentaire sur salaires (art. 346 à 351).** 5 % du revenu net au-delà de 150 000 par mois.
+- **Fonds national de l'habitat (art. 401 à 403).** Employeur, dans la limite du plafond CNSS. 2 % jusqu'au 16/07/2026, 3 % ensuite (LFR 2026) : c'est le premier paramètre à deux périodes datées.
+- **Cotisations sociales :**
+  - CNSS : pension 5 % salarié et 11 % employeur, prestations familiales 5 %, accidents du travail 2 %, plafond de 1 500 000 ;
+  - CNAMGS : 2 % salarié et 4,1 % employeur, plafond de 2 500 000.
+
+**Ce que l'interface a gagné :** rien.
+
+**Points à faire valider par un professionnel gabonais :**
+1. **Date d'effet de la LFR 2026** pour le FNH à 3 % : le moteur retient le 17/07/2026.
+2. **Ordre des déductions de l'IRPP** : cotisations, puis TCS, puis 20 %.
+3. **Calcul mensuel de la retenue** par annualisation et quotient familial.
+4. **Cotisations 2026.** La part salariale de pension est passée à 5 % (2,5 % auparavant) : à confirmer, ainsi que les plafonds.
+5. **Pas traité :** IS à 35 % du pétrole et des mines, contribution spéciale de solidarité, avantages en nature (art. 93), déduction pour la résidence principale, exonération des primes de la TCS.
+
+**Ouvrir le Gabon** demande aussi la gestion du XAF.
+
+### Phase 5 (en préparation) : Congo
+
+Même principe que le Gabon. Le moteur `src/lib/fiscal/moteurs/congo.ts` est dans `MOTEURS_EN_PREPARATION`. Ses 22 paramètres ont `validePar: null` ; le Congo reste au niveau `COMPTABILITE`. Il y a 13 tests, avec des montants calculés à la main, dans `src/tests/moteur-congo.test.ts`.
+
+**Sources :**
+- **Loi n° 42-2025 du 31/12/2025 portant loi de finances 2026** (JO spécial n° 3-2026). Elle transpose la directive CEMAC n° 0119/25 : l'IRPP disparaît, remplacé notamment par l'impôt sur les traitements et salaires (ITS), et le chapitre de l'IS est réécrit.
+- **CGI tome 1 (finances.gouv.cg, 2021)** pour la TVA.
+- **Taxe unique sur les salaires (TUS)** : seule une source secondaire est disponible (PwC, revu le 07/08/2026).
+- **Cotisations** : seul le tableau du CLEISS au 01/01/2023 a été trouvé.
+
+**Ce que fait le moteur :**
+- **TVA.** 18 % plus 5 % de centimes additionnels, soit 18,9 %. Le taux réduit est refusé : sa valeur n'a pas été trouvée.
+- **IS (art. 86 A à 86 G).**
+  - 28 % du bénéfice arrondi au millier ; 25 % pour l'enseignement privé.
+  - Minimum de perception de 1 % des produits, payé en quatre acomptes dans l'année.
+- **ITS (art. 114 à 116 G).**
+  - On retire du brut la retraite salariale, puis 20 %. Le revenu est annualisé, arrondi au millier, puis divisé par le nombre de parts (6,5 au plus).
+  - Barème par part : forfait de 1 200 jusqu'à 615 000, puis 10 %, 15 %, 20 % et 30 %.
+  - Sous le SMIG, l'impôt est de 1 200 par an.
+- **TUS.** 7,5 % du brut, à la charge de l'employeur.
+- **Cotisations :**
+  - CNSS : pension 4 % salarié et 8 % employeur (plafond de 1 200 000) ; prestations familiales 10,03 % et accidents du travail 2,25 % (plafond de 600 000) ;
+  - CAMU : 2,27 % salarié et 4,55 % employeur (plafond de 600 000).
+
+**Ce que l'interface a gagné :** rien.
+
+**Points à faire valider par un professionnel congolais :**
+1. **Forfait de 1 200 sur la première tranche** : il est appliqué par part.
+2. **Méthode 2026.** L'art. 116 I dit que l'ITS 2026 se calcule « comme en matière d'IRPP ». Le moteur annualise le salaire du mois.
+3. **Taux de la TUS et barème des cotisations 2026.** Le CLEISS 2023 cite aussi le Fonds national de construction (2 %) et l'ACPE (0,5 %), que la TUS a remplacés : ils sont omis.
+4. **Taux réduit de TVA et SMIG** (50 400 selon le décret de 2008).
+5. **Base du minimum de perception** : le moteur prend le total des produits.
+
+**Ouvrir le Congo** demande aussi la gestion du XAF.
+
+### Phase 5 (en préparation) : Tchad
+
+Même principe que le Congo. Le moteur `src/lib/fiscal/moteurs/tchad.ts` est dans `MOTEURS_EN_PREPARATION`. Ses 14 paramètres ont `validePar: null` ; le Tchad reste au niveau `COMPTABILITE`. Il y a 11 tests, avec des montants calculés à la main, dans `src/tests/moteur-tchad.test.ts`.
+
+**Sources :**
+- **CGI édition 2026 de la DGI**, fourni par l'utilisateur. Il intègre la loi n° 008/AN/SENAT/2025 portant loi de finances 2026, dont le texte scanné (ecofinances.gouv.td) a servi à recouper le barème.
+- **Cotisations CNPS** : seule une source secondaire est disponible (africarrieres.com, qui cite les décrets de 2007 et 2009).
+- **Loi n° 016/AN-SENAT/2026 portant LF 2027** : lue en partie (début), applicable au 01/01/2027, non intégrée.
+
+**Ce que fait le moteur :**
+- **TVA (art. 238).** 17,5 % et 9 %, plus 10 % de centimes additionnels, soit 19,25 % et 9,9 %.
+- **IS (art. 143, 144, 149 à 152).**
+  - 30 % du bénéfice, la fraction inférieure à 20 000 F étant négligée ; 25 % pour l'industrie.
+  - Minimum fiscal de 2 % du chiffre d'affaires, payé chaque mois et imputé sur l'IS.
+- **IRPP sur salaires (art. 1, 46, 47).** Rémunération et avantages, moins la cotisation CNPS salariale ; barème annuel de 0 % à 30 %, sans abattement ni quotient familial.
+- **Taxes patronales.** Taxe forfaitaire de 7,5 % (art. 190) et taxe d'apprentissage de 1,2 %, arrondie à la dizaine (art. 177 et 178).
+- **Cotisations CNPS.** 3,5 % salarié et 16,5 % employeur, plafond de 500 000 par mois.
+
+**Ce que l'interface a gagné :** rien.
+
+**Points à faire valider par un professionnel tchadien :**
+1. **Barème mensuel de l'administration (art. 847).** Le moteur annualise le salaire du mois et applique le barème de l'art. 1.
+2. **Quotient familial.** L'index du CGI le mentionne, mais aucun article ne le prévoit : le moteur n'en applique pas.
+3. **Cotisations CNPS 2026** : taux, plafond et répartition par branche.
+4. **Arrondi de l'IS** : le moteur arrondit le bénéfice au multiple de 20 000 inférieur.
+5. **Minimum fiscal** : le moteur prend le total des produits et le répartit en douze versements égaux.
+
+**Ouvrir le Tchad** demande aussi la gestion du XAF.
+
+### Phase 5 (en préparation) : Centrafrique
+
+Même principe que le Tchad. Le moteur `src/lib/fiscal/moteurs/centrafrique.ts` est dans `MOTEURS_EN_PREPARATION`. Ses 13 paramètres ont `validePar: null` ; la Centrafrique reste au niveau `COMPTABILITE`. Il y a 9 tests, avec des montants calculés à la main, dans `src/tests/moteur-centrafrique.test.ts`.
+
+**Sources (toutes sur finances.gouv.cf, sauf la CNSS) :**
+- **CGI 2017 mis à jour en 2023** (DGID).
+- **LF 2024**, qui réécrit le chapitre de la TVA (art. 246 à 288). Seules ses 50 premières pages ont été lues : TVA et Livre des procédures fiscales.
+- **LF 2025, LF rectificative 2025 et LF 2026** : lues dans leur partie fiscale. Aucune ne change de taux.
+- **Cotisations** : page officielle de la CNSS (cnssrca.org), sans plafond.
+
+**Ce que fait le moteur :**
+- **TVA (art. 257).** 19 % et 5 %, sans centimes additionnels.
+- **IS (art. 133, 133 bis, 140).**
+  - 30 % du bénéfice.
+  - Minimum de 1,85 % du chiffre d'affaires et des produits, arrondis au millier, avec un plancher de 1 850 000.
+  - Trois acomptes du tiers.
+- **IRPP sur salaires (art. 38, 39, 80, 86).** Rémunération moins la cotisation CNSS, puis 30 % de frais professionnels. Le revenu est annualisé et arrondi au millier inférieur. Barème de 0 % à 40 %, sans quotient familial.
+- **Contribution de développement social (art. 243).** 10 % des rétributions, à la charge de l'employeur.
+- **Cotisations CNSS.** 3 % salarié (pensions) et 19 % employeur (pensions 4 %, prestations familiales et maternité 12 %, risques professionnels 3 %), sans plafond.
+
+**Correction transversale.** Les arrondis au millier ou à la centaine inférieurs absorbent désormais les erreurs des flottants (`+ 1e-6`). Sans cela, 1 455 000 × 0,7 × 12 donnait 12 221 999,99… et la base tombait à 12 221 000. Moteurs concernés : Cameroun, Centrafrique, Congo, Gabon, Mali, Niger, Burkina Faso et Sénégal.
+
+**Ce que l'interface a gagné :** rien.
+
+**Points à faire valider par un professionnel centrafricain :**
+1. **Ordre des déductions de l'IRPP.** Le moteur retire la cotisation CNSS avant les 30 %.
+2. **Plafond des cotisations CNSS** : aucun n'a été trouvé.
+3. **Lois de finances 2024 à 2026** : confirmer qu'aucune ne modifie l'IS, l'IRPP ou la CDS.
+4. **Taux agricoles** (IS de 20 %, minimum de 0,3 %) : non traités, faute d'activité « agriculture » dans l'interface.
+5. **Plancher du SMIG pour la base de l'IRPP (art. 36)** : non appliqué.
+
+**Ouvrir la Centrafrique** demande aussi la gestion du XAF.
+
+### Phase 5 (en préparation) : Guinée équatoriale
+
+Même principe que la Centrafrique. Le moteur `src/lib/fiscal/moteurs/guinee-equatoriale.ts` est dans `MOTEURS_EN_PREPARATION`. Ses 10 paramètres ont `validePar: null` ; la Guinée équatoriale reste au niveau `COMPTABILITE`. Il y a 9 tests dans `src/tests/moteur-guinee-equatoriale.test.ts`.
+
+**Sources :**
+- **Ley n° 1/2024, de 19 de noviembre, General Tributaria** (Boletín Oficial del Estado). Elle abroge la loi 4/2004. C'est un scan de 268 pages sans couche texte : les articles 75, 80, 128 à 133 et 155 ont été lus en image.
+- **Formulaires officiels du ministère des Finances** (minhacienda-gob.com), qui confirment la loi 1/2024 et les taux de TVA de 15, 5 et 0 %.
+- **INSESO et Fondo de Protección al Trabajador** : PwC Worldwide Tax Summaries, source secondaire. Aucun texte officiel n'a été trouvé.
+
+**Ce que fait le moteur :**
+- **TVA (art. 155).** 15 % et 5 %, sans centimes additionnels.
+- **IS (art. 75 et 80).**
+  - 25 % du bénéfice arrondi au millier inférieur.
+  - Cuota Mínima Fiscal de 1,5 % des recettes, sans plancher, versée en deux fois (15 juillet et 15 janvier).
+- **Impuesto sobre Sueldos y Salarios (art. 128 à 130).** Rémunération moins les cotisations salariales INSESO et FPT, annualisée. Barème de 0 à 25 % (exonération jusqu'à 1 400 000 par an), sans abattement forfaitaire ni quotient familial.
+- **Cotisations.**
+  - INSESO : 4,5 % salarié, 21,5 % employeur.
+  - FPT : 0,5 % salarié, 1 % employeur.
+  - Pas de plafond.
+
+**Ce que l'interface a gagné :** rien.
+
+**Points à faire valider par un professionnel équato-guinéen :**
+1. **Taux INSESO et FPT**, leur plafond, et l'assiette du FPT salarial (brut ou net ?).
+2. **Arrondi de la base de TVA (art. 155-1).**
+3. **Dispense de Cuota Mínima Fiscal des sociétés nouvelles (art. 75-4)** : non traitée.
+4. **Bonifications de l'art. 77** : non traitées.
+
+**Ouvrir la Guinée équatoriale** demande aussi la gestion du XAF et des libellés en espagnol.
+
+### Règles fiscales consultables (18/12/2026)
+
+Les 13 pays préparés (niveau COMPTABILITE) ont maintenant leurs règles enregistrées et visibles, sans aucun calcul :
+
+- `src/lib/pays/registre.ts` : administration fiscale renseignée pour chaque pays ; `reglesFiscalesConsultables(code)` est vrai aux niveaux COMPTABILITE et CALCULS.
+- `src/lib/pays/regles-pays.ts` : `reglesDuPays(code, date)` met en forme les paramètres datés (taux, montants, barèmes, références, statut « à valider ») par catégorie. Il ne calcule rien.
+- Route `GET /api/v1/fiscal/regles` et page « Fiscal → Règles fiscales du pays » (`/fiscal/regles`).
+- Menu : la section Fiscal s'affiche pour les 13 pays avec cette seule page ; TVA, IS, IRPP, patente, déclarations, simulateur et calendrier restent réservés au niveau CALCULS (Togo).
+
+La comptabilité SYSCOHADA et l'analyse ne dépendent pas du pays et fonctionnent déjà pour les 13 pays.
 
 ## 4. Ce qui est « Togo en dur » aujourd'hui (relevé du 13/12/2026)
 
@@ -101,10 +634,10 @@ Rien ne change encore pour les utilisateurs : ces modules ne sont branchés null
 |---|---|---|---|
 | 0 (cette PR) | Registre des pays, paramètres datés Togo, tests | non | aucun |
 | 1 (fait) | `Tenant.pays` (défaut `TG`) et `Tenant.secteurReglementaire` (défaut `GENERAL`). Choix du pays à la création du dossier et dans la fiche entreprise. Format des montants selon la monnaie du dossier. | migration à appliquer avant la fusion | choix du pays ; dossiers existants = Togo |
-| 2 (en cours) | Brancher le moteur Togo sur `parametre()` à la place des valeurs écrites en dur. Menus fiscaux, calendrier et noms d'administration lus depuis le pack. Menus fiscaux masqués si le pays n'a pas `CALCULS`. | non | aucun pour le Togo ; les autres pays voient « Comptabilité seulement » |
+| 2 (en cours) | Interface `MoteurFiscal` (fait). Brancher le moteur Togo sur `parametre()` à la place des valeurs écrites en dur. Menus fiscaux, calendrier et noms d'administration lus depuis le pack. Menus fiscaux masqués si le pays n'a pas `CALCULS`. | non | aucun pour le Togo ; les autres pays voient « Comptabilité seulement » |
 | 3 | Paramètres en base (`parametres_pays`), saisie et validation dans l'administration. La page « Paramètres fiscaux » devient réelle. | migration | l'administrateur met les taux à jour sans déploiement |
-| 4 | Premier pays UEMOA de plus (Bénin, Sénégal, Côte d'Ivoire ou Burkina Faso), avec un professionnel de ce pays qui valide les paramètres | non (paramètres) | nouveau pays au niveau `CALCULS` |
-| 5 | Zone CEMAC (Cameroun, Gabon…) : directives, XAF, douane | selon besoin | — |
+| 4 (en préparation : Bénin, Côte d'Ivoire, Sénégal, Burkina Faso, Mali, Niger, Guinée-Bissau) | Premier pays UEMOA de plus (Bénin, Sénégal, Côte d'Ivoire ou Burkina Faso), avec un professionnel de ce pays qui valide les paramètres | non (paramètres) | nouveau pays au niveau `CALCULS` |
+| 5 (en préparation : Cameroun, Gabon, Congo, Tchad, Centrafrique, Guinée équatoriale) | Zone CEMAC (Cameroun, Gabon…) : directives, XAF, douane | selon besoin | — |
 | 6 | Secteur assurance (CIMA) : plan comptable et états propres | migration | dossiers d'assurance |
 | — | Bibliothèque comparative : alimentée par les mêmes tables (pays, zones, paramètres datés, références légales) | avec la phase 3 | comparaisons entre pays |
 

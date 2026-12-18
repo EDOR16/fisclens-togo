@@ -6,8 +6,8 @@ import { ContenuAbonnes } from "@/components/bibliotheque/acces-abonnes";
 type Reponse = { taux: TauxReleve[]; sources: TexteSource[] };
 
 const T = {
-  fr: { titre: "Les taux et tarifs", avant: "Avant", aValider: "À valider", question: "Point à confirmer", art: "art.", depuis: "en vigueur depuis le", sources: "Textes lus" },
-  en: { titre: "Rates and tariffs", avant: "Previously", aValider: "Not yet validated", question: "To be confirmed", art: "art.", depuis: "in force since", sources: "Texts read" },
+  fr: { titre: "Les taux et tarifs", avant: "Avant", modifie: "fixé par la", aValider: "À valider", question: "Point à confirmer", art: "art.", depuis: "en vigueur depuis le", sources: "Textes lus" },
+  en: { titre: "Rates and tariffs", avant: "Previously", modifie: "set by the", aValider: "Not yet validated", question: "To be confirmed", art: "art.", depuis: "in force since", sources: "Texts read" },
 } as const;
 
 const dateFr = (iso: string) => iso.split("-").reverse().join("/");
@@ -53,7 +53,12 @@ export function TauxAbonnes({ code, langue, retour }: { code: string; langue: "f
                               <a href={s.url} className="underline" target="_blank" rel="noreferrer">
                                 {s.titre}
                               </a>
-                              {s.enVigueur && (
+                              {x.modifiePar && (
+                                <span className="block">
+                                  {t.modifie} {x.modifiePar}
+                                </span>
+                              )}
+                              {s.enVigueur && !x.modifiePar && (
                                 <span className="block">
                                   {t.depuis} {dateFr(s.enVigueur)}
                                 </span>

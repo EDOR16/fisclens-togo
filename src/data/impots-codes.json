@@ -619,20 +619,6 @@
 ],
 "bj-cgi": [
 {
-"libelle": "Taxe sur la vente des boissons fermentees de preparation",
-"famille": "accises",
-"groupe": "",
-"plages": [
-[
-0,
-0,
-"1er",
-"1er"
-]
-],
-"articles": 1
-},
-{
 "libelle": "Impot sur les sociétés (IS)",
 "famille": "societes",
 "groupe": "Impots directs › Impots sur le revenu",
@@ -863,12 +849,26 @@
 "plages": [
 [
 217,
-221,
+219,
 "218",
+"220"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Taxe d’enlèvement des ordures ménagères (TEOM)",
+"famille": "environnement",
+"groupe": "Impots directs › Autres impots directs et taxes assimilees",
+"plages": [
+[
+220,
+221,
+"221",
 "222"
 ]
 ],
-"articles": 5
+"articles": 2
 },
 {
 "libelle": "Taxe sur la valeur ajoutee (TVA) affaires imposables",

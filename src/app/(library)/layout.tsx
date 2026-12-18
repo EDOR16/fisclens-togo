@@ -20,11 +20,11 @@ export default function LibraryLayout({ children }: { children: React.ReactNode 
             <Link href="/library" className="hover:underline">
               States
             </Link>
-            <Link href="/bibliotheque/comparer" className="hover:underline" hrefLang="fr">
-              Compare (French)
+            <Link href="/library/compare" className="hover:underline">
+              Compare
             </Link>
-            <Link href="/bibliotheque/douane" className="hover:underline" hrefLang="fr">
-              Customs (French)
+            <Link href="/library/customs" className="hover:underline">
+              Customs
             </Link>
             <Link href="/bibliotheque" className="hover:underline" hrefLang="fr">
               Français

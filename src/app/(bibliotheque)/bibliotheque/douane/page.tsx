@@ -20,6 +20,9 @@ export default function DouanePage({ searchParams }: { searchParams: { q?: strin
     <div className="space-y-10">
       <div className="space-y-2">
         <h1 className="text-3xl font-semibold">Douane : UEMOA et CEMAC</h1>
+        <a href={`/library/customs${q ? `?q=${encodeURIComponent(q)}` : ""}`} className="block text-sm underline" hrefLang="en">
+          In English
+        </a>
         <p className="max-w-3xl text-muted-foreground">
           Les États de chaque union appliquent un code des douanes et un tarif extérieur communs aux marchandises venant
           de pays tiers. Les deux unions ont chacune leurs textes, leurs taux et leurs prélèvements communautaires.

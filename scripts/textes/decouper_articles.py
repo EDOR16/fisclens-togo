@@ -27,7 +27,7 @@ lignes = [l for l in lignes if l.strip() not in repetees and not re.fullmatch(r"
 
 SUFFIXE = r"(?:\s*(?:bis|ter|quater|quinquies|sexies|septies|octies|nonies|decies|[A-Z])\b\s*\d*)?"
 NUM = r"(?P<num>(?:[LP]\s*[\.\-]?\s*)?(?:\d+|1er|premier)" + SUFFIXE + r"(?:\s*[\.\-]\s*\d+)*" + SUFFIXE + r"(?:\s+(?:à|et)\s+\d+" + SUFFIXE + ")?)"
-ART = re.compile(r"^\s*(?:ARTICLE|Article|Art)\s*\.?\s*" + NUM + r"\s*(?:[\.\-–:)]|\(|$)\s*[\.\-–:]*\s*(?P<corps>.*)$")
+ART = re.compile(r"^\s*(?:ARTICLE|Article|Art)\s*\.?\s*" + NUM + r"(?:\s+\d{1,3}(?=\s*:))?\s*(?:[\.\-–:)]|\(|$)\s*[\.\-–:]*\s*(?P<corps>.*)$")
 # Rang d'un intitulé : chiffres romains ou arabes, ou « premier », « unique »…
 RANG = r"(?:[IVXLC0-9]+|PREMIER|Premier|premier|UNIQUE|Unique|unique|PRELIMINAIRE|PRÉLIMINAIRE|Préliminaire|1er|1ER)\b"
 NIVEAUX = [

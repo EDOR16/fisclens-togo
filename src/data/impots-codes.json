@@ -4767,12 +4767,12 @@
 "plages": [
 [
 115,
-121,
+122,
 "114",
 "121"
 ]
 ],
-"articles": 7
+"articles": 8
 },
 {
 "libelle": "Regime fiscal synthetique de l’entreprenant et des entreprises individuelles",
@@ -4780,13 +4780,13 @@
 "groupe": "Impôts au profit du budget de l’etat › Impôts directs et taxes assimilees › Impôts directs",
 "plages": [
 [
-128,
-138,
+129,
+141,
 "128",
 "140"
 ]
 ],
-"articles": 11
+"articles": 13
 },
 {
 "libelle": "Taxe sur les vehicules a moteur (TVM)",
@@ -4794,8 +4794,8 @@
 "groupe": "Impôts au profit du budget de l’etat › Impôts directs et taxes assimilees › Impôts directs",
 "plages": [
 [
-150,
-167,
+155,
+172,
 "154",
 "171"
 ]
@@ -4808,13 +4808,13 @@
 "groupe": "Impôts au profit du budget de l’etat › Impôts indirects et taxes assimilees › Impôts indirects",
 "plages": [
 [
-168,
-205,
+173,
+214,
 "172",
 "212"
 ]
 ],
-"articles": 38
+"articles": 42
 },
 {
 "libelle": "Taxe sur les activites financieres (TAF)",
@@ -4822,8 +4822,8 @@
 "groupe": "Impôts au profit du budget de l’etat › Impôts indirects et taxes assimilees › Impôts indirects",
 "plages": [
 [
-206,
-214,
+215,
+223,
 "213",
 "221"
 ]
@@ -4836,8 +4836,8 @@
 "groupe": "Impôts au profit du budget de l’etat › Impôts indirects et taxes assimilees › Impôts indirects",
 "plages": [
 [
-215,
-222,
+224,
+231,
 "222",
 "229"
 ]
@@ -4850,8 +4850,8 @@
 "groupe": "Impôts au profit du budget de l’etat › Impôts indirects et taxes assimilees › Impôts indirects",
 "plages": [
 [
-223,
-227,
+232,
+236,
 "230",
 "234"
 ]
@@ -4864,8 +4864,8 @@
 "groupe": "Impôts au profit du budget de l’etat › Impôts indirects et taxes assimilees › Impôts indirects",
 "plages": [
 [
-228,
-232,
+237,
+241,
 "235",
 "239"
 ]
@@ -4878,8 +4878,8 @@
 "groupe": "Impôts au profit du budget de l’etat › Impôts indirects et taxes assimilees › Impôts indirects",
 "plages": [
 [
-233,
 242,
+251,
 "240",
 "249"
 ]
@@ -4892,8 +4892,8 @@
 "groupe": "Fiscalite locale › Fiscalite partagee",
 "plages": [
 [
-243,
-249,
+252,
+258,
 "250",
 "256"
 ]
@@ -4906,8 +4906,8 @@
 "groupe": "Fiscalite locale › Fiscalite partagee",
 "plages": [
 [
-250,
-280,
+259,
+289,
 "257",
 "287"
 ]
@@ -4920,8 +4920,8 @@
 "groupe": "Fiscalite locale › Taxes affectees",
 "plages": [
 [
-281,
 290,
+299,
 "288",
 "297"
 ]
@@ -4934,8 +4934,8 @@
 "groupe": "Fiscalite locale › Taxes affectees",
 "plages": [
 [
-291,
-292,
+300,
+301,
 "298",
 "299"
 ]
@@ -4948,13 +4948,13 @@
 "groupe": "Droits : d’enregistrement, de timbre et de conservation fonciere › Droits : d'enregistrement et de timbre",
 "plages": [
 [
-293,
-547,
+302,
+557,
 "300",
 "555"
 ]
 ],
-"articles": 255
+"articles": 256
 },
 {
 "libelle": "Droits de timbre",
@@ -4962,8 +4962,8 @@
 "groupe": "Droits : d’enregistrement, de timbre et de conservation fonciere › Droits : d'enregistrement et de timbre",
 "plages": [
 [
-548,
-632,
+558,
+642,
 "556",
 "640"
 ]
@@ -4976,8 +4976,8 @@
 "groupe": "Droits : d’enregistrement, de timbre et de conservation fonciere",
 "plages": [
 [
-633,
-636,
+643,
+646,
 "641",
 "644"
 ]

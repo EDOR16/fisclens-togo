@@ -69,3 +69,31 @@ describe("inventaire des impôts des codes", () => {
     expect(Object.values(tva.parPays).filter((x) => x.length > 0).length).toBeGreaterThanOrEqual(10);
   });
 });
+
+describe("taux relevés dans les textes", () => {
+  it("couvre chaque impôt du CGI togolais et cite un texte connu", async () => {
+    const { TAUX_RELEVES, TEXTES_SOURCES, tauxDuPays } = await import("@/lib/bibliotheque/taux-impots");
+    const tg = tauxDuPays("TG");
+    expect(tg.length).toBeGreaterThanOrEqual(50);
+    for (const t of TAUX_RELEVES) {
+      expect(TEXTES_SOURCES[t.source], t.objet).toBeDefined();
+      expect(t.valeur.length).toBeGreaterThan(0);
+      expect(t.validePar).toBeNull();
+    }
+    const impots = new Set(tg.map((t) => t.impot.toLowerCase()));
+    for (const mot of ["irpp", "impôt sur les sociétés", "taxe sur la valeur ajoutée", "patente", "taxe foncière", "taxe d'habitation", "droits d'enregistrement", "droits de timbre", "droits d'accises", "taxe sur les activités financières"]) {
+      expect(impots.has(mot), mot).toBe(true);
+    }
+  });
+
+  it("chaque article cité du CGI 2023 existe dans le code découpé", async () => {
+    const { tauxDuPays } = await import("@/lib/bibliotheque/taux-impots");
+    const numeros = new Set((await articlesDuCode("tg-cgi")).map((a) => a.numero));
+    // Les articles créés par une loi de finances postérieure (ex. 171 ter) ne sont pas dans l'édition 2023.
+    for (const t of tauxDuPays("TG").filter((x) => x.source === "tg-cgi-2023")) {
+      for (const n of t.article.split(/ et /)) {
+        expect(numeros.has(n.trim()), `art. ${n} (${t.objet})`).toBe(true);
+      }
+    }
+  });
+});

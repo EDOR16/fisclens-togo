@@ -1,6 +1,9 @@
 """Découpe un code (texte extrait par `pdftotext`, sans -layout) en articles.
 
-Usage : python3 -I decouper_articles.py <texte.txt> <sortie.json> <identifiant>
+Usage : python3 -I decouper_articles.py <texte.txt> <sortie.json> <identifiant> [--annote]
+
+--annote : code annoté, où des textes d'application sont insérés entre les
+articles (voir `ranger`).
 
 Sortie : {"id", "articles": [[numero, chemin, texte], ...]} où `chemin` est la
 suite des intitulés (livre, titre, chapitre, section) sous laquelle l'article
@@ -13,6 +16,7 @@ import re
 import sys
 
 src, out, ident = sys.argv[1], sys.argv[2], sys.argv[3]
+ANNOTE = "--annote" in sys.argv[4:]
 lignes = open(src, encoding="utf-8", errors="ignore").read().replace("\f", "\n").splitlines()
 lignes = [l.replace("\u2010", "-").replace("\u00ad", "").rstrip() for l in lignes]
 
@@ -24,12 +28,16 @@ lignes = [l for l in lignes if l.strip() not in repetees and not re.fullmatch(r"
 SUFFIXE = r"(?:\s*(?:bis|ter|quater|quinquies|sexies|septies|octies|nonies|decies|[A-Z])\b\s*\d*)?"
 NUM = r"(?P<num>(?:[LP]\s*[\.\-]?\s*)?(?:\d+|1er|premier)" + SUFFIXE + r"(?:\s*[\.\-]\s*\d+)*" + SUFFIXE + r"(?:\s+(?:à|et)\s+\d+" + SUFFIXE + ")?)"
 ART = re.compile(r"^\s*(?:ARTICLE|Article|Art)\s*\.?\s*" + NUM + r"\s*(?:[\.\-–:)]|\(|$)\s*[\.\-–:]*\s*(?P<corps>.*)$")
+# Rang d'un intitulé : chiffres romains ou arabes, ou « premier », « unique »…
+RANG = r"(?:[IVXLC0-9]+|PREMIER|Premier|premier|UNIQUE|Unique|unique|PRELIMINAIRE|PRÉLIMINAIRE|Préliminaire|1er|1ER)\b"
 NIVEAUX = [
-    (0, re.compile(r"^\s*(LIVRE|PARTIE|PREMIERE PARTIE|DEUXIEME PARTIE|TROISIEME PARTIE|Livre\s+(?:\d+|[IVX]+|premier|Premier)\b)")),
-    (1, re.compile(r"^\s*(TITRE|Titre)\s+[IVXLC0-9]+")),
-    (2, re.compile(r"^\s*(CHAPITRE|Chapitre)\s+[IVXLC0-9]+")),
-    (3, re.compile(r"^\s*(SECTION|Section)\s+[IVXLC0-9]+")),
-    (4, re.compile(r"^\s*(SOUS-SECTION|Sous-section|SOUS SECTION|Paragraphe|PARAGRAPHE)\s+[IVXLC0-9]+")),
+    (0, re.compile(r"^\s*(LIVRE|Livre\s+(?:\d+|[IVX]+|premier|Premier)\s*(?:[:\-–]|$))")),
+    (1, re.compile(r"^\s*(PARTIE|(?:PREMI[EÈ]RE|DEUXI[EÈ]ME|TROISI[EÈ]ME|QUATRI[EÈ]ME|CINQUI[EÈ]ME) PARTIE)\b")),
+    (2, re.compile(r"^\s*(TITRE|Titre)\s+" + RANG)),
+    (3, re.compile(r"^\s*(DIVISION|Division)\s+" + RANG)),
+    (4, re.compile(r"^\s*(CHAPITRE|Chapitre)\s+" + RANG)),
+    (5, re.compile(r"^\s*(SECTION|Section)\s+" + RANG)),
+    (6, re.compile(r"^\s*(SOUS-SECTION|Sous-section|SOUS SECTION|Paragraphe|PARAGRAPHE)\s+" + RANG)),
 ]
 
 FIN_ARTICLES = re.compile(r"^(ANNEXES?\b|CIRCULAIRE\b|TABLE DES MATI|TABLE ANALYTIQUE|SOMMAIRE\b|INDEX\b|LISTE DES TEXTES)")
@@ -38,7 +46,13 @@ def numero(m):
     brut = re.sub(r"[\s\.\-–:]+$", "", m.group("num"))
     return re.sub(r"\s+", " ", brut).replace("premier", "1er").strip()
 
-chemin = ["", "", "", "", ""]
+# Intitulé réduit à son rang et répété à chaque page (« PARTIE I ») : en-tête courant.
+_rangs = collections.Counter(l.strip() for l in lignes if re.fullmatch(r"\s*\S+\s+[IVXLC0-9]+\.?\s*", l) and any(rx.match(l.strip()) for _, rx in NIVEAUX))
+lignes = [l for l in lignes if _rangs.get(l.strip(), 0) < 25]
+
+# Les parties ne sont un niveau sous le livre que si le code a des livres.
+AVEC_LIVRES = any(NIVEAUX[0][1].match(l.strip()) for l in lignes)
+chemin = [""] * len(NIVEAUX)
 articles = []
 courant = None
 i = 0
@@ -49,18 +63,36 @@ while i < len(lignes):
         i += 1
         continue
     niveau = next((n for n, rx in NIVEAUX if rx.match(s)), None)
+    if niveau == 1 and not AVEC_LIVRES:  # sans livres, la partie est le premier niveau
+        niveau = 0
+    if niveau is not None and re.search(r"\s\d{1,4}$", s) and len(s.split()) > 3:  # sommaire sans points de conduite
+        i += 1
+        continue
     if niveau is not None and len(s) < 160:
         titre = s
         # Intitulé poursuivi sur les lignes suivantes, en majuscules.
         while i + 1 < len(lignes):
+            seul = re.fullmatch(r"\S+\s+\S+\s*[:\-–.]?", titre.strip()) is not None
+            # « CHAPITRE II », ligne vide (ou numéro de page), puis l'intitulé.
+            if seul and not lignes[i + 1].strip():
+                j = i + 1
+                while j < len(lignes) and j <= i + 3 and (not lignes[j].strip() or re.fullmatch(r"\s*\d{1,4}\s*", lignes[j])):
+                    j += 1
+                if j < len(lignes) and lignes[j].strip() and not ART.match(lignes[j]) and not any(rx.match(lignes[j].strip()) for _, rx in NIVEAUX):
+                    i = j - 1
             suiv = lignes[i + 1].strip()
             lettres = sum(c.isalpha() for c in suiv)
-            if not suiv or len(suiv) > 120 or ART.match(suiv) or any(rx.match(suiv) for _, rx in NIVEAUX) or lettres < 2 or sum(c.isupper() for c in suiv) < 0.7 * lettres:
+            if not suiv or len(suiv) > 120 or ART.match(suiv) or any(rx.match(suiv) for _, rx in NIVEAUX) or lettres < 2:
+                break
+            # « Titre 1 : » seul (intitulé à la ligne), ligne coupée qui reprend en minuscule,
+            # ou suite en majuscules.
+            coupe = suiv[:1].islower() and not re.search(r"[\.:;]$", titre)
+            if not (seul or coupe or sum(c.isupper() for c in suiv) >= 0.7 * lettres):
                 break
             titre = f"{titre} {suiv}" if titre.rstrip().endswith((":", "-", "–")) or len(titre.split()) > 4 else f"{titre} : {suiv}"
             i += 1
         chemin[niveau] = re.sub(r"\s+", " ", titre)
-        for k in range(niveau + 1, 5):
+        for k in range(niveau + 1, len(chemin)):
             chemin[k] = ""
         i += 1
         continue
@@ -100,5 +132,62 @@ for num, ch, morceaux in articles:
         continue
     resultat.append([num, ch, texte])
 
+def valeur(num):
+    m = re.match(r"\D*?(\d+)", num)
+    if m:
+        return int(m.group(1))
+    return 1 if num.startswith("1er") else None
+
+
+ANNEXE = "Textes reproduits à la suite du code dans le document officiel"
+
+
+def ranger(articles):
+    """Garde les articles du code dans leur suite.
+
+    Les codes annotés insèrent des textes d'application (décrets, arrêtés) dont
+    la numérotation repart à 1 au milieu du code : ils sont rattachés, tels quels,
+    à l'article du code qui les précède. Une numérotation qui repart sans que la
+    suite du code reprenne ensuite marque un autre texte : il est gardé à part.
+    Corrige aussi un renvoi de note collé au numéro (« 10210 » pour « 102 »).
+    """
+    sortie, suite, i, annexe = [], None, 0, False
+    while i < len(articles):
+        num, ch, texte = articles[i]
+        if annexe:
+            sortie.append([num, ANNEXE + (" › " + ch if ch else ""), texte])
+            i += 1
+            continue
+        v = valeur(num)
+        if suite is None or v is None:
+            sortie.append([num, ch, texte])
+            suite = v if v is not None else suite
+            i += 1
+            continue
+        if v > suite + 200:
+            chiffres = re.match(r"\D*?(\d+)", num).group(1)
+            for k in range(len(chiffres) - 1, 0, -1):
+                p = int(chiffres[:k])
+                if suite <= p <= suite + 30:
+                    num, v = num.replace(chiffres, chiffres[:k], 1), p
+                    break
+        if not ANNOTE or suite - 3 <= v <= suite + 200:
+            sortie.append([num, ch, texte])
+            suite = max(suite, v) if ANNOTE else v
+            i += 1
+            continue
+        retour = next((j for j in range(i + 1, min(i + 150, len(articles))) if (w := valeur(articles[j][0])) is not None and suite <= w <= suite + 40), None)
+        if retour is not None and sortie:
+            insere = "\n".join(f"Article {n} : {t}" for n, _, t in articles[i:retour])
+            sortie[-1][2] += "\n\n[Texte d'application reproduit à la suite de cet article dans le code]\n" + insere
+            i = retour
+            continue
+        # Un autre texte commence (code minier, code des investissements, arrêté…) :
+        # ce texte et tout ce qui suit sont signalés comme reproduits à la suite du code.
+        annexe = True
+    return sortie
+
+
+resultat = ranger(resultat)
 json.dump({"id": ident, "articles": resultat}, open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print(ident, len(resultat), "articles", sum(len(a[2]) for a in resultat), "caractères")

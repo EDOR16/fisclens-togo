@@ -13,6 +13,7 @@ import { ReglesAbonnes } from "@/components/bibliotheque/regles-abonnes";
 import { PARAMETRES_BIBLIOTHEQUE } from "@/lib/bibliotheque/regles-hors-zone";
 import { MONNAIES, synthesePays } from "@/lib/bibliotheque/synthese";
 import { codesDuPays } from "@/lib/bibliotheque/textes-articles";
+import { InventaireImpotsPays } from "@/components/bibliotheque/vues-impots";
 
 export const revalidate = 86400;
 
@@ -138,6 +139,8 @@ export default function FichePaysPage({ params }: Props) {
           Comparer {pays.nom} aux autres États
         </Link>
       </section>
+
+      <InventaireImpotsPays pays={pays.code} langue="fr" />
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Textes de référence</h2>

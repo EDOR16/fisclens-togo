@@ -7,6 +7,7 @@ import { paysParCode } from "@/lib/pays/registre";
 import { TEXTES, type TexteBibliotheque } from "@/lib/bibliotheque/sources";
 import { NOMS_ANGLAIS, synthesePays } from "@/lib/bibliotheque/synthese";
 import { codesDuPays } from "@/lib/bibliotheque/textes-articles";
+import { InventaireImpotsPays } from "@/components/bibliotheque/vues-impots";
 import { DrapeauPays } from "@/components/ui/selecteur-pays";
 import { Badge } from "@/components/ui/badge";
 
@@ -127,6 +128,8 @@ export default function CountrySummaryPage({ params }: Props) {
           </p>
         )}
       </section>
+
+      <InventaireImpotsPays pays={pays.code} langue="en" />
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Reference texts</h2>

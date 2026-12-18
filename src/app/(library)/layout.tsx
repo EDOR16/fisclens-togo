@@ -23,6 +23,9 @@ export default function LibraryLayout({ children }: { children: React.ReactNode 
             <Link href="/library/compare" className="hover:underline">
               Compare
             </Link>
+            <Link href="/library/taxes" className="hover:underline">
+              Taxes
+            </Link>
             <Link href="/library/texts" className="hover:underline">
               Texts
             </Link>

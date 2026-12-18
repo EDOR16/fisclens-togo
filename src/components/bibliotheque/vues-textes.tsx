@@ -26,7 +26,8 @@ const T = {
     trouves: (n: number) => (n === 1 ? "1 article trouvé." : `${n.toLocaleString("fr-FR")} articles trouvés.`),
     disponibles: "Codes disponibles",
     articles: "articles",
-    aVenir: "Les codes des États de l'UEMOA, de Guinée équatoriale et des Comores seront ajoutés ensuite.",
+    aVenir:
+      "Pas encore repris : Côte d'Ivoire (le CGI 2026 n'est publié qu'en consultation en ligne, par l'éditeur indiqué par la DGI), Guinée-Bissau (impôts répartis en plusieurs codes, en portugais), Guinée équatoriale (texte officiel disponible seulement en image) et Comores (aucun code publié en ligne).",
     officiel: "Document officiel",
     sommaire: "Sommaire",
     sansIntitule: "Dispositions",
@@ -47,7 +48,8 @@ const T = {
     trouves: (n: number) => (n === 1 ? "1 matching article." : `${n.toLocaleString("en-GB")} matching articles.`),
     disponibles: "Available codes",
     articles: "articles",
-    aVenir: "Codes of the WAEMU States, Equatorial Guinea and the Comoros will be added next.",
+    aVenir:
+      "Not yet included: Côte d'Ivoire (the 2026 code is only published for online reading, by the publisher the tax administration points to), Guinea-Bissau (taxes spread over several codes, in Portuguese), Equatorial Guinea (official text only available as images) and the Comoros (no code published online).",
     officiel: "Official document",
     sommaire: "Contents",
     sansIntitule: "Provisions",

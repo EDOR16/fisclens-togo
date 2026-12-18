@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Route } from "next";
 import type { Metadata } from "next";
 import { Lock } from "lucide-react";
 import { THEMES, comparer, paysComparables, themeParCode } from "@/lib/bibliotheque/comparateur";
@@ -36,7 +37,7 @@ export default function ComparerPage({ searchParams }: Props) {
         {THEMES.map((t) => (
           <Link
             key={t.code}
-            href={lien(t.code)}
+            href={lien(t.code) as Route}
             className={`flex items-center gap-1 rounded-full border px-3 py-1 text-sm ${t.code === theme.code ? "border-primary bg-primary text-primary-foreground" : "hover:border-primary"}`}
           >
             {!t.gratuit && <Lock className="h-3 w-3" />}

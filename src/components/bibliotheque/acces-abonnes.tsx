@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
+import type { Route } from "next";
 import { Lock } from "lucide-react";
 import { api, ApiException } from "@/lib/api-client";
 
@@ -49,7 +50,7 @@ export function ContenuAbonnes<T>({
       <p className="mt-2 font-medium">{titre} : réservé aux abonnés</p>
       {etat.statut === "connexion" ? (
         <p className="mt-1 text-sm text-muted-foreground">
-          <Link href={`/login?redirect=${encodeURIComponent(retour)}`} className="underline">
+          <Link href={`/login?redirect=${encodeURIComponent(retour)}` as Route} className="underline">
             Connectez-vous
           </Link>{" "}
           ou{" "}

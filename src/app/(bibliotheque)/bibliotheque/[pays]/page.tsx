@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Route } from "next";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ExternalLink } from "lucide-react";
@@ -115,7 +116,7 @@ export default function FichePaysPage({ params }: Props) {
             </ul>
           </div>
         )}
-        <Link href={`/bibliotheque/comparer?pays=${pays.code}`} className="inline-block text-sm underline">
+        <Link href={`/bibliotheque/comparer?pays=${pays.code}` as Route} className="inline-block text-sm underline">
           Comparer {pays.nom} aux autres États
         </Link>
       </section>

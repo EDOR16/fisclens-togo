@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Route } from "next";
 import { PAYS_OHADA, type Pays } from "@/lib/pays/registre";
 import { PARAMETRES } from "@/lib/pays/parametres";
 import { DrapeauPays } from "@/components/ui/selecteur-pays";
@@ -30,7 +31,7 @@ function CartePays({ p, date }: { p: Pays; date: string }) {
       )}
     </div>
   );
-  return ouvert ? <Link href={`/bibliotheque/${p.code.toLowerCase()}`}>{contenu}</Link> : contenu;
+  return ouvert ? <Link href={`/bibliotheque/${p.code.toLowerCase()}` as Route}>{contenu}</Link> : contenu;
 }
 
 export default function BibliothequePage() {

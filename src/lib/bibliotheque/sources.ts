@@ -112,6 +112,18 @@ export const TEXTES: ReadonlyArray<TexteBibliotheque> = [
   { portee: "GQ", nature: "CGI", titre: "Ley n° 1/2024, de 19 de noviembre, General Tributaria", version: "2024", url: null, langue: "es", officielle: true, statut: "INTEGRE" },
   { portee: "GQ", nature: "SECURITE_SOCIALE", titre: "INSESO et Fondo de Protección al Trabajador", version: "PwC Worldwide Tax Summaries", url: null, langue: "es", officielle: false, statut: "INTEGRE" },
 
+  // ─── Guinée ───
+  { portee: "GN", nature: "CGI", titre: "Code général des impôts (Loi L/2021/032/AN)", version: "applicable au 01/01/2022", url: "https://dgi.gov.gn/code-general-des-impots/", langue: "fr", officielle: true, statut: "PARTIEL", note: "Lu pour la TVA, l'IS et l'impôt minimum forfaitaire ; les lois de finances postérieures ne sont pas encore lues." },
+  { portee: "GN", nature: "LOI_DE_FINANCES", titre: "Loi de finances initiale 2025", version: "2025", url: "https://dgi.gov.gn/wp-content/uploads/2025/01/LOI-DE-FINANCES-INITIALE-2025_compressed.pdf", langue: "fr", officielle: true, statut: "IDENTIFIE", note: "Document scanné, pas encore lu." },
+
+  // ─── République démocratique du Congo ───
+  { portee: "CD", nature: "CGI", titre: "Code des impôts, édition 2023", version: "2023", url: "https://dgi.gouv.cd/wp-content/uploads/2025/10/CODE-DES-IMPOTS-2023.pdf", langue: "fr", officielle: true, statut: "PARTIEL", note: "Antérieur à la réforme de 2026 (impôt professionnel sur les bénéfices à 30 %, minimum 1 %)." },
+  { portee: "CD", nature: "LOI_DE_FINANCES", titre: "Loi n° 23/053 du 30/11/2023 : impôt sur les sociétés et impôt sur le revenu des personnes physiques", version: "en vigueur au 01/01/2026", url: "https://dgi.gouv.cd/impot-sur-les-societes/", langue: "fr", officielle: true, statut: "PARTIEL", note: "Taux lus dans le dépliant officiel de la DGI ; le texte de loi publié est scanné." },
+  { portee: "CD", nature: "CGI", titre: "Taxe sur la valeur ajoutée : présentation de la DGI", version: "taux 16 %, 8 % et 0 %", url: "https://dgi.gouv.cd/taxe-sur-la-valeur-ajoutee-tva/", langue: "fr", officielle: true, statut: "INTEGRE" },
+
+  // ─── Comores ───
+  { portee: "KM", nature: "CGI", titre: "Code général des impôts de l'Union des Comores", version: null, url: null, langue: "fr", officielle: true, statut: "A_COLLECTER", note: "Aucune édition officielle à jour trouvée en ligne." },
+
   // ─── Douane ───
   { portee: "UEMOA", nature: "DOUANE", titre: "Tarif extérieur commun de l'UEMOA (TEC 2022)", version: "version 4, SH 2022", url: "https://e-docucenter.uemoa.int/sites/default/files/2024-09/UEMOA_TEC2022_V4.pdf", langue: "fr", officielle: true, statut: "INTEGRE" },
   { portee: "UEMOA", nature: "DOUANE", titre: "Code des douanes de l'UEMOA (Règlement n° 09/2001/CM/UEMOA)", version: "en vigueur le 01/01/2003", url: "https://www.wipo.int/wipolex/en/legislation/details/13601", langue: "fr", officielle: true, statut: "IDENTIFIE", note: "Reproduction publiée par l'OMPI (WIPO Lex)." },

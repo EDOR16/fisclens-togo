@@ -26,6 +26,9 @@ export default function BibliothequeLayout({ children }: { children: React.React
             <Link href="/bibliotheque/douane" className="hover:underline">
               Douane
             </Link>
+            <Link href="/library" className="hover:underline" hrefLang="en">
+              English
+            </Link>
             <Link href="/login?redirect=/bibliotheque" className="hover:underline">
               Se connecter
             </Link>

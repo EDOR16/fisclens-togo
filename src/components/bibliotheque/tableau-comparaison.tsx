@@ -7,6 +7,7 @@ const LIBELLE_DIVERGENCE: Record<Divergence, { texte: string; classe: string }> 
   AU_DESSUS: { texte: "Au-dessus de la zone", classe: "border-warning/50 text-warning" },
   EN_DESSOUS: { texte: "En dessous de la zone", classe: "border-primary/40 text-primary" },
   HORS_NORME: { texte: "Hors de la fourchette communautaire", classe: "border-destructive/50 text-destructive" },
+  HORS_UNION: { texte: "Hors union : pas de valeur de zone", classe: "text-muted-foreground" },
   ABSENT: { texte: "Non prévu ou non enregistré", classe: "text-muted-foreground" },
 };
 

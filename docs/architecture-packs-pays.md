@@ -635,6 +635,15 @@ Page `/bibliotheque/douane` et module `src/lib/bibliotheque/douane.ts`.
 - **CEMAC** : code révisé par le Règlement n° 05/19-UEAC-010 A-CM-33 du 08/04/2019 (scan lu sur sgg.cg : 13 titres, 492 articles, effet à la signature). Le tarif CEEAC-CEMAC appliqué depuis le 01/01/2026 n'a été trouvé que dans la presse (0 à 40 %) : aucun taux repris, texte officiel à collecter, ainsi que les taux de la TCI et de la CCI (les sources secondaires se contredisent : 1 % ou 0,4 %).
 - Recherche dans le TEC par code ou par mots : 5 lignes sans abonnement, toutes pour les abonnés (`GET /api/v1/bibliotheque/douane/tarif`).
 
+### Bibliothèque : 17 États et synthèses en anglais (18/12/2026)
+
+- Guinée, RDC et Comores ont désormais une fiche. Leurs règles sont dans `src/lib/bibliotheque/regles-hors-zone.ts` (lues par la bibliothèque seule, aucun moteur) :
+  - Guinée, CGI L/2021/032/AN (dgi.gov.gn) : TVA 18 % (art. 373), IS 25 % de droit commun (30 % mines, 35 % téléphonie, banques, assurances, pétrole ; art. 229), IMF 0,5 % du chiffre d'affaires, plancher 10 M GNF (moyennes) ou 40 M GNF (grandes) (art. 244). Lois de finances postérieures non lues.
+  - RDC, textes de la DGI (dgi.gouv.cd) : TVA 16 %, taux réduit 8 % ; IS 30 % et minimum 1 % du chiffre d'affaires (loi n° 23/053, en vigueur au 01/01/2026).
+  - Comores : aucun texte officiel accessible, aucune valeur.
+- Le comparateur couvre les 17 États ; ceux hors union sont marqués `HORS_UNION` (pas de valeur de zone).
+- `src/lib/bibliotheque/synthese.ts` rédige la synthèse d'une fiche, en français ou en anglais, à partir des seules données enregistrées. Pages anglaises : `/library` et `/library/[country]`.
+
 ## 4. Ce qui est « Togo en dur » aujourd'hui (relevé du 13/12/2026)
 
 | Élément | Où | Fichiers concernés (hors tests) |

@@ -3,8 +3,9 @@ export const dynamic = 'force-dynamic';
 import { NextRequest, NextResponse } from "next/server";
 import { withGuard } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
-import { calculateTogoIS } from "@/lib/fiscal/togo-rules";
+import { moteurFiscal } from "@/lib/fiscal/moteur";
 import { STATUTS_COMPTABILISES } from "@/lib/server/exercice";
+import { produitsEncaissables } from "@/lib/fiscal/produits-encaissables";
 
 /**
  * Calcule le chiffre d'affaires, les produits et les charges d'un exercice
@@ -34,6 +35,7 @@ async function computeExerciceBase(tenantId: string, exercice: string) {
     chiffreAffairesHt: Math.max(0, chiffreAffaires),
     totalProduits: Math.max(0, totalProduits),
     totalCharges: Math.max(0, totalCharges),
+    produitsEncaissables: produitsEncaissables(lines),
     hasEcritures: lines.length > 0,
   };
 }
@@ -47,6 +49,7 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
   const tenant = await prisma.tenant.findUnique({
     where: { id: tenantId },
   });
+  const moteur = moteurFiscal(tenant?.pays);
 
   // Exercice courant
   const base = await computeExerciceBase(tenantId, exercice);
@@ -57,24 +60,26 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
 
   let impotExercicePrecedent: number | undefined;
   if (basePrecedente.hasEcritures) {
-    const resultatPrecedent = calculateTogoIS({
+    const resultatPrecedent = moteur.impotSocietes({
       chiffreAffairesHt: basePrecedente.chiffreAffairesHt,
       totalProduits: basePrecedente.totalProduits,
       totalCharges: basePrecedente.totalCharges,
+      produitsEncaissables: basePrecedente.produitsEncaissables,
       reintegrationsFiscales: 0,
       deductionsFiscales: 0,
     });
-    impotExercicePrecedent = resultatPrecedent.impotExigible;
+    impotExercicePrecedent = resultatPrecedent.synthese.impotExigible;
   }
   // Si aucune écriture sur l'exercice précédent (entreprise nouvelle ou premier
   // exercice suivi dans FiscLens), les acomptes restent à 0 — l'utilisateur devra
   // les saisir manuellement le temps d'avoir un historique, ou ils seront exemptés
   // au titre des 12 premiers mois d'exploitation [Art. 121, pour le MFP].
 
-  const isResult = calculateTogoIS({
+  const isResult = moteur.impotSocietes({
     chiffreAffairesHt: base.chiffreAffairesHt,
     totalProduits: base.totalProduits,
     totalCharges: base.totalCharges,
+    produitsEncaissables: base.produitsEncaissables,
     reintegrationsFiscales: 0,
     deductionsFiscales: 0,
     impotExercicePrecedent,
@@ -88,8 +93,9 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
     },
     exercice,
     exercicePrecedentDisponible: basePrecedente.hasEcritures,
+    synthese: isResult.synthese,
     calculation: {
-      ...isResult,
+      ...isResult.detail,
       totalProduits: base.totalProduits,
       totalCharges: base.totalCharges,
     },

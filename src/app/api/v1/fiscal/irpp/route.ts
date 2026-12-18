@@ -5,14 +5,14 @@ import { z } from "zod";
 import { withGuard } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
 import { STATUTS_COMPTABILISES } from "@/lib/server/exercice";
-import { calculateTogoPayroll } from "@/lib/fiscal/togo-rules";
+import { moteurFiscal, tauxSalariaux } from "@/lib/fiscal/moteur";
 
 const PayrollInputSchema = z.object({
   salaireBrut: z.coerce.number().int().positive("Le salaire brut doit être supérieur à 0"),
   nombreChargesFamille: z.coerce.number().int().min(0).max(6).optional().default(0),
 });
 
-export const POST = withGuard(async (req: NextRequest) => {
+export const POST = withGuard(async (req: NextRequest, { tenantId }) => {
   const body = await req.json();
   const parsed = PayrollInputSchema.safeParse(body);
 
@@ -23,12 +23,13 @@ export const POST = withGuard(async (req: NextRequest) => {
     );
   }
 
-  const result = calculateTogoPayroll({
+  const tenant = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { pays: true } });
+  const { synthese, detail } = moteurFiscal(tenant?.pays).paie({
     salaireBrut: parsed.data.salaireBrut,
     nombreChargesFamille: parsed.data.nombreChargesFamille,
   });
 
-  return NextResponse.json(result);
+  return NextResponse.json({ ...detail, synthese });
 }, { calculsFiscaux: true });
 
 export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
@@ -39,6 +40,7 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
   const tenant = await prisma.tenant.findUnique({
     where: { id: tenantId },
   });
+  const taux = tauxSalariaux(moteurFiscal(tenant?.pays));
 
   // Filtrer les écritures sur l'exercice ou la période
   const dateFilter = periode
@@ -84,8 +86,8 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
   // 4. Sécurité sociale CNSS globale (Compte 431xxx)
   const cnssLines = lines.filter((l) => l.accountCode.startsWith("431") || l.accountCode.startsWith("438"));
   const totalCnss = cnssLines.reduce((s, l) => s + (Number(l.credit) - Number(l.debit)), 0);
-  // CNSS salariale estimée = Total CNSS due - CNSS patronale (ou estimation 4% sur brut)
-  const totalCnssSalariale = Math.max(0, totalCnss - totalCnssPatronale) || Math.round(totalBrut * 0.04);
+  // CNSS salariale estimée = Total CNSS due - CNSS patronale (ou brut × taux salarial de la caisse principale)
+  const totalCnssSalariale = Math.max(0, totalCnss - totalCnssPatronale) || Math.round(totalBrut * taux.principal);
 
   // 5. Salaires nets versés (Compte 421xxx)
   // Le compte 421 est crédité lors de la constatation du salaire dû,
@@ -102,8 +104,8 @@ export const GET = withGuard(async (req: NextRequest, { tenantId }) => {
   // Si le 421 a été débité (= salaires payés), on prend ce montant.
   // Sinon (écritures non encore soldées), on prend la constatation brute.
   const net421 = net421Debit > 0 ? net421Debit : net421Credit;
-  // Fallback théorique : brut − cotisations salariales (9%) − IRPP retenu
-  const netTheorique = Math.max(0, totalBrut - Math.round(totalBrut * 0.09) - totalIrpp);
+  // Fallback théorique : brut − cotisations salariales (taux du pays) − IRPP retenu
+  const netTheorique = Math.max(0, totalBrut - Math.round(totalBrut * taux.total) - totalIrpp);
   const totalNet = net421 > 0 ? net421 : netTheorique;
 
   // Regroupement par mois pour l'historique

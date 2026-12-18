@@ -10,6 +10,7 @@ import {
   CODES_PAYS_SELECTIONNABLES,
 } from "@/lib/pays/registre";
 import { PARAMETRES, ParametreIndisponible, controlerParametres, parametre, parametreNombre, type ParametreDate } from "@/lib/pays/parametres";
+import { MOTEURS_EN_PREPARATION } from "@/lib/fiscal/moteur";
 import { TAUX_SOCIAUX_TOGO, calculateTogoIS, calculateTogoTva } from "@/lib/fiscal/togo-rules";
 
 describe("registre des pays OHADA", () => {
@@ -59,9 +60,14 @@ describe("paramètres datés", () => {
     expect(controlerParametres()).toEqual([]);
   });
 
-  it("aucun paramètre pour un pays sans calculs", () => {
-    for (const p of PARAMETRES) expect(calculsFiscauxAutorises(p.pays), p.pays).toBe(true);
+  it("hors CALCULS, seuls les packs en préparation ont des paramètres, tous non validés et jamais servis", () => {
+    for (const p of PARAMETRES) {
+      if (calculsFiscauxAutorises(p.pays)) continue;
+      expect(Object.keys(MOTEURS_EN_PREPARATION), p.pays).toContain(p.pays);
+      expect(p.validePar, `${p.pays}/${p.cle}`).toBeNull();
+    }
     expect(() => parametre("SN", "TVA_TAUX_NORMAL", "2026-06-01")).toThrow(ParametreIndisponible);
+    expect(() => parametre("BJ", "TVA_TAUX_NORMAL", "2026-06-01")).toThrow(ParametreIndisponible);
   });
 
   it("reprend exactement les valeurs déjà utilisées par le moteur Togo", () => {

@@ -25,7 +25,7 @@ export type CodeArticles = {
 
 export const CODES_ARTICLES: ReadonlyArray<CodeArticles> = [
   { id: "tg-cgi", pays: "TG", titre: "Code général des impôts du Togo", version: "loi n° 2018-024, mise à jour 2023 (OTR)", url: "https://web.archive.org/web/20250727161252/https://www.otr.tg/index.php/en/impots/reglementations-fiscales/code-general-des-impots/352-code-general-des-impots-mise-a-jour-2023/file.html", langue: "fr", court: "CGI, mise à jour 2023" },
-  { id: "bj-cgi", pays: "BJ", titre: "Code général des impôts du Bénin", version: "loi n° 2021-15, à jour de la LF 2023", url: "https://finances.bj/wp-content/uploads/2023/01/63c7b8d3eef3c_Benin-CGI-2023-officiel.pdf", langue: "fr", court: "CGI 2023" },
+  { id: "bj-cgi", pays: "BJ", titre: "Code général des impôts du Bénin", version: "loi n° 2021-15, mise à jour de la LF 2026 (loi n° 2025-22 du 8 décembre 2025)", url: "https://apisiteweb.impots.bj//media/6adcbd46ab83b_B%C3%A9nin-Code%20G%C3%A9n%C3%A9ral%20des%20Imp%C3%B4ts%202026.pdf", langue: "fr", court: "CGI 2026" },
   { id: "bf-cgi", pays: "BF", titre: "Code général des impôts du Burkina Faso", version: "à jour de la LF 2023", url: "https://dgi.bf/wp-content/uploads/2023/10/CODE-GENERAL-DES-IMPOTS-2023-A-JOUR-AVEC-LA-LOI-DE-FINANCE-2023.pdf", langue: "fr", court: "CGI 2023" },
   { id: "ne-cgi", pays: "NE", titre: "Code général des impôts du Niger", version: "mise à jour LF 2026", url: "https://www.impots.ne/#/cgis", langue: "fr", court: "CGI 2026" },
   { id: "ml-cgi", pays: "ML", titre: "Code général des impôts du Mali", version: "loi n° 06-067, à jour au 2 août 2017", url: "https://dgi.gouv.ml/CGI", langue: "fr", court: "CGI 2017" },

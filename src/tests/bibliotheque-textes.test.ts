@@ -86,6 +86,16 @@ describe("taux relevés dans les textes", () => {
     }
   });
 
+  it("chaque article cité du CGI béninois 2026 existe dans le code découpé", async () => {
+    const { tauxDuPays } = await import("@/lib/bibliotheque/taux-impots");
+    const numeros = new Set((await articlesDuCode("bj-cgi")).map((a) => a.numero));
+    const bj = tauxDuPays("BJ");
+    expect(bj.length).toBeGreaterThanOrEqual(50);
+    for (const t of bj) {
+      for (const n of t.article.split(/, | et /)) expect(numeros.has(n.trim()), `art. ${n} (${t.objet})`).toBe(true);
+    }
+  });
+
   it("chaque article cité du CGI 2023 existe dans le code découpé", async () => {
     const { tauxDuPays } = await import("@/lib/bibliotheque/taux-impots");
     const numeros = new Set((await articlesDuCode("tg-cgi")).map((a) => a.numero));

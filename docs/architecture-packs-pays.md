@@ -627,6 +627,14 @@ Espace public `/bibliotheque` pour les acteurs internationaux : comprendre les s
 
 Étapes suivantes : textes article par article et recherche, codes des douanes et tarif extérieur commun, synthèses en anglais, forfait dédié aux lecteurs de la bibliothèque.
 
+### Bibliothèque : douane UEMOA et CEMAC (18/12/2026)
+
+Page `/bibliotheque/douane` et module `src/lib/bibliotheque/douane.ts`.
+
+- **UEMOA** : tarif extérieur commun 2022, version 4 (e-docucenter.uemoa.int). 6 354 lignes sur 6 381 extraites dans `src/data/douane/tec-uemoa-2022.json` (code, désignation, droit). Cinq taux de droit : 0, 5, 10, 20 et 35 %. Sur toutes les lignes : RS 1 %, PCS 0,8 %, prélèvement CEDEAO 0,5 %. Code des douanes : Règlement n° 09/2001/CM/UEMOA, en vigueur le 01/01/2003 (référence vérifiée sur WIPO Lex, texte non lu : le PDF refuse le téléchargement automatique).
+- **CEMAC** : code révisé par le Règlement n° 05/19-UEAC-010 A-CM-33 du 08/04/2019 (scan lu sur sgg.cg : 13 titres, 492 articles, effet à la signature). Le tarif CEEAC-CEMAC appliqué depuis le 01/01/2026 n'a été trouvé que dans la presse (0 à 40 %) : aucun taux repris, texte officiel à collecter, ainsi que les taux de la TCI et de la CCI (les sources secondaires se contredisent : 1 % ou 0,4 %).
+- Recherche dans le TEC par code ou par mots : 5 lignes sans abonnement, toutes pour les abonnés (`GET /api/v1/bibliotheque/douane/tarif`).
+
 ## 4. Ce qui est « Togo en dur » aujourd'hui (relevé du 13/12/2026)
 
 | Élément | Où | Fichiers concernés (hors tests) |

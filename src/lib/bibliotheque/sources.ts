@@ -28,6 +28,8 @@ export type StatutTexte =
   | "INTEGRE"
   /** Texte lu en partie, ou version ancienne : à compléter. */
   | "PARTIEL"
+  /** Référence et adresse vérifiées, texte pas encore lu. */
+  | "IDENTIFIE"
   /** Texte identifié, pas encore collecté. */
   | "A_COLLECTER";
 
@@ -110,9 +112,11 @@ export const TEXTES: ReadonlyArray<TexteBibliotheque> = [
   { portee: "GQ", nature: "CGI", titre: "Ley n° 1/2024, de 19 de noviembre, General Tributaria", version: "2024", url: null, langue: "es", officielle: true, statut: "INTEGRE" },
   { portee: "GQ", nature: "SECURITE_SOCIALE", titre: "INSESO et Fondo de Protección al Trabajador", version: "PwC Worldwide Tax Summaries", url: null, langue: "es", officielle: false, statut: "INTEGRE" },
 
-  // ─── Douane : identifiés, à collecter ───
-  { portee: "UEMOA", nature: "DOUANE", titre: "Code des douanes de l'UEMOA et tarif extérieur commun", version: null, url: null, langue: "fr", officielle: true, statut: "A_COLLECTER" },
-  { portee: "CEMAC", nature: "DOUANE", titre: "Code des douanes de la CEMAC et tarif extérieur commun", version: null, url: null, langue: "fr", officielle: true, statut: "A_COLLECTER" },
+  // ─── Douane ───
+  { portee: "UEMOA", nature: "DOUANE", titre: "Tarif extérieur commun de l'UEMOA (TEC 2022)", version: "version 4, SH 2022", url: "https://e-docucenter.uemoa.int/sites/default/files/2024-09/UEMOA_TEC2022_V4.pdf", langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "UEMOA", nature: "DOUANE", titre: "Code des douanes de l'UEMOA (Règlement n° 09/2001/CM/UEMOA)", version: "en vigueur le 01/01/2003", url: "https://www.wipo.int/wipolex/en/legislation/details/13601", langue: "fr", officielle: true, statut: "IDENTIFIE", note: "Reproduction publiée par l'OMPI (WIPO Lex)." },
+  { portee: "CEMAC", nature: "DOUANE", titre: "Code des douanes révisé de la CEMAC (Règlement n° 05/19-UEAC-010 A-CM-33)", version: "08/04/2019, 492 articles", url: null, langue: "fr", officielle: true, statut: "INTEGRE", note: "Publié par le Secrétariat général du gouvernement du Congo (sgg.cg)." },
+  { portee: "CEMAC", nature: "DOUANE", titre: "Tarif extérieur commun CEEAC-CEMAC", version: "en vigueur au Cameroun depuis le 01/01/2026", url: null, langue: "fr", officielle: true, statut: "A_COLLECTER" },
   { portee: "CEMAC", nature: "COMMUNAUTAIRE", titre: "Directive CEMAC n° 0119/25 (impôts sur les revenus)", version: "2025", url: null, langue: "fr", officielle: true, statut: "PARTIEL", note: "Connue par sa transposition au Congo (LF 2026)." },
 ];
 

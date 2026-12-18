@@ -23,6 +23,7 @@ export function generateMetadata({ params }: Props): Metadata {
 const STATUT: Record<TexteBibliotheque["statut"], string> = {
   INTEGRE: "Repris dans FiscLens",
   PARTIEL: "Lu en partie",
+  IDENTIFIE: "Référence vérifiée",
   A_COLLECTER: "À collecter",
 };
 

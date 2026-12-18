@@ -13,11 +13,14 @@ export function ContenuAbonnes<T>({
   endpoint,
   titre,
   retour,
+  apercu,
   children,
 }: {
   endpoint: string;
   titre: string;
   retour: string;
+  /** Contenu gratuit montré tant que la version complète n'est pas chargée. */
+  apercu?: ReactNode;
   children: (data: T) => ReactNode;
 }) {
   const [etat, setEtat] = useState<Etat<T>>({ statut: "chargement" });
@@ -41,11 +44,13 @@ export function ContenuAbonnes<T>({
   }, [endpoint]);
 
   if (etat.statut === "ok") return <>{children(etat.data)}</>;
-  if (etat.statut === "chargement") return <p className="text-sm text-muted-foreground">Chargement…</p>;
+  if (etat.statut === "chargement") return apercu ? <>{apercu}</> : <p className="text-sm text-muted-foreground">Chargement…</p>;
   if (etat.statut === "erreur") return <p className="text-sm text-destructive">{etat.message}</p>;
 
   return (
-    <div className="rounded-lg border border-dashed p-6 text-center">
+    <>
+    {apercu}
+    <div className="mt-3 rounded-lg border border-dashed p-6 text-center">
       <Lock className="mx-auto h-6 w-6 text-muted-foreground" />
       <p className="mt-2 font-medium">{titre} : réservé aux abonnés</p>
       {etat.statut === "connexion" ? (
@@ -68,5 +73,6 @@ export function ContenuAbonnes<T>({
         </p>
       )}
     </div>
+    </>
   );
 }

@@ -38,3 +38,34 @@ describe("codes article par article", () => {
     expect(indices.length).toBe((await articlesDuCode("cd-code")).length);
   });
 });
+
+describe("inventaire des impôts des codes", () => {
+  it("recense pour le Togo les impôts du CGI, pas seulement la TVA et l'IS", async () => {
+    const { inventaireDuPays } = await import("@/lib/bibliotheque/inventaire-impots");
+    const tg = inventaireDuPays("TG");
+    const libelles = tg.map((i) => i.libelle.toLowerCase());
+    expect(tg.length).toBeGreaterThanOrEqual(14);
+    for (const mot of ["revenu des personnes physiques", "societes", "valeur ajoutee", "patente", "fonciere", "enregistrement", "timbre", "accises"]) {
+      expect(libelles.some((l) => l.normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(mot)), mot).toBe(true);
+    }
+  });
+
+  it("chaque entrée renvoie à des articles qui existent dans son code", async () => {
+    const { inventaireDuPays, paysInventories } = await import("@/lib/bibliotheque/inventaire-impots");
+    for (const p of paysInventories()) {
+      for (const i of inventaireDuPays(p)) {
+        const n = (await articlesDuCode(i.code.id)).length;
+        for (const pl of i.plages) {
+          expect(pl.premier <= pl.dernier && pl.dernier < n, `${i.code.id} ${i.libelle}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("couvre les 13 États dont le code est découpé, avec les familles de base", async () => {
+    const { paysInventories, matriceFamilles } = await import("@/lib/bibliotheque/inventaire-impots");
+    expect(paysInventories().sort()).toEqual(["BF", "BJ", "CD", "CF", "CG", "CM", "GA", "GN", "ML", "NE", "SN", "TD", "TG"].sort());
+    const tva = matriceFamilles().find((l) => l.famille === "tva")!;
+    expect(Object.values(tva.parPays).filter((x) => x.length > 0).length).toBeGreaterThanOrEqual(10);
+  });
+});

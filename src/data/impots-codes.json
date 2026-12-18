@@ -1,0 +1,4988 @@
+{
+"bf-cgi": [
+{
+"libelle": "Impôt sur les bénéfices industriels, commerciaux et agricoles (IBICA)",
+"famille": "revenu",
+"groupe": "Impôts directs et taxes assimilées › Impôts sur le revenu",
+"plages": [
+[
+0,
+21,
+"1",
+"22"
+]
+],
+"articles": 22
+},
+{
+"libelle": "Minimum forfaitaire de perception",
+"famille": "minimum",
+"groupe": "Impôts directs et taxes assimilées › Impôts sur le revenu › Impôt sur les bénéfices industriels, commerciaux et agricoles (IBICA)",
+"plages": [
+[
+22,
+26,
+"23",
+"27"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Impôt sur les bénéfices des professions non commerciales (IBNC)",
+"famille": "revenu",
+"groupe": "Impôts directs et taxes assimilées › Impôts sur le revenu",
+"plages": [
+[
+27,
+40,
+"28",
+"41"
+]
+],
+"articles": 14
+},
+{
+"libelle": "Impôt sur les sociétés (IS)",
+"famille": "societes",
+"groupe": "Impôts directs et taxes assimilées › Impôts sur le revenu",
+"plages": [
+[
+41,
+111,
+"42",
+"104"
+]
+],
+"articles": 71
+},
+{
+"libelle": "Impôt unique sur les traitements et salaires (IUTS)",
+"famille": "salaires",
+"groupe": "Impôts directs et taxes assimilées › Impôts sur le revenu",
+"plages": [
+[
+112,
+126,
+"105",
+"119"
+]
+],
+"articles": 15
+},
+{
+"libelle": "Impôt sur les revenus fonciers (IRF)",
+"famille": "revenus-fonciers",
+"groupe": "Impôts directs et taxes assimilées › Impôts sur le revenu",
+"plages": [
+[
+127,
+135,
+"120",
+"128"
+]
+],
+"articles": 9
+},
+{
+"libelle": "Impôt sur le revenu des capitaux mobiliers (IRCM)",
+"famille": "capitaux-mobiliers",
+"groupe": "Impôts directs et taxes assimilées › Impôts sur le revenu",
+"plages": [
+[
+136,
+166,
+"129",
+"159"
+]
+],
+"articles": 31
+},
+{
+"libelle": "Taxe sur les plus-values immobilières (TPVI)",
+"famille": "plus-values",
+"groupe": "Impôts directs et taxes assimilées › Impôts sur le revenu › Taxes sur les plus-values",
+"plages": [
+[
+167,
+175,
+"160",
+"168"
+]
+],
+"articles": 9
+},
+{
+"libelle": "Taxe sur les plus-values de cession de titres miniers",
+"famille": "plus-values",
+"groupe": "Impôts directs et taxes assimilées › Impôts sur le revenu › Taxes sur les plus-values",
+"plages": [
+[
+176,
+181,
+"169",
+"174"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Taxe sur les plus-values de cessions de titres de sociétés",
+"famille": "plus-values",
+"groupe": "Impôts directs et taxes assimilées › Impôts sur le revenu › Taxes sur les plus-values",
+"plages": [
+[
+182,
+190,
+"175",
+"183"
+]
+],
+"articles": 9
+},
+{
+"libelle": "Prélèvement à la source sur les importations et les ventes de biens",
+"famille": "retenues",
+"groupe": "Impôts directs et taxes assimilées › Impôts sur le revenu › Prélèvements et retenues à la source",
+"plages": [
+[
+205,
+212,
+"198",
+"205"
+]
+],
+"articles": 8
+},
+{
+"libelle": "Retenue à la source sur les sommes versées aux prestataires résidents",
+"famille": "retenues",
+"groupe": "Impôts directs et taxes assimilées › Impôts sur le revenu › Prélèvements et retenues à la source",
+"plages": [
+[
+213,
+216,
+"206",
+"209"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Retenue à la source sur les sommes versées aux prestataires nonrésidents",
+"famille": "retenues",
+"groupe": "Impôts directs et taxes assimilées › Impôts sur le revenu › Prélèvements et retenues à la source",
+"plages": [
+[
+217,
+221,
+"210",
+"214"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Retenue à la source de l’impôt sur les revenus fonciers",
+"famille": "revenus-fonciers",
+"groupe": "Impôts directs et taxes assimilées › Impôts sur le revenu › Prélèvements et retenues à la source",
+"plages": [
+[
+222,
+226,
+"215",
+"219"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Retenue à la source libératoire sur les sommes perçues par les non déterminés (loi n°029-2022/ALT du 24 décembre 2022 art. 37)",
+"famille": "retenues",
+"groupe": "Impôts directs et taxes assimilées › Impôts sur le revenu › Prélèvements et retenues à la source",
+"plages": [
+[
+227,
+229,
+"220",
+"222"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Retenue à la source libératoire sur les gains des paris et des autres jeux de hasard",
+"famille": "retenues",
+"groupe": "Impôts directs et taxes assimilées › Impôts sur le revenu › Prélèvements et retenues à la source",
+"plages": [
+[
+230,
+233,
+"223",
+"226"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Retenue à la source sur les commandes publiques",
+"famille": "retenues",
+"groupe": "Impôts directs et taxes assimilées › Impôts sur le revenu › Prélèvements et retenues à la source",
+"plages": [
+[
+234,
+235,
+"226-1",
+"226-2"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Taxe patronale et d’apprentissage",
+"famille": "salaires-employeur",
+"groupe": "Impôts directs et taxes assimilées › Autres impôts directs et taxes assimilées",
+"plages": [
+[
+236,
+242,
+"227",
+"233"
+]
+],
+"articles": 7
+},
+{
+"libelle": "Contribution des patentes",
+"famille": "patente",
+"groupe": "Impôts directs et taxes assimilées › Autres impôts directs et taxes assimilées",
+"plages": [
+[
+243,
+255,
+"234",
+"246"
+]
+],
+"articles": 13
+},
+{
+"libelle": "Contribution des licences",
+"famille": "patente",
+"groupe": "Impôts directs et taxes assimilées › Autres impôts directs et taxes assimilées",
+"plages": [
+[
+256,
+259,
+"247",
+"250"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Taxe foncière des sociétés",
+"famille": "foncier",
+"groupe": "Impôts directs et taxes assimilées › Autres impôts directs et taxes assimilées",
+"plages": [
+[
+260,
+266,
+"251",
+"257"
+]
+],
+"articles": 7
+},
+{
+"libelle": "Taxe de résidence",
+"famille": "foncier",
+"groupe": "Impôts directs et taxes assimilées › Autres impôts directs et taxes assimilées",
+"plages": [
+[
+267,
+277,
+"258",
+"268"
+]
+],
+"articles": 11
+},
+{
+"libelle": "Contribution foncière",
+"famille": "foncier",
+"groupe": "Impôts directs et taxes assimilées › Autres impôts directs et taxes assimilées",
+"plages": [
+[
+278,
+288,
+"269",
+"279"
+]
+],
+"articles": 11
+},
+{
+"libelle": "Taxe sur les armes",
+"famille": "autres",
+"groupe": "Impôts directs et taxes assimilées › Autres impôts directs et taxes assimilées",
+"plages": [
+[
+289,
+297,
+"280",
+"288"
+]
+],
+"articles": 9
+},
+{
+"libelle": "Taxe de voirie",
+"famille": "autres",
+"groupe": "Impôts directs et taxes assimilées › Autres impôts directs et taxes assimilées › Autres taxes directes",
+"plages": [
+[
+298,
+300,
+"289",
+"291"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Taxe sur les spectacles",
+"famille": "jeux-tourisme",
+"groupe": "Impôts directs et taxes assimilées › Autres impôts directs et taxes assimilées › Autres taxes directes",
+"plages": [
+[
+301,
+304,
+"292",
+"295"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Taxe sur les véhicules à moteur",
+"famille": "transport",
+"groupe": "Impôts directs et taxes assimilées › Autres impôts directs et taxes assimilées › Autres taxes directes",
+"plages": [
+[
+305,
+310,
+"295-1",
+"295-6"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Taxe sur la valeur ajoutée (TVA)",
+"famille": "tva",
+"groupe": "Impôts indirects et taxes assimilées",
+"plages": [
+[
+311,
+350,
+"296",
+"334"
+]
+],
+"articles": 40
+},
+{
+"libelle": "Autres taxes indirectes",
+"famille": "autres",
+"groupe": "Impôts indirects et taxes assimilées",
+"plages": [
+[
+351,
+351,
+"335",
+"335"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe de développement touristique",
+"famille": "jeux-tourisme",
+"groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes",
+"plages": [
+[
+352,
+357,
+"336",
+"341"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Prélèvement sur les billets d’avion",
+"famille": "transport",
+"groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes",
+"plages": [
+[
+358,
+363,
+"342",
+"347"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Taxe sur les jeux de hasard",
+"famille": "jeux-tourisme",
+"groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes",
+"plages": [
+[
+364,
+366,
+"348",
+"350"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Taxe spécifique sur les entreprises de télécommunication et les entreprises effectuant le transfert d’argent par téléphone mobile",
+"famille": "financier",
+"groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes",
+"plages": [
+[
+367,
+369,
+"351",
+"353"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Taxe sur les boissons",
+"famille": "accises",
+"groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes",
+"plages": [
+[
+370,
+377,
+"354",
+"361"
+]
+],
+"articles": 8
+},
+{
+"libelle": "Taxe sur les tabacs, cigares et cigarettes",
+"famille": "accises",
+"groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes",
+"plages": [
+[
+378,
+382,
+"362",
+"366"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Taxe spécifique sur les produits de la parfumerie et des cosmétiques",
+"famille": "accises",
+"groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes",
+"plages": [
+[
+383,
+388,
+"367",
+"372"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Taxe sur les emballages et sachets plastiques biodégradables et non biodégradables autorisés",
+"famille": "accises",
+"groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes",
+"plages": [
+[
+389,
+394,
+"373",
+"378"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Taxe sur les produits pétroliers",
+"famille": "accises",
+"groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes › Autres taxes à l’importation",
+"plages": [
+[
+395,
+395,
+"379",
+"379"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe sur le café et le thé",
+"famille": "accises",
+"groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes › Autres taxes à l’importation",
+"plages": [
+[
+396,
+396,
+"380",
+"380"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe sur les noix de colas",
+"famille": "accises",
+"groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes › Autres taxes à l’importation",
+"plages": [
+[
+397,
+397,
+"381",
+"381"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe sur les véhicules de tourisme dont la puissance est égale ou supérieure à 13 chevaux",
+"famille": "transport",
+"groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes › Autres taxes à l’importation",
+"plages": [
+[
+398,
+398,
+"382",
+"382"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe unique sur les assurances",
+"famille": "financier",
+"groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes",
+"plages": [
+[
+399,
+408,
+"383",
+"392"
+]
+],
+"articles": 10
+},
+{
+"libelle": "Droits d’enregistrement",
+"famille": "enregistrement",
+"groupe": "Droits d’enregistrement et de timbre",
+"plages": [
+[
+409,
+503,
+"393",
+"487"
+]
+],
+"articles": 95
+},
+{
+"libelle": "Droits de timbre",
+"famille": "timbre",
+"groupe": "Droits d’enregistrement et de timbre",
+"plages": [
+[
+504,
+542,
+"488",
+"526"
+]
+],
+"articles": 39
+}
+],
+"bj-cgi": [
+{
+"libelle": "Taxe sur la vente des boissons fermentees de preparation",
+"famille": "accises",
+"groupe": "",
+"plages": [
+[
+0,
+0,
+"1er",
+"1er"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Impot sur les sociétés (IS)",
+"famille": "societes",
+"groupe": "Impots directs › Impots sur le revenu",
+"plages": [
+[
+1,
+52,
+"2",
+"53"
+]
+],
+"articles": 52
+},
+{
+"libelle": "Impot sur les benefices d’affaires (IBA)",
+"famille": "revenu",
+"groupe": "Impots directs › Impots sur le revenu",
+"plages": [
+[
+53,
+66,
+"54",
+"67"
+]
+],
+"articles": 14
+},
+{
+"libelle": "Impot sur le revenu des capitaux mobiliers (IRCM)",
+"famille": "capitaux-mobiliers",
+"groupe": "Impots directs › Impots sur le revenu",
+"plages": [
+[
+67,
+99,
+"68",
+"100"
+]
+],
+"articles": 33
+},
+{
+"libelle": "Impot sur les revenus fonciers (IRF)",
+"famille": "revenus-fonciers",
+"groupe": "Impots directs › Impots sur le revenu",
+"plages": [
+[
+100,
+106,
+"101",
+"107"
+]
+],
+"articles": 7
+},
+{
+"libelle": "Taxe sur les plus-values immobilieres (TPVI)",
+"famille": "plus-values",
+"groupe": "Impots directs › Impots sur le revenu",
+"plages": [
+[
+107,
+117,
+"108",
+"118"
+]
+],
+"articles": 11
+},
+{
+"libelle": "Impot sur les traitements et salaires (ITS)",
+"famille": "salaires",
+"groupe": "Impots directs › Impots sur le revenu",
+"plages": [
+[
+118,
+128,
+"119",
+"129"
+]
+],
+"articles": 11
+},
+{
+"libelle": "Retenues a la source acompte sur impot assis sur les benefices (AIB)",
+"famille": "retenues",
+"groupe": "Impots directs › Impots sur le revenu",
+"plages": [
+[
+129,
+142,
+"130",
+"143"
+]
+],
+"articles": 14
+},
+{
+"libelle": "Prelevement liberatoire sur les ventes d’hydrocarbures realisees en republique du benin par les personnes non domiciliees",
+"famille": "autres",
+"groupe": "Impots directs › Impots sur le revenu › Retenues a la source acompte sur impot assis sur les benefices (AIB)",
+"plages": [
+[
+143,
+143,
+"144",
+"144"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe fonciere unique (TFU)",
+"famille": "foncier",
+"groupe": "Impots directs › Taxes sur le patrimoine",
+"plages": [
+[
+150,
+164,
+"151",
+"165"
+]
+],
+"articles": 15
+},
+{
+"libelle": "Taxe sur les vehicules a moteur",
+"famille": "transport",
+"groupe": "Impots directs › Taxes sur le patrimoine",
+"plages": [
+[
+165,
+170,
+"166",
+"171"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Taxe sur les armes a feu",
+"famille": "autres",
+"groupe": "Impots directs › Taxes sur le patrimoine",
+"plages": [
+[
+171,
+174,
+"172",
+"175"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Taxe sur les pirogues motorisees et barques motorisees",
+"famille": "autres",
+"groupe": "Impots directs › Taxes sur le patrimoine",
+"plages": [
+[
+175,
+175,
+"176",
+"176"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe sur les taxis de ville de deux a quatre roues",
+"famille": "autres",
+"groupe": "Impots directs › Taxes sur le patrimoine",
+"plages": [
+[
+176,
+176,
+"177",
+"177"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe professionnelle synthetique (TPS)",
+"famille": "synthetique",
+"groupe": "Impots directs › Autres impots directs et taxes assimilees",
+"plages": [
+[
+177,
+189,
+"178",
+"190"
+]
+],
+"articles": 13
+},
+{
+"libelle": "Autres impots directs et taxes assimilees",
+"famille": "autres",
+"groupe": "Impots directs",
+"plages": [
+[
+190,
+194,
+"191",
+"195"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Contribution des patentes et des licences contribution des patentes",
+"famille": "patente",
+"groupe": "Impots directs › Autres impots directs et taxes assimilees",
+"plages": [
+[
+195,
+216,
+"196",
+"217"
+]
+],
+"articles": 22
+},
+{
+"libelle": "Taxe de developpement du sport",
+"famille": "autres",
+"groupe": "Impots directs › Autres impots directs et taxes assimilees",
+"plages": [
+[
+217,
+221,
+"218",
+"222"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Taxe sur la valeur ajoutee (TVA) affaires imposables",
+"famille": "tva",
+"groupe": "Impots indirects › Taxes sur le chiffre d’affaires",
+"plages": [
+[
+222,
+262,
+"223",
+"263"
+]
+],
+"articles": 41
+},
+{
+"libelle": "Taxe sur les activites financieres et assurances (TAFA)",
+"famille": "financier",
+"groupe": "Impots indirects › Taxes sur le chiffre d’affaires",
+"plages": [
+[
+263,
+270,
+"264",
+"271"
+]
+],
+"articles": 8
+},
+{
+"libelle": "Taxe sur les jeux de hasard",
+"famille": "jeux-tourisme",
+"groupe": "Impots indirects › Taxes sur le chiffre d’affaires",
+"plages": [
+[
+271,
+271,
+"272",
+"272"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Contribution sur la vente de services de communications electroniques",
+"famille": "telecom",
+"groupe": "Impots indirects › Taxes sur le chiffre d’affaires",
+"plages": [
+[
+272,
+272,
+"273",
+"273"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Droits d’accises",
+"famille": "accises",
+"groupe": "Impots indirects",
+"plages": [
+[
+273,
+289,
+"274",
+"290"
+]
+],
+"articles": 17
+},
+{
+"libelle": "Taxe de sejour",
+"famille": "jeux-tourisme",
+"groupe": "Impots indirects › Autres impots indirects",
+"plages": [
+[
+290,
+294,
+"291",
+"295"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Contribution au developpement local",
+"famille": "autres",
+"groupe": "Impots indirects › Autres impots indirects",
+"plages": [
+[
+295,
+302,
+"296",
+"303"
+]
+],
+"articles": 8
+},
+{
+"libelle": "Prelevement forfaitaire special sur les vehicules d’occasion",
+"famille": "transport",
+"groupe": "Impots indirects › Autres impots indirects",
+"plages": [
+[
+303,
+303,
+"304",
+"304"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe de pacage",
+"famille": "autres",
+"groupe": "Impots indirects › Autres impots indirects",
+"plages": [
+[
+304,
+305,
+"305",
+"306"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Taxe sur les spectacles, jeux et divertissements",
+"famille": "jeux-tourisme",
+"groupe": "Impots indirects › Autres impots indirects",
+"plages": [
+[
+306,
+306,
+"307",
+"307"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe sur la vente des boissons fermentees de preparation artisanale",
+"famille": "accises",
+"groupe": "Impots indirects › Autres impots indirects",
+"plages": [
+[
+307,
+307,
+"308",
+"308"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe sur la publicite",
+"famille": "autres",
+"groupe": "Impots indirects › Autres impots indirects",
+"plages": [
+[
+308,
+314,
+"309",
+"315"
+]
+],
+"articles": 7
+},
+{
+"libelle": "Taxe sur la consommation d’electricite et d’eau",
+"famille": "autres",
+"groupe": "Impots indirects › Autres impots indirects",
+"plages": [
+[
+315,
+315,
+"316",
+"316"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Enregistrement - timbre",
+"famille": "enregistrement",
+"groupe": "",
+"plages": [
+[
+316,
+458,
+"317",
+"459"
+]
+],
+"articles": 143
+}
+],
+"cd-code": [
+{
+"libelle": "Impot sur la superficie des proprietes foncieres baties ou non baties ou « impot foncier »",
+"famille": "foncier",
+"groupe": "Regles de fond › Impots reels",
+"plages": [
+[
+0,
+30,
+"2",
+"37"
+]
+],
+"articles": 31
+},
+{
+"libelle": "Impot sur les vehicules",
+"famille": "transport",
+"groupe": "Regles de fond › Impots reels",
+"plages": [
+[
+31,
+39,
+"39",
+"53"
+]
+],
+"articles": 9
+},
+{
+"libelle": "Taxe de superficie sur les concessions minieres",
+"famille": "environnement",
+"groupe": "Regles de fond › Impots reels",
+"plages": [
+[
+40,
+40,
+"54",
+"54"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Impot sur les revenus locatifs",
+"famille": "revenus-fonciers",
+"groupe": "Regles de fond › Impots sur les revenus",
+"plages": [
+[
+73,
+82,
+"4",
+"12"
+]
+],
+"articles": 10
+},
+{
+"libelle": "Impot sur les revenus des capitaux mobiliers ou impot mobilier",
+"famille": "capitaux-mobiliers",
+"groupe": "Regles de fond › Impots sur les revenus",
+"plages": [
+[
+83,
+97,
+"13",
+"26"
+]
+],
+"articles": 15
+},
+{
+"libelle": "Impot sur les revenus professionnels ou impot professionnel",
+"famille": "revenu",
+"groupe": "Regles de fond › Impots sur les revenus",
+"plages": [
+[
+98,
+193,
+"27",
+"94"
+]
+],
+"articles": 96
+},
+{
+"libelle": "Taxe sur la valeur ajoutee",
+"famille": "tva",
+"groupe": "Regles de fond",
+"plages": [
+[
+301,
+654,
+"1er",
+"3"
+]
+],
+"articles": 354
+}
+],
+"cf-cgi": [
+{
+"libelle": "Impôt sur le revenu des personnes physiques generalites",
+"famille": "revenu",
+"groupe": "Impôts directs et taxes assimilees › Impôt sur le revenu",
+"plages": [
+[
+0,
+118,
+"1er",
+"119"
+]
+],
+"articles": 119
+},
+{
+"libelle": "Impôt sur le benefice des societes",
+"famille": "societes",
+"groupe": "Impôts directs et taxes assimilees › Impôt sur le revenu",
+"plages": [
+[
+119,
+191,
+"120",
+"144"
+]
+],
+"articles": 73
+},
+{
+"libelle": "Precompte des impots sur le revenu",
+"famille": "retenues",
+"groupe": "Impôts directs et taxes assimilees › Impôt sur le revenu › Dispositions generales et communes a l’impôt sur les societes et a l’impôt sur le revenu des personnes physiques",
+"plages": [
+[
+214,
+221,
+"166 bis",
+"166 bis 7"
+]
+],
+"articles": 8
+},
+{
+"libelle": "Contributions foncieres",
+"famille": "foncier",
+"groupe": "Impôts directs et taxes assimilees",
+"plages": [
+[
+222,
+241,
+"167",
+"184 bis"
+]
+],
+"articles": 20
+},
+{
+"libelle": "Contribution des patentes",
+"famille": "patente",
+"groupe": "Impôts directs et taxes assimilees › Patentes, licences et taxes assimilees",
+"plages": [
+[
+242,
+264,
+"185",
+"206"
+]
+],
+"articles": 23
+},
+{
+"libelle": "Contribution des licences",
+"famille": "patente",
+"groupe": "Impôts directs et taxes assimilees › Patentes, licences et taxes assimilees",
+"plages": [
+[
+265,
+271,
+"207",
+"213"
+]
+],
+"articles": 7
+},
+{
+"libelle": "Impôt global unique",
+"famille": "autres",
+"groupe": "Impôts directs et taxes assimilees › Patentes, licences et taxes assimilees",
+"plages": [
+[
+272,
+301,
+"214",
+"235 bis"
+]
+],
+"articles": 30
+},
+{
+"libelle": "Vignette sur les appareils de jeux et kiosques",
+"famille": "jeux-tourisme",
+"groupe": "Impôts directs et taxes assimilees › Patentes, licences et taxes assimilees › Taxes assimilees",
+"plages": [
+[
+302,
+302,
+"236",
+"236"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Contribution de developpement social (CDS)",
+"famille": "autres",
+"groupe": "Impôts directs et taxes assimilees",
+"plages": [
+[
+303,
+314,
+"237",
+"245 bis 3"
+]
+],
+"articles": 12
+},
+{
+"libelle": "Taxe sur la valeur ajoutee et droits d’accises",
+"famille": "tva",
+"groupe": "Impôts indirects et taxes assimilees",
+"plages": [
+[
+315,
+374,
+"246",
+"294"
+]
+],
+"articles": 60
+},
+{
+"libelle": "Taxe sur la distribution du credit",
+"famille": "autres",
+"groupe": "Impôts indirects et taxes assimilees › Taxes assimilees",
+"plages": [
+[
+375,
+379,
+"295",
+"299"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Taxe sur les transferts des fonds",
+"famille": "autres",
+"groupe": "Impôts indirects et taxes assimilees › Taxes assimilees",
+"plages": [
+[
+380,
+383,
+"300",
+"303"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Taxe sur les produits des jeux de hasard,de divertissement et d’attractions",
+"famille": "jeux-tourisme",
+"groupe": "Impôts indirects et taxes assimilees › Taxes assimilees",
+"plages": [
+[
+384,
+394,
+"304",
+"312 bis 1"
+]
+],
+"articles": 11
+},
+{
+"libelle": "Taxes et redevances speciales en matiere d’environnement",
+"famille": "environnement",
+"groupe": "Textes fiscaux non codifies › Fiscalite specifique",
+"plages": [
+[
+1092,
+1148,
+"15",
+"51"
+]
+],
+"articles": 57
+}
+],
+"cg-cgi-1": [
+{
+"libelle": "Impot sur le revenu des personnes physiques",
+"famille": "revenu",
+"groupe": "Impots directs et taxes assimilees",
+"plages": [
+[
+0,
+122,
+"1er",
+"101"
+]
+],
+"articles": 123
+},
+{
+"libelle": "Impot complementaire",
+"famille": "autres",
+"groupe": "Impots directs et taxes assimilees",
+"plages": [
+[
+123,
+126,
+"102",
+"105"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Impot sur les benefices des societes et autres personnes morales",
+"famille": "societes",
+"groupe": "Impots directs et taxes assimilees",
+"plages": [
+[
+127,
+202,
+"106",
+"126 quinquies"
+]
+],
+"articles": 76
+},
+{
+"libelle": "Taxe d’apprentissage i – dispositions generales",
+"famille": "salaires-employeur",
+"groupe": "Impots directs et taxes assimilees › Taxes diverses",
+"plages": [
+[
+222,
+240,
+"141",
+"156"
+]
+],
+"articles": 19
+},
+{
+"libelle": "Taxe speciale sur les societes",
+"famille": "autres",
+"groupe": "Impots directs et taxes assimilees › Taxes diverses",
+"plages": [
+[
+253,
+256,
+"168",
+"171"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Taxe forfaitaire due par les employeurs et debirentiers 1 - champ d'application",
+"famille": "autres",
+"groupe": "Impots directs et taxes assimilees › Taxes diverses",
+"plages": [
+[
+257,
+260,
+"171 bis",
+"171 quinquies"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Impot special sur les bons de caisse 1- champ d’application",
+"famille": "autres",
+"groupe": "Impots directs et taxes assimilees › Taxes diverses",
+"plages": [
+[
+261,
+265,
+"171 sexies",
+"171 decies"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Taxe sur les vehicules de tourisme des societes",
+"famille": "transport",
+"groupe": "Impots directs et taxes assimilees › Taxes diverses",
+"plages": [
+[
+266,
+277,
+"171",
+"171"
+]
+],
+"articles": 12
+},
+{
+"libelle": "Taxe sur les postes de television",
+"famille": "autres",
+"groupe": "Impots directs et taxes assimilees › Taxes diverses",
+"plages": [
+[
+281,
+291,
+"171",
+"171"
+]
+],
+"articles": 11
+},
+{
+"libelle": "Impot sur le chiffre d'affaires interieur et taxes de consommation",
+"famille": "tva",
+"groupe": "",
+"plages": [
+[
+310,
+438,
+"186 à 211",
+"371"
+]
+],
+"articles": 129
+}
+],
+"cg-cgi-2": [
+{
+"libelle": "Contribution du timbre",
+"famille": "timbre",
+"groupe": "",
+"plages": [
+[
+391,
+418,
+"26",
+"50 quater"
+],
+[
+508,
+513,
+"139",
+"144"
+]
+],
+"articles": 34
+},
+{
+"libelle": "Impot sur le revenu des valeurs mobilieres",
+"famille": "capitaux-mobiliers",
+"groupe": "",
+"plages": [
+[
+533,
+536,
+"19",
+"22"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Enregistrement - timbre - frais de procedure",
+"famille": "enregistrement",
+"groupe": "La curatelle",
+"plages": [
+[
+607,
+607,
+"60",
+"60"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe sur le kilowatt/heure",
+"famille": "autres",
+"groupe": "",
+"plages": [
+[
+699,
+705,
+"91",
+"97"
+]
+],
+"articles": 7
+}
+],
+"cm-cgi": [
+{
+"libelle": "Impot sur les societes",
+"famille": "societes",
+"groupe": "Impots et taxes › Impots directs",
+"plages": [
+[
+1,
+42,
+"2",
+"23 bis"
+],
+[
+1179,
+1188,
+"5 bis",
+"23 bis"
+]
+],
+"articles": 52
+},
+{
+"libelle": "Impot sur le revenu des personnes physiques",
+"famille": "revenu",
+"groupe": "Impots et taxes › Impots directs",
+"plages": [
+[
+43,
+120,
+"24",
+"93 bis A"
+],
+[
+1189,
+1201,
+"42",
+"92 bis"
+]
+],
+"articles": 91
+},
+{
+"libelle": "Taxe sur les jeux de hasard et de divertissement",
+"famille": "jeux-tourisme",
+"groupe": "Impots et taxes › Impots et taxes divers",
+"plages": [
+[
+227,
+240,
+"206",
+"220"
+]
+],
+"articles": 14
+},
+{
+"libelle": "Taxe de sejour",
+"famille": "jeux-tourisme",
+"groupe": "Impots et taxes › Impots et taxes divers",
+"plages": [
+[
+241,
+244,
+"221",
+"224"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Taxe speciale sur le revenu",
+"famille": "autres",
+"groupe": "Impots et taxes › Impots et taxes divers",
+"plages": [
+[
+245,
+250,
+"225",
+"228"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Taxe sur les transferts d’argent",
+"famille": "financier",
+"groupe": "Impots et taxes › Impots et taxes divers",
+"plages": [
+[
+251,
+255,
+"228 bis",
+"228 sexies"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Taxe environnementale sur certains produits a forte empreinte ecologique",
+"famille": "accises",
+"groupe": "Impots et taxes › Impots et taxes divers",
+"plages": [
+[
+256,
+258,
+"228 septies",
+"228 nonies"
+],
+[
+1229,
+1232,
+"228 septies",
+"228 decies"
+]
+],
+"articles": 7
+},
+{
+"libelle": "Taxe speciale sur les produits petroliers",
+"famille": "accises",
+"groupe": "Impots et taxes › Fiscalites specifiques",
+"plages": [
+[
+259,
+272,
+"229",
+"238"
+]
+],
+"articles": 14
+},
+{
+"libelle": "Taxe d’abattage des arbres",
+"famille": "environnement",
+"groupe": "Impots et taxes › Fiscalites specifiques › Fiscalite forestiere",
+"plages": [
+[
+283,
+284,
+"242",
+"242 bis"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Redevance forestiere annuelle",
+"famille": "environnement",
+"groupe": "Impots et taxes › Fiscalites specifiques › Fiscalite forestiere",
+"plages": [
+[
+285,
+285,
+"243",
+"243"
+],
+[
+1234,
+1234,
+"243",
+"243"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Surtaxe a l’exportation et taxe d’entree usine",
+"famille": "autres",
+"groupe": "Impots et taxes › Fiscalites specifiques › Fiscalite forestiere",
+"plages": [
+[
+286,
+287,
+"244",
+"244 bis"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Autres droits et taxes",
+"famille": "autres",
+"groupe": "Impots et taxes › Fiscalites specifiques › Fiscalite forestiere",
+"plages": [
+[
+289,
+291,
+"246",
+"247 bis"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Droits d’enregistrement et leur application",
+"famille": "enregistrement",
+"groupe": "Impots et taxes › Enregistrement, timbre et curatelle",
+"plages": [
+[
+306,
+317,
+"264",
+"275"
+]
+],
+"articles": 12
+},
+{
+"libelle": "Enregistrement, timbre et curatelle",
+"famille": "enregistrement",
+"groupe": "Impots et taxes",
+"plages": [
+[
+318,
+461,
+"276",
+"419"
+],
+[
+540,
+581,
+"498",
+"540"
+],
+[
+583,
+590,
+"542",
+"546 quinquies"
+],
+[
+602,
+619,
+"558",
+"573"
+],
+[
+654,
+654,
+"604",
+"604"
+],
+[
+1121,
+1125,
+"4 bis",
+"2"
+]
+],
+"articles": 218
+},
+{
+"libelle": "Timbre et contribution du timbre",
+"famille": "timbre",
+"groupe": "Impots et taxes › Enregistrement, timbre et curatelle",
+"plages": [
+[
+462,
+539,
+"420",
+"497"
+]
+],
+"articles": 78
+},
+{
+"libelle": "Enregistrement du timbre et frais de procedure",
+"famille": "enregistrement",
+"groupe": "Impots et taxes › Enregistrement, timbre et curatelle › Curatelle des successions vacantes",
+"plages": [
+[
+582,
+582,
+"541",
+"541"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Timbre de dimension",
+"famille": "timbre",
+"groupe": "Impots et taxes › Enregistrement, timbre et curatelle › Tarifs des droits de timbre",
+"plages": [
+[
+591,
+591,
+"547",
+"547"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Timbre special a certains documents et divers a - timbres des passeports et visas",
+"famille": "timbre",
+"groupe": "Impots et taxes › Enregistrement, timbre et curatelle › Tarifs des droits de timbre",
+"plages": [
+[
+592,
+601,
+"548",
+"557 bis"
+]
+],
+"articles": 10
+},
+{
+"libelle": "Taxe speciale sur les societes",
+"famille": "autres",
+"groupe": "Impots et taxes › Enregistrement, timbre et curatelle",
+"plages": [
+[
+620,
+622,
+"574",
+"576"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Taxe fonciere sur les proprietes immobilieres",
+"famille": "foncier",
+"groupe": "Impots et taxes › Enregistrement, timbre et curatelle",
+"plages": [
+[
+623,
+630,
+"577",
+"584"
+]
+],
+"articles": 8
+},
+{
+"libelle": "Timbre gradue",
+"famille": "timbre",
+"groupe": "Impots et taxes › Enregistrement, timbre et curatelle",
+"plages": [
+[
+631,
+634,
+"585",
+"588"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Timbre sur la publicite",
+"famille": "timbre",
+"groupe": "Impots et taxes › Enregistrement, timbre et curatelle",
+"plages": [
+[
+635,
+639,
+"589",
+"593"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Droit de timbre sur les automobiles",
+"famille": "timbre",
+"groupe": "Impots et taxes › Enregistrement, timbre et curatelle",
+"plages": [
+[
+640,
+653,
+"594",
+"603"
+]
+],
+"articles": 14
+},
+{
+"libelle": "Droit de timbre d’aeroport",
+"famille": "timbre",
+"groupe": "Impots et taxes › Enregistrement, timbre et curatelle",
+"plages": [
+[
+655,
+659,
+"605",
+"608 bis"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Taxe a l’essieu",
+"famille": "autres",
+"groupe": "Impots et taxes › Enregistrement, timbre et curatelle",
+"plages": [
+[
+660,
+666,
+"609",
+"614"
+]
+],
+"articles": 7
+}
+],
+"ga-cgi": [
+{
+"libelle": "Impôt sur les sociétés (IS)",
+"famille": "societes",
+"groupe": "Impôts sur les bénéfices et revenus",
+"plages": [
+[
+5,
+100,
+"4",
+"72"
+]
+],
+"articles": 96
+},
+{
+"libelle": "Impôt sur le revenu des personnes physiques (IRPP)",
+"famille": "revenu",
+"groupe": "Impôts sur les bénéfices et revenus",
+"plages": [
+[
+101,
+223,
+"73",
+"184"
+]
+],
+"articles": 123
+},
+{
+"libelle": "Taxe sur la valeur ajoutée (TVA)",
+"famille": "tva",
+"groupe": "Taxes sur le chiffre d’affaires",
+"plages": [
+[
+247,
+299,
+"207",
+"248 sexies"
+]
+],
+"articles": 53
+},
+{
+"libelle": "Droits d’accises",
+"famille": "accises",
+"groupe": "Taxes sur le chiffre d’affaires",
+"plages": [
+[
+300,
+302,
+"249",
+"251"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Contribution des patentes",
+"famille": "patente",
+"groupe": "Impôts et taxes divers › Impôts professionnels",
+"plages": [
+[
+303,
+322,
+"252",
+"271"
+]
+],
+"articles": 20
+},
+{
+"libelle": "Contribution des licences",
+"famille": "patente",
+"groupe": "Impôts et taxes divers › Impôts professionnels",
+"plages": [
+[
+323,
+328,
+"272",
+"277"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Contribution Foncière Unique",
+"famille": "foncier",
+"groupe": "Impôts et taxes divers",
+"plages": [
+[
+329,
+352,
+"278",
+"301 à 310"
+]
+],
+"articles": 24
+},
+{
+"libelle": "Taxe d’abattage (Abrogée)",
+"famille": "environnement",
+"groupe": "Impôts et taxes divers › Taxes spécifiques › Fiscalité forestière",
+"plages": [
+[
+353,
+353,
+"311 à 315",
+"311 à 315"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe de superficie",
+"famille": "autres",
+"groupe": "Impôts et taxes divers › Taxes spécifiques › Fiscalité forestière",
+"plages": [
+[
+354,
+368,
+"316",
+"330"
+]
+],
+"articles": 15
+},
+{
+"libelle": "Redevance sur l’extraction des matériaux des carrières",
+"famille": "environnement",
+"groupe": "Impôts et taxes divers › Taxes spécifiques",
+"plages": [
+[
+369,
+381,
+"331",
+"343"
+]
+],
+"articles": 13
+},
+{
+"libelle": "Taxes spécifiques",
+"famille": "autres",
+"groupe": "Impôts et taxes divers",
+"plages": [
+[
+382,
+383,
+"344",
+"345"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Taxe complémentaire sur les traitements et salaires",
+"famille": "salaires-employeur",
+"groupe": "Impôts et taxes divers › Taxes diverses",
+"plages": [
+[
+384,
+389,
+"346",
+"351"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Taxe municipale sur les carburants",
+"famille": "transport",
+"groupe": "Impôts et taxes divers › Taxes diverses",
+"plages": [
+[
+390,
+399,
+"352",
+"360"
+]
+],
+"articles": 10
+},
+{
+"libelle": "Redevance d’usure de la route (RUR)",
+"famille": "transport",
+"groupe": "Impôts et taxes divers › Taxes diverses",
+"plages": [
+[
+400,
+406,
+"361",
+"366"
+]
+],
+"articles": 7
+},
+{
+"libelle": "Taxe sur les contrats d’assurances",
+"famille": "financier",
+"groupe": "Impôts et taxes divers › Taxes diverses",
+"plages": [
+[
+407,
+415,
+"367",
+"375"
+]
+],
+"articles": 9
+},
+{
+"libelle": "Taxe forfaitaire d’habitation (abrogé)",
+"famille": "foncier",
+"groupe": "Impôts et taxes divers › Taxes diverses",
+"plages": [
+[
+416,
+416,
+"376 à 383",
+"376 à 383"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe spéciale immobilière sur les loyers",
+"famille": "revenus-fonciers",
+"groupe": "Impôts et taxes divers › Taxes diverses",
+"plages": [
+[
+417,
+425,
+"384",
+"392"
+]
+],
+"articles": 9
+},
+{
+"libelle": "Taxe à la charge des lotisseurs (abrogé)",
+"famille": "autres",
+"groupe": "Impôts et taxes divers › Taxes diverses",
+"plages": [
+[
+426,
+426,
+"393 à 400",
+"393 à 400"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Prélèvement pour le fonds national de l’habitat",
+"famille": "autres",
+"groupe": "Impôts et taxes divers › Taxes diverses",
+"plages": [
+[
+427,
+430,
+"401",
+"404"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Taxe sur les jeux de hasard",
+"famille": "jeux-tourisme",
+"groupe": "Impôts et taxes divers › Taxes diverses",
+"plages": [
+[
+431,
+434,
+"405",
+"407 bis"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Taxe sur les bateaux de plaisance",
+"famille": "transport",
+"groupe": "Impôts et taxes divers › Taxes diverses",
+"plages": [
+[
+435,
+444,
+"408",
+"417"
+]
+],
+"articles": 10
+},
+{
+"libelle": "Droits d’enregistrement des actes et mutations",
+"famille": "enregistrement",
+"groupe": "Droits d’enregistrement et de timbre",
+"plages": [
+[
+445,
+724,
+"418",
+"697"
+]
+],
+"articles": 280
+},
+{
+"libelle": "Contribution du timbre",
+"famille": "timbre",
+"groupe": "Droits d’enregistrement et de timbre",
+"plages": [
+[
+725,
+841,
+"698",
+"815"
+]
+],
+"articles": 117
+}
+],
+"gn-cgi": [
+{
+"libelle": "Impôt sur les traitements et salaires, impôt sur les pensions et rentes viagères",
+"famille": "salaires",
+"groupe": " › Impôts catégoriels sur le revenu › Détermination des impôts sur les revenus catégoriels",
+"plages": [
+[
+20,
+54,
+"50",
+"86"
+]
+],
+"articles": 35
+},
+{
+"libelle": "L’impôt sur les bénéfices industriels et commerciaux",
+"famille": "revenu",
+"groupe": " › Impôts catégoriels sur le revenu › Détermination des impôts sur les revenus catégoriels",
+"plages": [
+[
+55,
+92,
+"87",
+"137"
+]
+],
+"articles": 38
+},
+{
+"libelle": "Impôt sur les benefices non commerciaux",
+"famille": "revenu",
+"groupe": " › Impôts catégoriels sur le revenu › Détermination des impôts sur les revenus catégoriels",
+"plages": [
+[
+93,
+103,
+"138",
+"152"
+]
+],
+"articles": 11
+},
+{
+"libelle": "Impôt sur les benefices de l’exploitation agricole",
+"famille": "revenu",
+"groupe": " › Impôts catégoriels sur le revenu › Détermination des impôts sur les revenus catégoriels",
+"plages": [
+[
+104,
+110,
+"153",
+"159"
+]
+],
+"articles": 7
+},
+{
+"libelle": "L’impôt sur les plus-values immobilières non professionnelles",
+"famille": "plus-values",
+"groupe": " › Impôts catégoriels sur le revenu › Détermination des impôts sur les revenus catégoriels",
+"plages": [
+[
+111,
+119,
+"160",
+"169"
+]
+],
+"articles": 9
+},
+{
+"libelle": "Impôt sur les revenus de capitaux mobiliers",
+"famille": "capitaux-mobiliers",
+"groupe": " › Impôts catégoriels sur le revenu › Détermination des impôts sur les revenus catégoriels",
+"plages": [
+[
+120,
+146,
+"170",
+"196 à 197"
+]
+],
+"articles": 27
+},
+{
+"libelle": "Retenue à la source sur les revenus non salariaux",
+"famille": "retenues",
+"groupe": " › Impôts catégoriels sur le revenu › Dispositions diverses",
+"plages": [
+[
+147,
+148,
+"198",
+"198 bis à 198 ter"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Taxes sur les salaires",
+"famille": "salaires-employeur",
+"groupe": "",
+"plages": [
+[
+151,
+153,
+"201",
+"203"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Taxe d’apprentissage",
+"famille": "salaires-employeur",
+"groupe": " › Taxes sur les salaires",
+"plages": [
+[
+154,
+164,
+"204",
+"215 à 218"
+]
+],
+"articles": 11
+},
+{
+"libelle": "Impôt sur les sociétés",
+"famille": "societes",
+"groupe": "",
+"plages": [
+[
+165,
+190,
+"220",
+"244"
+]
+],
+"articles": 26
+},
+{
+"libelle": "Impôt minimum forfaitaire des sociétés et des entreprises relevant du régime déclaratif",
+"famille": "minimum",
+"groupe": "",
+"plages": [
+[
+191,
+193,
+"245",
+"247 à 250"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Prélèvement forfaitaire",
+"famille": "autres",
+"groupe": "",
+"plages": [
+[
+194,
+197,
+"251",
+"252 à 254"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Contribution foncière unique",
+"famille": "foncier",
+"groupe": "",
+"plages": [
+[
+198,
+228,
+"257",
+"287"
+]
+],
+"articles": 31
+},
+{
+"libelle": "Patentes et licences",
+"famille": "patente",
+"groupe": "",
+"plages": [
+[
+229,
+265,
+"288",
+"329"
+]
+],
+"articles": 37
+},
+{
+"libelle": "Taxe unique sur les véhicules (TUV)",
+"famille": "transport",
+"groupe": "",
+"plages": [
+[
+266,
+273,
+"330",
+"338"
+]
+],
+"articles": 8
+},
+{
+"libelle": "Autres impôts perçus au profit des collectivités locales",
+"famille": "autres",
+"groupe": "",
+"plages": [
+[
+274,
+274,
+"339 à 342",
+"339 à 342"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe sur les armes à feu",
+"famille": "autres",
+"groupe": " › Autres impôts perçus au profit des collectivités locales",
+"plages": [
+[
+275,
+286,
+"343",
+"354"
+]
+],
+"articles": 12
+},
+{
+"libelle": "Taxe sur la valeur ajoutée",
+"famille": "tva",
+"groupe": "Fiscalité indirecte",
+"plages": [
+[
+287,
+318,
+"355",
+"410"
+]
+],
+"articles": 32
+},
+{
+"libelle": "Taxe sur les activites financieres (TAF)",
+"famille": "financier",
+"groupe": "Fiscalité indirecte",
+"plages": [
+[
+319,
+328,
+"411",
+"420"
+]
+],
+"articles": 10
+},
+{
+"libelle": "Taxe sur les assurances",
+"famille": "financier",
+"groupe": "Fiscalité indirecte",
+"plages": [
+[
+329,
+333,
+"421",
+"425"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Droits d’accises",
+"famille": "accises",
+"groupe": "Fiscalité indirecte",
+"plages": [
+[
+334,
+352,
+"428",
+"447 à 484"
+]
+],
+"articles": 19
+},
+{
+"libelle": "Autres impôts, redevances droits et taxes",
+"famille": "autres",
+"groupe": "Autres impôts, redevances droits et taxes",
+"plages": [
+[
+353,
+355,
+"485",
+"488"
+],
+[
+365,
+368,
+"498",
+"501"
+],
+[
+381,
+383,
+"515",
+"518"
+]
+],
+"articles": 10
+},
+{
+"libelle": "Taxe de promotion touristique (TPT)",
+"famille": "jeux-tourisme",
+"groupe": "Autres impôts, redevances droits et taxes › Autres impôts, redevances droits et taxes › Ressources du fonds de promotion et de developpement du tourisme",
+"plages": [
+[
+356,
+358,
+"489",
+"491"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Taxe de plage (TP)",
+"famille": "autres",
+"groupe": "2. les restaurants non classés : deux cent cinquante mille (250 000) francs guinéens ;",
+"plages": [
+[
+363,
+364,
+"496",
+"497"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Taxe sur la location de véhicules (TLV)",
+"famille": "transport",
+"groupe": "Autres impôts, redevances droits et taxes",
+"plages": [
+[
+369,
+371,
+"502",
+"504"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Redevance sur les antennes paraboliques",
+"famille": "autres",
+"groupe": "",
+"plages": [
+[
+374,
+378,
+"508",
+"507"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Taxe sur les jeux de hasard",
+"famille": "jeux-tourisme",
+"groupe": "Autres impôts, redevances droits et taxes",
+"plages": [
+[
+379,
+379,
+"513",
+"513"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Redevances de licences de peche industrielle",
+"famille": "patente",
+"groupe": "Autres impôts, redevances droits et taxes",
+"plages": [
+[
+380,
+380,
+"514",
+"514"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Les droits d’enregistrement",
+"famille": "enregistrement",
+"groupe": " › 5. les certificats de propriété ;",
+"plages": [
+[
+384,
+386,
+"519",
+"521"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Les droits de timbre",
+"famille": "timbre",
+"groupe": "le paiement pour solde puisse intervenir plus de trois (3) ans après l’expiration du délai prévu pour souscrire la déclaration de succession",
+"plages": [
+[
+419,
+424,
+"562",
+"597"
+]
+],
+"articles": 6
+}
+],
+"ml-cgi": [
+{
+"libelle": "L’impôt sur les traitements et salaires (ITS)",
+"famille": "salaires",
+"groupe": "Impôts directs › Les impôts sur le revenu",
+"plages": [
+[
+0,
+22,
+"1",
+"13"
+]
+],
+"articles": 23
+},
+{
+"libelle": "L’impôt sur les revenus fonciers (IRF)",
+"famille": "revenus-fonciers",
+"groupe": "Impôts directs › Les impôts sur le revenu",
+"plages": [
+[
+23,
+31,
+"14",
+"22"
+]
+],
+"articles": 9
+},
+{
+"libelle": "L’impôt sur les revenus de valeurs mobilières (IRVM)",
+"famille": "capitaux-mobiliers",
+"groupe": "Impôts directs › Les impôts sur le revenu",
+"plages": [
+[
+32,
+51,
+"23",
+"42"
+]
+],
+"articles": 20
+},
+{
+"libelle": "L’impôt sur les bénéfices industriels et commerciaux (IBIC)",
+"famille": "revenu",
+"groupe": "Impôts directs › Les impôts sur le revenu",
+"plages": [
+[
+52,
+119,
+"43",
+"98"
+]
+],
+"articles": 68
+},
+{
+"libelle": "L’impôt sur les bénéfices agricoles",
+"famille": "revenu",
+"groupe": "Impôts directs › Les impôts sur le revenu",
+"plages": [
+[
+120,
+141,
+"99",
+"120"
+]
+],
+"articles": 22
+},
+{
+"libelle": "Taxe sur les plus-values de cession réalisées par les particuliers",
+"famille": "plus-values",
+"groupe": "Impôts directs › Les impôts sur le revenu",
+"plages": [
+[
+142,
+150,
+"121",
+"129"
+]
+],
+"articles": 9
+},
+{
+"libelle": "Taxe sur les plus-values de cession réalisées par les non-résidents",
+"famille": "plus-values",
+"groupe": "Impôts directs › Les impôts sur le revenu",
+"plages": [
+[
+151,
+154,
+"129",
+"129"
+]
+],
+"articles": 4
+},
+{
+"libelle": "La contribution des patentes et licences",
+"famille": "patente",
+"groupe": "Impôts directs",
+"plages": [
+[
+155,
+178,
+"130",
+"149"
+]
+],
+"articles": 24
+},
+{
+"libelle": "La taxe de voirie",
+"famille": "autres",
+"groupe": "Impôts directs › Les impôts forfaitaires sur le revenu",
+"plages": [
+[
+179,
+179,
+"151",
+"151"
+]
+],
+"articles": 1
+},
+{
+"libelle": "La taxe de développement régional et local",
+"famille": "autres",
+"groupe": "Impôts directs › Les impôts forfaitaires sur le revenu",
+"plages": [
+[
+180,
+183,
+"152",
+"155"
+]
+],
+"articles": 4
+},
+{
+"libelle": "La taxe sur le bétail",
+"famille": "autres",
+"groupe": "Impôts directs › Les impôts forfaitaires sur le revenu",
+"plages": [
+[
+184,
+186,
+"156",
+"158"
+]
+],
+"articles": 3
+},
+{
+"libelle": "La contribution forfaitaire à la charge des employeurs (CFE)",
+"famille": "salaires-employeur",
+"groupe": "Impôts directs › Les impôts assimilés aux impôts directs",
+"plages": [
+[
+187,
+191,
+"159",
+"163"
+]
+],
+"articles": 5
+},
+{
+"libelle": "La taxe sur les armes à feu",
+"famille": "autres",
+"groupe": "Impôts directs › Les impôts assimilés aux impôts directs",
+"plages": [
+[
+192,
+193,
+"164",
+"165"
+]
+],
+"articles": 2
+},
+{
+"libelle": "La taxe sur les véhicules automobiles",
+"famille": "transport",
+"groupe": "Impôts directs › Les impôts assimilés aux impôts directs",
+"plages": [
+[
+194,
+199,
+"166",
+"171"
+]
+],
+"articles": 6
+},
+{
+"libelle": "La taxe sur les bicyclettes",
+"famille": "autres",
+"groupe": "Impôts directs › Les impôts assimilés aux impôts directs",
+"plages": [
+[
+200,
+203,
+"172",
+"175"
+]
+],
+"articles": 4
+},
+{
+"libelle": "La taxe sur les transports routiers",
+"famille": "transport",
+"groupe": "Impôts directs › Les impôts assimilés aux impôts directs",
+"plages": [
+[
+204,
+210,
+"176",
+"182"
+]
+],
+"articles": 7
+},
+{
+"libelle": "La taxe de formation professionnelle",
+"famille": "salaires-employeur",
+"groupe": "Impôts directs › Les impôts assimilés aux impôts directs",
+"plages": [
+[
+211,
+213,
+"183",
+"185"
+]
+],
+"articles": 3
+},
+{
+"libelle": "La taxe-emploi jeunes",
+"famille": "autres",
+"groupe": "Impôts directs › Les impôts assimilés aux impôts directs",
+"plages": [
+[
+214,
+217,
+"185",
+"185"
+]
+],
+"articles": 4
+},
+{
+"libelle": "La taxe foncière",
+"famille": "foncier",
+"groupe": "Impôts directs › Les impôts assimilés aux impôts directs",
+"plages": [
+[
+218,
+226,
+"185",
+"185"
+]
+],
+"articles": 9
+},
+{
+"libelle": "Taxe sur la valeur ajoutée (TVA)",
+"famille": "tva",
+"groupe": "Impôts indirects",
+"plages": [
+[
+227,
+236,
+"186",
+"195"
+]
+],
+"articles": 10
+},
+{
+"libelle": "Impôt spécial sur certains produits",
+"famille": "accises",
+"groupe": "Impôts indirects",
+"plages": [
+[
+281,
+284,
+"240",
+"243"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Taxe sur les activités financières",
+"famille": "financier",
+"groupe": "Impôts indirects",
+"plages": [
+[
+285,
+290,
+"244",
+"249"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Taxe intérieure sur les produits pétroliers",
+"famille": "accises",
+"groupe": "Impôts indirects",
+"plages": [
+[
+291,
+294,
+"250",
+"253"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Contribution de solidarité sur les billets d’avion",
+"famille": "transport",
+"groupe": "Impôts indirects",
+"plages": [
+[
+295,
+300,
+"253",
+"253"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Taxe sur l’accès au réseau des télécommunications ouvert au public (TARTOP)",
+"famille": "telecom",
+"groupe": "Impôts indirects",
+"plages": [
+[
+301,
+306,
+"253",
+"253"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Taxe : due par les exportateurs d’or et autres produits miniers non régis par le Code",
+"famille": "environnement",
+"groupe": "Impôts indirects",
+"plages": [
+[
+307,
+311,
+"253",
+"253"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Droits d’enregistrement",
+"famille": "enregistrement",
+"groupe": "",
+"plages": [
+[
+425,
+430,
+"367",
+"372"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Droits de timbre",
+"famille": "timbre",
+"groupe": "",
+"plages": [
+[
+433,
+485,
+"375",
+"427"
+]
+],
+"articles": 53
+},
+{
+"libelle": "Droits de la conservation foncière",
+"famille": "foncier-publicite",
+"groupe": "",
+"plages": [
+[
+490,
+495,
+"432",
+"437"
+]
+],
+"articles": 6
+}
+],
+"ne-cgi": [
+{
+"libelle": "Impôt sur les sociétés",
+"famille": "societes",
+"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"plages": [
+[
+9,
+80,
+"2",
+"72 bis"
+]
+],
+"articles": 72
+},
+{
+"libelle": "Impôt sur les bénéfices d’affaires des personnes physiques",
+"famille": "revenu",
+"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"plages": [
+[
+81,
+94,
+"73",
+"86"
+]
+],
+"articles": 14
+},
+{
+"libelle": "Précompte d’impôt sur les sociétés et d’impôt sur les bénéfices d’affaires des personnes physiques",
+"famille": "retenues",
+"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus › Autres prélèvements et retenues à la source sur les bénéfices",
+"plages": [
+[
+95,
+110,
+"87",
+"102"
+]
+],
+"articles": 16
+},
+{
+"libelle": "Retenue à la source sur les sommes dues aux prestataires non-résidents",
+"famille": "retenues",
+"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus › Autres prélèvements et retenues à la source sur les bénéfices",
+"plages": [
+[
+111,
+120,
+"103",
+"112"
+]
+],
+"articles": 10
+},
+{
+"libelle": "Impôt sur les traitements et salaires",
+"famille": "salaires",
+"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"plages": [
+[
+144,
+168,
+"136",
+"160"
+]
+],
+"articles": 25
+},
+{
+"libelle": "Impôt sur les revenus locatifs",
+"famille": "revenus-fonciers",
+"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"plages": [
+[
+169,
+180,
+"161",
+"172"
+]
+],
+"articles": 12
+},
+{
+"libelle": "Impôts sur les revenus des capitaux mobiliers",
+"famille": "capitaux-mobiliers",
+"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"plages": [
+[
+181,
+224,
+"173",
+"216"
+]
+],
+"articles": 44
+},
+{
+"libelle": "Impôt sur les plus-values immobilières",
+"famille": "plus-values",
+"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus › Impôts sur les plus-values",
+"plages": [
+[
+225,
+238,
+"217",
+"230"
+]
+],
+"articles": 14
+},
+{
+"libelle": "Impôt sur les plus-values de cessions de titres miniers",
+"famille": "plus-values",
+"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus › Impôts sur les plus-values",
+"plages": [
+[
+239,
+245,
+"231",
+"237"
+]
+],
+"articles": 7
+},
+{
+"libelle": "Taxe d’apprentissage",
+"famille": "salaires-employeur",
+"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"plages": [
+[
+246,
+253,
+"238",
+"245"
+]
+],
+"articles": 8
+},
+{
+"libelle": "Taxe sur certains frais généraux des entreprises",
+"famille": "salaires-employeur",
+"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"plages": [
+[
+254,
+259,
+"246",
+"251"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Taxe immobilière",
+"famille": "foncier",
+"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"plages": [
+[
+260,
+271,
+"252",
+"263"
+]
+],
+"articles": 12
+},
+{
+"libelle": "Taxe d’habitation",
+"famille": "foncier",
+"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"plages": [
+[
+272,
+285,
+"264",
+"276"
+]
+],
+"articles": 14
+},
+{
+"libelle": "Taxe professionnelle",
+"famille": "patente",
+"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"plages": [
+[
+286,
+304,
+"278",
+"296"
+]
+],
+"articles": 19
+},
+{
+"libelle": "Contribution des licences",
+"famille": "patente",
+"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"plages": [
+[
+305,
+309,
+"297",
+"301"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Taxe sur les armes à feu",
+"famille": "autres",
+"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"plages": [
+[
+310,
+313,
+"302",
+"305"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Vignette automobile",
+"famille": "transport",
+"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"plages": [
+[
+314,
+323,
+"306",
+"315"
+]
+],
+"articles": 10
+},
+{
+"libelle": "Vignette sur les machines à sous",
+"famille": "jeux-tourisme",
+"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"plages": [
+[
+324,
+326,
+"316",
+"318"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Droits d’accises et assimilés",
+"famille": "accises",
+"groupe": "Impôts indirects",
+"plages": [
+[
+375,
+394,
+"367",
+"386"
+]
+],
+"articles": 20
+},
+{
+"libelle": "Taxe sur les activités financières",
+"famille": "financier",
+"groupe": "Impôts indirects › Autres contributions et taxes indirectes",
+"plages": [
+[
+395,
+396,
+"387",
+"388"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Autres contributions et taxes indirectes",
+"famille": "autres",
+"groupe": "Impôts indirects",
+"plages": [
+[
+397,
+402,
+"389",
+"394"
+],
+[
+404,
+410,
+"394 ter",
+"394 nonies"
+],
+[
+415,
+421,
+"398",
+"404"
+],
+[
+427,
+428,
+"410",
+"411"
+],
+[
+437,
+437,
+"420",
+"420"
+],
+[
+440,
+444,
+"423",
+"427"
+],
+[
+447,
+450,
+"430",
+"433"
+]
+],
+"articles": 32
+},
+{
+"libelle": "Taxe sur les dépôts et transferts d’argent",
+"famille": "financier",
+"groupe": "Impôts indirects › Autres contributions et taxes indirectes",
+"plages": [
+[
+403,
+403,
+"394 bis",
+"394 bis"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe sur les paiements en numéraire",
+"famille": "financier",
+"groupe": "Impôts indirects › Autres contributions et taxes indirectes",
+"plages": [
+[
+411,
+411,
+"394 decies",
+"394 decies"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe unique sur les assurances",
+"famille": "financier",
+"groupe": "Impôts indirects › Autres contributions et taxes indirectes",
+"plages": [
+[
+412,
+414,
+"395",
+"397"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Taxe sur l’utilisation des réseaux de télécommunications",
+"famille": "telecom",
+"groupe": "Impôts indirects › Autres contributions et taxes indirectes",
+"plages": [
+[
+422,
+426,
+"405",
+"409"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Taxe sur les abonnements audiovisuels",
+"famille": "telecom",
+"groupe": "Impôts indirects › Autres contributions et taxes indirectes",
+"plages": [
+[
+429,
+432,
+"412",
+"415"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Taxe sur les loteries et jeux de hasard",
+"famille": "jeux-tourisme",
+"groupe": "Impôts indirects › Autres contributions et taxes indirectes",
+"plages": [
+[
+433,
+436,
+"416",
+"419"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Taxe à l’embarquement sur le transport aérien de personnes",
+"famille": "transport",
+"groupe": "Impôts indirects › Autres contributions et taxes indirectes",
+"plages": [
+[
+438,
+439,
+"421",
+"422"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Taxe de protection de l’environnement",
+"famille": "environnement",
+"groupe": "Impôts indirects › Autres contributions et taxes indirectes",
+"plages": [
+[
+445,
+446,
+"428",
+"429"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Droits d’enregistrement",
+"famille": "enregistrement",
+"groupe": "Droits d’enregistrement et de timbre",
+"plages": [
+[
+451,
+557,
+"434",
+"540"
+]
+],
+"articles": 107
+},
+{
+"libelle": "Droits de timbre",
+"famille": "timbre",
+"groupe": "Droits d’enregistrement et de timbre",
+"plages": [
+[
+558,
+624,
+"541",
+"607"
+]
+],
+"articles": 67
+},
+{
+"libelle": "Taxe sur la publicité commerciale extérieure",
+"famille": "autres",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes › Impôts et taxes propres des communes",
+"plages": [
+[
+903,
+905,
+"886",
+"888"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Taxe de résidence",
+"famille": "foncier",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"plages": [
+[
+908,
+912,
+"891",
+"895"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Taxe sur le transport",
+"famille": "transport",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"plages": [
+[
+913,
+914,
+"896",
+"897"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Taxe sur les activités culturelles et récréatives",
+"famille": "jeux-tourisme",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"plages": [
+[
+917,
+918,
+"900",
+"901"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Taxe sur les activités commerciales",
+"famille": "autres",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"plages": [
+[
+923,
+923,
+"906",
+"906"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe sur le bétail et les produits agricoles",
+"famille": "autres",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"plages": [
+[
+924,
+924,
+"907",
+"907"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe de préservation de l’environnement",
+"famille": "environnement",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"plages": [
+[
+925,
+925,
+"908",
+"908"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe hôtelière",
+"famille": "jeux-tourisme",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"plages": [
+[
+926,
+926,
+"910",
+"910"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Redevance des campements",
+"famille": "autres",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"plages": [
+[
+927,
+927,
+"910",
+"910"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe rémunératoire sur les activités foncières",
+"famille": "foncier",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"plages": [
+[
+929,
+929,
+"912",
+"912"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe d’exploitation des carrières",
+"famille": "environnement",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"plages": [
+[
+931,
+931,
+"914",
+"914"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe spécifique d’électricité",
+"famille": "autres",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"plages": [
+[
+932,
+932,
+"915",
+"915"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe d’enlèvement des ordures ménagères",
+"famille": "environnement",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des régions",
+"plages": [
+[
+933,
+933,
+"916",
+"916"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxes rémunératoires pour service rendu conformément aux taux applicables dans la commune",
+"famille": "autres",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des régions › Impôts et taxes des régions",
+"plages": [
+[
+935,
+935,
+"918",
+"918"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe sur la délivrance du permis de conduire",
+"famille": "transport",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des régions › Impôts et taxes des régions",
+"plages": [
+[
+936,
+936,
+"919",
+"919"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe sur les zoos privés",
+"famille": "autres",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des régions › Impôts et taxes des régions",
+"plages": [
+[
+937,
+937,
+"920",
+"920"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe sur les concessions de chasse",
+"famille": "environnement",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des régions › Impôts et taxes des régions",
+"plages": [
+[
+938,
+938,
+"921",
+"921"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Les droits de publicité foncière et hypothécaire",
+"famille": "foncier-publicite",
+"groupe": "Domaines › La propriété foncière",
+"plages": [
+[
+1061,
+1083,
+"1044",
+"1066"
+]
+],
+"articles": 23
+},
+{
+"libelle": "La redevance d’occupation",
+"famille": "autres",
+"groupe": "Domaines › Les domaines privés de l’État et des collectivités Territoriales › Les tarifs de base d’aliénation et d’occupation des terrains",
+"plages": [
+[
+1142,
+1142,
+"1125",
+"1125"
+]
+],
+"articles": 1
+}
+],
+"sn-cgi": [
+{
+"libelle": "Impôt sur les benefices des societes et autres personnes morales",
+"famille": "societes",
+"groupe": "Impots directs et taxes assimilees › Impôts sur le revenu",
+"plages": [
+[
+1,
+42,
+"2",
+"37. 1"
+]
+],
+"articles": 42
+},
+{
+"libelle": "L'impot minimum forfaitaire sur les societes",
+"famille": "minimum",
+"groupe": "Impots directs et taxes assimilees › Impôts sur le revenu › Autres contributions directes des personnes morales",
+"plages": [
+[
+43,
+45,
+"38",
+"40"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Taxe sur les excedents de provisions techniques",
+"famille": "autres",
+"groupe": "Impots directs et taxes assimilees › Impôts sur le revenu › Autres contributions directes des personnes morales",
+"plages": [
+[
+46,
+51,
+"41",
+"46"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Impôt sur le revenu des personnes physiques",
+"famille": "revenu",
+"groupe": "Impots directs et taxes assimilees › Impôts sur le revenu",
+"plages": [
+[
+52,
+185,
+"47",
+"180"
+]
+],
+"articles": 134
+},
+{
+"libelle": "Régime de la retenue a la source",
+"famille": "retenues",
+"groupe": "Impots directs et taxes assimilees › Impôts sur le revenu",
+"plages": [
+[
+186,
+220,
+"181",
+"212 ter"
+]
+],
+"articles": 35
+},
+{
+"libelle": "Autres reductions d’impôt",
+"famille": "autres",
+"groupe": "Impots directs et taxes assimilees › Impôts sur le revenu › Dispositions communes a l'impôt sur les sociétés et a l'impôt sur le revenu",
+"plages": [
+[
+262,
+263,
+"253",
+"253 bis"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Contribution forfaitaire a la charge des employeurs",
+"famille": "salaires-employeur",
+"groupe": "Impots directs et taxes assimilees",
+"plages": [
+[
+273,
+279,
+"263",
+"269"
+]
+],
+"articles": 7
+},
+{
+"libelle": "Impot du minimum fiscal",
+"famille": "minimum",
+"groupe": "Impots directs et taxes assimilees › Autres impots directs et taxes assimilees",
+"plages": [
+[
+280,
+284,
+"270",
+"274"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Taxe representative de l’impot du minimum fiscal",
+"famille": "minimum",
+"groupe": "Impots directs et taxes assimilees › Autres impots directs et taxes assimilees",
+"plages": [
+[
+285,
+292,
+"275",
+"282"
+]
+],
+"articles": 8
+},
+{
+"libelle": "Les contributions foncieres",
+"famille": "foncier",
+"groupe": "Impots directs et taxes assimilees › Autres impots directs et taxes assimilees",
+"plages": [
+[
+293,
+329,
+"283",
+"319"
+]
+],
+"articles": 37
+},
+{
+"libelle": "Contribution economique locale",
+"famille": "patente",
+"groupe": "Impots directs et taxes assimilees › Autres impots directs et taxes assimilees",
+"plages": [
+[
+330,
+353,
+"320",
+"343"
+]
+],
+"articles": 24
+},
+{
+"libelle": "Contribution des licences",
+"famille": "patente",
+"groupe": "Impots directs et taxes assimilees › Autres impots directs et taxes assimilees",
+"plages": [
+[
+354,
+356,
+"343 bis",
+"345"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Taxe sur les armes a feu",
+"famille": "autres",
+"groupe": "Impots directs et taxes assimilees › Autres impots directs et taxes assimilees",
+"plages": [
+[
+357,
+361,
+"346",
+"350"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Taxe sur la valeur ajoutee",
+"famille": "tva",
+"groupe": "Impôts indirects et taxes assimilees › Taxes sur le chiffre d'affaires",
+"plages": [
+[
+362,
+411,
+"351",
+"399"
+]
+],
+"articles": 50
+},
+{
+"libelle": "Taxe sur les activites financieres",
+"famille": "financier",
+"groupe": "Impôts indirects et taxes assimilees › Taxes sur le chiffre d'affaires",
+"plages": [
+[
+412,
+420,
+"400",
+"407"
+]
+],
+"articles": 9
+},
+{
+"libelle": "Autres droits indirects (taxes specifiques)",
+"famille": "autres",
+"groupe": "Impôts indirects et taxes assimilees",
+"plages": [
+[
+421,
+423,
+"408",
+"410"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Taxe sur les boissons et liquides alcoolises",
+"famille": "accises",
+"groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
+"plages": [
+[
+424,
+437,
+"411",
+"424"
+]
+],
+"articles": 14
+},
+{
+"libelle": "Taxe sur le cafe",
+"famille": "accises",
+"groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
+"plages": [
+[
+438,
+439,
+"425",
+"426"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Taxe sur le the",
+"famille": "accises",
+"groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
+"plages": [
+[
+440,
+441,
+"427",
+"428"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Taxe sur les corps gras alimentaires et les charcutiers",
+"famille": "accises",
+"groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
+"plages": [
+[
+442,
+444,
+"429",
+"431"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Taxe sur les tabacs",
+"famille": "accises",
+"groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
+"plages": [
+[
+445,
+451,
+"432",
+"438"
+]
+],
+"articles": 7
+},
+{
+"libelle": "Taxe sur les vehicules de tourisme dont la puissance est superieure ou egale a 13 chevaux",
+"famille": "transport",
+"groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
+"plages": [
+[
+452,
+453,
+"439",
+"440"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Taxe sur les produits cosmetiques",
+"famille": "accises",
+"groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
+"plages": [
+[
+454,
+455,
+"441",
+"442"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Taxe sur les bouillons alimentaires",
+"famille": "accises",
+"groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
+"plages": [
+[
+456,
+458,
+"442 bis",
+"442 quater"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Taxe sur les produits petroliers",
+"famille": "accises",
+"groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
+"plages": [
+[
+459,
+460,
+"443",
+"444"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Taxe sur les sachets, conditionnements ou emballages non recuperables",
+"famille": "accises",
+"groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
+"plages": [
+[
+461,
+462,
+"444 bis",
+"444 ter"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Taxe sur les produits textiles",
+"famille": "accises",
+"groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
+"plages": [
+[
+463,
+464,
+"444 quater",
+"444 quinquies"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Droits d’enregistrement et taxes assimilees",
+"famille": "enregistrement",
+"groupe": "",
+"plages": [
+[
+472,
+589,
+"452",
+"567"
+]
+],
+"articles": 118
+}
+],
+"td-cgi": [
+{
+"libelle": "Retenue à la Source de 4 %",
+"famille": "retenues",
+"groupe": "Impôts d’état › Impôts directs › Impot sur le revenu",
+"plages": [
+[
+116,
+121,
+"120",
+"124"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Impôt sur les benefices des societes et autres personnes morales",
+"famille": "societes",
+"groupe": "Impôts d’état › Impôts directs",
+"plages": [
+[
+123,
+140,
+"127",
+"146"
+]
+],
+"articles": 18
+},
+{
+"libelle": "Minimum fiscal",
+"famille": "minimum",
+"groupe": "Impôts d’état › Impôts directs › Dispositions : communes ir et IS",
+"plages": [
+[
+143,
+146,
+"149",
+"152"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Redevance : audiovisuelle",
+"famille": "telecom",
+"groupe": "Impôts d’état › Autres impots et taxes",
+"plages": [
+[
+161,
+161,
+"171",
+"171"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Autres impots et taxes",
+"famille": "autres",
+"groupe": "Impôts d’état",
+"plages": [
+[
+162,
+166,
+"172",
+"170"
+],
+[
+209,
+209,
+"217",
+"217"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Taxe d'apprentissage : et de formation professionnelle",
+"famille": "salaires-employeur",
+"groupe": "Impôts d’état › Autres impots et taxes",
+"plages": [
+[
+167,
+172,
+"174",
+"179"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Taxe forfaitaire due par les employeurs et debirentiers",
+"famille": "autres",
+"groupe": "Impôts d’état › Autres impots et taxes",
+"plages": [
+[
+173,
+182,
+"180",
+"190"
+]
+],
+"articles": 10
+},
+{
+"libelle": "Taxe sur les terrains",
+"famille": "autres",
+"groupe": "Impôts d’état › Autres impots et taxes",
+"plages": [
+[
+183,
+190,
+"191",
+"196"
+]
+],
+"articles": 8
+},
+{
+"libelle": "Taxe sur les voitures de tourisme et breaks appartenant aux societes",
+"famille": "jeux-tourisme",
+"groupe": "Impôts d’état › Autres impots et taxes",
+"plages": [
+[
+191,
+191,
+"199",
+"199"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe sur la protection de l’environnement",
+"famille": "environnement",
+"groupe": "Impôts d’état › Autres impots et taxes",
+"plages": [
+[
+192,
+196,
+"200",
+"207"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Taxe sur les jeux de hasard",
+"famille": "jeux-tourisme",
+"groupe": "Impôts d’état › Autres impots et taxes",
+"plages": [
+[
+197,
+207,
+"204",
+"215"
+]
+],
+"articles": 11
+},
+{
+"libelle": "Taxe au profit du fonds national de developpement du sport",
+"famille": "autres",
+"groupe": "Impôts d’état › Autres impots et taxes",
+"plages": [
+[
+208,
+208,
+"216",
+"216"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Impot special sur les",
+"famille": "autres",
+"groupe": "Impôts d’état › Autres impots et taxes",
+"plages": [
+[
+210,
+215,
+"218",
+"225"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Taxe sur la valeur ajoutee",
+"famille": "tva",
+"groupe": "Impôts d’état",
+"plages": [
+[
+216,
+705,
+"226",
+"758"
+]
+],
+"articles": 490
+},
+{
+"libelle": "Impôts perçus au profit des communes",
+"famille": "autres",
+"groupe": "Impôts perçus au profit des collectivites locales et de divers organismes",
+"plages": [
+[
+706,
+706,
+"759",
+"759"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Contribution foncière des propriétés bâties",
+"famille": "foncier",
+"groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
+"plages": [
+[
+707,
+718,
+"760",
+"771"
+]
+],
+"articles": 12
+},
+{
+"libelle": "Taxe d’habitation sur les concessions habitées",
+"famille": "foncier",
+"groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
+"plages": [
+[
+719,
+720,
+"772",
+"773"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Contribution foncière des propriétés non bâties",
+"famille": "foncier",
+"groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
+"plages": [
+[
+721,
+734,
+"774",
+"787"
+]
+],
+"articles": 14
+},
+{
+"libelle": "Contribution des Patentes",
+"famille": "patente",
+"groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
+"plages": [
+[
+735,
+749,
+"788",
+"803"
+]
+],
+"articles": 15
+},
+{
+"libelle": "Contribution des licences",
+"famille": "patente",
+"groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
+"plages": [
+[
+750,
+752,
+"804",
+"805"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Taxe sur les spectacles, jeux et divertissements",
+"famille": "jeux-tourisme",
+"groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
+"plages": [
+[
+753,
+761,
+"806",
+"814"
+]
+],
+"articles": 9
+},
+{
+"libelle": "Taxe civique",
+"famille": "autres",
+"groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
+"plages": [
+[
+762,
+767,
+"815",
+"820"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Taxes sur la publicité",
+"famille": "autres",
+"groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
+"plages": [
+[
+768,
+771,
+"821",
+"824"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Taxes sur l’électricité",
+"famille": "autres",
+"groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
+"plages": [
+[
+772,
+772,
+"825",
+"825"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxes sur les pylônes",
+"famille": "autres",
+"groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
+"plages": [
+[
+773,
+773,
+"826",
+"826"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe anti-retro viraux",
+"famille": "autres",
+"groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
+"plages": [
+[
+774,
+774,
+"827",
+"827"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxes facultatives",
+"famille": "autres",
+"groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes",
+"plages": [
+[
+775,
+775,
+"828",
+"828"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe sur la valeur locative des locaux professionnels",
+"famille": "autres",
+"groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Taxes facultatives",
+"plages": [
+[
+776,
+779,
+"829",
+"832"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Taxes de Services Publics",
+"famille": "autres",
+"groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Taxes facultatives",
+"plages": [
+[
+780,
+783,
+"834",
+"833"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Prelevement pour la securite alimentaire (PSA)",
+"famille": "autres",
+"groupe": "Impôts perçus au profit des collectivites locales et de divers organismes",
+"plages": [
+[
+784,
+786,
+"837",
+"839"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Taxe sur les spectacles",
+"famille": "jeux-tourisme",
+"groupe": "Iv : declaratives",
+"plages": [
+[
+964,
+964,
+"1025",
+"1025"
+]
+],
+"articles": 1
+}
+],
+"tg-cgi": [
+{
+"libelle": "Impôt sur le revenu des personnes physiques",
+"famille": "revenu",
+"groupe": "Impôts au profit du budget de l’etat › Impôts directs et taxes assimilees › Impôts directs",
+"plages": [
+[
+0,
+80,
+"1er",
+"81"
+]
+],
+"articles": 81
+},
+{
+"libelle": "Taxe sur les plus-values de cession a titre onereux de biens immeubles, d’actions ou de parts sociales et de titres miniers ou",
+"famille": "plus-values",
+"groupe": "Impôts au profit du budget de l’etat › Impôts directs et taxes assimilees › Impôts directs",
+"plages": [
+[
+81,
+89,
+"82",
+"90"
+]
+],
+"articles": 9
+},
+{
+"libelle": "Impôt sur les societes",
+"famille": "societes",
+"groupe": "Impôts au profit du budget de l’etat › Impôts directs et taxes assimilees › Impôts directs",
+"plages": [
+[
+90,
+114,
+"91",
+"113"
+]
+],
+"articles": 25
+},
+{
+"libelle": "Régimes des acomptes provisionnels et minimum forfaitaire de perception",
+"famille": "minimum",
+"groupe": "Impôts au profit du budget de l’etat › Impôts directs et taxes assimilees › Impôts directs › Dispositions communes a l’IRPP et a l’IS",
+"plages": [
+[
+115,
+121,
+"114",
+"121"
+]
+],
+"articles": 7
+},
+{
+"libelle": "Regime fiscal synthetique de l’entreprenant et des entreprises individuelles",
+"famille": "synthetique",
+"groupe": "Impôts au profit du budget de l’etat › Impôts directs et taxes assimilees › Impôts directs",
+"plages": [
+[
+128,
+138,
+"128",
+"140"
+]
+],
+"articles": 11
+},
+{
+"libelle": "Taxe sur les vehicules a moteur (TVM)",
+"famille": "transport",
+"groupe": "Impôts au profit du budget de l’etat › Impôts directs et taxes assimilees › Impôts directs",
+"plages": [
+[
+150,
+167,
+"154",
+"171"
+]
+],
+"articles": 18
+},
+{
+"libelle": "Taxe sur la valeur ajoutee (TVA)",
+"famille": "tva",
+"groupe": "Impôts au profit du budget de l’etat › Impôts indirects et taxes assimilees › Impôts indirects",
+"plages": [
+[
+168,
+205,
+"172",
+"212"
+]
+],
+"articles": 38
+},
+{
+"libelle": "Taxe sur les activites financieres (TAF)",
+"famille": "financier",
+"groupe": "Impôts au profit du budget de l’etat › Impôts indirects et taxes assimilees › Impôts indirects",
+"plages": [
+[
+206,
+214,
+"213",
+"221"
+]
+],
+"articles": 9
+},
+{
+"libelle": "Taxe sur les conventions d’assurance (TCA)",
+"famille": "financier",
+"groupe": "Impôts au profit du budget de l’etat › Impôts indirects et taxes assimilees › Impôts indirects",
+"plages": [
+[
+215,
+222,
+"222",
+"229"
+]
+],
+"articles": 8
+},
+{
+"libelle": "Taxe sur les produits des jeux de hasard",
+"famille": "jeux-tourisme",
+"groupe": "Impôts au profit du budget de l’etat › Impôts indirects et taxes assimilees › Impôts indirects",
+"plages": [
+[
+223,
+227,
+"230",
+"234"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Taxe a l’emission des billets d’avion",
+"famille": "transport",
+"groupe": "Impôts au profit du budget de l’etat › Impôts indirects et taxes assimilees › Impôts indirects",
+"plages": [
+[
+228,
+232,
+"235",
+"239"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Droits d’accises",
+"famille": "accises",
+"groupe": "Impôts au profit du budget de l’etat › Impôts indirects et taxes assimilees › Impôts indirects",
+"plages": [
+[
+233,
+242,
+"240",
+"249"
+]
+],
+"articles": 10
+},
+{
+"libelle": "Droit de patente",
+"famille": "patente",
+"groupe": "Fiscalite locale › Fiscalite partagee",
+"plages": [
+[
+243,
+249,
+"250",
+"256"
+]
+],
+"articles": 7
+},
+{
+"libelle": "Taxe fonciere",
+"famille": "foncier",
+"groupe": "Fiscalite locale › Fiscalite partagee",
+"plages": [
+[
+250,
+280,
+"257",
+"287"
+]
+],
+"articles": 31
+},
+{
+"libelle": "Taxe d’habitation(TH)",
+"famille": "foncier",
+"groupe": "Fiscalite locale › Taxes affectees",
+"plages": [
+[
+281,
+290,
+"288",
+"297"
+]
+],
+"articles": 10
+},
+{
+"libelle": "Autres taxes specifiques au profit des collectivites",
+"famille": "autres",
+"groupe": "Fiscalite locale › Taxes affectees",
+"plages": [
+[
+291,
+292,
+"298",
+"299"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Droits d'enregistrement",
+"famille": "enregistrement",
+"groupe": "Droits : d’enregistrement, de timbre et de conservation fonciere › Droits : d'enregistrement et de timbre",
+"plages": [
+[
+293,
+547,
+"300",
+"555"
+]
+],
+"articles": 255
+},
+{
+"libelle": "Droits de timbre",
+"famille": "timbre",
+"groupe": "Droits : d’enregistrement, de timbre et de conservation fonciere › Droits : d'enregistrement et de timbre",
+"plages": [
+[
+548,
+632,
+"556",
+"640"
+]
+],
+"articles": 85
+},
+{
+"libelle": "Droits de conservation de la propriété foncière",
+"famille": "foncier-publicite",
+"groupe": "Droits : d’enregistrement, de timbre et de conservation fonciere",
+"plages": [
+[
+633,
+636,
+"641",
+"644"
+]
+],
+"articles": 4
+}
+]
+}

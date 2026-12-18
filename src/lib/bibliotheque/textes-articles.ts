@@ -24,6 +24,12 @@ export type CodeArticles = {
 };
 
 export const CODES_ARTICLES: ReadonlyArray<CodeArticles> = [
+  { id: "tg-cgi", pays: "TG", titre: "Code général des impôts du Togo", version: "loi n° 2018-024, mise à jour 2023 (OTR)", url: "https://web.archive.org/web/20250727161252/https://www.otr.tg/index.php/en/impots/reglementations-fiscales/code-general-des-impots/352-code-general-des-impots-mise-a-jour-2023/file.html", langue: "fr", court: "CGI, mise à jour 2023" },
+  { id: "bj-cgi", pays: "BJ", titre: "Code général des impôts du Bénin", version: "loi n° 2021-15, à jour de la LF 2023", url: "https://finances.bj/wp-content/uploads/2023/01/63c7b8d3eef3c_Benin-CGI-2023-officiel.pdf", langue: "fr", court: "CGI 2023" },
+  { id: "bf-cgi", pays: "BF", titre: "Code général des impôts du Burkina Faso", version: "à jour de la LF 2023", url: "https://dgi.bf/wp-content/uploads/2023/10/CODE-GENERAL-DES-IMPOTS-2023-A-JOUR-AVEC-LA-LOI-DE-FINANCE-2023.pdf", langue: "fr", court: "CGI 2023" },
+  { id: "ne-cgi", pays: "NE", titre: "Code général des impôts du Niger", version: "mise à jour LF 2026", url: "https://www.impots.ne/#/cgis", langue: "fr", court: "CGI 2026" },
+  { id: "ml-cgi", pays: "ML", titre: "Code général des impôts du Mali", version: "loi n° 06-067, à jour au 2 août 2017", url: "https://dgi.gouv.ml/CGI", langue: "fr", court: "CGI 2017" },
+  { id: "sn-cgi", pays: "SN", titre: "Code général des impôts du Sénégal", version: "loi n° 2012-31, CGI annoté mis à jour en janvier 2025", url: "https://www.dgid.sn/storage/docs/CGI-2025.pdf", langue: "fr", court: "CGI 2025" },
   { id: "cm-cgi", pays: "CM", titre: "Code général des impôts du Cameroun", version: "édition 2026 (LF 2026)", url: "https://www.impots.cm/fr/publications/49", langue: "fr", court: "CGI 2026" },
   { id: "ga-cgi", pays: "GA", titre: "Code général des impôts du Gabon", version: "édition 2025", url: "https://dgi.ga/document/code-general-des-impots-2025/", langue: "fr", court: "CGI 2025" },
   { id: "cf-cgi", pays: "CF", titre: "Code général des impôts de Centrafrique", version: "2017, mis à jour en 2023", url: null, langue: "fr", court: "CGI 2023" },

@@ -1,0 +1,151 @@
+/**
+ * Codes des impôts découpés article par article (script
+ * scripts/textes/decouper_articles.py) et recherche dans leurs articles.
+ *
+ * Le texte des articles est celui du document officiel cité, sans réécriture ;
+ * le découpage automatique peut laisser des défauts (tableau mal coupé, article
+ * fusionné avec une annexe) : seul le document officiel fait foi.
+ * Les fichiers sont lus sur disque, à la demande, côté serveur seulement.
+ */
+
+import { promises as fs } from "fs";
+import path from "path";
+
+export type CodeArticles = {
+  id: string;
+  pays: string;
+  titre: string;
+  version: string;
+  /** Document ou page officielle d'où le texte a été extrait. */
+  url: string | null;
+  langue: "fr" | "pt" | "es";
+  /** Intitulé court, pour les listes. */
+  court: string;
+};
+
+export const CODES_ARTICLES: ReadonlyArray<CodeArticles> = [
+  { id: "cm-cgi", pays: "CM", titre: "Code général des impôts du Cameroun", version: "édition 2026 (LF 2026)", url: "https://www.impots.cm/fr/publications/49", langue: "fr", court: "CGI 2026" },
+  { id: "ga-cgi", pays: "GA", titre: "Code général des impôts du Gabon", version: "édition 2025", url: "https://dgi.ga/document/code-general-des-impots-2025/", langue: "fr", court: "CGI 2025" },
+  { id: "cf-cgi", pays: "CF", titre: "Code général des impôts de Centrafrique", version: "2017, mis à jour en 2023", url: null, langue: "fr", court: "CGI 2023" },
+  { id: "td-cgi", pays: "TD", titre: "Code général des impôts du Tchad", version: "édition 2026 (LF 2026)", url: null, langue: "fr", court: "CGI 2026" },
+  { id: "cg-cgi-1", pays: "CG", titre: "Code général des impôts du Congo, tome 1", version: "2021", url: null, langue: "fr", court: "CGI, tome 1" },
+  { id: "cg-cgi-2", pays: "CG", titre: "Code général des impôts du Congo, tome 2", version: "2021", url: null, langue: "fr", court: "CGI, tome 2" },
+  { id: "gn-cgi", pays: "GN", titre: "Code général des impôts de Guinée (Loi L/2021/032/AN)", version: "applicable au 01/01/2022", url: "https://dgi.gov.gn/code-general-des-impots/", langue: "fr", court: "CGI 2022" },
+  { id: "cd-code", pays: "CD", titre: "Code des impôts de la RDC", version: "édition 2023", url: "https://dgi.gouv.cd/wp-content/uploads/2025/10/CODE-DES-IMPOTS-2023.pdf", langue: "fr", court: "Code des impôts 2023" },
+];
+
+export function codeArticles(id: string): CodeArticles | undefined {
+  return CODES_ARTICLES.find((c) => c.id === id);
+}
+
+export function codesDuPays(pays: string): CodeArticles[] {
+  return CODES_ARTICLES.filter((c) => c.pays === pays);
+}
+
+export type Article = { index: number; numero: string; chemin: string; texte: string };
+
+type Charge = { articles: Article[]; normalises: string[] };
+const cache = new Map<string, Promise<Charge>>();
+
+const normaliser = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+async function charger(id: string): Promise<Charge> {
+  if (!codeArticles(id)) throw new Error(`Code inconnu : ${id}`);
+  let p = cache.get(id);
+  if (!p) {
+    p = fs.readFile(path.join(process.cwd(), "src/data/textes", `${id}.json`), "utf-8").then((brut) => {
+      const d = JSON.parse(brut) as { articles: Array<[string, string, string]> };
+      const articles = d.articles.map(([numero, chemin, texte], index) => ({ index, numero, chemin, texte }));
+      return { articles, normalises: articles.map((a) => normaliser(`${a.numero} ${a.chemin} ${a.texte}`)) };
+    });
+    cache.set(id, p);
+  }
+  return p;
+}
+
+export async function articlesDuCode(id: string): Promise<Article[]> {
+  return (await charger(id)).articles;
+}
+
+export async function articleDuCode(id: string, index: number): Promise<{ article: Article; total: number } | null> {
+  const { articles } = await charger(id);
+  const article = articles[index];
+  return article ? { article, total: articles.length } : null;
+}
+
+/** Sommaire : intitulés successifs et articles qu'ils contiennent. */
+export async function sommaire(id: string): Promise<Array<{ chemin: string; articles: Array<{ index: number; numero: string }> }>> {
+  const groupes: Array<{ chemin: string; articles: Array<{ index: number; numero: string }> }> = [];
+  for (const a of await articlesDuCode(id)) {
+    const dernier = groupes.at(-1);
+    if (dernier && dernier.chemin === a.chemin) dernier.articles.push({ index: a.index, numero: a.numero });
+    else groupes.push({ chemin: a.chemin, articles: [{ index: a.index, numero: a.numero }] });
+  }
+  return groupes;
+}
+
+export type ResultatRecherche = {
+  code: string;
+  pays: string;
+  index: number;
+  numero: string;
+  chemin: string;
+  extrait: string;
+  score: number;
+};
+
+function extrait(texte: string, mots: string[]): string {
+  const n = normaliser(texte);
+  const pos = Math.max(0, Math.min(...mots.map((m) => n.indexOf(m)).filter((p) => p >= 0)));
+  const debut = Math.max(0, pos - 120);
+  const fin = Math.min(texte.length, pos + 240);
+  return `${debut > 0 ? "…" : ""}${texte.slice(debut, fin).replace(/\s+/g, " ").trim()}${fin < texte.length ? "…" : ""}`;
+}
+
+/**
+ * Recherche dans un code, dans ceux d'un pays ou dans tous. « article 229 » ou
+ * « art. 229 » cherche le numéro ; sinon tous les mots (2 lettres ou plus) doivent
+ * figurer dans l'article. Les articles où les mots reviennent le plus, ou qui
+ * figurent dans l'intitulé, viennent en premier.
+ */
+export async function rechercherArticles(
+  requete: string,
+  options: { codes?: string[]; limite?: number } = {}
+): Promise<{ total: number; resultats: ResultatRecherche[] }> {
+  const q = normaliser(requete.trim()).slice(0, 120);
+  const ids = options.codes?.length ? options.codes.filter((c) => codeArticles(c)) : CODES_ARTICLES.map((c) => c.id);
+  const limite = options.limite ?? 20;
+  if (q.length < 2) return { total: 0, resultats: [] };
+
+  const numero = q.match(/^(?:article|art)\.?\s*([lp]?\s*[\d]+(?:\s*(?:bis|ter|quater))?)$/);
+  const trouves: ResultatRecherche[] = [];
+  for (const id of ids) {
+    const meta = codeArticles(id)!;
+    const { articles, normalises } = await charger(id);
+    if (numero) {
+      const cible = numero[1].replace(/\s+/g, " ");
+      for (const a of articles) {
+        if (normaliser(a.numero) === cible) {
+          trouves.push({ code: id, pays: meta.pays, index: a.index, numero: a.numero, chemin: a.chemin, extrait: a.texte.slice(0, 300), score: 100 });
+        }
+      }
+      continue;
+    }
+    const mots = q.split(/[^a-z0-9%]+/).filter((m) => m.length >= 2);
+    if (!mots.length) continue;
+    normalises.forEach((t, i) => {
+      if (!mots.every((m) => t.includes(m))) return;
+      const a = articles[i];
+      const chemin = normaliser(a.chemin);
+      let score = 0;
+      for (const m of mots) {
+        score += Math.min(10, t.split(m).length - 1);
+        if (chemin.includes(m)) score += 5;
+      }
+      if (t.includes(q)) score += 10;
+      trouves.push({ code: id, pays: meta.pays, index: i, numero: a.numero, chemin: a.chemin, extrait: extrait(a.texte, mots), score });
+    });
+  }
+  trouves.sort((a, b) => b.score - a.score || a.code.localeCompare(b.code) || a.index - b.index);
+  return { total: trouves.length, resultats: trouves.slice(0, limite) };
+}

@@ -644,6 +644,13 @@ Page `/bibliotheque/douane` et module `src/lib/bibliotheque/douane.ts`.
 - Le comparateur couvre les 17 États ; ceux hors union sont marqués `HORS_UNION` (pas de valeur de zone).
 - `src/lib/bibliotheque/synthese.ts` rédige la synthèse d'une fiche, en français ou en anglais, à partir des seules données enregistrées. Pages anglaises : `/library` et `/library/[country]`.
 
+### Bibliothèque : codes article par article (18/12/2026)
+
+- `scripts/textes/decouper_articles.py` découpe le texte d'un code (extrait par `pdftotext`, sans `-layout`) en articles, avec le chemin livre › titre › chapitre › section. Les en-têtes et pieds de page répétés sont retirés ; les annexes, circulaires et tables ne sont pas reprises. Le texte n'est pas réécrit.
+- Codes découpés (`src/data/textes/*.json`, 8,3 Mo, lus sur disque côté serveur) : Cameroun CGI 2026, Gabon CGI 2025, Centrafrique CGI 2023, Tchad CGI 2026, Congo CGI tomes 1 et 2, Guinée CGI 2022, RDC Code des impôts 2023. À venir : UEMOA (textes non conservés localement), Guinée équatoriale (scan), Comores (pas de texte).
+- `src/lib/bibliotheque/textes-articles.ts` : sommaire, article, recherche (numéro « article 229 » ou mots, sans accents). Sommaire et lecture libres ; recherche : 5 résultats sans abonnement, 100 pour les abonnés (`GET /api/v1/bibliotheque/textes/recherche`).
+- Pages : `/bibliotheque/textes` et `/library/texts` (interface en anglais, textes dans leur langue officielle).
+
 ## 4. Ce qui est « Togo en dur » aujourd'hui (relevé du 13/12/2026)
 
 | Élément | Où | Fichiers concernés (hors tests) |

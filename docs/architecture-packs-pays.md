@@ -604,6 +604,17 @@ Même principe que la Centrafrique. Le moteur `src/lib/fiscal/moteurs/guinee-equ
 
 **Ouvrir la Guinée équatoriale** demande aussi la gestion du XAF et des libellés en espagnol.
 
+### Règles fiscales consultables (18/12/2026)
+
+Les 13 pays préparés (niveau COMPTABILITE) ont maintenant leurs règles enregistrées et visibles, sans aucun calcul :
+
+- `src/lib/pays/registre.ts` : administration fiscale renseignée pour chaque pays ; `reglesFiscalesConsultables(code)` est vrai aux niveaux COMPTABILITE et CALCULS.
+- `src/lib/pays/regles-pays.ts` : `reglesDuPays(code, date)` met en forme les paramètres datés (taux, montants, barèmes, références, statut « à valider ») par catégorie. Il ne calcule rien.
+- Route `GET /api/v1/fiscal/regles` et page « Fiscal → Règles fiscales du pays » (`/fiscal/regles`).
+- Menu : la section Fiscal s'affiche pour les 13 pays avec cette seule page ; TVA, IS, IRPP, patente, déclarations, simulateur et calendrier restent réservés au niveau CALCULS (Togo).
+
+La comptabilité SYSCOHADA et l'analyse ne dépendent pas du pays et fonctionnent déjà pour les 13 pays.
+
 ## 4. Ce qui est « Togo en dur » aujourd'hui (relevé du 13/12/2026)
 
 | Élément | Où | Fichiers concernés (hors tests) |

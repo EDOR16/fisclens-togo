@@ -14,7 +14,7 @@ import { useAuth, useHasRole, type Role } from "@/lib/auth-context";
 import { useAppTheme } from "@/components/theme/theme-provider";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api-client";
-import { calculsFiscauxAutorises } from "@/lib/pays/registre";
+import { calculsFiscauxAutorises, reglesFiscalesConsultables } from "@/lib/pays/registre";
 import { NetworkStatus } from "@/components/offline-badge";
 const ROLE_SHORT: Record<string, string> = {
   GERANT: "Gérant",
@@ -86,6 +86,7 @@ type NavItem = {
   roles?: Role[];           // undefined = accessible à tous les rôles connectés
   systemes?: string[];      // undefined = tous les systèmes comptables (NORMAL, SMT, SYCEBNL)
   fiscal?: boolean;         // true = masqué si le pays du dossier n'a pas de calculs fiscaux validés
+  regles?: boolean;         // true = visible dès que les règles fiscales du pays sont enregistrées
   children?: NavItem[];
 };
 
@@ -122,17 +123,18 @@ const NAV_ITEMS: NavItem[] = [
     label: "Fiscal",
     href: "/fiscal",
     icon: Receipt,
-    fiscal: true,
+    regles: true,
     children: [
-      { label: "TVA & Précompte", href: "/fiscal/tva", icon: ChevronRight },
-      { label: "IS / MFP", href: "/fiscal/is", icon: ChevronRight },
-      { label: "IRPP / Paie", href: "/fiscal/irpp", icon: ChevronRight },
-      { label: "Patente & TPU", href: "/fiscal/patente", icon: ChevronRight },
-      { label: "Taxes Foncières", href: "/fiscal/foncier", icon: ChevronRight },
-      { label: "Retenues à la source", href: "/fiscal/retenues", icon: ChevronRight },
-      { label: "Centre des Déclarations", href: "/fiscal/declarations", icon: ChevronRight },
-      { label: "Simulateur Global OTR", href: "/fiscal/simulateur", icon: Calculator },
-      { label: "Auto-diagnostic fiscal", href: "/fiscal/revue-csp", icon: ShieldCheck },
+      { label: "Règles fiscales du pays", href: "/fiscal/regles", icon: BookOpen, regles: true },
+      { label: "TVA & Précompte", href: "/fiscal/tva", icon: ChevronRight, fiscal: true },
+      { label: "IS / MFP", href: "/fiscal/is", icon: ChevronRight, fiscal: true },
+      { label: "IRPP / Paie", href: "/fiscal/irpp", icon: ChevronRight, fiscal: true },
+      { label: "Patente & TPU", href: "/fiscal/patente", icon: ChevronRight, fiscal: true },
+      { label: "Taxes Foncières", href: "/fiscal/foncier", icon: ChevronRight, fiscal: true },
+      { label: "Retenues à la source", href: "/fiscal/retenues", icon: ChevronRight, fiscal: true },
+      { label: "Centre des Déclarations", href: "/fiscal/declarations", icon: ChevronRight, fiscal: true },
+      { label: "Simulateur Global OTR", href: "/fiscal/simulateur", icon: Calculator, fiscal: true },
+      { label: "Auto-diagnostic fiscal", href: "/fiscal/revue-csp", icon: ShieldCheck, fiscal: true },
     ],
   },
   {
@@ -200,9 +202,11 @@ function NavLink({ item, depth = 0 }: { item: NavItem; depth?: number }) {
     if (!item.systemes.includes(tenant?.systemeComptable || "NORMAL")) return null;
   }
   // Fiscalité : seulement pour un pays dont les règles sont validées (défaut : Togo)
-  if (item.fiscal) {
+  if (item.fiscal || item.regles) {
     const tenant = user?.tenants.find((t) => t.id === currentTenantId) ?? user?.tenants[0];
-    if (!calculsFiscauxAutorises(tenant?.pays || "TG")) return null;
+    const pays = tenant?.pays || "TG";
+    if (item.fiscal && !calculsFiscauxAutorises(pays)) return null;
+    if (item.regles && !reglesFiscalesConsultables(pays)) return null;
   }
 
   const Icon = item.icon;
@@ -251,9 +255,11 @@ function NavSection({ item }: { item: NavItem }) {
   }, [isGroupActive]);
 
   if (item.roles && user && !item.roles.includes(user.role)) return null;
-  if (item.fiscal) {
+  if (item.fiscal || item.regles) {
     const tenant = user?.tenants.find((t) => t.id === currentTenantId) ?? user?.tenants[0];
-    if (!calculsFiscauxAutorises(tenant?.pays || "TG")) return null;
+    const pays = tenant?.pays || "TG";
+    if (item.fiscal && !calculsFiscauxAutorises(pays)) return null;
+    if (item.regles && !reglesFiscalesConsultables(pays)) return null;
   }
 
   const Icon = item.icon;

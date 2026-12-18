@@ -6,6 +6,8 @@ import { CODES_ARTICLES } from "@/lib/bibliotheque/textes-articles";
 import { inventaireDuPays, libelleFamille, matriceFamilles, parFamille, paysInventories, type ImpotDuCode, type Langue } from "@/lib/bibliotheque/inventaire-impots";
 import { BASE_TEXTES } from "@/components/bibliotheque/resultats-textes";
 import { DrapeauPays } from "@/components/ui/selecteur-pays";
+import { TauxAbonnes } from "@/components/bibliotheque/taux-abonnes";
+import { tauxDuPays } from "@/lib/bibliotheque/taux-impots";
 
 const nomPays = (code: string, l: Langue) => (l === "en" ? (NOMS_ANGLAIS[code] ?? code) : (paysParCode(code)?.nom ?? code));
 const BASE_PAYS = { fr: "/bibliotheque", en: "/library" } as const;
@@ -19,6 +21,9 @@ const T = {
     articles: (n: number) => (n === 1 ? "1 article" : `${n} articles`),
     art: "art.",
     comparer: "Comparer les impôts de tous les États",
+    titreTaux: (n: number, i: number) => `Taux et tarifs relevés dans les textes (${n} valeurs, ${i} impôts)`,
+    introTaux:
+      "Lus dans le code et dans les lois de finances qui l'ont modifié depuis, article par article. Chaque valeur indique son article et son texte ; elle reste « à valider » tant qu'un professionnel du pays ne l'a pas confirmée.",
     titre: "Quels impôts dans quel État",
     intro:
       "Pour chaque famille d'impôts, ce que prévoit le code des impôts de chaque État. Les libellés sont ceux des codes ; un tiret signifie que le code de cet État n'a pas d'intitulé de cette famille (l'impôt peut exister sous un autre nom ou dans un autre texte). Les taux ne figurent pas ici : ils sont dans les fiches pays et dans les articles.",
@@ -34,6 +39,9 @@ const T = {
     articles: (n: number) => (n === 1 ? "1 article" : `${n} articles`),
     art: "art.",
     comparer: "Compare the taxes of every State",
+    titreTaux: (n: number, i: number) => `Rates and tariffs read in the texts (${n} values, ${i} taxes)`,
+    introTaux:
+      "Read article by article in the code and in the finance acts that amended it since. Each value gives its article and text; it stays marked as not yet validated until a local professional confirms it. Values are quoted in French.",
     titre: "Which taxes in which State",
     intro:
       "For each family of taxes, what the tax code of each State provides. Titles are those of the codes, in French; a dash means that State's code has no heading in that family (the tax may exist under another name or in another text). Rates are not shown here: they are in the country sheets and in the articles.",
@@ -69,6 +77,7 @@ export function InventaireImpotsPays({ pays, langue }: { pays: string; langue: L
   if (impots.length === 0) return null;
   const t = T[langue];
   const plusieursCodes = new Set(impots.map((i) => i.code.id)).size > 1;
+  const taux = tauxDuPays(pays);
   return (
     <section className="space-y-3">
       <h2 className="text-xl font-semibold">{t.titrePays(impots.length)}</h2>
@@ -90,6 +99,13 @@ export function InventaireImpotsPays({ pays, langue }: { pays: string; langue: L
           </div>
         ))}
       </div>
+      {taux.length > 0 && (
+        <div className="space-y-2 pt-2">
+          <h3 className="text-lg font-semibold">{t.titreTaux(taux.length, new Set(taux.map((x) => x.impot)).size)}</h3>
+          <p className="max-w-3xl text-sm text-muted-foreground">{t.introTaux}</p>
+          <TauxAbonnes code={pays} langue={langue} retour={`${BASE_PAYS[langue]}/${pays.toLowerCase()}`} />
+        </div>
+      )}
       <Link href={BASE_IMPOTS[langue] as Route} className="inline-block text-sm underline">
         {t.comparer}
       </Link>

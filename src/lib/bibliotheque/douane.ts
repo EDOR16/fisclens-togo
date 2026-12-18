@@ -163,3 +163,68 @@ export function rechercherTec(requete: string, limite = 50): { total: number; li
 }
 
 export const NOMBRE_LIGNES_TEC_UEMOA = TEC.lignes.length;
+
+// ─── Version anglaise (traduction des libellés ; les références légales restent en français) ───
+
+const TITRES_CEMAC_EN = [
+  "Title I: general principles of the customs regime",
+  "Title II: organisation and operation of the customs service",
+  "Title III: conveyance of goods to customs",
+  "Title IV: warehouses and clearance areas",
+  "Title V: clearance operations",
+  "Title VI: suspensive and economic customs procedures",
+  "Title VII: free zone",
+  "Title VIII: customs deposit",
+  "Title IX: privileged operations",
+  "Title X: movement and holding of goods within the customs territory",
+  "Title XI: shipping",
+  "Title XII: customs appeals",
+  "Title XIII: litigation",
+];
+
+const PRELEVEMENTS_EN: Record<string, string> = {
+  RS: "Statistical fee",
+  PCS: "Community solidarity levy (WAEMU)",
+  PC: "ECOWAS community levy",
+};
+
+/** Régime douanier avec ses libellés en anglais. */
+export function regimeEnAnglais(r: RegimeDouanier): RegimeDouanier {
+  if (r.zone === "UEMOA") {
+    return {
+      ...r,
+      code: { ...r.code, titre: "WAEMU Customs Code", date: "adopted in Ouagadougou", effet: "in force on 1 January 2003", structure: ["Book I: organisational framework, procedures and customs regimes"] },
+      tarif: {
+        ...r.tarif,
+        titre: "WAEMU Common External Tariff (CET)",
+        version: "CET 2022, version 4",
+        nomenclature: "Harmonized System 2022, 10-digit codes",
+        bandes: r.tarif.bandes.map((b) => ({ ...b, libelle: b.libelle.replace("Catégorie", "Category") })),
+        note: `${TEC.lignes.length.toLocaleString("en-GB")} tariff lines read out of the 6,381 in the document.`,
+      },
+      prelevements: r.prelevements.map((p) => ({
+        ...p,
+        libelle: PRELEVEMENTS_EN[p.sigle] ?? p.libelle,
+        assiette: "customs value",
+        source: `CET 2022, ${p.sigle} column (every line)`,
+      })),
+    };
+  }
+  return {
+    ...r,
+    code: {
+      ...r.code,
+      titre: "CEMAC Customs Code (revised)",
+      date: "signed in N'Djamena on 8 April 2019",
+      effet: "effective from its signature date; revises Regulation No. 05/01-UEAC-097-CM-06 of 3 August 2001",
+      structure: TITRES_CEMAC_EN,
+    },
+    tarif: {
+      ...r.tarif,
+      titre: "ECCAS-CEMAC Common External Tariff",
+      version: "applied in Cameroon since 1 January 2026",
+      nomenclature: "Harmonized System",
+      note: "The official text of the new tariff has not been collected yet. The press, quoting Cameroon's customs administration, reports duties from 0 to 40% depending on the product: those rates are not shown until the text has been read.",
+    },
+  };
+}

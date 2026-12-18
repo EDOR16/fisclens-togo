@@ -14,6 +14,7 @@ export function ContenuAbonnes<T>({
   titre,
   retour,
   apercu,
+  langue = "fr",
   children,
 }: {
   endpoint: string;
@@ -21,6 +22,7 @@ export function ContenuAbonnes<T>({
   retour: string;
   /** Contenu gratuit montré tant que la version complète n'est pas chargée. */
   apercu?: ReactNode;
+  langue?: "fr" | "en";
   children: (data: T) => ReactNode;
 }) {
   const [etat, setEtat] = useState<Etat<T>>({ statut: "chargement" });
@@ -36,15 +38,17 @@ export function ContenuAbonnes<T>({
         const s = e instanceof ApiException ? e.status : 0;
         if (s === 401) setEtat({ statut: "connexion" });
         else if (s === 402) setEtat({ statut: "abonnement" });
-        else setEtat({ statut: "erreur", message: e instanceof Error ? e.message : "Chargement impossible" });
+        else setEtat({ statut: "erreur", message: e instanceof Error ? e.message : langue === "en" ? "Could not load" : "Chargement impossible" });
       });
     return () => {
       annule = true;
     };
-  }, [endpoint]);
+  }, [endpoint, langue]);
+
+  const en = langue === "en";
 
   if (etat.statut === "ok") return <>{children(etat.data)}</>;
-  if (etat.statut === "chargement") return apercu ? <>{apercu}</> : <p className="text-sm text-muted-foreground">Chargement…</p>;
+  if (etat.statut === "chargement") return apercu ? <>{apercu}</> : <p className="text-sm text-muted-foreground">{en ? "Loading…" : "Chargement…"}</p>;
   if (etat.statut === "erreur") return <p className="text-sm text-destructive">{etat.message}</p>;
 
   return (
@@ -52,8 +56,26 @@ export function ContenuAbonnes<T>({
     {apercu}
     <div className="mt-3 rounded-lg border border-dashed p-6 text-center">
       <Lock className="mx-auto h-6 w-6 text-muted-foreground" />
-      <p className="mt-2 font-medium">{titre} : réservé aux abonnés</p>
-      {etat.statut === "connexion" ? (
+      <p className="mt-2 font-medium">{titre}{en ? ": for subscribers only" : " : réservé aux abonnés"}</p>
+      {etat.statut === "connexion" && en ? (
+        <p className="mt-1 text-sm text-muted-foreground">
+          <Link href={`/login?redirect=${encodeURIComponent(retour)}` as Route} className="underline">
+            Sign in
+          </Link>{" "}
+          or{" "}
+          <Link href="/register" className="underline">
+            create an account
+          </Link>{" "}
+          to subscribe.
+        </p>
+      ) : etat.statut === "abonnement" && en ? (
+        <p className="mt-1 text-sm text-muted-foreground">
+          Your account has no active subscription.{" "}
+          <Link href="/parametres/abonnement" className="underline">
+            Subscribe
+          </Link>
+        </p>
+      ) : etat.statut === "connexion" ? (
         <p className="mt-1 text-sm text-muted-foreground">
           <Link href={`/login?redirect=${encodeURIComponent(retour)}` as Route} className="underline">
             Connectez-vous

@@ -12,28 +12,11 @@ import { THEMES, comparer, type CodeTheme, type LigneComparaison, type Statistiq
 import { reglesDuPays } from "@/lib/pays/regles-pays";
 import { PARAMETRES_BIBLIOTHEQUE } from "@/lib/bibliotheque/regles-hors-zone";
 import { TEXTES } from "@/lib/bibliotheque/sources";
+import { NOMS_ANGLAIS } from "@/lib/bibliotheque/noms-anglais";
 
 export type Langue = "fr" | "en";
 
-export const NOMS_ANGLAIS: Record<string, string> = {
-  BJ: "Benin",
-  BF: "Burkina Faso",
-  CI: "Côte d'Ivoire",
-  GW: "Guinea-Bissau",
-  ML: "Mali",
-  NE: "Niger",
-  SN: "Senegal",
-  TG: "Togo",
-  CM: "Cameroon",
-  CF: "Central African Republic",
-  CG: "Republic of the Congo",
-  GA: "Gabon",
-  GQ: "Equatorial Guinea",
-  TD: "Chad",
-  KM: "Comoros",
-  GN: "Guinea",
-  CD: "Democratic Republic of the Congo",
-};
+export { NOMS_ANGLAIS };
 
 /** Noms anglais qui prennent l'article en début de phrase. */
 const AVEC_ARTICLE = new Set(["CF", "CG", "CD", "KM"]);
@@ -70,6 +53,17 @@ export const LIBELLES_THEMES_EN: Record<CodeTheme, string> = {
   IMPOT_SALAIRES: "Employment income tax, top rate",
   COTISATIONS_SALARIALES: "Social contributions, employee share",
   COTISATIONS_PATRONALES: "Social contributions, employer share",
+};
+
+export const DESCRIPTIONS_THEMES_EN: Record<CodeTheme, string> = {
+  TVA_NORMAL: "Standard rate of value added tax.",
+  IS: "Standard rate of the tax on company profits.",
+  TVA_REDUIT: "Reduced VAT rate, where the State provides one.",
+  IMPOT_MINIMUM_TAUX: "Minimum tax due even when the company makes a loss (IMF, MFP, minimum de perception…), as a percentage of turnover or income.",
+  IMPOT_MINIMUM_PLANCHER: "Lowest amount of the minimum tax, where there is one.",
+  IMPOT_SALAIRES: "Scale of the tax on wages and salaries (IRPP, ITS, IR, IP); the comparison uses the rate of the top bracket.",
+  COTISATIONS_SALARIALES: "Total social contribution rates withheld from salaries (excluding company-specific contributions).",
+  COTISATIONS_PATRONALES: "Total social contribution rates paid by the employer (occupational risk at its lowest rate or not included).",
 };
 
 const pct = (t: number, l: Langue) =>

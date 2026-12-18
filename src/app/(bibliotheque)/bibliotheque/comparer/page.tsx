@@ -27,6 +27,9 @@ export default function ComparerPage({ searchParams }: Props) {
     <div className="space-y-8">
       <div className="space-y-2">
         <h1 className="text-3xl font-semibold">Comparer les États</h1>
+        <Link href={lien(theme.code).replace("/bibliotheque/comparer", "/library/compare") as Route} className="text-sm underline" hrefLang="en">
+          In English
+        </Link>
         <p className="max-w-3xl text-muted-foreground">
           Choisissez un thème : chaque État apparaît avec sa valeur, son article de loi et sa position par rapport à sa
           zone (valeur la plus courante, fourchette fixée par les directives communautaires quand elle existe).

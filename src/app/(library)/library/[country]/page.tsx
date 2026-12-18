@@ -113,6 +113,9 @@ export default function CountrySummaryPage({ params }: Props) {
             </div>
           ))}
         </div>
+        <Link href={`/library/compare?pays=${pays.code}` as Route} className="inline-block text-sm underline">
+          Compare {s.nom} with the other States
+        </Link>
         {s.autresThemes.length > 0 && (
           <p className="text-sm text-muted-foreground">
             Subscribers also see the {s.autresThemes.join(", ")}, with every rule&apos;s legal reference and dates of

@@ -1,0 +1,20 @@
+/** Noms anglais des États de l'OHADA (module léger, utilisable côté client). */
+export const NOMS_ANGLAIS: Record<string, string> = {
+  BJ: "Benin",
+  BF: "Burkina Faso",
+  CI: "Côte d'Ivoire",
+  GW: "Guinea-Bissau",
+  ML: "Mali",
+  NE: "Niger",
+  SN: "Senegal",
+  TG: "Togo",
+  CM: "Cameroon",
+  CF: "Central African Republic",
+  CG: "Republic of the Congo",
+  GA: "Gabon",
+  GQ: "Equatorial Guinea",
+  TD: "Chad",
+  KM: "Comoros",
+  GN: "Guinea",
+  CD: "Democratic Republic of the Congo",
+};

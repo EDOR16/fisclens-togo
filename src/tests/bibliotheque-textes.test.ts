@@ -96,6 +96,25 @@ describe("taux relevés dans les textes", () => {
     }
   });
 
+  it("chaque article cité du CGI nigérien 2026 existe dans le code découpé", async () => {
+    const { tauxDuPays } = await import("@/lib/bibliotheque/taux-impots");
+    const numeros = new Set((await articlesDuCode("ne-cgi")).map((a) => a.numero));
+    const ne = tauxDuPays("NE");
+    expect(ne.length).toBeGreaterThanOrEqual(65);
+    for (const t of ne) {
+      expect(t.validePar).toBeNull();
+      for (const n of t.article.split(/, | et /)) expect(numeros.has(n.trim()), `art. ${n} (${t.objet})`).toBe(true);
+    }
+  });
+
+  it("le CGI nigérien, sur deux colonnes, est lu dans l'ordre", async () => {
+    const articles = await articlesDuCode("ne-cgi");
+    const texte = (n: string) => articles.find((a) => a.numero === n)!.texte;
+    expect(texte("419")).toContain("15% des recettes brutes");
+    expect(texte("336")).toMatch(/a\) de 10% :\n1° les activités de transport[\s\S]*b\) de 5%[\s\S]*1° le sucre/);
+    expect(texte("384")).toContain("Super sans plomb | 75 F / litre");
+  });
+
   it("chaque article cité du CGI 2023 existe dans le code découpé", async () => {
     const { tauxDuPays } = await import("@/lib/bibliotheque/taux-impots");
     const numeros = new Set((await articlesDuCode("tg-cgi")).map((a) => a.numero));

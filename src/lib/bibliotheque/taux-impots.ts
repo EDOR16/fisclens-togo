@@ -40,6 +40,12 @@ export const TEXTES_SOURCES: Record<string, TexteSource> = {
     url: "https://apisiteweb.impots.bj//media/6adcbd46ab83b_B%C3%A9nin-Code%20G%C3%A9n%C3%A9ral%20des%20Imp%C3%B4ts%202026.pdf",
     enVigueur: "2026-01-01",
   },
+  "ne-cgi-2026": {
+    id: "ne-cgi-2026",
+    titre: "CGI du Niger 2026, à jour de l'ordonnance n° 2025-44 du 31 décembre 2025 (DGI)",
+    url: "https://www.impots.ne/assets/docs/CODE%20GENERAL%20DES%20IMPOTS%20CGI%202026.pdf",
+    enVigueur: "2026-01-01",
+  },
 };
 
 export type TauxReleve = {
@@ -153,16 +159,18 @@ export const TAUX_RELEVES: TauxReleve[] = [
   tg("Droits de conservation foncière", "Droits fixes", "1 000 FCFA par page certifiée ; 10 000 FCFA (état descriptif) ; 15 000 FCFA (autres opérations)", "642", "tg-lf-2026"),
 ];
 
-const bj = (impot: string, objet: string, valeur: string, article: string, extra: Partial<TauxReleve> = {}): TauxReleve => ({
-  pays: "BJ",
+const releve = (pays: string, source: string) => (impot: string, objet: string, valeur: string, article: string, extra: Partial<TauxReleve> = {}): TauxReleve => ({
+  pays,
   impot,
   objet,
   valeur,
   article,
-  source: "bj-cgi-2026",
+  source,
   validePar: null,
   ...extra,
 });
+const bj = releve("BJ", "bj-cgi-2026");
+const ne = releve("NE", "ne-cgi-2026");
 
 // Bénin : tout est lu dans le CGI 2026, qui intègre les lois de finances 2024 à 2026 ;
 // `remplace` compare avec le CGI 2023.
@@ -225,6 +233,81 @@ TAUX_RELEVES.push(
   bj("Droits de timbre", "Timbre de dimension", "1 200 FCFA par feuille", "410"),
   bj("Droits de timbre", "Effets de commerce", "1 FCFA par 1 000 FCFA", "415"),
   bj("Droits de timbre", "Quittances", "100 FCFA par quittance ; 1 % des paiements en espèces de plus de 100 000 FCFA", "423", { modifiePar: "LF 2025", remplace: "Amende de 5 % des paiements en espèces au-delà du seuil (art. 503)" }),
+);
+
+// Niger : tout est lu dans le CGI 2026. `modifiePar` reprend la mention portée sous
+// l'article (l'ordonnance a pu en modifier une autre partie que le taux).
+TAUX_RELEVES.push(
+  ne("Impôt sur les sociétés", "Taux", "30 % ; 26 % (industries manufacturières, presse agréée, enseignement et soins de santé exclusifs)", "58"),
+  ne("Impôt sur les sociétés", "Impôt minimum forfaitaire", "1,75 % du CA ; 0,75 % (industrie) ; 3 % de la marge brute quand elle sert de base ; 8 % de la marge brute (marketeurs et promoteurs d'hydrocarbures)", "62"),
+  ne("Impôt sur les sociétés", "Acomptes", "3 acomptes de 20 % de l'impôt de l'exercice précédent", "67"),
+  ne("Impôt sur les bénéfices d'affaires des personnes physiques", "Taux", "28 %, avec le même impôt minimum forfaitaire que l'IS", "83"),
+  ne("Impôt forfaitaire", "Régime général (CA inférieur à 50 millions)", "3 % du CA (négoce), 30 000 FCFA au moins ; 5 % (autres activités), 40 000 FCFA au moins", "122"),
+  ne("Impôt forfaitaire", "Transporteurs", "Montant fixe par véhicule, jusqu'à 840 000 FCFA par an (plus de 35 tonnes)", "124"),
+  ne("Impôt forfaitaire", "Restaurateurs et débits de boissons", "150 000 à 2 700 000 FCFA par an selon le CA", "129"),
+  ne("Précompte IS/IBA", "Opérations douanières", "3 % avec NIF ; 5 % sans NIF ; 2 % (réexportation ou transit)", "93"),
+  ne("Précompte IS/IBA", "Marché intérieur", "Services : 5 % avec NIF, 8 % sans NIF ; biens : 2 % avec NIF, 5 % sans NIF", "93"),
+  ne("Retenues à la source", "Prestataires non-résidents", "20 % de la rémunération brute hors TVA", "105"),
+  ne("Retenues à la source", "Retenue de conformité fiscale (contribuables inconnus ou non à jour)", "10 % de la valeur en douane majorée ou du prix toutes taxes comprises", "110"),
+  ne("Impôt sur les traitements et salaires", "Barème mensuel", "1 % jusqu'à 25 000 ; 2 % ; 6 % ; 13 % ; 25 % ; 30 % ; 32 % ; 34 % ; 35 % au-delà de 1 000 000 FCFA", "150", { modifiePar: "LF 2026" }),
+  ne("Impôt sur les traitements et salaires", "Abattement pour charges de famille", "7 % (1 charge) à 30 % (7 charges)", "149"),
+  ne("Impôt sur les revenus locatifs", "Taux", "12 % ; 6 % pour les revenus en nature", "166"),
+  ne("Impôt sur le revenu des capitaux mobiliers", "Dividendes et plus-values", "Dividendes 10 % ; 7 % (sociétés cotées dans l'UEMOA) ; plus-values sur actions et parts 7 % ; revenus réputés distribués et autres produits 15 %", "190"),
+  ne("Impôt sur le revenu des capitaux mobiliers", "Obligations", "6 % ; obligations publiques 3 % (5 à 10 ans) ou 0 % (plus de 10 ans) ; plus-values 5 %", "190"),
+  ne("Impôt sur le revenu des capitaux mobiliers", "Créances, dépôts et cautionnements", "20 % ; 10 % pour les comptes ouverts dans une banque ou un établissement assimilé", "191"),
+  ne("Impôt sur les plus-values immobilières", "Taux", "5 % ; minimum de 25 000 à 75 000 FCFA (terrain nu) ou de 100 000 à 500 000 FCFA (immeuble bâti) selon la localité", "225 et 229"),
+  ne("Impôt sur les plus-values de cession de titres miniers", "Taux", "20 %", "236"),
+  ne("Taxe d'apprentissage", "Taux", "3 %", "242"),
+  ne("Taxe sur certains frais généraux des entreprises", "Taux", "20 %", "249"),
+  ne("Taxe immobilière", "Taux", "1 % de la valeur des immeubles ; base retenue à 75 % de la valeur (50 % pour l'outillage fixe industriel)", "258 et 260"),
+  ne("Taxe d'habitation", "Tarif mensuel", "200 à 7 000 FCFA selon la puissance du compteur électrique", "269 et 270"),
+  ne("Taxe professionnelle", "Droit fixe", "1 pour mille du CA ; 75 000 FCFA au moins ; plafond de 3 à 30 millions de FCFA selon le CA", "281"),
+  ne("Taxe professionnelle", "Droit proportionnel", "10 % de la valeur locative ; 3 % (promoteurs d'écoles privées propriétaires) ; au moins le quart du droit fixe", "282"),
+  ne("Taxe professionnelle", "Tickets valeurs des transporteurs", "24 000 à 104 000 FCFA par an et par véhicule", "289"),
+  ne("Contribution des licences", "Tarif annuel", "300 000 FCFA (1re classe) ; 170 000 FCFA (2e classe)", "299"),
+  ne("Taxe sur les armes à feu", "Tarif", "30 000 FCFA par an et par arme", "304"),
+  ne("Vignettes", "Automobile", "5 000 à 80 000 FCFA par an selon la puissance", "311"),
+  ne("Vignettes", "Machines à sous", "300 000 FCFA par an et par machine", "317"),
+  ne("Taxe sur la valeur ajoutée", "Taux normal", "19 %", "336"),
+  ne("Taxe sur la valeur ajoutée", "Taux réduit de 10 %", "Transport terrestre de personnes et de marchandises ; hébergement et restauration", "336"),
+  ne("Taxe sur la valeur ajoutée", "Taux réduit de 5 %", "Sucre, huile alimentaire, aliments pour animaux d'élevage, lait manufacturé, farines de céréales", "336"),
+  ne("Droits d'accises", "Boissons", "Non alcoolisées et eau minérale importée 15 % ; énergisantes 20 % ; bières, vins et vermouths 45 % ; spiritueux 50 %", "369"),
+  ne("Droits d'accises", "Tabacs et cigarettes électroniques", "50 %", "369"),
+  ne("Droits d'accises", "Autres produits", "Huiles 15 % ; noix de cola 20 % ; parfumerie 20 % ; café et thé 15 ou 20 % ; véhicules de tourisme 5 % ; sachets plastiques 10 %", "369"),
+  ne("Droits d'accises", "Or et métaux précieux exportés", "5 % de la valeur", "379"),
+  ne("Taxe intérieure sur les produits pétroliers", "Production", "7,5 % du prix sortie usine (super et gasoil)", "384"),
+  ne("Taxe intérieure sur les produits pétroliers", "Importation", "Super 75 F/l ; gasoil 29 F/l ; carburéacteur 30 F/l ; essence aviation 85 F/l ; graisses 480 F/kg ; huiles 450 F/kg ; pétrole, fuels et gaz 0", "384", { question: "L'article 385 prévoit des ajustements automatiques par voie réglementaire : quels tarifs s'appliquent aujourd'hui ?" }),
+  ne("Taxe sur les activités financières", "Taux", "18 %", "391"),
+  ne("Taxe sur les dépôts et transferts d'argent", "Taux", "0,5 % du montant brut ; 5 % au-delà de 2 000 000 FCFA", "394 sexies", { question: "Au-delà de 2 000 000 FCFA, le taux de 5 % porte-t-il sur tout le montant ou sur la seule part qui dépasse ?" }),
+  ne("Taxe sur les paiements en numéraire", "Taux", "1 % du montant hors TVA ; exonération jusqu'à 100 000 FCFA", "394 decies", { modifiePar: "LF 2026" }),
+  ne("Taxe unique sur les assurances", "Tarif", "Navigation 8 % ; incendie 20 % ; rente viagère 9 % ; crédits à l'exportation 1,20 % ; autres risques 12 %", "399"),
+  ne("Taxe sur l'utilisation des réseaux de télécommunications", "Taux", "3 % du CA hors taxes", "407"),
+  ne("Taxe sur les abonnements audiovisuels", "Taux", "10 % de l'abonnement", "414"),
+  ne("Taxe sur les loteries et jeux de hasard", "Taux", "15 % des recettes brutes ; 35 % de la marge brute des paris à cote fixe de la Loterie Nationale", "419", { modifiePar: "LF 2026" }),
+  ne("Taxe à l'embarquement aérien", "Tarif par passager", "Droit fixe 5 000 FCFA ; surtaxe 500 ou 2 000 FCFA (UEMOA), 2 500 ou 10 000 FCFA (autres destinations) selon la classe", "425 et 426"),
+  ne("Taxe de protection de l'environnement", "Taux", "Produits polluants 5 % ; emballages plastiques 40 % ; activités polluantes 50 000 à 1 000 000 FCFA par an", "430"),
+  ne("Droits d'enregistrement", "Ventes d'immeubles", "3 % (hors formalité fusionnée) ; 1 % pour les biens situés hors du Niger", "451", { question: "L'article 451 fixe 3 %, l'article 1051 un tarif par tranches pour la formalité fusionnée : dans quels cas les 3 % s'appliquent-ils encore ?" }),
+  ne("Droits d'enregistrement", "Formalité fusionnée (immeubles)", "150 000 à 1 500 000 FCFA par tranche de prix ; 1 % au-delà de 200 millions de FCFA", "1051"),
+  ne("Droits d'enregistrement", "Fonds de commerce et droit au bail", "Fonds de commerce 10 % ; droit au bail 5 %", "453 et 454"),
+  ne("Droits d'enregistrement", "Créances, actions et parts sociales", "Créances et obligations négociables 1 % ; actions et parts 6 000 FCFA", "455, 456 et 459"),
+  ne("Droits d'enregistrement", "Baux", "3 % (immeubles et meubles) ; emphytéose et crédit-bail immobilier 1 %", "464 et 465"),
+  ne("Droits d'enregistrement", "Partages", "1 % ; soulte sur meubles 7 %", "466"),
+  ne("Droits d'enregistrement", "Commande publique et contrats privés", "Commande publique 5 % ; contrats entre personnes privées 2 % ; sous-traitance 50 000 FCFA", "470 et 471", { modifiePar: "LF 2026" }),
+  ne("Droits d'enregistrement", "Jugements", "5 % des condamnations", "475"),
+  ne("Droits d'enregistrement", "Successions et donations", "0 à 4 % (ligne directe, époux) ; 2 à 6 % (frères et sœurs) ; 4 à 8 % (3e degré) ; 5 à 9 % (4e degré) ; 15 à 19 % (au-delà)", "532"),
+  ne("Droits d'enregistrement", "Minimum de perception", "6 000 FCFA", "447"),
+  ne("Droits de timbre", "Timbre de dimension", "1 500 FCFA par page ; 200 FCFA pour les actes des articles 549 à 551", "552"),
+  ne("Droits de timbre", "Effets de commerce", "1 % ; 2,5 % (effets tirés de l'étranger) ; 0,25 % (effets domiciliés)", "557"),
+  ne("Droits de timbre", "Quittances", "200 FCFA par facture", "560"),
+  ne("Droits de timbre", "Passeport et carte d'identité", "Passeport 20 000 FCFA (50 000 FCFA à l'étranger) + 5 000 FCFA de dossier ; carte d'identité 500 FCFA", "561 et 562"),
+  ne("Droits de timbre", "Carte grise", "5 000 à 27 000 FCFA selon la puissance", "576"),
+  ne("Taxes communales et régionales", "Publicité et résidence", "Publicité : tarifs maximums de 200 à 15 000 FCFA selon le support ; résidence 1 000 ou 3 000 FCFA par an et par personne", "887 et 892", { modifiePar: "LF 2026" }),
+  ne("Taxes communales et régionales", "Spectacles", "10 ou 15 % des recettes brutes", "901"),
+  ne("Taxes communales et régionales", "Hôtels, ordures ménagères, électricité", "Hôtels 200 FCFA par nuit et par personne ; ordures 3 000 FCFA par mois au plus ; électricité 2 FCFA par kWh", "910, 915 et 916"),
+  ne("Taxes communales et régionales", "Carrières", "1 000 FCFA/m3 (pierre, gravier) ; 500 FCFA/m3 (latérite, sable, terre) ; sel et natron 100 FCFA par charge de 50 kg", "914"),
+  ne("Taxes communales et régionales", "Permis de conduire, zoos privés, chasse", "2 000 FCFA par permis ; 30 000 FCFA par an ; 20 000 000 FCFA par saison de chasse", "919, 920 et 921"),
+  ne("Publicité foncière et domaine", "Droits", "Mutation 1 % ; superficie 0,5 % ; immatriculation 2 % (habitat) ou 3 % (zones industrielles et commerciales) ; autres inscriptions 1,5 %", "1049"),
+  ne("Publicité foncière et domaine", "Occupation du domaine public", "3 000 FCFA par m² et par an (usage commercial)", "1125"),
 );
 
 export const tauxDuPays = (pays: string) => TAUX_RELEVES.filter((t) => t.pays === pays);

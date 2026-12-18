@@ -3273,7 +3273,7 @@
 {
 "libelle": "Taxe d’apprentissage",
 "famille": "salaires-employeur",
-"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"groupe": "Impôts directs et taxes assimilées › Autres impôts et taxes directs",
 "plages": [
 [
 246,
@@ -3287,7 +3287,7 @@
 {
 "libelle": "Taxe sur certains frais généraux des entreprises",
 "famille": "salaires-employeur",
-"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"groupe": "Impôts directs et taxes assimilées › Autres impôts et taxes directs",
 "plages": [
 [
 254,
@@ -3301,7 +3301,7 @@
 {
 "libelle": "Taxe immobilière",
 "famille": "foncier",
-"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"groupe": "Impôts directs et taxes assimilées › Autres impôts et taxes directs",
 "plages": [
 [
 260,
@@ -3315,13 +3315,13 @@
 {
 "libelle": "Taxe d’habitation",
 "famille": "foncier",
-"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"groupe": "Impôts directs et taxes assimilées › Autres impôts et taxes directs",
 "plages": [
 [
 272,
 285,
 "264",
-"276"
+"277"
 ]
 ],
 "articles": 14
@@ -3329,7 +3329,7 @@
 {
 "libelle": "Taxe professionnelle",
 "famille": "patente",
-"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"groupe": "Impôts directs et taxes assimilées › Autres impôts et taxes directs",
 "plages": [
 [
 286,
@@ -3343,7 +3343,7 @@
 {
 "libelle": "Contribution des licences",
 "famille": "patente",
-"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"groupe": "Impôts directs et taxes assimilées › Autres impôts et taxes directs",
 "plages": [
 [
 305,
@@ -3357,7 +3357,7 @@
 {
 "libelle": "Taxe sur les armes à feu",
 "famille": "autres",
-"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"groupe": "Impôts directs et taxes assimilées › Autres impôts et taxes directs",
 "plages": [
 [
 310,
@@ -3371,7 +3371,7 @@
 {
 "libelle": "Vignette automobile",
 "famille": "transport",
-"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"groupe": "Impôts directs et taxes assimilées › Autres impôts et taxes directs",
 "plages": [
 [
 314,
@@ -3385,7 +3385,7 @@
 {
 "libelle": "Vignette sur les machines à sous",
 "famille": "jeux-tourisme",
-"groupe": "Impôts directs et taxes assimilées › Impôts directs sur les revenus",
+"groupe": "Impôts directs et taxes assimilées › Autres impôts et taxes directs",
 "plages": [
 [
 324,
@@ -3397,18 +3397,32 @@
 "articles": 3
 },
 {
+"libelle": "Taxe sur la valeur ajoutée",
+"famille": "tva",
+"groupe": "Impôts indirects",
+"plages": [
+[
+327,
+375,
+"319",
+"367"
+]
+],
+"articles": 49
+},
+{
 "libelle": "Droits d’accises et assimilés",
 "famille": "accises",
 "groupe": "Impôts indirects",
 "plages": [
 [
-375,
+376,
 394,
-"367",
+"368",
 "386"
 ]
 ],
-"articles": 20
+"articles": 19
 },
 {
 "libelle": "Taxe sur les activités financières",
@@ -3417,62 +3431,12 @@
 "plages": [
 [
 395,
-396,
-"387",
-"388"
-]
-],
-"articles": 2
-},
-{
-"libelle": "Autres contributions et taxes indirectes",
-"famille": "autres",
-"groupe": "Impôts indirects",
-"plages": [
-[
-397,
 402,
-"389",
+"387",
 "394"
-],
-[
-404,
-410,
-"394 ter",
-"394 nonies"
-],
-[
-415,
-421,
-"398",
-"404"
-],
-[
-427,
-428,
-"410",
-"411"
-],
-[
-437,
-437,
-"420",
-"420"
-],
-[
-440,
-444,
-"423",
-"427"
-],
-[
-447,
-450,
-"430",
-"433"
 ]
 ],
-"articles": 32
+"articles": 8
 },
 {
 "libelle": "Taxe sur les dépôts et transferts d’argent",
@@ -3481,12 +3445,12 @@
 "plages": [
 [
 403,
-403,
+410,
 "394 bis",
-"394 bis"
+"394 nonies"
 ]
 ],
-"articles": 1
+"articles": 8
 },
 {
 "libelle": "Taxe sur les paiements en numéraire",
@@ -3509,12 +3473,12 @@
 "plages": [
 [
 412,
-414,
+421,
 "395",
-"397"
+"404"
 ]
 ],
-"articles": 3
+"articles": 10
 },
 {
 "libelle": "Taxe sur l’utilisation des réseaux de télécommunications",
@@ -3523,12 +3487,12 @@
 "plages": [
 [
 422,
-426,
+428,
 "405",
-"409"
+"411"
 ]
 ],
-"articles": 5
+"articles": 7
 },
 {
 "libelle": "Taxe sur les abonnements audiovisuels",
@@ -3551,12 +3515,12 @@
 "plages": [
 [
 433,
-436,
+437,
 "416",
-"419"
+"420"
 ]
 ],
-"articles": 4
+"articles": 5
 },
 {
 "libelle": "Taxe à l’embarquement sur le transport aérien de personnes",
@@ -3565,12 +3529,12 @@
 "plages": [
 [
 438,
-439,
+444,
 "421",
-"422"
+"427"
 ]
 ],
-"articles": 2
+"articles": 7
 },
 {
 "libelle": "Taxe de protection de l’environnement",
@@ -3579,12 +3543,12 @@
 "plages": [
 [
 445,
-446,
+450,
 "428",
-"429"
+"433"
 ]
 ],
-"articles": 2
+"articles": 6
 },
 {
 "libelle": "Droits d’enregistrement",
@@ -3621,17 +3585,17 @@
 "plages": [
 [
 903,
-905,
+907,
 "886",
-"888"
+"890"
 ]
 ],
-"articles": 3
+"articles": 5
 },
 {
 "libelle": "Taxe de résidence",
 "famille": "foncier",
-"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes › Impôts et taxes propres des communes",
 "plages": [
 [
 908,
@@ -3645,35 +3609,35 @@
 {
 "libelle": "Taxe sur le transport",
 "famille": "transport",
-"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes › Impôts et taxes propres des communes",
 "plages": [
 [
 913,
-914,
+916,
 "896",
-"897"
+"899"
 ]
 ],
-"articles": 2
+"articles": 4
 },
 {
 "libelle": "Taxe sur les activités culturelles et récréatives",
 "famille": "jeux-tourisme",
-"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes › Impôts et taxes propres des communes",
 "plages": [
 [
 917,
-918,
+922,
 "900",
-"901"
+"905"
 ]
 ],
-"articles": 2
+"articles": 6
 },
 {
 "libelle": "Taxe sur les activités commerciales",
 "famille": "autres",
-"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes › Impôts et taxes propres des communes",
 "plages": [
 [
 923,
@@ -3687,7 +3651,7 @@
 {
 "libelle": "Taxe sur le bétail et les produits agricoles",
 "famille": "autres",
-"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes › Impôts et taxes propres des communes",
 "plages": [
 [
 924,
@@ -3701,7 +3665,7 @@
 {
 "libelle": "Taxe de préservation de l’environnement",
 "famille": "environnement",
-"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes › Impôts et taxes propres des communes",
 "plages": [
 [
 925,
@@ -3715,7 +3679,7 @@
 {
 "libelle": "Taxe hôtelière",
 "famille": "jeux-tourisme",
-"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes › Impôts et taxes propres des communes",
 "plages": [
 [
 926,
@@ -3729,7 +3693,7 @@
 {
 "libelle": "Redevance des campements",
 "famille": "autres",
-"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes › Impôts et taxes propres des communes",
 "plages": [
 [
 927,
@@ -3743,7 +3707,7 @@
 {
 "libelle": "Taxe rémunératoire sur les activités foncières",
 "famille": "foncier",
-"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes › Impôts et taxes propres des communes",
 "plages": [
 [
 929,
@@ -3757,7 +3721,7 @@
 {
 "libelle": "Taxe d’exploitation des carrières",
 "famille": "environnement",
-"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes › Impôts et taxes propres des communes",
 "plages": [
 [
 931,
@@ -3771,7 +3735,7 @@
 {
 "libelle": "Taxe spécifique d’électricité",
 "famille": "autres",
-"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes › Impôts et taxes propres des communes",
 "plages": [
 [
 932,
@@ -3785,7 +3749,7 @@
 {
 "libelle": "Taxe d’enlèvement des ordures ménagères",
 "famille": "environnement",
-"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des régions",
+"groupe": "Impôts et taxes des collectivités territoriales › Ressources fiscales des communes › Impôts et taxes propres des communes",
 "plages": [
 [
 933,

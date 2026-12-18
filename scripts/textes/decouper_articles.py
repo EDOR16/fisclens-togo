@@ -119,7 +119,9 @@ def recoller(morceaux):
             texte = s
         elif texte.endswith("-") and s[:1].islower():
             texte = texte[:-1] + s
-        elif re.match(r"^([-•–▪]|\d+[°\)\.]|[a-z]\)|[IVX]+[\.\-])\s", s) or re.search(r"[\.:;]$", texte):
+        elif re.search(r"\d-$", texte) and s[:1].isdigit():  # « n° 2025- » / « 44 »
+            texte += s
+        elif re.match(r"^([-•–▪]|\d+[°\)\.]|[a-z]\)|[IVX]+[\.\-])\s", s) or re.search(r"[\.:;]$", texte) or re.search(r"(?:^|\n)▪ [^\n]* \| [^\n]*$", texte):
             texte += "\n" + s
         else:
             texte += " " + s

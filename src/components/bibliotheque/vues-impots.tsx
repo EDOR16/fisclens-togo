@@ -79,7 +79,7 @@ export function InventaireImpotsPays({ pays, langue }: { pays: string; langue: L
   const plusieursCodes = new Set(impots.map((i) => i.code.id)).size > 1;
   const taux = tauxDuPays(pays);
   return (
-    <section className="space-y-3">
+    <section id="impots" className="space-y-3">
       <h2 className="text-xl font-semibold">{t.titrePays(impots.length)}</h2>
       <p className="max-w-3xl text-sm text-muted-foreground">{t.introPays}</p>
       <div className="grid gap-3 md:grid-cols-2">

@@ -589,3 +589,11 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Bibliothèque : défilement doux vers les ancres, titres sous l'en-tête collant */
+html:has(.bibliotheque) {
+  scroll-behavior: smooth;
+}
+.bibliotheque [id] {
+  scroll-margin-top: 7rem;
+}

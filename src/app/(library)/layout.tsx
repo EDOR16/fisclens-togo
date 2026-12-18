@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { BookOpen } from "lucide-react";
+import { PAYS_OHADA } from "@/lib/pays/registre";
+import { NOMS_ANGLAIS } from "@/lib/bibliotheque/noms-anglais";
+import { EnTeteBibliotheque } from "@/components/bibliotheque/navigation";
+
+const ETATS = PAYS_OHADA.map((p) => ({ code: p.code, nom: NOMS_ANGLAIS[p.code] ?? p.nom, zone: p.zone === "HORS_ZONE" ? "OHADA" : p.zone }));
 
 export const metadata: Metadata = {
   title: "OHADA Tax Library · FiscLens",
@@ -10,39 +13,10 @@ export const metadata: Metadata = {
 
 export default function LibraryLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div lang="en" className="min-h-screen bg-background text-foreground">
-      <header className="border-b">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <Link href="/library" className="flex items-center gap-2 font-semibold">
-            <BookOpen className="h-5 w-5" /> FiscLens · Tax Library
-          </Link>
-          <nav className="flex items-center gap-4 text-sm">
-            <Link href="/library" className="hover:underline">
-              States
-            </Link>
-            <Link href="/library/compare" className="hover:underline">
-              Compare
-            </Link>
-            <Link href="/library/taxes" className="hover:underline">
-              Taxes
-            </Link>
-            <Link href="/library/texts" className="hover:underline">
-              Texts
-            </Link>
-            <Link href="/library/customs" className="hover:underline">
-              Customs
-            </Link>
-            <Link href="/bibliotheque" className="hover:underline" hrefLang="fr">
-              Français
-            </Link>
-            <Link href="/register" className="rounded-md bg-primary px-3 py-1.5 text-primary-foreground">
-              Subscribe
-            </Link>
-          </nav>
-        </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
-      <footer className="border-t">
+    <div lang="en" className="bibliotheque min-h-screen bg-background text-foreground">
+      <EnTeteBibliotheque langue="en" etats={ETATS} />
+      <main className="mx-auto max-w-6xl px-4 py-8 animate-in fade-in-0 duration-300">{children}</main>
+      <footer className="mt-12 border-t border-foreground/10">
         <p className="mx-auto max-w-6xl px-4 py-6 text-xs text-muted-foreground">
           Summaries generated from the official texts cited, for information only. The legal texts are in French,
           Portuguese or Spanish and only they are authoritative. Rules marked as not yet reviewed have not been checked by a

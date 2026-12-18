@@ -14,6 +14,8 @@ import { PARAMETRES_BIBLIOTHEQUE } from "@/lib/bibliotheque/regles-hors-zone";
 import { MONNAIES, synthesePays } from "@/lib/bibliotheque/synthese";
 import { codesDuPays } from "@/lib/bibliotheque/textes-articles";
 import { InventaireImpotsPays } from "@/components/bibliotheque/vues-impots";
+import { inventaireDuPays } from "@/lib/bibliotheque/inventaire-impots";
+import { EnTeteFiche, EtatsVoisins } from "@/components/bibliotheque/fiche-entete";
 
 export const revalidate = 86400;
 
@@ -79,23 +81,20 @@ export default function FichePaysPage({ params }: Props) {
 
   return (
     <div className="space-y-8">
-      <div className="space-y-2">
-        <Link href="/bibliotheque" className="text-sm text-muted-foreground hover:underline">
-          ← Tous les États
-        </Link>
-        <h1 className="flex items-center gap-3 text-3xl font-semibold">
-          <DrapeauPays code={pays.code} className="h-6 w-9 rounded-sm" /> {pays.nom}
-        </h1>
-        <p className="text-muted-foreground">
-          {ZONES[pays.zone].nom} · {MONNAIES[pays.monnaie]?.fr ?? pays.monnaie}
-          {pays.administrationFiscale && ` · ${pays.administrationFiscale}`}
-        </p>
-        <Link href={`/library/${pays.code.toLowerCase()}` as Route} className="text-sm underline" hrefLang="en">
-          English summary
-        </Link>
-      </div>
+      <EnTeteFiche
+        pays={pays}
+        langue="fr"
+        sousTitre={`${ZONES[pays.zone].nom} · ${MONNAIES[pays.monnaie]?.fr ?? pays.monnaie}${pays.administrationFiscale ? ` · ${pays.administrationFiscale}` : ""}`}
+        sections={[
+          { id: "synthese", label: "Synthèse" },
+          { id: "en-bref", label: "En bref" },
+          ...(inventaireDuPays(pays.code).length > 0 ? [{ id: "impots", label: "Impôts et taux" }] : []),
+          { id: "textes", label: "Textes" },
+          ...(regles.nombreRegles > 0 ? [{ id: "regles", label: "Règles" }] : []),
+        ]}
+      />
 
-      <section className="space-y-2">
+      <section id="synthese" className="space-y-2">
         <h2 className="text-xl font-semibold">Synthèse</h2>
         {synthese.paragraphes.map((p) => (
           <p key={p} className="max-w-3xl text-sm leading-relaxed">
@@ -104,7 +103,7 @@ export default function FichePaysPage({ params }: Props) {
         ))}
       </section>
 
-      <section className="space-y-3">
+      <section id="en-bref" className="space-y-3">
         <h2 className="text-xl font-semibold">En bref</h2>
         <div className="grid gap-3 md:grid-cols-2">
           {gratuits.map(({ theme, ligne, zone }) => (
@@ -142,7 +141,7 @@ export default function FichePaysPage({ params }: Props) {
 
       <InventaireImpotsPays pays={pays.code} langue="fr" />
 
-      <section className="space-y-3">
+      <section id="textes" className="space-y-3">
         <h2 className="text-xl font-semibold">Textes de référence</h2>
         {codesDuPays(pays.code).map((c) => (
           <Link key={c.id} href={`/bibliotheque/textes/${c.id}` as Route} className="block text-sm underline">
@@ -160,7 +159,7 @@ export default function FichePaysPage({ params }: Props) {
       </section>
 
       {regles.nombreRegles > 0 && (
-      <section className="space-y-3">
+      <section id="regles" className="space-y-3">
         <h2 className="text-xl font-semibold">Toutes les règles enregistrées ({regles.nombreRegles})</h2>
         <p className="text-sm text-muted-foreground">
           Taux, barèmes, plafonds et minimums, avec leur article de loi et leur période d&apos;application.
@@ -168,6 +167,8 @@ export default function FichePaysPage({ params }: Props) {
         <ReglesAbonnes code={pays.code} />
       </section>
       )}
+
+      <EtatsVoisins pays={pays} langue="fr" />
     </div>
   );
 }

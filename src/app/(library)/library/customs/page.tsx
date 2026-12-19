@@ -3,6 +3,7 @@ import { ExternalLink } from "lucide-react";
 import { REGIMES_DOUANIERS, codeTarif, regimeEnAnglais } from "@/lib/bibliotheque/douane";
 import { NOMS_ANGLAIS } from "@/lib/bibliotheque/noms-anglais";
 import { VueDouanesNationales, VueRechercheTarif } from "@/components/bibliotheque/vue-douanes-nationales";
+import { VueCoutImportation } from "@/components/bibliotheque/vue-cout-importation";
 import { Badge } from "@/components/ui/badge";
 
 export const metadata: Metadata = { title: "OHADA customs: codes and tariffs by product · FiscLens" };
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 const pct = (t: number) => `${(Math.round(t * 1e4) / 100).toLocaleString("en-GB")}%`;
 const ZONE_EN: Record<string, string> = { UEMOA: "WAEMU (UEMOA)", CEMAC: "CEMAC" };
 
-export default function CustomsPage({ searchParams }: { searchParams: { q?: string; tarif?: string } }) {
+export default function CustomsPage({ searchParams }: { searchParams: { q?: string; tarif?: string } & Record<string, string | undefined> }) {
   const q = (searchParams.q ?? "").slice(0, 80);
   const tarif = codeTarif(searchParams.tarif);
   const regimes = REGIMES_DOUANIERS.map(regimeEnAnglais);
@@ -27,6 +28,8 @@ export default function CustomsPage({ searchParams }: { searchParams: { q?: stri
       </div>
 
       <VueRechercheTarif langue="en" q={q} tarif={tarif} />
+
+      <VueCoutImportation langue="en" params={searchParams} />
 
       <section className="grid gap-4 lg:grid-cols-2">
         {regimes.map((r) => (

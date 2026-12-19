@@ -1,3 +1,7 @@
+export const SIGLES_TG: Record<string, { fr: string; en: string }> = {
+  ACC: { fr: "droit d'accise (CGI du Togo, art. 243)", en: "excise duty (Togo tax code, art. 243)" },
+};
+
 /**
  * Sigles des taxes ivoiriennes dont le sens a été trouvé dans un texte officiel.
  * Les autres restent affichés par leur sigle seul : le tarif n'a pas de légende.

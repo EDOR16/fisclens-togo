@@ -78,7 +78,7 @@ describe("tarifs nationaux", () => {
   it("un tarif inconnu retombe sur celui de l'UEMOA", () => {
     expect(codeTarif("XX")).toBe("UEMOA");
     expect(codeTarif("GN")).toBe("GN");
-    expect(TARIFS).toHaveLength(3);
+    expect(TARIFS).toHaveLength(4);
   });
 
   it("chaque code des douanes annoncé est en ligne, articles complets et dans l'ordre", async () => {
@@ -89,5 +89,75 @@ describe("tarifs nationaux", () => {
       const n = (await articlesDuCode(id)).map((a) => parseInt(a.numero, 10)).filter((x, i, t) => x !== t[i - 1]);
       expect(n, id).toEqual(Array.from({ length: attendus[id] }, (_, i) => i + 1));
     }
+  });
+});
+
+describe("coût d'une importation au Togo", () => {
+  const JOUR = "2026-12-19";
+  it("calcule dans l'ordre : droits, accise, puis TVA sur le tout", async () => {
+    const { coutImportationTogo } = await import("@/lib/bibliotheque/cout-importation");
+    // Whisky : DD 20 %, RS 1 %, PCS 0,8 %, PC 0,5 %, PUA 0,2 %, PNS 0,5 % ; accise 60 % ; TVA 18 %.
+    const r = coutImportationTogo({ code: "2208.30.00.00", valeur: 1_000_000, origine: "HORS_AFRIQUE", date: JOUR })!;
+    const m = Object.fromEntries(r.lignes.map((l) => [l.sigle, l.montant]));
+    expect(m).toEqual({ DD: 200_000, RS: 10_000, PCS: 8_000, PC: 5_000, PUA: 2_000, PNS: 5_000, ACC: 738_000, TVA: 354_240 });
+    expect(r.totalTaxes).toBe(1_322_240);
+    expect(r.acompte!.montant).toBe(19_680);
+    expect(r.aPayer).toBe(1_341_920);
+  });
+
+  it("retire le PUA pour une origine africaine et la TVA d'un produit exonéré", async () => {
+    const { coutImportationTogo } = await import("@/lib/bibliotheque/cout-importation");
+    const r = coutImportationTogo({ code: "1006309000", valeur: 1_000_000, origine: "AFRIQUE_HORS_CEDEAO", exonereTva: true, date: JOUR })!;
+    expect(r.lignes.map((l) => l.sigle)).toEqual(["DD", "RS", "PCS", "PC", "PNS"]);
+  });
+
+  it("applique les abattements de véhicules jusqu'au 31 décembre 2026 seulement", async () => {
+    const { coutImportationTogo } = await import("@/lib/bibliotheque/cout-importation");
+    const { ligneTec, rechercherTec } = await import("@/lib/bibliotheque/douane");
+    const code = "8703.23.19.00";
+    expect(rechercherTec(code, 1).total).toBe(1);
+    expect(ligneTec(code)).not.toBeNull();
+    const d = { code, valeur: 10_000_000, origine: "HORS_AFRIQUE" as const };
+    const neuf = coutImportationTogo({ ...d, etat: "NEUF", date: "2026-12-31" })!;
+    expect(neuf.valeurRetenue).toBe(2_000_000);
+    expect(neuf.lignes.some((l) => l.sigle === "TVA" || l.sigle === "PNS")).toBe(false);
+    expect(neuf.acompte).toBeNull();
+    expect(coutImportationTogo({ ...d, etat: "ELECTRIQUE_NEUF", date: JOUR })!.aPayer).toBe(0);
+    expect(coutImportationTogo({ ...d, code: "8703.23.20.00", etat: "PLUS_5_ANS", date: JOUR })!.valeurRetenue).toBe(10_000_000);
+    // Un code « Usagés » avec l'état « neuf » n'ouvre pas droit à l'abattement.
+    const contraire = coutImportationTogo({ ...d, code: "8703.23.20.00", etat: "NEUF", date: JOUR })!;
+    expect(contraire.valeurRetenue).toBe(10_000_000);
+    expect(contraire.notes.some((n) => n.fr.includes("ne correspond pas"))).toBe(true);
+    expect(ligneTec("8703.23.20.00")!.contexte).toBe("");
+    expect(ligneTec("8703.22.20.00")!.designation).toBe("· Usagés");
+    const apres = coutImportationTogo({ ...d, etat: "NEUF", date: "2027-01-01" })!;
+    expect(apres.valeurRetenue).toBe(10_000_000);
+    expect(apres.notes[0].fr).toContain("2026");
+  });
+
+  it("ne garde que les prélèvements communautaires pour le matériel agricole", async () => {
+    const { coutImportationTogo } = await import("@/lib/bibliotheque/cout-importation");
+    const { rechercherTec } = await import("@/lib/bibliotheque/douane");
+    const r = coutImportationTogo({ code: rechercherTec("8432", 1).lignes[0].code, valeur: 1_000_000, origine: "HORS_AFRIQUE", date: JOUR })!;
+    expect(r.lignes.map((l) => l.sigle)).toEqual(["PCS", "PC", "PUA"]);
+  });
+
+  it("tient à part ce dont l'assiette n'est pas écrite, et refuse une demande invalide", async () => {
+    const { coutImportationTogo, lireDemande } = await import("@/lib/bibliotheque/cout-importation");
+    const r = coutImportationTogo({ code: "2523.29.00.00", valeur: 1_000_000, origine: "HORS_AFRIQUE", poidsKg: 10_500, date: JOUR })!;
+    expect(r.aConfirmer.map((l) => [l.sigle, l.montant])).toEqual([["RIV", 7_500], ["RI", 5_000], ["TPI", 22_000], ["TP", 2_200]]);
+    expect(r.notes.some((n) => n.fr.includes("20 %"))).toBe(true); // écart avec le tarif du portail
+    expect(coutImportationTogo({ code: "9999.99.99.99", valeur: 1, origine: "HORS_AFRIQUE" })).toBeNull();
+    const lire = (o: Record<string, string>) => lireDemande({ get: (k) => o[k] ?? null });
+    expect(lire({ code: "2523.29.00.00", valeur: "1 000 000" })!.valeur).toBe(1_000_000);
+    expect(lire({ code: "2523.29.00.00", valeur: "-5" })).toBeNull();
+    expect(lire({ code: "2523.29.00.00", valeur: "abc" })).toBeNull();
+  });
+
+  it("signale 66 écarts avec le tarif publié par le portail togolais", async () => {
+    const ecarts = (await import("@/data/douane/tarif-tg-ecarts.json")).default.ecarts as Record<string, number>;
+    const { ligneTec } = await import("@/lib/bibliotheque/douane");
+    expect(Object.keys(ecarts)).toHaveLength(66);
+    for (const [c, v] of Object.entries(ecarts)) expect(ligneTec(c)!.droit, c).not.toBe(v / 100);
   });
 });

@@ -39,6 +39,11 @@ export function VueDouanesNationales({ langue }: { langue: Langue }) {
                   {en ? "Search its tariff" : "Chercher dans son tarif"}
                 </a>
               )}
+              {d.pays === "TG" && (
+                <a href="#cout" className="underline">
+                  {en ? "Estimate an import" : "Estimer une importation"}
+                </a>
+              )}
               {d.url && (
                 <a href={d.url} target="_blank" rel="noopener noreferrer" className="underline">
                   {en ? "Official source" : "Source officielle"}

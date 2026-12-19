@@ -1,0 +1,247 @@
+# Tableaux du CGI de Guinée, remis en lignes « ▪ cellule | cellule ».
+# @@ page ; début de la première ligne remplacée ; début de la dernière ligne remplacée
+# @= page ; texte de la page ; texte de la loi promulguée (L/2021/032/AN), seul écart de chiffre relevé entre les deux
+# Le script refuse un tableau dont les mots diffèrent de ceux de la page.
+@@ 23 ; Tranche ; Pour la tranche de revenu supérieure
+▪ Tranche | Taux
+▪ Pour la tranche de revenu allant de 0 à 1 000 000 Francs guinéens : | 0%
+▪ Pour la tranche de revenu allant de 1 000 001 à 3 000 000 Francs guinéens : | 5%
+▪ Pour la tranche de revenu allant de 3 000 001 à 5 000 000 Francs guinéens : | 8%
+▪ Pour la tranche de revenu allant de 5 000 001 à 10 000 000 Francs guinéens : | 10%
+▪ Pour la tranche de revenu allant de 10 000 001 à 20 000 000 Francs guinéens : | 15%
+▪ Pour la tranche de revenu supérieure à 20 000 000 Francs guinéens : | 20%
+@@ 35 ; IMMOBILISATIONS AMORTISSABLES ; - Autres actifs biologiques
+▪ IMMOBILISATIONS AMORTISSABLES | DUREE D’UTILISATION | TAUX D’AMORTISSEMENT
+▪ Construction à usage commercial, artisanal ou agricole | 20 ans | 5%
+▪ Matériel de transport :
+▪ - véhicule de tourisme | 3 ans | 33,33%
+▪ - Camions et véhicules tout terrain | 5 ans | 20%
+▪ Matériel et outillage | 5 ans | 20%
+▪ Mobilier et matériel de bureau | 10 ans | 10%
+▪ Installation, aménagement et agencements, y compris les équipements industriels | 10 ans | 10%
+▪ Matériel informatique | 3 ans | 33,33%
+▪ « Actifs Biologiques » :
+▪ - Animaux de trait | 10 ans | 10%
+▪ - Animaux producteurs | 10 ans | 10%
+▪ - Animaux de garde | 10 ans | 10%
+▪ - Plantations agricoles | 20 ans | 5%
+▪ - Autres actifs biologiques | 10 ans | 10%
+@@ 104 ; A - Véhicules à moteur de tourisme ; F- Yachts
+▪ A - Véhicules à moteur de tourisme :
+▪ 1-Motocyclette, cyclomoteur, scooter et véhicules assimilés | 130 000 GNF
+▪ 2-Voiture jusqu’à 12 cv | 300 000 GNF
+▪ 3- Pick-up et vehicle 4x4 | 450 000 GNF
+▪ B- Véhicules à moteur utilitaires, de chantier ou servant au transport de marchandises :
+▪ 1- Jusqu’à 5 tonnes | 700 000 GNF
+▪ 2- De 6 à 10 tonnes | 950 000 GNF
+▪ 3- De 11 à 15 tonnes | 1 000 000 GNF
+▪ 4- De 16 à 20 tonnes | 1 300 000 GNF
+▪ 5- De 20 à 30 tonnes | 1 500 000 GNF
+▪ 6- Plus de 30 tonnes | 2 000 000 GNF
+▪ C- Remorques et semi-remorques, dont le Poids Total Autorisé en Charge (PTAC) est :
+▪ 1- De 5 à 30 tonnes | 1 500 000 GNF
+▪ 2- De plus de 30 tonnes | 2 000 000 GNF
+▪ D- Véhicules à moteur servant au transport de personnes :
+▪ 1- Mototaxis | 200 000 GNF
+▪ 2- Mototaxis tricycles | 300 000 GNF
+▪ 3- Véhicules Jusqu’à 5 places, autres que les deux ou trois roues | 500 000 GNF
+▪ 4- Véhicules de 6 à 10 places | 700 000 GNF
+▪ 5- Véhicules de 11 à 20 places | 850 000 GNF
+▪ 6- Véhicules de 21 à 30 places | 1 000 000 GNF
+▪ 7- Véhicules de plus de 30 places | 1 200 000 GNF
+▪ E- Engins à moteur lourds :
+▪ 1- Camion grue, chariot élévateur et hydrocureur | 2 500 000 GNF
+▪ 2- Machine de terrassement, grue, bulldozer, pelle mécanique, marteaux piqueurs, camions de forage | 4 000 000 GNF
+▪ F- Yachts et bateaux de plaisance à moteur fixe ou hors-bord : | 10 000 000 GNF
+@@ 159 ; Droits ad valorem ; p. Fruits et légumes importés
+▪ Description des produits fabriqués imposables aux droits d’accises | Droits ad valorem pour la production intérieure
+▪ a. Produits du tabac et produits du vapotage | 35%
+▪ b. Bières et boissons maltées (Malta) | 12%
+▪ c. Vins | 12%
+▪ d. Spiritueux | 15%
+▪ e. Boissons alcoolisées autres que les bières, boissons maltées, vins et spiritueux | 30%
+▪ f. jus de fruit (y compris les mouts de raisin) ou de légumes non fermentés sans addition d’alcool, avec ou sans addition de sucre ou d’autres édulcorants | 0%
+▪ g. eau (y compris eaux minérales ou les eaux gazéifiées) , additionnées de sucres ou d’autres édulcorants, ou aromatisées, et autres boissons non alcooliques à l’exclusion des jus de fruits ou de légumes visés ou point f. | 0%
+▪ h. Boissons énergisantes | 0%
+▪ i. Parfums, eaux de toilette, produits de beauté et de maquillage | 1%
+▪ j. Produits de blanchiment de la peau | 5%
+▪ k. Perruques | 5%
+▪ l. Préparations capillaires | 2%
+▪ m. Préparations pour le rasage ou le prérasage | 2%
+▪ n. Articles de bijouterie et de joaillerie, autres ouvrages en métaux précieux | 5%
+▪ o. Ouvrages en perles fines ou de cultures | 5%
+▪ p. Fruits et légumes importés | 0%
+@@ 168 ; Statut de Poissonnier ; Étranger 300
+▪ Statut de Navire | Poissonnier Pélagique | Poissonnier demersal | Céphalopode | Gastéropodes | Crevettier du large
+▪ Guinéen | 185 | 450 | 480 | 480 | 500
+▪ Étranger | 300 | 550 | 580 | 580 | 600
+@@ 168 ; Statut de Navire Poissonnier ; Étranger 270
+▪ Statut de Navire | Poissonnier Pélagique | Poissonnier demersal
+▪ Guinéen | 160 | 280
+▪ Étranger | 270 | 300
+@@ 168 ; Thoniers senneurs ; 40 000
+▪ Thoniers senneurs | 40 000
+▪ Thoniers canneurs | 30 000
+▪ Palangriers | 30 000
+▪ Nasses | 10 000
+@@ 169 ; Types de navires ; séchée 2 000 000
+▪ Types de navires | Montant/Navire/An
+▪ Navire guinéen réalisant le transport frigorifique de capture de capture de pêche fraiche, congelée ou séchée | 15 000 USD
+▪ Navire étranger réalisant le transport frigorifique de capture frais ou congelée ou séchée | 25 000 USD
+▪ Navire d'appui aux opérations de pêche (skiff) | 15 000 USD
+▪ Navire de PAM réalisant le transport de capture fraiche ou congelée ou séchée | 2 000 000 GNF
+@@ 169 ; Dénomination ; Agrément technique et sanitaire
+▪ Dénomination | Montant des contributions
+▪ Programme observateur | 400 $US/mois
+▪ Suivi de l'exploitation des ressources halieutiques | 1 000 $ US/an/navire
+▪ Enregistrement au registre national des navires de pêche | 125 $ US/an/navire
+▪ Suivi des statistiques de pêche | 600 $ US/an/navire
+▪ Agrément technique et sanitaire | 800 $ US/an/navire
+@@ 169 ; Montant en $ ; Nasse
+▪ Categories de navires | Montant en $ US/an/navire
+▪ Navire pêche artisanale avancée | 1 000
+▪ Navire glacier de pêche industrielle | 5 500
+▪ Navire congélateur de pêche industrielle démersale | 7 500
+▪ Navire congélateur de pêche industrielle pélagique | 8 500
+▪ Thonier senneur | 7 500
+▪ Thonier canneur | 7 500
+▪ Palangrier | 7 500
+▪ Nasse | 7 500
+@@ 169 ; Montant des redevances ; Filet tournant à petits
+▪ Origine | Type de pêche | Montant des redevances forfaitaires
+▪ Nationaux | Filet maillant encerclant ou dérivant (funfunyi) | 150 000 GNF/an
+▪ Filet maillant encerclant de fond (gbova) | 200 000 GNF/an
+▪ Filet maillant cale de fond (légotine) | 300 000 GNF/an
+▪ Filet tournant à petits pélagiques | 200 000 GNP/an
+@@ 170 ; Filet maillant (Flimbote) ; Ligne et palangre (Dalaban) 400
+▪ Filet maillant (Flimbote) | 500 000 GNF/an
+▪ Filet maillant encerclant de surface | 350 000 GNF/an
+▪ Ligne et palangre (Dalaban) | 800 000 GNF/an
+▪ Étrangers | Filet maillant encerclant ou dérivant (funfunyi) | 400 USD/an
+▪ Filet maillant encerclant de fond (gboya) | 600 USD/an
+▪ Filet maillant cale de fond (légotine) | 650 USD/an
+▪ Filet tournant à petits pélagiques | 300 USD/an
+▪ Filet maillant (Flimbote) | 700 USD/an
+▪ Filet maillant encerclant de surface | 500 USD/an
+▪ Ligne et palangre (Dalaban) | 400 USD/an
+@@ 170 ; Statut Type d'engins ; Chalut poissonnier
+▪ Statut | Type d'engins de pêche | RedevancesGNF/CV/ an
+▪ Nationaux | Filet maillant encerclant de surface | 500 000
+▪ Filet tournant à petits pélagiques | 700 000
+▪ Ligne et oalangre | 300 000
+▪ Chalut poissonnier demersal | 2 000 000
+@@ 170 ; Denomination ; Agrément technique
+▪ Denomination | Montant des contributions
+▪ Suivi de l'exploitation des ressources | 500 $ US/an/navire
+▪ Enregistrement au registre national des navires de pêche | 125 $ US/an/navire
+▪ Suivi des statistiques de pêche | 300 $ US/an/navire
+▪ Agrément technique et sanitaire | 500 $ US/m/navire
+@@ 181 ; Valeur ; 81 ans révolus
+▪ Age de l'usufruitier | Valeur de l'usufruit | Valeur de la nue- propriété
+▪ Moins de :
+▪ 21 ans révolus | 90 % | 10 %
+▪ 31 ans révolus | 80 % | 20 %
+▪ 41 ans révolus | 70 % | 30 %
+▪ 51 ans révolus | 60 % | 40 %
+▪ 61 ans révolus | 45% | 55%
+▪ 71 ans révolus | 30% | 70%
+▪ 81 ans révolus et plus | 10% | 90%
+@@ 184 ; Nature des actes ; et Domanial de la République
+▪ Nature des actes | Droit proportionnel ou progressif | Base de calcul du droit proportionnel
+▪ I. Mutation à titre onéreux d’immeubles et opérations assimilées :
+▪ - vente | 5% | valeur portée dans l’acte
+▪ à l’exception de :
+▪ i. acquisition de bâtiments destinés à être démolis et remplacés par des constructions neuves | 2% | valeur portée dans l’acte
+▪ ii. acquisition de terrains destinés à la construction de maisons exclusivement réservées à l’habitation | 2% | valeur portée dans l’acte
+▪ iii. acquisition d’immeubles par une entreprise industrielle aux fins d’exploitation professionnelle | 2% | valeur portée dans l’acte
+▪ - échange | 5% | valeur portée dans l’acte égale à celle du lot dont la valeur est la plus élevée
+▪ - cession de parts sociales ou d’actions de sociétés à prépondérance immobilière | 5% | valeur portée dans l’acte
+▪ - apport à titre onéreux d’immeubles | 5% | valeur des apports
+▪ - contrat de crédit-bail immobilier | 5% | valeur du contrat
+▪ - mutation de propriété ou de jouissance de titres miniers ou d’autorisations minières ou de carrière, y compris l’amodiation | 5% | valeur du droit minier ou de carrière cédé
+▪ - mutation de propriété ou de jouissance de droits pétroliers | 5% | valeur du droit pétrolier cédé
+▪ II. Immatriculation d’un immeuble sans mutation de propriété :
+▪ - immatriculation foncière d’un immeuble occupé de manière paisible, personnelle, continue et de bonne foi à titre de propriétaire conformément aux dispositions de l’article 39 du Code Foncier et Domanial de la République de Guinée | 1% | valeur vénale de l’immeuble
+@@ 185 ; Nature des actes ; dans l’acte
+▪ Nature des actes | Droit proportionnel ou progressif | Base de calcul du droit proportionnel
+▪ II. Baux :
+▪ - les baux d’immeubles urbains ou ruraux sous toutes formes que ce soit, à durée limitée ou illimitée, autres que les baux emphytéotiques et les baux portant sur le domaine privé de l’État | 2% | valeur du bail
+▪ - bail emphytéotique | 4% | valeur du bail
+▪ - Bail portant sur le domaine privé de l’État | 7,5% | valeur du bail
+▪ - cession de droit au bail | 5% | montant du prix stipulé au profit du cédant
+▪ III. Mutation à titre gratuit d’immeubles ou de meubles :
+▪ 1) Donations :
+▪ - en ligne directe et entre époux | Droit progressif | valeur portée dans l’acte
+▪ - entre non-parents | 20% | valeur portée dans l’acte
+▪ 2) Successions :
+▪ - en ligne directe et entre époux | Droit progressif | valeur portée dans l’acte
+▪ - entre non-parents | 30% | valeur portée dans l’acte
+▪ IV. Actes relatifs à la vie des sociétés :
+▪ - cession d’actions ou de parts sociales (autres que de sociétés à prépondérance immobilière) | 2% | valeur des actions ou parts sociales
+▪ - Opérations entre des sociétés mères et filiales assimilées à des actes d’ouverture de crédit | 0,1% | montant de l’opération
+▪ V. Autres actes et documents :
+▪ - actes d’ouverture de crédit consentis par les établissements bancaires (contrat de prêt, découverts, facilités de caisse) | 0,1% | montant de l’opération
+▪ - actes relatifs au crédit-bail mobilier | 0,1% | montant de l’opération
+▪ - attribution d’un bien immobilier à un associé autre que son apporteur en cas de dissolution ou de partage de société | 3% | valeur des biens attribués
+▪ - cession de créances | 2% | valeur de la créance portée dans l’acte
+@@ 186 ; Nature des actes ; rentes
+▪ Nature des actes | Droit proportionnel ou progressif | Base de calcul du droit proportionnel
+▪ - inscription d’hypothèque | 0,1% | valeur des hypothèques portée dans l’acte
+▪ - mainlevée d’hypothèque | 0,1% | valeur des hypothèques portée dans l’acte
+▪ - mutation de fonds de commerce | 2% | valeur du fonds de commerce
+▪ - nantissement de fonds de commerce | 1% | valeur du fonds de commerce
+▪ - nantissement de matériel | 1% | valeur du matériel
+▪ - contrat soumis au Code des Marchés Publics, ainsi que tous les actes juridiques accessoires à ces marchés | 2% | montant du marché
+▪ - nantissement de contrat soumis au Code des Marchés Publics | 0,5% | montant des marchés
+▪ - cession de clientèle | 1% | valeur de la clientèle
+▪ - cessions à titre onéreux d’offices publics ou ministériels | 1% | valeur de la charge
+▪ - convention de successeur | 0,5% | valeur portée dans l’acte
+▪ - rentes (constitution, cession) | 1% | montant global des rentes
+@@ 192 ; Tarifs ; guinéens
+▪ Nature des actes | Tarifs | Fixes | Proportionnels
+▪ Papier timbré :
+▪ - Feuille | 2 000 francs guinéens
+▪ Droit de timbre sur les marchés publics :
+▪ - Tranche de 1 à 10 millions de GNF | 1%
+▪ - Tranche de 10 à 100 millions de GNF | 0,5%
+▪ - Tranche de 100 à 1 milliard de GNF | 0,25%
+▪ - Tranche supérieure à 1 milliard de GNF | 0,10%
+▪ Effet de commerce :
+▪ - Effets ordinaires | 1%
+▪ - Effets domiciliés dès leur création dans un établissement de crédit ou un bureau de chèques postaux | 1%
+▪ Timbres pour affiches publicitaires :
+▪ - Sur papier libre | 10 000 francs guinéens
+▪ - Sur panneaux de toutes dimensions (y compris les panneaux lumineux) | 100 000 francs guinéens
+@@ 249 ; Gardien ; Cuisinier
+▪ Gardien | 1 000 000 francs guinéens (FG)
+▪ Jardinier | 1 000 000 FG
+▪ Gens de maison | 1 500 000 FG
+▪ Cuisinier | 1 750 000 FG
+@@ 249 ; Nombre de pièces ; 6 3 000 000
+▪ Nombre de pièces | Logement | Mobilier | Électricité
+▪ 1 | 800 000 FG | 120 000 FG | 200 000 FG
+▪ 2 | 1 200 000 FG | 180 000 FG | 240 000 FG
+▪ 3 | 1 600 000 FG | 240 000 FG | 300 000 FG
+▪ 4 | 2 000 000 FG | 300 000 FG | 360 000 FG
+▪ 5 | 2 400 000 FG | 360 000 FG | 400 000 FG
+▪ 6 | 3 000 000 FG | 480 000 FG | 500 000 FG
+@@ 249 ; Moins de trois ; Puissance fiscale supérieure
+▪ Types de véhicules | Moins de trois ans | Plus de trois ans
+▪ Puissance fiscale inférieure à 8 cv | 10 000 000 FG | 5 000 000 FG
+▪ Puissance fiscale de 8 à 11 cv | 15 000 000 FG | 7 500 000 FG
+▪ Puissance fiscale supérieure à 11 cv | 20 000 000 FG | 10 000 000 FG
+@@ 250 ; Achevé depuis ; tonneaux 1 500 000
+▪ Types de véhicules | Achevé depuis moins de 5 ans | Achevé depuis 5 ans jusqu’à moins de 15 ans | Achevé depuis 15 ans jusqu’à moins de 25 ans | Achevé depuis 25 ans ou plus
+▪ Pour les 3 premiers tonneaux de jauge internationale : | 1 000 000 FG | 750 000 FG | 500 000 FG | 250 000 FG
+▪ Pour chaque tonneau supplémentaire de jauge internationale :
+▪ - de 4 à 10 tonneaux | 300 000 FG | 225 000 FG | 150 000 FG | 75 000 FG
+▪ - de 10 à 25 tonneaux | 500 000 FG | 375 000 FG | 250 000 FG | 125 000 FG
+▪ - au-dessus de 25 tonneaux | 1 500 000 FG | 1 125 000 FG | 750 000 FG | 375 000 FG
+@= 98 ; Chiffre d’affaires inférieur à 800 000 000 GNF : ; Chiffre d’affaires inférieur à 1 000 000 000 GNF :
+@@ 97 ; 1ère Classe ; Droit proportionnel 15%
+▪ 1ère Classe : | Patentés dont le chiffre d’affaires est supérieur ou égal à 10 000 000 000 GNF : | Droit fixe = 10 000 000 GNF | Droit proportionnel 15%
+▪ 2ème Classe : | Patentés dont le chiffre d’affaires est supérieur ou égal à 5 000 000 000 GNF et inférieur à 10 00 000 000 GNF : | Droit fixe = 5 000 000 GNF | Droit proportionnel 15%
+▪ 3ème Classe : | Patentés dont le chiffre d’affaires est supérieur ou égal à 3 000 000 000 GNF et inférieur à 5 000 000 000 GNF : | Droit fixe = 3 000 000 GNF | Droit proportionnel 15%
+@@ 98 ; 4ème Classe ; Hors du champ
+▪ 4ème Classe : | Patentés dont le chiffre d’affaires est supérieur ou égal à 800 000 000 GNF et inférieur à 3 000 000 000 GNF : | Droit fixe = 2 000 000 GNF | Droit proportionnel 15%
+▪ 5ème Classe : | Chiffre d’affaires inférieur à 1 000 000 000 GNF : | Hors du champ de la contribution des Patentes

@@ -150,12 +150,67 @@ describe("taux relevés dans les textes", () => {
     expect(texte("32 LF 2017")).toContain("Union Africaine au taux de 0,2%");
   });
 
+  it("cite, pour le Cameroun, des articles du CGI 2026 ou d'un texte reproduit en annexe", async () => {
+    const { tauxDuPays } = await import("@/lib/bibliotheque/taux-impots");
+    const articles = await articlesDuCode("cm-cgi");
+    const duCode = new Set(articles.filter((a) => a.chemin.startsWith("LIVRE")).map((a) => a.numero));
+    const compact = (t: string) => t.toLowerCase().replace(/\s/g, "");
+    const cm = tauxDuPays("CM");
+    expect(cm.length).toBeGreaterThanOrEqual(125);
+    for (const t of cm) {
+      expect(t.validePar).toBeNull();
+      const annexe = t.article.match(/^(\S+) (?:loi|ordonnance|décret) (n° \S+)$/);
+      if (annexe) {
+        expect(articles.some((a) => a.numero === annexe[1] && compact(a.chemin).includes(compact(annexe[2]))), t.article).toBe(true);
+        continue;
+      }
+      for (const n of t.article.split(/, | et /)) expect(duCode.has(n.trim()), `art. ${n} (${t.objet})`).toBe(true);
+    }
+  });
+
+  it("le CGI camerounais garde ses barèmes et sépare la fiscalité locale et les annexes", async () => {
+    const articles = await articlesDuCode("cm-cgi");
+    const texte = (n: string) => articles.find((a) => a.numero === n && a.chemin.startsWith("LIVRE"))!.texte;
+    expect(texte("69")).toContain("Plus de 5 000 000 .............. 35 %");
+    expect(texte("142")).toMatch(/Taux général …+\.* 17,5 %/);
+    expect(texte("C 49")).toMatch(/^\(1\) La taxe sur la propriété foncière est due annuellement sur les propriétés immobilières/);
+    expect(texte("C 40")).toContain("inférieur à 50 millions | 2 000 000");
+    expect(articles.filter((a) => a.numero.startsWith("C ")).every((a) => a.chemin.includes("FISCALITE LOCALE"))).toBe(true);
+    // Chaque texte reproduit garde son propre titre : la redevance audiovisuelle est une ordonnance de 1989.
+    const redevance = articles.find((a) => a.texte.includes("13 000") && a.texte.includes("redevance audiovisuelle"))!;
+    expect(redevance.chemin).toContain("ORDONNANCE N° 89/004");
+    const { inventaireDuPays } = await import("@/lib/bibliotheque/inventaire-impots");
+    const libelles = inventaireDuPays("CM").map((i) => i.libelle.toLowerCase()).join(" ; ");
+    for (const mot of ["valeur ajoutee", "patentes", "licences", "impot general synthetique", "propriete fonciere", "centimes additionnels"]) {
+      expect(libelles, mot).toContain(mot);
+    }
+  });
+
   it("le CGI nigérien, sur deux colonnes, est lu dans l'ordre", async () => {
     const articles = await articlesDuCode("ne-cgi");
     const texte = (n: string) => articles.find((a) => a.numero === n)!.texte;
     expect(texte("419")).toContain("15% des recettes brutes");
     expect(texte("336")).toMatch(/a\) de 10% :\n1° les activités de transport[\s\S]*b\) de 5%[\s\S]*1° le sucre/);
     expect(texte("384")).toContain("Super sans plomb | 75 F / litre");
+  });
+
+  it("le CGI guinéen garde ses tableaux et ses articles bis et ter", async () => {
+    const articles = await articlesDuCode("gn-cgi");
+    const texte = (n: string) => articles.find((a) => a.numero === n)!.texte;
+    for (const taux of ["0%", "5%", "8%", "10%", "15%", "20%"]) expect(texte("63")).toContain(`| ${taux}`);
+    expect(texte("300 bis")).toContain("Droit fixe = 10 000 000 GNF | Droit proportionnel 15%");
+    expect(texte("435")).toContain("a. Produits du tabac et produits du vapotage | 35%");
+    for (const n of ["97 A", "159 sexies", "373 ter", "518 sexies F", "522 ter", "609 bis"]) expect(articles.some((a) => a.numero === n), n).toBe(true);
+    const rangs = articles.map((a) => parseInt(a.numero, 10));
+    expect(rangs.filter((n, i) => i > 0 && n < rangs[i - 1])).toEqual([]);
+  });
+
+  it("chaque taux guinéen cite un article présent dans le code", async () => {
+    const { tauxDuPays } = await import("@/lib/bibliotheque/taux-impots");
+    const numeros = new Set((await articlesDuCode("gn-cgi")).map((a) => a.numero));
+    const taux = tauxDuPays("GN");
+    expect(taux.length).toBeGreaterThan(90);
+    for (const t of taux) for (const n of t.article.split(" et ")) expect(numeros.has(n), `art. ${n} (${t.objet})`).toBe(true);
   });
 
   it("chaque article cité du CGI 2023 existe dans le code découpé", async () => {

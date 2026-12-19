@@ -113,7 +113,7 @@ export const TEXTES: ReadonlyArray<TexteBibliotheque> = [
   { portee: "GQ", nature: "SECURITE_SOCIALE", titre: "INSESO et Fondo de Protección al Trabajador", version: "PwC Worldwide Tax Summaries", url: null, langue: "es", officielle: false, statut: "INTEGRE" },
 
   // ─── Guinée ───
-  { portee: "GN", nature: "CGI", titre: "Code général des impôts (Loi L/2021/032/AN)", version: "applicable au 01/01/2022", url: "https://dgi.gov.gn/code-general-des-impots/", langue: "fr", officielle: true, statut: "PARTIEL", note: "Lu pour la TVA, l'IS et l'impôt minimum forfaitaire ; les lois de finances postérieures ne sont pas encore lues." },
+  { portee: "GN", nature: "CGI", titre: "Code général des impôts (Loi L/2021/032/AN)", version: "applicable au 01/01/2022", url: "https://dgi.gov.gn/code-general-des-impots/", langue: "fr", officielle: true, statut: "PARTIEL", note: "Taux de tous les impôts relevés, à valider. Le PDF du ministère du Budget porte la mention « projet, version finale » ; il a été comparé au texte promulgué en ligne. Les lois de finances postérieures ne sont pas encore lues." },
   { portee: "GN", nature: "LOI_DE_FINANCES", titre: "Loi de finances initiale 2025", version: "2025", url: "https://dgi.gov.gn/wp-content/uploads/2025/01/LOI-DE-FINANCES-INITIALE-2025_compressed.pdf", langue: "fr", officielle: true, statut: "IDENTIFIE", note: "Document scanné, pas encore lu." },
 
   // ─── République démocratique du Congo ───

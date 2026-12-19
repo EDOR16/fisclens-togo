@@ -4,6 +4,10 @@ Usage : python3 -I decouper_articles.py <texte.txt> <sortie.json> <identifiant> 
 
 --annote : code annoté, où des textes d'application sont insérés entre les
 articles (voir `ranger`).
+--debut=N : le sommaire occupe les pages avant N ; elles sont ignorées, et les lignes
+à points de conduite du code (« Taux général …… 17,5 % ») sont alors gardées.
+--annexes=N : à partir de la page N, des lois, décrets et circulaires sont reproduits à
+la suite du code ; leurs articles sont rangés sous l'intitulé de leur texte.
 
 Sortie : {"id", "articles": [[numero, chemin, texte], ...]} où `chemin` est la
 suite des intitulés (livre, titre, chapitre, section) sous laquelle l'article
@@ -17,16 +21,33 @@ import sys
 
 src, out, ident = sys.argv[1], sys.argv[2], sys.argv[3]
 ANNOTE = "--annote" in sys.argv[4:]
-lignes = open(src, encoding="utf-8", errors="ignore").read().replace("\f", "\n").splitlines()
+option = {k: int(v) for k, v in (a[2:].split("=") for a in sys.argv[4:] if "=" in a)}
+DEBUT, ANNEXES = option.get("debut"), option.get("annexes")
+MARQUE = "@@ANNEXES@@"
+pages = open(src, encoding="utf-8", errors="ignore").read().split("\f")
+TEXTE = "@@TEXTE@@"
+TEXTE_ANNEXE = re.compile(r"\s*(LOI|ORDONNANCE|D[EÉ]CRET|ARR[EÊ]T[EÉ]|(?:LETTRE )?CIRCULAIRE|INSTRUCTION|D[EÉ]CISION|CONVENTION)\s+(?!:)\S")
+# Fin de l'intitulé d'un texte reproduit : son auteur, ses visas, sa formule d'adoption.
+FIN_INTITULE = re.compile(r"^(LE PR|LE MINISTRE|LE DIRECTEUR|L['’]Assemblée|Le Parlement|Le Président|PRESIDENCE|V[Uu]\b|A\s*$|A M|L['’]ASSEMBL|La présente|ARTICLE\b|CHAPITRE\b|AUTRES DISPOSITIONS|DISPOSITIONS RELATIVES|Monsieur|Mesdames|Messieurs|ARR[EÊ]T|D[EÉ]CID)")
+if ANNEXES:
+    # Chaque texte reproduit commence en haut d'une page, par son intitulé.
+    for k in range(ANNEXES - 1, len(pages)):
+        if TEXTE_ANNEXE.match(pages[k]):
+            pages[k] = TEXTE + pages[k].lstrip()
+    pages[ANNEXES - 1] = MARQUE + "\n" + pages[ANNEXES - 1]
+lignes = "\n".join(pages[(DEBUT or 1) - 1:]).splitlines()
 lignes = [l.replace("\u2010", "-").replace("\u00ad", "").rstrip() for l in lignes]
+# « Article 116 (nouveau) bis.- » : la mention ne fait pas partie du numéro.
+lignes = [re.sub(r"^(\s*Article\s+(?:[LPC]\s*)?\d+)\s*\(nouveau\)\s+(bis|ter|quater|quinquies)\b", r"\1 \2", l) for l in lignes]
+lignes = [re.sub(r"^(\s*Article\s+(?:[LPC]\s*)?\d+(?: (?:bis|ter|quater|quinquies))?)\s*\(nouveau\)\s*\.", r"\1.", l) for l in lignes]
 
 # En-têtes et pieds de page : lignes courtes très répétées, numéros de page seuls.
 freq = collections.Counter(l.strip() for l in lignes if l.strip())
 repetees = {l for l, n in freq.items() if n >= 15 and 15 <= len(l) < 140 and not re.match(r"^(Art|ARTICLE|Article|Abrog)", l)}
 lignes = [l for l in lignes if l.strip() not in repetees and not re.fullmatch(r"\s*(\d{1,4}|-\s*\d+\s*-|Page \d+.*)\s*", l)]
 
-SUFFIXE = r"(?:\s*(?:bis|ter|quater|quinquies|sexies|septies|octies|nonies|decies|[A-Z])\b\s*\d*)?"
-NUM = r"(?P<num>(?:[LP]\s*[\.\-]?\s*)?(?:\d+|1er|premier)" + SUFFIXE + r"(?:\s*[\.\-]\s*\d+)*" + SUFFIXE + r"(?:\s+(?:à|et)\s+\d+" + SUFFIXE + ")?)"
+SUFFIXE = r"(?:\s*(?:bis|ter|quater|quinquies|sexies|septies|octies|nonies|decies|undecies|duodecies|[A-Z])\b\s*\d*)?"
+NUM = r"(?P<num>(?:[LPC]\s*[\.\-]?\s*)?(?:\d+|1er|premier)" + SUFFIXE + r"(?:\s*[\.\-]\s*\d+)*" + SUFFIXE + r"(?:\s+(?:à|et)\s+\d+" + SUFFIXE + ")?)"
 ART = re.compile(r"^\s*(?:ARTICLE|Article|Art)\s*\.?\s*" + NUM + r"(?:\s+\d{1,3}(?=\s*:))?\s*(?:[\.\-–:)]|\(|$|(?=Abrog))\s*[\.\-–:]*\s*(?P<corps>.*)$")
 # Rang d'un intitulé : chiffres romains ou arabes, ou « premier », « unique »…
 RANG = r"(?:[IVXLC]+|\d{1,3}|PREMIER|Premier|premier|UNIQUE|Unique|unique|PRELIMINAIRE|PRÉLIMINAIRE|Préliminaire|1er|1ER)\b"
@@ -57,11 +78,29 @@ articles = []
 courant = None
 loi_courante = ""
 loi_explicite = False
+en_annexe = False
 i = 0
 while i < len(lignes):
     l = lignes[i]
     s = l.strip()
-    if re.search(r"\.{5,}|…{3,}", s):  # sommaire
+    if s == MARQUE:
+        en_annexe = True
+        courant = None
+        i += 1
+        continue
+    if s.startswith(TEXTE):  # texte reproduit en annexe : son intitulé tient lieu de livre
+        titre = [s[len(TEXTE):].strip()]
+        while i + 1 < len(lignes) and len(titre) < 8:
+            suiv = lignes[i + 1].strip()
+            if not suiv or titre[-1].endswith(".") or FIN_INTITULE.match(suiv) or ART.match(suiv) or any(rx.match(suiv) for _, rx in NIVEAUX):
+                break
+            titre.append(suiv)
+            i += 1
+        chemin = [re.sub(r"\s+", " ", " ".join(titre)).strip(" .")] + [""] * (len(NIVEAUX) - 1)
+        loi_courante, courant = "", None
+        i += 1
+        continue
+    if not DEBUT and re.search(r"\.{5,}|…{3,}", s):  # sommaire
         i += 1
         continue
     # Lois de finances reproduites en annexe, chacune avec sa propre numérotation.
@@ -74,6 +113,8 @@ while i < len(lignes):
         i += 1
         continue
     niveau = next((n for n, rx in NIVEAUX if rx.match(s)), None)
+    if en_annexe:
+        niveau = None if niveau is not None and niveau < 2 else niveau
     if niveau is not None and niveau <= 2:
         loi_courante = ""
         if chemin[0].startswith("LOI D"):
@@ -83,7 +124,7 @@ while i < len(lignes):
     if niveau is not None and re.search(r"\s\d{1,4}$", s) and len(s.split()) > 3:  # sommaire sans points de conduite
         i += 1
         continue
-    if niveau is not None and len(s) < 160:
+    if niveau is not None and len(s) < (300 if s.startswith("Paragraphe ") else 160):
         titre = s
         # Intitulé poursuivi sur les lignes suivantes, en majuscules.
         while i + 1 < len(lignes):
@@ -107,6 +148,9 @@ while i < len(lignes):
             titre = f"{titre} {suiv}" if titre.rstrip().endswith((":", "-", "–")) or len(titre.split()) > 4 or re.match(r"\S+\s+\S+?\s*[:–]\s*\w", titre) else f"{titre} : {suiv}"
             i += 1
         chemin[niveau] = re.sub(r":\s*:", ":", re.sub(r"\s+", " ", titre))
+        # Césures et tirets de mise en page restés dans l'intitulé (« RELA-TIVES », « ET DE - REPARTITION »).
+        chemin[niveau] = re.sub(r"\b(RELA|INDUS|ADMINIS)-\s?(?=TIVE|TRIE|TRATI)", r"\1", chemin[niveau])
+        chemin[niveau] = re.sub(r"\s+-$", "", re.sub(r"(?<=\b(?:DE|ES)) - (?=[A-ZÀ-Ý]{3})", " ", chemin[niveau]))
         for k in range(niveau + 1, len(chemin)):
             chemin[k] = ""
         i += 1

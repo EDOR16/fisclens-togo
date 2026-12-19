@@ -707,3 +707,12 @@ Page `/bibliotheque/douane` et module `src/lib/bibliotheque/douane.ts`.
 - `accises-togo.ts` rattache les produits de l'article 243 du CGI à des codes : ce rattachement est le nôtre, à valider.
 - Le portail togolais publie le tarif CEDEAO de juin 2022. 66 droits y diffèrent du TEC UEMOA version 4 (`tarif-tg-ecarts.json`). Le TEC UEMOA est retenu, l'écart est affiché.
 - Le code des douanes (loi n° 2018-007) n'existe qu'en image : il n'est pas lisible article par article.
+
+### Douane du Sénégal (19/12/2026)
+
+- Code des douanes 2014 article par article (`sn-douane`, 429 articles), découpé avec `decouper_articles.py --debut=15`.
+- `coutImportationSenegal` suit le calcul montré par la douane en juillet 2026 : prélèvements sur la valeur en douane ; taxe spécifique et droit d'enregistrement sur valeur + DD + RS ; TVA sur valeur + DD + RS + taxe spécifique. Les totaux officiels des utilitaires et tracteurs sont repris en test.
+- Le total officiel des voitures (61,59 % et 64,01 %) contient une erreur de calcul sur la TVA. Notre calcul donne 61,97 % et 64,39 %.
+- `accises-senegal.ts` : seuls les codes des cosmétiques viennent d'une liste officielle ; les autres rattachements sont à valider.
+- À part, hors total : acompte d'impôt (3 %), prélèvement de conformité fiscale (12 %), taxe sur les emballages vides.
+- Non trouvés : décret du PROMAD et ses exclusions, surtaxes en vigueur sur les cigarettes, pommes de terre et oignons.

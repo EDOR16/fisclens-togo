@@ -1,22 +1,26 @@
 /**
- * Coût d'une importation au Togo : droits et taxes perçus par la douane.
+ * Coût d'une importation au Togo ou au Sénégal : droits et taxes perçus par la douane.
  *
  * Chaque taux vient d'un texte lu (voir `source`). Ce que les textes ne
  * disent pas n'est pas deviné : les prélèvements dont l'assiette n'est écrite
  * nulle part sont listés à part (`aConfirmer`) et n'entrent pas dans le total.
- * Aucune valeur n'a encore été validée par un professionnel togolais.
+ * Aucune valeur n'a encore été validée par un professionnel du pays.
  */
 
+import { alimentPeutEtreExonere, taxeSpecifiqueSenegal, tvaSenegal } from "@/lib/bibliotheque/accises-senegal";
 import { acciseTogo } from "@/lib/bibliotheque/accises-togo";
 import { ligneTec } from "@/lib/bibliotheque/douane";
 
 type Bi = { fr: string; en: string };
 
+export type PaysCout = "TG" | "SN";
 export type Origine = "HORS_AFRIQUE" | "AFRIQUE_HORS_CEDEAO";
 /** Véhicules de cinq ans au plus : abattements de l'article 8 de la loi de finances 2026. */
-export type EtatVehicule = "ELECTRIQUE_NEUF" | "NEUF" | "1_2_ANS" | "3_5_ANS" | "PLUS_5_ANS";
+export type EtatVehicule = "ELECTRIQUE_NEUF" | "NEUF" | "1_2_ANS" | "3_5_ANS" | "PLUS_5_ANS" | "USAGE";
 
 export type DemandeCout = {
+  /** Togo par défaut. */
+  pays?: PaysCout;
   code: string;
   /** Valeur en douane, en FCFA. */
   valeur: number;
@@ -29,6 +33,8 @@ export type DemandeCout = {
   exonereTva?: boolean;
   /** Date de l'importation (AAAA-MM-JJ) ; aujourd'hui par défaut. */
   date?: string;
+  /** Sénégal : arrivée par voie maritime (prélèvement COSEC). */
+  mer?: boolean;
 };
 
 /** Dernier jour des mesures de la loi de finances 2026 reprises ici (art. 7, 8, 12 et 15). */
@@ -46,7 +52,9 @@ export type ResultatCout = {
   /** Acompte sur l'impôt sur les bénéfices : imputable, donc compté à part. */
   acompte: LigneCout | null;
   aPayer: number;
+  /** Montants hors total, et pourquoi ils n'y sont pas. */
   aConfirmer: LigneCout[];
+  texteAConfirmer: Bi;
   notes: Bi[];
 };
 
@@ -69,7 +77,7 @@ function abattement(code: string, etat: EtatVehicule | undefined): number {
   if (etat === "ELECTRIQUE_NEUF") return 1;
   // « véhicules neufs de tourisme » : position 87.03.
   if (etat === "NEUF") return code.startsWith("8703") ? 0.8 : 0.9;
-  return { "1_2_ANS": 0.5, "3_5_ANS": 0.35, PLUS_5_ANS: 0 }[etat];
+  return { "1_2_ANS": 0.5, "3_5_ANS": 0.35, PLUS_5_ANS: 0, USAGE: 0 }[etat];
 }
 
 /** Renvoie null si le code n'est pas dans le tarif ou si la valeur est inutilisable. */
@@ -203,8 +211,140 @@ export function coutImportationTogo(d: DemandeCout): ResultatCout | null {
       en: "Some products are VAT-exempt under an annex to the tax code that is not included here: tick the box if that applies.",
     });
   }
-  return { code, designation: [tarif.libellePosition, tarif.contexte, tarif.designation].map((x) => x.replace(/^[-·/° ]+/, "")).filter(Boolean).join(" · "), valeur: d.valeur, valeurRetenue: base, lignes, totalTaxes, acompte, aPayer: totalTaxes + (acompte?.montant ?? 0), aConfirmer, notes };
+  return { code, designation: [tarif.libellePosition, tarif.contexte, tarif.designation].map((x) => x.replace(/^[-·/° ]+/, "")).filter(Boolean).join(" · "), valeur: d.valeur, valeurRetenue: base, lignes, totalTaxes, acompte, aPayer: totalTaxes + (acompte?.montant ?? 0), aConfirmer, notes, texteAConfirmer: TEXTE_TOGO };
 }
+
+const TEXTE_TOGO: Bi = {
+  fr: "Le tableau officiel donne ces montants sans dire exactement comment ils se calculent. Ils s'ajouteraient au total, et à la base de la TVA.",
+  en: "The official table gives these charges without saying exactly how they are worked out. They would add to the total, and to the VAT base.",
+};
+const TEXTE_SENEGAL: Bi = {
+  fr: "Ces montants dépendent de la situation de l'importateur ou de l'emballage. Ils ne s'appliquent pas à tous.",
+  en: "These charges depend on the importer's situation or on the packaging. They do not apply to everyone.",
+};
+
+const FAQ = "Douane sénégalaise, questions fréquentes de juillet 2026";
+/** Véhicules pour lesquels la douane sénégalaise montre un droit d'enregistrement. */
+const IMMATRICULES = ["8701.21", "8701.22", "8701.23", "8701.24", "8701.29", "8702", "8703", "8704", "8705"];
+export const estVehiculeSenegal = (code: string) => commence(code, IMMATRICULES);
+
+/** Calcul montré par la douane sénégalaise : prélèvements sur la valeur ; accise et enregistrement sur valeur + DD + RS ; TVA sur le tout, accise comprise. */
+export function coutImportationSenegal(d: DemandeCout): ResultatCout | null {
+  const tarif = ligneTec(d.code);
+  if (!tarif || tarif.droit === null || !Number.isFinite(d.valeur) || d.valeur <= 0) return null;
+  const code = tarif.code;
+  const base = d.valeur;
+  const notes: Bi[] = [];
+  const lignes: LigneCout[] = [];
+  const ajouter = (sigle: string, libelle: Bi, taux: number, assiette: number, source: string) => {
+    const l = { sigle, libelle, taux, base: assiette, montant: Math.round(assiette * taux), source };
+    lignes.push(l);
+    return l.montant;
+  };
+  const dd = ajouter("DD", { fr: "Droit de douane", en: "Customs duty" }, tarif.droit, base, "TEC UEMOA 2022, version 4");
+  const rs = ajouter("RS", { fr: "Redevance statistique", en: "Statistical fee" }, 0.01, base, FAQ);
+  ajouter("PCS", { fr: "Prélèvement communautaire de solidarité (UEMOA)", en: "WAEMU community solidarity levy" }, 0.008, base, FAQ);
+  ajouter("PCC", { fr: "Prélèvement communautaire (CEDEAO)", en: "ECOWAS community levy" }, 0.005, base, FAQ);
+  ajouter("PROMAD", { fr: "Modernisation de l'administration des douanes", en: "Customs modernisation levy" }, 0.02, base, FAQ);
+  if (d.mer !== false) ajouter("COSEC", { fr: "Conseil sénégalais des chargeurs, voie maritime", en: "Senegalese Shippers' Council, sea freight" }, 0.004, base, FAQ);
+  const entree = base + dd + rs;
+
+  const taxe = taxeSpecifiqueSenegal(code);
+  const accise = taxe ? ajouter("TSP", { fr: `Taxe spécifique : ${taxe.produit.fr}`, en: `Specific tax: ${taxe.produit.en}` }, taxe.taux, entree, `CGI, art. ${taxe.article}`) : 0;
+  if (taxe && !taxe.codesOfficiels) {
+    notes.push({
+      fr: "La loi nomme les produits soumis à la taxe spécifique, pas leurs codes : le rattachement de ce code est à confirmer.",
+      en: "The law names the products liable to the specific tax, not their codes: the match for this code needs confirming.",
+    });
+  }
+  if (taxe?.article === "413" && taxe.taux > 0.5) {
+    notes.push({
+      fr: "Une taxe additionnelle s'ajoute par litre d'alcool : 800 FCFA de plus de 6° à 15°, 3 000 FCFA au-delà (CGI, art. 413). Elle n'est pas comptée ici.",
+      en: "An additional tax applies per litre of alcohol: 800 FCFA above 6% and up to 15%, 3,000 FCFA beyond (tax code, art. 413). It is not included here.",
+    });
+  }
+  if (taxe?.article === "434") {
+    notes.push({
+      fr: "La douane cite aussi une surtaxe sur les cigarettes, dont le taux actuel n'a pas été trouvé. Elle n'est pas comptée ici.",
+      en: "Customs also mentions a surcharge on cigarettes whose current rate was not found. It is not included here.",
+    });
+  }
+  if (code.startsWith("2710")) {
+    notes.push({
+      fr: "Produit pétrolier : une taxe par hectolitre s'ajoute (CGI, art. 444). Elle n'est pas comptée ici.",
+      en: "Petroleum product: a tax per hectolitre is added (tax code, art. 444). It is not included here.",
+    });
+  }
+
+  const vehicule = estVehiculeSenegal(code);
+  if (vehicule) {
+    const libelle = `${tarif.contexte} ${tarif.designation}`;
+    const selonCode = /Usagés/.test(libelle) ? "USAGE" : /Neufs/.test(libelle) ? "NEUF" : null;
+    const choisi = d.etat ? (d.etat === "NEUF" || d.etat === "ELECTRIQUE_NEUF" ? "NEUF" : "USAGE") : null;
+    const etat = selonCode ?? choisi;
+    if (etat) {
+      ajouter("DE", { fr: `Droit d'enregistrement, véhicule ${etat === "NEUF" ? "neuf" : "usagé"}`, en: `Registration duty, ${etat === "NEUF" ? "new" : "used"} vehicle` }, etat === "NEUF" ? 0.01 : 0.03, entree, FAQ);
+    }
+    if (selonCode && choisi && selonCode !== choisi) {
+      notes.push({
+        fr: "L'état choisi ne correspond pas au code : c'est l'état indiqué par le tarif qui est retenu.",
+        en: "The condition chosen does not match the code: the condition given in the tariff is used.",
+      });
+    }
+    notes.push({
+      fr: "Importation interdite au-delà de 8 ans (tourisme, utilitaires de moins de 3,5 t, transport de personnes d'au moins 7 places) ou de 10 ans (marchandises, plus de 3,5 t), sauf dérogation.",
+      en: "Imports are banned above 8 years of age (passenger cars, vans under 3.5 t, passenger transport with 7 seats or more) or 10 years (goods vehicles over 3.5 t), unless exempted.",
+    });
+    notes.push(
+      code.startsWith("8703")
+        ? {
+            fr: "La douane affiche 61,59 % pour une voiture neuve et 64,01 % pour une usagée. Sa ligne de TVA contient une erreur de calcul : 18 % de 133,1 font 23,96 et non 23,58.",
+            en: "Customs shows 61.59% for a new car and 64.01% for a used one. Its VAT line contains an arithmetic error: 18% of 133.1 is 23.96, not 23.58.",
+          }
+        : {
+            fr: "Depuis octobre 2025, la loi étend la taxe de 10 % à tous les véhicules importés (loi n° 2025-17, art. 8). La douane ne la compte pas pour cette catégorie dans ses exemples de juillet 2026. Elle n'est pas comptée ici.",
+            en: "Since October 2025 the law extends the 10% tax to all imported vehicles (Law No. 2025-17, art. 8). Customs does not count it for this category in its July 2026 examples. It is not included here.",
+          }
+    );
+  }
+
+  if (!d.exonereTva) {
+    ajouter("TVA", { fr: "Taxe sur la valeur ajoutée", en: "Value added tax" }, tvaSenegal(code), entree + accise, tvaSenegal(code) === 0.18 ? "CGI, art. 369" : "Note de service n° 02858 de la DGD, 2024");
+    notes.push(
+      alimentPeutEtreExonere(code)
+        ? {
+            fr: "Ce produit est peut-être exonéré de TVA. Le sont, s'ils ne sont pas transformés : céréales (sauf riz parfumé), légumes et tubercules, arachide et légumineuses, viandes, œufs, poisson et lait (arrêté n° 3517 de 2013). Cochez alors la case.",
+            en: "This product may be VAT-exempt. Unprocessed cereals (except fragrant rice), vegetables and tubers, groundnuts and pulses, meat, eggs, fish and milk are (Order No. 3517 of 2013). If so, tick the box.",
+          }
+        : {
+            fr: "Les médicaments, certains matériels médicaux, les livres et les journaux sont exonérés de TVA (CGI, art. 361). Cochez la case si c'est le cas.",
+            en: "Medicines, some medical equipment, books and newspapers are VAT-exempt (tax code, art. 361). Tick the box if that applies.",
+          }
+    );
+  }
+
+  const aConfirmer: LigneCout[] = [
+    { sigle: "BIC", libelle: { fr: "Acompte d'impôt, sauf pour les entreprises suivies par la Direction des grandes entreprises", en: "Income tax advance, except for companies handled by the Large Companies Directorate" }, taux: 0.03, base: entree, montant: Math.round(entree * 0.03), source: "CGI, art. 220" },
+    { sigle: "PCF", libelle: { fr: "Prélèvement de conformité fiscale, si l'importateur n'a pas d'attestation des impôts", en: "Tax compliance levy, if the importer has no tax office certificate" }, taux: 0.12, base: entree, montant: Math.round(entree * 0.12), source: "CGI, art. 220 bis" },
+  ];
+  if (code.startsWith("3923")) {
+    aConfirmer.push({ sigle: "TEP", libelle: { fr: "Taxe sur les emballages plastiques importés vides", en: "Tax on plastic packaging imported empty" }, taux: 0.025, base, montant: Math.round(base * 0.025), source: "CGI, art. 444 ter" });
+  } else {
+    notes.push({
+      fr: "Un produit importé dans un emballage en plastique paie en plus 0,6 % de sa valeur en douane, ou 0,8 % à partir de 20 litres ou de 25 kg (CGI, art. 444 ter).",
+      en: "A product imported in plastic packaging also bears 0.6% of its customs value, or 0.8% from 20 litres or 25 kg (tax code, art. 444 ter).",
+    });
+  }
+  notes.push({
+    fr: "Le sucre, des huiles, la farine et le concentré de tomate peuvent supporter une taxe conjoncturelle quand leur prix est sous un seuil. Pommes de terre et oignons : la douane cite une surtaxe de 20 % sur une page non datée.",
+    en: "Sugar, some oils, flour and tomato paste may bear a cyclical tax when priced below a threshold. Potatoes and onions: customs mentions a 20% surcharge on an undated page.",
+  });
+  const totalTaxes = lignes.reduce((s, l) => s + l.montant, 0);
+  const designation = [tarif.libellePosition, tarif.contexte, tarif.designation].map((x) => x.replace(/^[-·/° ]+/, "")).filter(Boolean).join(" · ");
+  return { code, designation, valeur: base, valeurRetenue: base, lignes, totalTaxes, acompte: null, aPayer: totalTaxes, aConfirmer, texteAConfirmer: TEXTE_SENEGAL, notes };
+}
+
+export const coutImportation = (d: DemandeCout) => (d.pays === "SN" ? coutImportationSenegal(d) : coutImportationTogo(d));
 
 /** Lit une demande dans des paramètres d'adresse. */
 export function lireDemande(p: { get(cle: string): string | null }): DemandeCout | null {
@@ -212,9 +352,11 @@ export function lireDemande(p: { get(cle: string): string | null }): DemandeCout
   const nombre = (v: string | null) => Number((v ?? "").replace(/[\s\u202f\u00a0]/g, "").replace(",", "."));
   const valeur = nombre(p.get("valeur"));
   if (!code || !Number.isFinite(valeur) || valeur <= 0 || valeur > 1e13) return null;
-  const etats: EtatVehicule[] = ["ELECTRIQUE_NEUF", "NEUF", "1_2_ANS", "3_5_ANS", "PLUS_5_ANS"];
+  const etats: EtatVehicule[] = ["ELECTRIQUE_NEUF", "NEUF", "1_2_ANS", "3_5_ANS", "PLUS_5_ANS", "USAGE"];
   const poids = nombre(p.get("poids"));
   return {
+    pays: p.get("pays") === "SN" ? "SN" : "TG",
+    mer: p.get("transport") !== "AUTRE",
     code,
     valeur,
     origine: p.get("origine") === "AFRIQUE_HORS_CEDEAO" ? "AFRIQUE_HORS_CEDEAO" : "HORS_AFRIQUE",

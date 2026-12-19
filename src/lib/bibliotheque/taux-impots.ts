@@ -95,6 +95,18 @@ export const TEXTES_SOURCES: Record<string, TexteSource> = {
     url: "https://budget.gouv.ga/wp-content/uploads/budget-source/85c30d2292bd57008059.pdf",
     enVigueur: "2026-07-17",
   },
+  "sn-douane-faq-2026": {
+    id: "sn-douane-faq-2026",
+    titre: "Questions fréquentes de la douane sénégalaise sur le dédouanement des véhicules et les frais de dédouanement (DGD, juillet 2026)",
+    url: "https://douanes.sn/wp-content/uploads/2026/07/FAQ-Comment-dedouaner-un-veihicule.pdf",
+    enVigueur: null,
+  },
+  "sn-douane-farine-2024": {
+    id: "sn-douane-farine-2024",
+    titre: "Note de service n° 02858 de la DGD du 29 mars 2024, TVA sur la farine de blé",
+    url: "https://douanes.sn/wp-content/uploads/2024/07/NDS-N%C2%B002858-DGD-DRCI-BNF-OB-DU-29-03-2024-PORTANT-RETABLISSEMENT-PARTIEL-DE-LA-TVA-SUR-LA-FARINE-DE-BLE.pdf",
+    enVigueur: "2024-04-01",
+  },
   "sn-cgi-2025": {
     id: "sn-cgi-2025",
     titre: "CGI annoté du Sénégal, loi n° 2012-31, mis à jour en janvier 2025 (DGID)",
@@ -1141,6 +1153,7 @@ const sn = releve("SN", "sn-cgi-2025");
 const sn17 = releve("SN", "sn-loi-2025-17");
 const sn26 = releve("SN", "sn-lf-2026");
 const snR = releve("SN", "sn-lfr-2026");
+const snD = releve("SN", "sn-douane-faq-2026");
 const SN_FIN_OCT = { jusquau: "2025-10-01" };
 const SN_FIN_LFR = { jusquau: "2026-11-18" };
 const SN_DECRET = "La loi rectificative de 2026 a été mise en vigueur par décret. L'administration applique-t-elle déjà cette mesure, et depuis quelle date ?";
@@ -1183,6 +1196,16 @@ TAUX_RELEVES.push(
   sn("Retenues à la source", "Hydrocarbures vendus par une entreprise non domiciliée", "0,5 FCFA par kilogramme", "212 bis", { modifiePar: "loi n° 2022-22" }),
   sn("Acompte sur les importations", "Taux", "3 % de la valeur en douane majorée des droits d'entrée", "220"),
   sn("Prélèvement de conformité fiscale", "Importateurs qui ne respectent pas leurs obligations fiscales", "12 % de la valeur en douane majorée des droits d'entrée", "220 bis", { modifiePar: "loi n° 2019-17" }),
+  // Douane
+  snD("Droits et taxes de douane", "Droit de douane", "0 %, 5 %, 10 %, 20 % ou 35 % de la valeur en douane, selon le produit", "Frais de dédouanement"),
+  snD("Droits et taxes de douane", "Redevance statistique (RS)", "1 % de la valeur en douane", "Véhicules"),
+  snD("Droits et taxes de douane", "Prélèvement communautaire de solidarité, UEMOA (PCS)", "0,8 % de la valeur en douane", "Véhicules", { remplace: "1 %, encore affiché sur d'autres pages du site de la douane" }),
+  snD("Droits et taxes de douane", "Prélèvement communautaire, CEDEAO (PCC)", "0,5 % de la valeur en douane", "Véhicules"),
+  snD("Droits et taxes de douane", "Modernisation de l'administration des douanes (PROMAD)", "2 % de la valeur en douane", "Véhicules", { question: "Quel décret fixe ce taux, et quels produits en sont exclus ? La presse cite le riz, le blé, les produits pétroliers et les médicaments." }),
+  snD("Droits et taxes de douane", "Conseil sénégalais des chargeurs (COSEC)", "0,4 % de la valeur en douane, par voie maritime seulement", "Frais de dédouanement"),
+  snD("Droits et taxes de douane", "Droit d'enregistrement des véhicules importés", "1 % (neufs) ou 3 % (usagés) de la valeur en douane augmentée du droit de douane et de la redevance statistique", "Véhicules", { question: "Le CGI prévoit 2 % pour les véhicules d'occasion (art. 472). La douane applique-t-elle bien 3 % ?" }),
+  snD("Droits et taxes de douane", "Âge maximal des véhicules importés", "8 ans (tourisme, utilitaires de moins de 3,5 t, transport de personnes d'au moins 7 places) ; 10 ans (marchandises, plus de 3,5 t)", "Véhicules"),
+  releve("SN", "sn-douane-farine-2024")("Taxe sur la valeur ajoutée", "Farine de blé importée", "6 %", "Note de service", { remplace: "TVA suspendue", question: "Ce taux réduit fixé par note de service est-il toujours appliqué en 2026 ?" }),
   // Jeux et paiements mobiles
   sn17("Taxe sur les revenus des opérateurs de jeux de hasard", "Taux", "20 % des sommes versées à l'opérateur", "2 (art. 212 quater du CGI)", { question: "La loi ne fixe pas de date d'effet : est-ce bien le 2 octobre 2025, date du Journal officiel ?" }),
   sn17("Prélèvement sur les gains des jeux de hasard", "Taux", "20 % des gains versés", "3 (art. 212 quinquies du CGI)"),

@@ -10,6 +10,7 @@
  * repris, seulement signalés « à collecter ».
  */
 
+import { taxeSpecifiqueSenegal, tvaSenegal } from "@/lib/bibliotheque/accises-senegal";
 import { acciseTogo } from "@/lib/bibliotheque/accises-togo";
 import tarifCi from "@/data/douane/tarif-ci-2026.json";
 import tarifGn from "@/data/douane/tarif-gn-2022.json";
@@ -148,7 +149,7 @@ export type LigneTarif = {
 };
 
 /** Tarifs consultables : le tarif commun de l'UEMOA, et des tarifs nationaux fondés sur le TEC de la CEDEAO. */
-export type CodeTarif = "UEMOA" | "CI" | "GN" | "TG";
+export type CodeTarif = "UEMOA" | "CI" | "GN" | "TG" | "SN";
 export const TARIFS: ReadonlyArray<{ code: CodeTarif; titre: string; titreEn: string; version: string; versionEn: string; url: string }> = [
   { code: "UEMOA", titre: "UEMOA (tarif commun)", titreEn: "WAEMU (common tariff)", version: "TEC 2022, version 4", versionEn: "CET 2022, version 4", url: URL_TEC_UEMOA },
   {
@@ -160,6 +161,7 @@ export const TARIFS: ReadonlyArray<{ code: CodeTarif; titre: string; titreEn: st
     url: "https://www.douanes.ci/info/tec",
   },
   { code: "GN", titre: "Guinée (avec taxes nationales)", titreEn: "Guinea (with national taxes)", version: "TEC SH 2022, publié en février 2024", versionEn: "CET HS 2022, published February 2024", url: "https://dgd.gov.gn/tec/" },
+  { code: "SN", titre: "Sénégal (avec taxes nationales)", titreEn: "Senegal (with national taxes)", version: "TEC UEMOA 2022, taux de la douane sénégalaise de juillet 2026", versionEn: "WAEMU CET 2022, Senegalese customs rates of July 2026", url: URL_TEC_UEMOA },
   { code: "TG", titre: "Togo (avec taxes nationales)", titreEn: "Togo (with national taxes)", version: "TEC UEMOA 2022, loi de finances 2026", versionEn: "WAEMU CET 2022, 2026 finance law", url: URL_TEC_UEMOA },
 ];
 export const codeTarif = (v: string | null | undefined): CodeTarif => TARIFS.find((t) => t.code === v)?.code ?? "UEMOA";
@@ -186,6 +188,10 @@ function versLigne(l: TecJson["lignes"][number], tarif: CodeTarif): LigneTarif {
   const contexte = nettoyerLibelle(l[4]);
   const commune: LigneTarif = { code: l[0], designation, position: l[3], libellePosition: TEC.positions[l[3]] ?? "", contexte: memeNiveau(designation, contexte) ? "" : contexte, droit: l[2] / 100 };
   if (tarif === "UEMOA") return commune;
+  if (tarif === "SN") {
+    const t = taxeSpecifiqueSenegal(l[0]);
+    return { ...commune, tva: tvaSenegal(l[0]), autres: t ? [{ sigle: "TSP", valeur: `${Math.round(t.taux * 100)} %` }] : [] };
+  }
   if (tarif === "TG") {
     const p = ECARTS_TG[l[0]];
     const a = acciseTogo(l[0]);
@@ -223,7 +229,7 @@ export function rechercherTec(requete: string, limite = 50, tarif: CodeTarif = "
 }
 
 export const NOMBRE_LIGNES_TEC_UEMOA = TEC.lignes.length;
-export const NOMBRE_LIGNES_LUES: Record<CodeTarif, number> = { UEMOA: TEC.lignes.length, CI: Object.keys(LIGNES_CI).length, GN: Object.keys(LIGNES_GN).length, TG: TEC.lignes.length };
+export const NOMBRE_LIGNES_LUES: Record<CodeTarif, number> = { UEMOA: TEC.lignes.length, CI: Object.keys(LIGNES_CI).length, GN: Object.keys(LIGNES_GN).length, TG: TEC.lignes.length, SN: TEC.lignes.length };
 
 /** Ligne du tarif commun, avec l'écart du portail togolais ; code avec ou sans points. */
 export function ligneTec(code: string): LigneTarif | null {
@@ -241,6 +247,10 @@ export const PRELEVEMENTS_GENERAUX: Record<CodeTarif, { fr: string; en: string }
   CI: {
     fr: "Sur toutes les lignes s'ajoutent la redevance statistique RST (1 %), PCS (0,8 %), PCC (0,5 %) et PUA (0,2 %). Les autres taxes sont reprises telles qu'écrites dans le document : il n'indique ni leur unité (certaines sont des montants en francs, pas des pourcentages), ni le sens de tous les sigles.",
     en: "Every line also bears the statistical fee RST (1%), PCS (0.8%), PCC (0.5%) and PUA (0.2%). Other taxes are shown exactly as written in the document, which states neither their unit (some are amounts in francs, not percentages) nor the meaning of every abbreviation.",
+  },
+  SN: {
+    fr: "S'ajoutent RS (1 %), PCS (0,8 %), PCC (0,5 %), PROMAD (2 %) et COSEC (0,4 %, voie maritime). TSP : taxe spécifique ; sauf pour les cosmétiques, la loi nomme les produits, pas les codes, donc le rattachement est à confirmer. Des aliments non transformés et des médicaments sont exonérés de TVA.",
+    en: "Every line also bears RS (1%), PCS (0.8%), PCC (0.5%), PROMAD (2%) and COSEC (0.4%, by sea). TSP: specific tax; except for cosmetics, the law names products, not codes, so the match needs confirming. Some unprocessed foods and medicines are VAT-exempt.",
   },
   TG: {
     fr: "S'ajoutent RS (1 %), PCS (0,8 %), PC (0,5 %), PUA (0,2 %, origine hors d'Afrique) et PNS (0,5 %, origine hors CEDEAO). ACC : accise ; la loi nomme les produits, pas les codes, donc le rattachement est à confirmer. La TVA à 18 % a des exonérations, listées en annexe du code général des impôts.",
@@ -288,6 +298,16 @@ export const DOUANES_NATIONALES: ReadonlyArray<DouaneNationale> = [
     tarifConsultable: "UEMOA",
     texte: { fr: "Code national de 2022. Taxes nationales par produit : pas encore collectées.", en: "National code of 2022. National taxes by product: not collected yet." },
     url: "https://douanes.gouv.ml/sites/default/files/Code_des_douanes_2022_JO.pdf",
+  },
+  {
+    pays: "SN",
+    codeEnLigne: "sn-douane",
+    tarifConsultable: "SN",
+    texte: {
+      fr: "Code des douanes de 2014 (loi n° 2014-10, 429 articles) et taux publiés par la douane en juillet 2026. Un nouveau code est en préparation : aucun vote trouvé au 19/12/2026.",
+      en: "2014 customs code (Law No. 2014-10, 429 articles) and rates published by customs in July 2026. A new code is being drafted: no vote found as of 19 December 2026.",
+    },
+    url: "https://douanes.sn/",
   },
   {
     pays: "TG",

@@ -78,11 +78,11 @@ describe("tarifs nationaux", () => {
   it("un tarif inconnu retombe sur celui de l'UEMOA", () => {
     expect(codeTarif("XX")).toBe("UEMOA");
     expect(codeTarif("GN")).toBe("GN");
-    expect(TARIFS).toHaveLength(4);
+    expect(TARIFS).toHaveLength(5);
   });
 
   it("chaque code des douanes annoncé est en ligne, articles complets et dans l'ordre", async () => {
-    const attendus: Record<string, number> = { "ci-douane": 478, "ml-douane": 462, "gn-douane": 466, "cd-douane": 403 };
+    const attendus: Record<string, number> = { "ci-douane": 478, "ml-douane": 462, "gn-douane": 466, "cd-douane": 403, "sn-douane": 429 };
     const annonces = DOUANES_NATIONALES.flatMap((d) => (d.codeEnLigne ? [d.codeEnLigne] : []));
     expect(annonces.sort()).toEqual(Object.keys(attendus).sort());
     for (const id of annonces) {
@@ -159,5 +159,64 @@ describe("coût d'une importation au Togo", () => {
     const { ligneTec } = await import("@/lib/bibliotheque/douane");
     expect(Object.keys(ecarts)).toHaveLength(66);
     for (const [c, v] of Object.entries(ecarts)) expect(ligneTec(c)!.droit, c).not.toBe(v / 100);
+  });
+});
+
+describe("coût d'une importation au Sénégal", () => {
+  const calcul = async (d: Record<string, unknown>) => {
+    const { coutImportation } = await import("@/lib/bibliotheque/cout-importation");
+    return coutImportation({ pays: "SN", valeur: 1_000_000, origine: "HORS_AFRIQUE", ...d } as never)!;
+  };
+
+  it("retrouve les taux cumulés publiés par la douane pour les utilitaires et les tracteurs", async () => {
+    // Questions fréquentes de juillet 2026 : 35,79 % et 38,01 % ; 29,84 % et 31,96 %.
+    expect((await calcul({ code: "8704.21.19.90", etat: "NEUF" })).totalTaxes).toBe(357_900);
+    expect((await calcul({ code: "8704.21.20.00", etat: "USAGE" })).totalTaxes).toBe(380_100);
+    const { ligneTec } = await import("@/lib/bibliotheque/douane");
+    expect(ligneTec("8701.21.10.00")!.droit).toBe(0.05);
+    expect((await calcul({ code: "8701.21.10.00" })).totalTaxes).toBe(298_400);
+    expect((await calcul({ code: "8701.21.20.00" })).totalTaxes).toBe(319_600);
+  });
+
+  it("calcule la TVA des voitures sans l'erreur du document officiel", async () => {
+    // 24,7 + accise 12,1 + enregistrement 1,21 + TVA 18 % de 133,1 = 23,958 (le document écrit 23,58).
+    const r = await calcul({ code: "8703.23.19.00", etat: "NEUF" });
+    expect(r.lignes.find((l) => l.sigle === "TVA")!.montant).toBe(239_580);
+    expect(r.totalTaxes).toBe(619_680);
+    expect((await calcul({ code: "8703.23.20.00", etat: "USAGE" })).totalTaxes).toBe(643_880);
+  });
+
+  it("retient l'état écrit dans le tarif, et le COSEC par mer seulement", async () => {
+    const r = await calcul({ code: "8703.23.20.00", etat: "NEUF", mer: false });
+    expect(r.lignes.find((l) => l.sigle === "DE")!.taux).toBe(0.03);
+    expect(r.notes.some((n) => n.fr.includes("ne correspond pas"))).toBe(true);
+    expect(r.lignes.some((l) => l.sigle === "COSEC")).toBe(false);
+  });
+
+  it("suit la liste officielle des cosmétiques", async () => {
+    const { taxeSpecifiqueSenegal } = await import("@/lib/bibliotheque/accises-senegal");
+    const { rechercherTec } = await import("@/lib/bibliotheque/douane");
+    const codes = ["3303", "3304", "3305", "3306", "3307", "3401"].flatMap((p) => rechercherTec(p, 60).lignes.map((l) => l.code).filter((c) => c.startsWith(p)));
+    const taxes = codes.filter((c) => taxeSpecifiqueSenegal(c));
+    // Les 20 codes du tableau annexé à la note de service de la DGD.
+    expect(taxes.sort()).toEqual(
+      "3303.00.10.00 3303.00.20.00 3303.00.90.00 3304.10.00.00 3304.20.00.00 3304.30.00.00 3304.91.00.00 3304.99.00.00 3305.10.00.00 3305.20.00.00 3305.30.00.00 3305.90.00.00 3306.10.00.00 3306.90.00.00 3307.10.00.00 3307.20.00.00 3307.30.00.00 3401.11.90.00 3401.19.20.00 3401.19.90.00".split(" ")
+    );
+  });
+
+  it("taxe la farine à 6 %, l'alcool à 65 %, et tient l'acompte à part", async () => {
+    const farine = await calcul({ code: "1101.00.00.00" });
+    expect(farine.lignes.find((l) => l.sigle === "TVA")!.taux).toBe(0.06);
+    const whisky = await calcul({ code: "2208.30.00.00" });
+    expect(whisky.lignes.find((l) => l.sigle === "TSP")!.montant).toBe(786_500);
+    expect(whisky.aConfirmer.map((l) => [l.sigle, l.montant])).toEqual([["BIC", 36_300], ["PCF", 145_200]]);
+    expect(whisky.aPayer).toBe(whisky.totalTaxes);
+  });
+
+  it("lit le pays et le transport du formulaire ; le Togo reste le pays par défaut", async () => {
+    const { lireDemande } = await import("@/lib/bibliotheque/cout-importation");
+    const lire = (o: Record<string, string>) => lireDemande({ get: (k) => o[k] ?? null })!;
+    expect(lire({ code: "1", valeur: "5", pays: "SN", transport: "AUTRE", etat: "USAGE" })).toMatchObject({ pays: "SN", mer: false, etat: "USAGE" });
+    expect(lire({ code: "1", valeur: "5" })).toMatchObject({ pays: "TG", mer: true });
   });
 });

@@ -1,5 +1,5 @@
 import type { LigneTarif } from "@/lib/bibliotheque/douane";
-import { SIGLES_CI, SIGLES_TG } from "@/lib/bibliotheque/sigles-douane";
+import { SIGLES_CI, SIGLES_SN, SIGLES_TG } from "@/lib/bibliotheque/sigles-douane";
 
 const pct = (t: number, langue: "fr" | "en") =>
   langue === "fr" ? `${(Math.round(t * 1e4) / 100).toLocaleString("fr-FR")} %` : `${(Math.round(t * 1e4) / 100).toLocaleString("en-GB")}%`;
@@ -48,7 +48,7 @@ export function TableauTarif({ lignes, langue = "fr" }: { lignes: LigneTarif[]; 
                 <td className="p-3 text-xs">
                   {l.autres?.length
                     ? l.autres.map((a) => (
-                        <span key={a.sigle} className="block whitespace-nowrap" title={(SIGLES_CI[a.sigle] ?? SIGLES_TG[a.sigle])?.[langue]}>
+                        <span key={a.sigle} className="block whitespace-nowrap" title={(SIGLES_CI[a.sigle] ?? SIGLES_TG[a.sigle] ?? SIGLES_SN[a.sigle])?.[langue]}>
                           <span className="font-medium">{a.sigle}</span> {a.valeur}
                         </span>
                       ))

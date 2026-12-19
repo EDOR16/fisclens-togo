@@ -6,6 +6,7 @@ const CHAMP = "w-full rounded-md border bg-background px-3 py-2 text-sm";
 const PAYS: Array<{ code: PaysCout; fr: string; en: string }> = [
   { code: "BF", fr: "Burkina Faso", en: "Burkina Faso" },
   { code: "ML", fr: "Mali", en: "Mali" },
+  { code: "NE", fr: "Niger", en: "Niger" },
   { code: "SN", fr: "Sénégal", en: "Senegal" },
   { code: "TG", fr: "Togo", en: "Togo" },
 ];
@@ -20,7 +21,7 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
   const pays: PaysCout = PAYS_COUT.find((p) => p === params.pays) ?? "TG";
   const ml = pays === "ML";
   /** Pays de l'AES : ni origine, ni transport, ni état du véhicule dans le calcul. */
-  const aes = pays === "BF" || ml;
+  const aes = pays === "BF" || ml || pays === "NE";
   const sn = pays === "SN";
   const nom = PAYS.find((p) => p.code === pays)![langue];
   const soumis = params.code !== undefined;
@@ -121,7 +122,7 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
           </label>
         )}
         <div className="space-y-2 self-end text-sm">
-          {!sn && !ml && (
+          {!sn && !ml && pays !== "NE" && (
             <label className="flex items-center gap-2">
               <input type="checkbox" name="cv" value="1" defaultChecked={lire("cv") === "1"} />
               {en ? "Passenger car of 13 fiscal horsepower or more" : "Véhicule de tourisme de 13 chevaux ou plus"}

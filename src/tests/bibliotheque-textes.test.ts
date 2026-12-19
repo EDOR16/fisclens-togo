@@ -99,8 +99,9 @@ describe("taux relevés dans les textes", () => {
   it("chaque article cité du CGI nigérien 2026 existe dans le code découpé", async () => {
     const { tauxDuPays } = await import("@/lib/bibliotheque/taux-impots");
     const numeros = new Set((await articlesDuCode("ne-cgi")).map((a) => a.numero));
-    const ne = tauxDuPays("NE");
-    expect(ne.length).toBeGreaterThanOrEqual(65);
+    const ne = tauxDuPays("NE").filter((t) => /^ne-(cgi|lfr)-/.test(t.source) && !t.article.startsWith("Ordonnance"));
+    expect(ne.length).toBeGreaterThanOrEqual(80);
+    expect(tauxDuPays("NE").find((t) => t.objet === "Suppression")?.valeur).toContain("21 août 2026");
     for (const t of ne) {
       expect(t.validePar).toBeNull();
       for (const n of t.article.split(/, | et /)) expect(numeros.has(n.trim()), `art. ${n} (${t.objet})`).toBe(true);

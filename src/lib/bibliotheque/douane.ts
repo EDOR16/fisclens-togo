@@ -12,6 +12,7 @@
 
 import { taxeSpecifiqueSenegal, tvaSenegal } from "@/lib/bibliotheque/accises-senegal";
 import { exonerationTvaBurkina, taxeBurkina } from "@/lib/bibliotheque/accises-burkina";
+import { acciseNiger, tippNiger, tvaNiger } from "@/lib/bibliotheque/accises-niger";
 import { taxeMali, tvaMali } from "@/lib/bibliotheque/accises-mali";
 import { acciseTogo } from "@/lib/bibliotheque/accises-togo";
 import tarifCi from "@/data/douane/tarif-ci-2026.json";
@@ -151,7 +152,7 @@ export type LigneTarif = {
 };
 
 /** Tarifs consultables : le tarif commun de l'UEMOA, et des tarifs nationaux fondés sur le TEC de la CEDEAO. */
-export type CodeTarif = "UEMOA" | "CI" | "GN" | "TG" | "SN" | "BF" | "ML";
+export type CodeTarif = "UEMOA" | "CI" | "GN" | "TG" | "SN" | "BF" | "ML" | "NE";
 export const TARIFS: ReadonlyArray<{ code: CodeTarif; titre: string; titreEn: string; version: string; versionEn: string; url: string }> = [
   { code: "UEMOA", titre: "UEMOA (tarif commun)", titreEn: "WAEMU (common tariff)", version: "TEC 2022, version 4", versionEn: "CET 2022, version 4", url: URL_TEC_UEMOA },
   {
@@ -165,6 +166,7 @@ export const TARIFS: ReadonlyArray<{ code: CodeTarif; titre: string; titreEn: st
   { code: "GN", titre: "Guinée (avec taxes nationales)", titreEn: "Guinea (with national taxes)", version: "TEC SH 2022, publié en février 2024", versionEn: "CET HS 2022, published February 2024", url: "https://dgd.gov.gn/tec/" },
   { code: "BF", titre: "Burkina Faso (avec taxes nationales)", titreEn: "Burkina Faso (with national taxes)", version: "TEC UEMOA 2022, taxes du CGI 2026", versionEn: "WAEMU CET 2022, taxes of the 2026 tax code", url: URL_TEC_UEMOA },
   { code: "ML", titre: "Mali (avec taxes nationales)", titreEn: "Mali (with national taxes)", version: "TEC UEMOA 2022, ISCP de novembre 2025, TVA du CGI", versionEn: "WAEMU CET 2022, special tax (ISCP) of November 2025, VAT from the tax code", url: URL_TEC_UEMOA },
+  { code: "NE", titre: "Niger (avec taxes nationales)", titreEn: "Niger (with national taxes)", version: "TEC UEMOA 2022, CGI 2026 à jour du 21 août 2026", versionEn: "WAEMU CET 2022, 2026 tax code as amended on 21 August 2026", url: URL_TEC_UEMOA },
   { code: "SN", titre: "Sénégal (avec taxes nationales)", titreEn: "Senegal (with national taxes)", version: "TEC UEMOA 2022, taux de la douane sénégalaise de juillet 2026", versionEn: "WAEMU CET 2022, Senegalese customs rates of July 2026", url: URL_TEC_UEMOA },
   { code: "TG", titre: "Togo (avec taxes nationales)", titreEn: "Togo (with national taxes)", version: "TEC UEMOA 2022, loi de finances 2026", versionEn: "WAEMU CET 2022, 2026 finance law", url: URL_TEC_UEMOA },
 ];
@@ -195,6 +197,15 @@ function versLigne(l: TecJson["lignes"][number], tarif: CodeTarif): LigneTarif {
   if (tarif === "BF") {
     const t = taxeBurkina(l[0]);
     return { ...commune, tva: exonerationTvaBurkina(l[0]) === "oui" ? 0 : 0.18, autres: t ? [{ sigle: "TS", valeur: `${Math.round(t.taux * 100)} %` }] : [] };
+  }
+  if (tarif === "NE") {
+    const a = acciseNiger(l[0]);
+    const p = tippNiger(l[0]);
+    return {
+      ...commune,
+      tva: tvaNiger(l[0]),
+      autres: [...(a ? [{ sigle: "ACC", valeur: `${Math.round(a.taux * 100)} %` }] : []), ...(p ? [{ sigle: "TIPP", valeur: `${p.montant} F/${p.unite}` }] : [])],
+    };
   }
   if (tarif === "ML") {
     const t = taxeMali(l[0]);
@@ -241,7 +252,7 @@ export function rechercherTec(requete: string, limite = 50, tarif: CodeTarif = "
 }
 
 export const NOMBRE_LIGNES_TEC_UEMOA = TEC.lignes.length;
-export const NOMBRE_LIGNES_LUES: Record<CodeTarif, number> = { UEMOA: TEC.lignes.length, CI: Object.keys(LIGNES_CI).length, GN: Object.keys(LIGNES_GN).length, TG: TEC.lignes.length, SN: TEC.lignes.length, BF: TEC.lignes.length, ML: TEC.lignes.length };
+export const NOMBRE_LIGNES_LUES: Record<CodeTarif, number> = { UEMOA: TEC.lignes.length, CI: Object.keys(LIGNES_CI).length, GN: Object.keys(LIGNES_GN).length, TG: TEC.lignes.length, SN: TEC.lignes.length, BF: TEC.lignes.length, ML: TEC.lignes.length, NE: TEC.lignes.length };
 
 /** Ligne du tarif commun, avec l'écart du portail togolais ; code avec ou sans points. */
 export function ligneTec(code: string): LigneTarif | null {
@@ -263,6 +274,10 @@ export const PRELEVEMENTS_GENERAUX: Record<CodeTarif, { fr: string; en: string }
   BF: {
     fr: "S'ajoutent RS (1 %), PCS (0,8 %) et PC (0,5 %). TS : taxe du code des impôts ; la loi nomme les produits, pas les codes, donc le rattachement est à confirmer. TVA : les codes exonérés viennent de la liste du code des impôts (art. 308) ; le matériel solaire est exonéré sur attestation.",
     en: "Every line also bears RS (1%), PCS (0.8%) and PC (0.5%). TS: tax from the tax code; the law names products, not codes, so the match needs confirming. VAT: exempt codes come from the tax code list (art. 308); solar equipment is exempt on presentation of a certificate.",
+  },
+  NE: {
+    fr: "S'ajoutent RS (1 %), PCS (0,8 %) et le prélèvement de l'AES (0,5 %). ACC : droit d'accise, avec les codes du code des impôts quand il les donne. TIPP : taxe sur les produits pétroliers, par litre ou par kilogramme. TVA : 19 %, 5 % ou exonération ; le « riz de luxe », que la loi ne définit pas, paie 19 %. Depuis fin 2025, un prélèvement de 3 à 12 % frappe aussi les biens dits de luxe ; son texte officiel n'a pas été trouvé.",
+    en: "Every line also bears RS (1%), PCS (0.8%) and the AES levy (0.5%). ACC: excise duty, with the tax code's product codes where it gives them. TIPP: petroleum tax, per litre or kilogram. VAT: 19%, 5% or exempt; “luxury rice”, which the law does not define, bears 19%. Since late 2025 a 3 to 12% levy also applies to so-called luxury goods; its official text was not found.",
   },
   ML: {
     fr: "S'ajoutent RS (1 %), PCS (0,8 %) et le prélèvement de l'AES (0,5 %). ISCP : impôt spécial sur certains produits, avec les codes et les taux du décret d'octobre 2025. TVA : la liste des produits exonérés ou à 5 % suit une ancienne nomenclature, convertie ici en codes 2022, à confirmer. Les équipements d'énergie renouvelable ont un régime à part, selon leur usage.",
@@ -311,6 +326,16 @@ export const DOUANES_NATIONALES: ReadonlyArray<DouaneNationale> = [
       en: "Tariff of 27 March 2026 with VAT and national taxes for each product. Ten duties differ from the common tariff: they are flagged in the search.",
     },
     url: "https://www.douanes.ci/info/tec",
+  },
+  {
+    pays: "NE",
+    codeEnLigne: "ne-douane",
+    tarifConsultable: "NE",
+    texte: {
+      fr: "Code national de 2018 (loi n° 2018-19, 382 articles). TVA, accises, taxe pétrolière et acompte d'impôt viennent du code des impôts 2026, à jour de l'ordonnance du 21 août 2026. Des quotas d'achat local s'imposent à l'importation de certains produits (ordonnance n° 2025-36) ; leur liste n'a pas été trouvée.",
+      en: "National code of 2018 (Law No. 2018-19, 382 articles). VAT, excise, petroleum tax and income tax advance come from the 2026 tax code, as amended by the ordinance of 21 August 2026. Importers of certain goods must also buy a quota locally (Ordinance No. 2025-36); the list of goods was not found.",
+    },
+    url: "https://bwcimplementation.org/sites/default/files/resource/Niger_CustomsCode.pdf",
   },
   {
     pays: "ML",

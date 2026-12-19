@@ -698,3 +698,12 @@ Page `/bibliotheque/douane` et module `src/lib/bibliotheque/douane.ts`.
 - Les paramètres du Togo (`validePar` vide) : TVA 18 %, IS 27 %, MFP 1 % avec un minimum de 20 000, CNSS 4 % et 17,5 %, AMU 5 % et 5 %.
 - Qui valide chaque nouveau pays, et sous quelle forme : nom, qualité, date. Cette trace est enregistrée avec chaque paramètre.
 - Les monnaies à décimales (le franc congolais, CDF) : les montants sont aujourd'hui des entiers en F CFA. À traiter avant d'ouvrir la RDC.
+
+### Douane du Togo et coût d'importation (19/12/2026)
+
+- `src/lib/bibliotheque/cout-importation.ts` : droits et taxes d'une importation au Togo, dans l'ordre des textes (valeur en douane, droits et prélèvements, accise sur cette somme, TVA sur le tout ; CGI, art. 186 et 245).
+- Ce dont l'assiette n'est écrite dans aucun texte lu (RIV, RI, TPI, TP, timbre douanier, scanner) est affiché à part et n'entre pas dans le total.
+- Les mesures de la loi de finances 2026 (PUA, PNS, abattements, exonérations) s'arrêtent au 31/12/2026 (`FIN_LF_2026`). Après cette date les avantages ne sont plus appliqués et un avertissement s'affiche. À mettre à jour avec la loi de finances 2027.
+- `accises-togo.ts` rattache les produits de l'article 243 du CGI à des codes : ce rattachement est le nôtre, à valider.
+- Le portail togolais publie le tarif CEDEAO de juin 2022. 66 droits y diffèrent du TEC UEMOA version 4 (`tarif-tg-ecarts.json`). Le TEC UEMOA est retenu, l'écart est affiché.
+- Le code des douanes (loi n° 2018-007) n'existe qu'en image : il n'est pas lisible article par article.

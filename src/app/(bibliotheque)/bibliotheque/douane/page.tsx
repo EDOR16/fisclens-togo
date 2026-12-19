@@ -3,6 +3,7 @@ import { ExternalLink } from "lucide-react";
 import { REGIMES_DOUANIERS, codeTarif } from "@/lib/bibliotheque/douane";
 import { paysParCode } from "@/lib/pays/registre";
 import { VueDouanesNationales, VueRechercheTarif } from "@/components/bibliotheque/vue-douanes-nationales";
+import { VueCoutImportation } from "@/components/bibliotheque/vue-cout-importation";
 import { Badge } from "@/components/ui/badge";
 
 export const metadata: Metadata = { title: "Douane en Afrique OHADA : codes et tarifs par produit · FiscLens" };
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 const pct = (t: number) => `${(Math.round(t * 1e4) / 100).toLocaleString("fr-FR")} %`;
 
-export default function DouanePage({ searchParams }: { searchParams: { q?: string; tarif?: string } }) {
+export default function DouanePage({ searchParams }: { searchParams: { q?: string; tarif?: string } & Record<string, string | undefined> }) {
   const q = (searchParams.q ?? "").slice(0, 80);
   const tarif = codeTarif(searchParams.tarif);
 
@@ -29,6 +30,8 @@ export default function DouanePage({ searchParams }: { searchParams: { q?: strin
       </div>
 
       <VueRechercheTarif langue="fr" q={q} tarif={tarif} />
+
+      <VueCoutImportation langue="fr" params={searchParams} />
 
       <section className="grid gap-4 lg:grid-cols-2">
         {REGIMES_DOUANIERS.map((r) => (

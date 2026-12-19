@@ -35,6 +35,18 @@ export const TEXTES_SOURCES: Record<string, TexteSource> = {
     url: "https://finances.gouv.tg/wp-content/uploads/2026/01/Loi-de-finances-de-lannee-exercice-2026.pdf",
     enVigueur: "2026-01-01",
   },
+  "tg-douane-tableau": {
+    id: "tg-douane-tableau",
+    titre: "Taux des droits, taxes et redevances à l'importation ou à l'exportation (portail du commerce du Togo)",
+    url: "https://togotrade.gouv.tg/menu/6",
+    enVigueur: null,
+  },
+  "tg-arrete-005-2026": {
+    id: "tg-arrete-005-2026",
+    titre: "Arrêté interministériel n° 005 du 20 février 2026, prélèvement sur l'exportation de la noix de cajou",
+    url: "https://otr.tg/wp-content/uploads/2026/10/arrete-interministeriel-005-2026.pdf",
+    enVigueur: "2026-02-20",
+  },
   "bj-cgi-2026": {
     id: "bj-cgi-2026",
     titre: "CGI du Bénin 2026, mis à jour de la loi n° 2025-22 du 8 décembre 2025 (DGI)",
@@ -349,6 +361,30 @@ export const TAUX_RELEVES: TauxReleve[] = [
   tg("Droits d'accises", "Tabacs", "50 %", "243", "tg-lf-2025", { remplace: "100 %" }),
   tg("Droits d'accises", "Autres produits", "Farine de blé et huiles 1 % ; parfumerie et cosmétiques 15 % ; café et thé 10 % ; véhicules de tourisme ≥ 13 CV 5 % ; bouillons 15 % ; sachets plastiques 5 % ; pierres et métaux précieux 15 %", "243", "tg-lf-2025", {
     remplace: "Bouillons, sachets plastiques et pierres précieuses non taxés",
+  }),
+  // Douane
+  tg("Droits et taxes de douane", "Droit de douane", "0 %, 5 %, 10 %, 20 % ou 35 % de la valeur en douane, selon le produit", "Tableau", "tg-douane-tableau", {
+    question: "Le portail togolais publie le tarif CEDEAO de juin 2022 ; 66 droits y diffèrent du tarif UEMOA (viandes, pâtes, jus, ciment, peintures). Lequel la douane applique-t-elle ?",
+  }),
+  tg("Droits et taxes de douane", "Redevance statistique (RS)", "1 %", "Tableau", "tg-douane-tableau"),
+  tg("Droits et taxes de douane", "Prélèvement communautaire de solidarité, UEMOA (PCS)", "0,8 %", "Tableau", "tg-douane-tableau"),
+  tg("Droits et taxes de douane", "Prélèvement communautaire, CEDEAO (PC)", "0,5 %", "Tableau", "tg-douane-tableau"),
+  tg("Droits et taxes de douane", "Prélèvement de l'Union africaine (PUA)", "0,2 % de la valeur en douane, marchandises originaires de pays hors Union africaine", "7-1", "tg-lf-2026", { jusquau: "2026-12-31" }),
+  tg("Droits et taxes de douane", "Prélèvement national de solidarité (PNS)", "0,5 % de la valeur en douane, marchandises originaires de pays hors CEDEAO", "7-3", "tg-lf-2026", { jusquau: "2026-12-31" }),
+  tg("Droits et taxes de douane", "Taxe de laissez-passer, véhicules étrangers (TLP)", "Transport de personnes : 20 000 FCFA pour 30 jours à entrées multiples, 7 000 FCFA pour une entrée ; marchandises : 7 000 FCFA pour 15 jours au plus", "7-2", "tg-lf-2026", { jusquau: "2026-12-31" }),
+  tg("Droits et taxes de douane", "Taxe de protection des infrastructures (TPI)", "2 000 FCFA par tonne indivisible de poids brut", "Tableau", "tg-douane-tableau"),
+  tg("Droits et taxes de douane", "Redevance d'inspection et de vérification (RIV)", "0,75 %", "Tableau", "tg-douane-tableau", { question: "Le tableau ne donne pas l'assiette : valeur FOB ou valeur en douane ?" }),
+  tg("Droits et taxes de douane", "Redevance informatique (RI)", "5 000 FCFA par déclaration", "Tableau", "tg-douane-tableau"),
+  tg("Droits et taxes de douane", "Timbre douanier (TD)", "4 %", "Tableau", "tg-douane-tableau", { question: "Le tableau ne donne pas l'assiette : est-ce le montant des droits et taxes ?" }),
+  tg("Droits et taxes de douane", "Taxe de péage (TP)", "200 FCFA par tonne indivisible de poids brut", "Tableau", "tg-douane-tableau"),
+  tg("Droits et taxes de douane", "Passage au scanner (DPS)", "50 000 FCFA par conteneur ; 10 000 par voiture ; 20 000 par camion", "Tableau", "tg-douane-tableau"),
+  tg("Droits et taxes de douane", "Taxe spéciale de réexportation (TSR)", "1 %", "Tableau", "tg-douane-tableau"),
+  tg("Droits et taxes de douane", "Acompte sur l'impôt sur les bénéfices à l'importation", "1 % de la valeur CAF augmentée des droits et taxes, avec carte d'immatriculation fiscale valide", "103 du LPF", "tg-lf-2025"),
+  tg("Droits et taxes de douane", "Abattement sur la valeur en douane des véhicules", "Électriques ou hybrides neufs 100 % ; tourisme neufs 80 % ; autres neufs 90 % ; 1 à 2 ans 50 % ; 3 à 5 ans 35 % ; sans PNS, TVA ni acompte", "8", "tg-lf-2026", { jusquau: "2026-12-31" }),
+  tg("Droits et taxes de douane", "Matériel agricole importé", "Exonéré de droits et taxes, sauf les prélèvements communautaires", "12", "tg-lf-2026", { jusquau: "2026-12-31" }),
+  tg("Droits et taxes de douane", "Engins de BTP importés par les sociétés de BTP", "Abattement de 90 % (neufs), 50 % (1 à 2 ans) ou 35 % (3 à 5 ans), sans PNS, TVA ni acompte", "15", "tg-lf-2026", { jusquau: "2026-12-31" }),
+  tg("Droits et taxes de douane", "Prélèvement sur la noix de cajou exportée (PNC)", "100 FCFA par kg", "1er", "tg-arrete-005-2026", {
+    remplace: "5 FCFA par kg ou 40 FCFA par kg selon le tableau du portail, qui n'a pas été mis à jour",
   }),
   // Fiscalité locale
   tg("Patente", "Droit proportionnel", "0,55 % à 1,20 % du CA HT selon le secteur et la tranche (4 tranches jusqu'à plus de 50 milliards) ; réduction de 60 % pour les revendeurs de tissus pagnes", "254", "tg-cgi-2023"),

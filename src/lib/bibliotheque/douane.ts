@@ -10,8 +10,10 @@
  * repris, seulement signalés « à collecter ».
  */
 
+import { acciseTogo } from "@/lib/bibliotheque/accises-togo";
 import tarifCi from "@/data/douane/tarif-ci-2026.json";
 import tarifGn from "@/data/douane/tarif-gn-2022.json";
+import ecartsTg from "@/data/douane/tarif-tg-ecarts.json";
 import tecUemoa from "@/data/douane/tec-uemoa-2022.json";
 
 export type Prelevement = { sigle: string; libelle: string; taux: number | null; assiette: string; source: string; officielle: boolean };
@@ -137,14 +139,16 @@ export type LigneTarif = {
   droit: number | null;
   /** Droit du tarif commun, seulement quand le tarif national s'en écarte. */
   droitCommun?: number;
+  /** Togo : droit du tarif CEDEAO de juin 2022 publié par le portail national, quand il diffère du droit retenu. */
+  droitPortail?: number;
   /** TVA à l'importation, quand le tarif la donne (null : case vide). */
   tva?: number | null;
   /** Autres droits et taxes propres à la ligne, tels que le document les écrit. */
   autres?: Array<{ sigle: string; valeur: string }>;
 };
 
-/** Tarifs consultables : le tarif commun de l'UEMOA, et deux tarifs nationaux fondés sur le TEC de la CEDEAO. */
-export type CodeTarif = "UEMOA" | "CI" | "GN";
+/** Tarifs consultables : le tarif commun de l'UEMOA, et des tarifs nationaux fondés sur le TEC de la CEDEAO. */
+export type CodeTarif = "UEMOA" | "CI" | "GN" | "TG";
 export const TARIFS: ReadonlyArray<{ code: CodeTarif; titre: string; titreEn: string; version: string; versionEn: string; url: string }> = [
   { code: "UEMOA", titre: "UEMOA (tarif commun)", titreEn: "WAEMU (common tariff)", version: "TEC 2022, version 4", versionEn: "CET 2022, version 4", url: URL_TEC_UEMOA },
   {
@@ -156,10 +160,12 @@ export const TARIFS: ReadonlyArray<{ code: CodeTarif; titre: string; titreEn: st
     url: "https://www.douanes.ci/info/tec",
   },
   { code: "GN", titre: "Guinée (avec taxes nationales)", titreEn: "Guinea (with national taxes)", version: "TEC SH 2022, publié en février 2024", versionEn: "CET HS 2022, published February 2024", url: "https://dgd.gov.gn/tec/" },
+  { code: "TG", titre: "Togo (avec taxes nationales)", titreEn: "Togo (with national taxes)", version: "TEC UEMOA 2022, loi de finances 2026", versionEn: "WAEMU CET 2022, 2026 finance law", url: URL_TEC_UEMOA },
 ];
 export const codeTarif = (v: string | null | undefined): CodeTarif => TARIFS.find((t) => t.code === v)?.code ?? "UEMOA";
 
 const LIGNES_CI = tarifCi.lignes as unknown as Record<string, [number, number | null, Record<string, number>?]>;
+const ECARTS_TG = ecartsTg.ecarts as Record<string, number>;
 const LIGNES_GN = tarifGn.lignes as unknown as Record<string, [number, number, string | null]>;
 
 const sansAccents = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -169,9 +175,22 @@ const INDEX = TEC.lignes.map((l) => ({
   texte: sansAccents(`${l[0]} ${l[0].replace(/\./g, "")} ${l[1]} ${l[4]} ${TEC.positions[l[3]] ?? ""}`),
 }));
 
+/** Retire ce que l'extraction du PDF a collé au libellé : en-tête de page, ou titre de la ligne suivante après « Neufs » et « Usagés ». */
+const nettoyerLibelle = (t: string) => t.replace(/\s+Section Section .*$/, "").replace(/^([-·/°]*\s*(?:Neufs|Usagés))\s+-\s.*$/, "$1");
+const marque = (t: string) => /^\s*([-·/°]*)/.exec(t)![1];
+/** Un contexte de même niveau que la ligne est le libellé d'une ligne voisine, pas celui de son groupe. */
+const memeNiveau = (ligne: string, contexte: string) => marque(ligne) !== "" && marque(ligne) === marque(contexte.split(" · ").pop()!);
+
 function versLigne(l: TecJson["lignes"][number], tarif: CodeTarif): LigneTarif {
-  const commune: LigneTarif = { code: l[0], designation: l[1], position: l[3], libellePosition: TEC.positions[l[3]] ?? "", contexte: l[4], droit: l[2] / 100 };
+  const designation = nettoyerLibelle(l[1]);
+  const contexte = nettoyerLibelle(l[4]);
+  const commune: LigneTarif = { code: l[0], designation, position: l[3], libellePosition: TEC.positions[l[3]] ?? "", contexte: memeNiveau(designation, contexte) ? "" : contexte, droit: l[2] / 100 };
   if (tarif === "UEMOA") return commune;
+  if (tarif === "TG") {
+    const p = ECARTS_TG[l[0]];
+    const a = acciseTogo(l[0]);
+    return { ...commune, ...(p === undefined ? {} : { droitPortail: p / 100 }), tva: 0.18, autres: a ? [{ sigle: "ACC", valeur: `${Math.round(a.taux * 100)} %` }] : [] };
+  }
   const ecart = (droit: number) => (droit === l[2] ? {} : { droitCommun: l[2] / 100 });
   if (tarif === "CI") {
     const n = LIGNES_CI[l[0]];
@@ -204,7 +223,14 @@ export function rechercherTec(requete: string, limite = 50, tarif: CodeTarif = "
 }
 
 export const NOMBRE_LIGNES_TEC_UEMOA = TEC.lignes.length;
-export const NOMBRE_LIGNES_LUES: Record<CodeTarif, number> = { UEMOA: TEC.lignes.length, CI: Object.keys(LIGNES_CI).length, GN: Object.keys(LIGNES_GN).length };
+export const NOMBRE_LIGNES_LUES: Record<CodeTarif, number> = { UEMOA: TEC.lignes.length, CI: Object.keys(LIGNES_CI).length, GN: Object.keys(LIGNES_GN).length, TG: TEC.lignes.length };
+
+/** Ligne du tarif commun, avec l'écart du portail togolais ; code avec ou sans points. */
+export function ligneTec(code: string): LigneTarif | null {
+  const c = code.replace(/[.\s]/g, "");
+  const l = c.length === 10 ? TEC.lignes.find((x) => x[0].replace(/\./g, "") === c) : undefined;
+  return l ? versLigne(l, "TG") : null;
+}
 
 /** Prélèvements portés sur toutes les lignes d'un tarif national ; sens des sigles donné seulement s'il est écrit dans un texte lu. */
 export const PRELEVEMENTS_GENERAUX: Record<CodeTarif, { fr: string; en: string }> = {
@@ -215,6 +241,10 @@ export const PRELEVEMENTS_GENERAUX: Record<CodeTarif, { fr: string; en: string }
   CI: {
     fr: "Sur toutes les lignes s'ajoutent la redevance statistique RST (1 %), PCS (0,8 %), PCC (0,5 %) et PUA (0,2 %). Les autres taxes sont reprises telles qu'écrites dans le document : il n'indique ni leur unité (certaines sont des montants en francs, pas des pourcentages), ni le sens de tous les sigles.",
     en: "Every line also bears the statistical fee RST (1%), PCS (0.8%), PCC (0.5%) and PUA (0.2%). Other taxes are shown exactly as written in the document, which states neither their unit (some are amounts in francs, not percentages) nor the meaning of every abbreviation.",
+  },
+  TG: {
+    fr: "S'ajoutent RS (1 %), PCS (0,8 %), PC (0,5 %), PUA (0,2 %, origine hors d'Afrique) et PNS (0,5 %, origine hors CEDEAO). ACC : accise ; la loi nomme les produits, pas les codes, donc le rattachement est à confirmer. La TVA à 18 % a des exonérations, listées en annexe du code général des impôts.",
+    en: "Every line also bears RS (1%), PCS (0.8%), PC (0.5%), PUA (0.2%, non-African origin) and PNS (0.5%, origin outside ECOWAS). ACC: excise duty; the law names products, not codes, so the match needs confirming. VAT at 18% has exemptions, listed in an annex to the tax code.",
   },
   GN: {
     fr: "S'ajoutent la redevance de traitement des liquidations RTL (2 %), le prélèvement communautaire PC (0,5 %) et le centime additionnel CA (0,25 %), ainsi qu'une colonne DFE (2 %, 3 % sur 10 lignes) que le document ne définit pas. AC : accise, en pourcentage ou en montant sans unité indiquée (produits pétroliers).",
@@ -258,6 +288,16 @@ export const DOUANES_NATIONALES: ReadonlyArray<DouaneNationale> = [
     tarifConsultable: "UEMOA",
     texte: { fr: "Code national de 2022. Taxes nationales par produit : pas encore collectées.", en: "National code of 2022. National taxes by product: not collected yet." },
     url: "https://douanes.gouv.ml/sites/default/files/Code_des_douanes_2022_JO.pdf",
+  },
+  {
+    pays: "TG",
+    codeEnLigne: null,
+    tarifConsultable: "TG",
+    texte: {
+      fr: "Droits et taxes à l'importation lus dans la loi de finances 2026 et le tableau du portail du commerce. Export de noix de cajou : 100 FCFA par kg depuis l'arrêté n° 005 du 20/02/2026. Le code des douanes (loi n° 2018-007, 401 articles) n'est publié qu'en image.",
+      en: "Import duties and taxes read in the 2026 finance law and the trade portal's table. Cashew nut exports: 100 FCFA per kg since Order No. 005 of 20 February 2026. The customs code (Law No. 2018-007, 401 articles) is only published as images.",
+    },
+    url: "https://togotrade.gouv.tg/menu/6",
   },
   {
     pays: "GN",

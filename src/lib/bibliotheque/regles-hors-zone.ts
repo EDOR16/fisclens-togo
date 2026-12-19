@@ -22,7 +22,11 @@ export const PARAMETRES_HORS_ZONE: ReadonlyArray<ParametreDate> = [
 
   // ─── République démocratique du Congo ───
   { pays: "CD", cle: "TVA_TAUX_NORMAL", valeur: 0.16, unite: "TAUX", debut: "2026-01-01", fin: null, reference: DGI_CD_TVA, validePar: null },
-  { pays: "CD", cle: "TVA_TAUX_REDUIT", valeur: 0.08, unite: "TAUX", debut: "2026-01-01", fin: null, reference: `${DGI_CD_TVA} (produits de première nécessité, vols intérieurs)`, validePar: null },
+  // Taux réduit des produits de première nécessité : 8 % jusqu'en 2025, 1 % du 01/01 au 06/08/2026, puis 8 % à nouveau.
+  // Les autres taux réduits (1 % et 5 %) sont dans les taux relevés.
+  { pays: "CD", cle: "TVA_TAUX_REDUIT", valeur: 0.08, unite: "TAUX", debut: "2023-01-01", fin: "2025-12-31", reference: "O.-L. n° 10/001, art. 35, modifié par la loi de finances n° 22/071 du 28/12/2022 (produits de première nécessité)", validePar: null },
+  { pays: "CD", cle: "TVA_TAUX_REDUIT", valeur: 0.01, unite: "TAUX", debut: "2026-01-01", fin: "2026-08-06", reference: "Loi de finances n° 25/060 du 29/12/2025, art. 46 (produits de première nécessité)", validePar: null },
+  { pays: "CD", cle: "TVA_TAUX_REDUIT", valeur: 0.08, unite: "TAUX", debut: "2026-08-07", fin: null, reference: "Loi de finances rectificative n° 26/032 du 07/08/2026, art. 13 (produits de première nécessité)", validePar: null },
   { pays: "CD", cle: "IS_TAUX", valeur: 0.3, unite: "TAUX", debut: "2026-01-01", fin: null, reference: DGI_CD_IS, validePar: null },
   { pays: "CD", cle: "IMPOT_MINIMUM_TAUX", valeur: 0.01, unite: "TAUX", debut: "2026-01-01", fin: null, reference: `${DGI_CD_IS} (1 % du chiffre d'affaires si l'impôt est inférieur)`, validePar: null },
 ];

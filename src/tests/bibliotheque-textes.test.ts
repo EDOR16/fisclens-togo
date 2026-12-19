@@ -367,6 +367,38 @@ describe("taux relevés dans les textes", () => {
     expect(articles.some((a) => !a.texte.trim())).toBe(false);
   });
 
+  it("cite, pour la RDC, des articles qui existent et garde les impôts remplacés en 2026", async () => {
+    const { tauxDuPays } = await import("@/lib/bibliotheque/taux-impots");
+    const articles = await articlesDuCode("cd-code");
+    const cd = tauxDuPays("CD");
+    const de = (source: string) => cd.filter((t) => t.source === source);
+    expect(cd).toHaveLength(170);
+    expect(de("cd-code-2023")).toHaveLength(55);
+    for (const t of cd) expect(t.validePar).toBeNull();
+    // Les numéros se répètent d'un texte à l'autre du Code : on vérifie dans la bonne partie.
+    const parties: Record<string, RegExp> = {
+      "l'O.-L. n° 69/009": /IMPOTS SUR LES REVENUS/,
+      "l'O.-L. n° 10/001": /TAXE SUR LA VALEUR AJOUTEE/,
+      "la loi n° 004/2003": /PREMIERE PARTIE : PROCEDURES FISCALES/,
+    };
+    let verifies = 0;
+    for (const t of de("cd-code-2023")) {
+      const [liste, texte] = [t.article.split(" de ")[0], t.article.slice(t.article.indexOf(" de ") + 4)];
+      const partie = parties[texte];
+      if (!partie) continue;
+      verifies++;
+      const numeros = new Set(articles.filter((a) => partie.test(a.chemin)).map((a) => a.numero));
+      for (const n of liste.split(/ et | à /)) expect(numeros.has(n), `art. ${n} (${t.objet})`).toBe(true);
+    }
+    expect(verifies).toBeGreaterThan(40);
+    // Les valeurs lues dans un projet de loi sont toujours signalées.
+    for (const t of [...de("cd-plf-2024"), ...de("cd-plf-2025")]) expect(t.question, t.objet).toBeTruthy();
+    // Un impôt cédulaire remplacé n'a plus de valeur en cours.
+    for (const t of cd.filter((x) => x.impot.endsWith("(jusqu'en 2025)"))) expect(t.jusquau, t.objet).toBe("2025-12-31");
+    const necessite = cd.filter((t) => t.objet.startsWith("Produits de première nécessité"));
+    expect(necessite.map((t) => [t.valeur, t.jusquau ?? null])).toEqual([["8 %", "2025-12-31"], ["1 %", "2026-08-06"], ["8 %", null]]);
+  });
+
   it("chaque article cité du CGI 2023 existe dans le code découpé", async () => {
     const { tauxDuPays } = await import("@/lib/bibliotheque/taux-impots");
     const numeros = new Set((await articlesDuCode("tg-cgi")).map((a) => a.numero));

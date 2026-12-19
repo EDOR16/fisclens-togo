@@ -110,11 +110,32 @@ describe("taux relevés dans les textes", () => {
   it("cite, pour le Tchad, des articles qui existent dans le CGI 2026", async () => {
     const { tauxDuPays } = await import("@/lib/bibliotheque/taux-impots");
     const numeros = new Set((await articlesDuCode("td-cgi")).map((a) => a.numero));
-    const td = tauxDuPays("TD");
+    const td = tauxDuPays("TD").filter((t) => t.source === "td-cgi-2026");
     expect(td.length).toBeGreaterThanOrEqual(95);
     for (const t of td) {
       expect(t.validePar).toBeNull();
       for (const n of t.article.split(/, | et /)) expect(numeros.has(n.trim()), `art. ${n} (${t.objet})`).toBe(true);
+    }
+  });
+
+  it("sépare, pour le Tchad, les taux de 2026 et ceux de la LF 2027", async () => {
+    const { tauxDuPays, TEXTES_SOURCES } = await import("@/lib/bibliotheque/taux-impots");
+    const td = tauxDuPays("TD");
+    const lf = td.filter((t) => t.source === "td-lf-2027");
+    expect(TEXTES_SOURCES["td-lf-2027"].enVigueur).toBe("2027-01-01");
+    expect(lf.length).toBe(30);
+    for (const t of lf) {
+      expect(t.validePar).toBeNull();
+      expect(t.jusquau).toBeUndefined();
+      for (const n of t.article.split(" (")[0].split(/, | et /)) expect(Number(n), t.objet).toBeLessThanOrEqual(67);
+    }
+    // Chaque valeur de 2026 arrêtée au 31 décembre a sa suite en 2027 dans le même impôt.
+    const arretees = td.filter((t) => t.jusquau);
+    expect(arretees).toHaveLength(9);
+    for (const t of arretees) {
+      expect(t.source).toBe("td-cgi-2026");
+      expect(t.jusquau).toBe("2026-12-31");
+      expect(lf.some((x) => x.impot === t.impot && x.remplace), t.objet).toBe(true);
     }
   });
 

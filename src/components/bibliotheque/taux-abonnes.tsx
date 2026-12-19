@@ -6,14 +6,15 @@ import { ContenuAbonnes } from "@/components/bibliotheque/acces-abonnes";
 type Reponse = { taux: TauxReleve[]; sources: TexteSource[] };
 
 const T = {
-  fr: { titre: "Les taux et tarifs", avant: "Avant", modifie: "fixé par la", aValider: "À valider", question: "Point à confirmer", art: "art.", depuis: "en vigueur depuis le", sources: "Textes lus" },
-  en: { titre: "Rates and tariffs", avant: "Previously", modifie: "set by the", aValider: "Not yet validated", question: "To be confirmed", art: "art.", depuis: "in force since", sources: "Texts read" },
+  fr: { titre: "Les taux et tarifs", avant: "Avant", modifie: "fixé par la", aValider: "À valider", question: "Point à confirmer", art: "art.", depuis: "en vigueur depuis le", aPartir: "applicable à partir du", jusquau: "applicable jusqu'au", sources: "Textes lus" },
+  en: { titre: "Rates and tariffs", avant: "Previously", modifie: "set by the", aValider: "Not yet validated", question: "To be confirmed", art: "art.", depuis: "in force since", aPartir: "applies from", jusquau: "applies until", sources: "Texts read" },
 } as const;
 
 const dateFr = (iso: string) => iso.split("-").reverse().join("/");
 
 export function TauxAbonnes({ code, langue, retour }: { code: string; langue: "fr" | "en"; retour: string }) {
   const t = T[langue];
+  const aujourdhui = new Date().toISOString().slice(0, 10);
   return (
     <ContenuAbonnes<Reponse> endpoint={`/bibliotheque/pays/${code}/taux`} titre={t.titre} retour={retour} langue={langue}>
       {(data) => {
@@ -33,7 +34,7 @@ export function TauxAbonnes({ code, langue, retour }: { code: string; langue: "f
                       .map((x) => {
                         const s = sources[x.source];
                         return (
-                          <tr key={`${x.objet}-${x.article}`} className="border-t align-top" lang="fr">
+                          <tr key={`${x.source}-${x.objet}-${x.article}`} className="border-t align-top" lang="fr">
                             <td className="w-1/4 p-3 font-medium">{x.objet}</td>
                             <td className="p-3">
                               {x.valeur}
@@ -64,7 +65,12 @@ export function TauxAbonnes({ code, langue, retour }: { code: string; langue: "f
                               )}
                               {s.enVigueur && !x.modifiePar && (
                                 <span className="block">
-                                  {t.depuis} {dateFr(s.enVigueur)}
+                                  {s.enVigueur > aujourdhui ? t.aPartir : t.depuis} {dateFr(s.enVigueur)}
+                                </span>
+                              )}
+                              {x.jusquau && (
+                                <span className="block">
+                                  {t.jusquau} {dateFr(x.jusquau)}
                                 </span>
                               )}
                               {!x.validePar && <span className="block">{t.aValider}</span>}

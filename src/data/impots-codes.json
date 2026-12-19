@@ -4538,8 +4538,8 @@
 "groupe": "Impôts indirects et taxes assimilees › Taxes sur le chiffre d'affaires",
 "plages": [
 [
-362,
-411,
+364,
+413,
 "351",
 "399"
 ]
@@ -4552,8 +4552,8 @@
 "groupe": "Impôts indirects et taxes assimilees › Taxes sur le chiffre d'affaires",
 "plages": [
 [
-412,
-420,
+414,
+422,
 "400",
 "407"
 ]
@@ -4566,8 +4566,8 @@
 "groupe": "Impôts indirects et taxes assimilees",
 "plages": [
 [
-421,
 423,
+425,
 "408",
 "410"
 ]
@@ -4580,8 +4580,8 @@
 "groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
 "plages": [
 [
-424,
-437,
+426,
+439,
 "411",
 "424"
 ]
@@ -4594,8 +4594,8 @@
 "groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
 "plages": [
 [
-438,
-439,
+440,
+441,
 "425",
 "426"
 ]
@@ -4608,8 +4608,8 @@
 "groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
 "plages": [
 [
-440,
-441,
+442,
+443,
 "427",
 "428"
 ]
@@ -4622,8 +4622,8 @@
 "groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
 "plages": [
 [
-442,
 444,
+446,
 "429",
 "431"
 ]
@@ -4636,8 +4636,8 @@
 "groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
 "plages": [
 [
-445,
-451,
+447,
+453,
 "432",
 "438"
 ]
@@ -4650,8 +4650,8 @@
 "groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
 "plages": [
 [
-452,
-453,
+454,
+455,
 "439",
 "440"
 ]
@@ -4664,8 +4664,8 @@
 "groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
 "plages": [
 [
-454,
-455,
+456,
+457,
 "441",
 "442"
 ]
@@ -4678,8 +4678,8 @@
 "groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
 "plages": [
 [
-456,
 458,
+460,
 "442 bis",
 "442 quater"
 ]
@@ -4692,8 +4692,8 @@
 "groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
 "plages": [
 [
-459,
-460,
+461,
+462,
 "443",
 "444"
 ]
@@ -4706,8 +4706,8 @@
 "groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
 "plages": [
 [
-461,
-462,
+463,
+464,
 "444 bis",
 "444 ter"
 ]
@@ -4720,8 +4720,8 @@
 "groupe": "Impôts indirects et taxes assimilees › Autres droits indirects (taxes specifiques)",
 "plages": [
 [
-463,
-464,
+465,
+466,
 "444 quater",
 "444 quinquies"
 ]
@@ -4734,8 +4734,8 @@
 "groupe": "",
 "plages": [
 [
-472,
-589,
+475,
+592,
 "452",
 "567"
 ]

@@ -63,7 +63,9 @@ export const TEXTES: ReadonlyArray<TexteBibliotheque> = [
 
   // ─── Sénégal ───
   { portee: "SN", nature: "CGI", titre: "Code général des impôts (loi n° 2012-31)", version: "à jour de janvier 2025", url: "https://www.dgid.sn/storage/docs/CGI-2025.pdf", langue: "fr", officielle: true, statut: "INTEGRE" },
-  { portee: "SN", nature: "LOI_DE_FINANCES", titre: "Loi de finances rectificative 2026", version: "décret n° 2026-2416 du 19/11/2026", url: null, langue: "fr", officielle: true, statut: "INTEGRE", note: "Un nouveau CGI a été adopté en Conseil des ministres le 10/12/2026, pas encore voté." },
+  { portee: "SN", nature: "LOI_DE_FINANCES", titre: "Loi n° 2025-17 modifiant le Code général des impôts", version: "JO n° 7853 du 02/10/2025", url: "https://www.archives.sn/docs/journal-officiel/JO-7853-du-02-octobre-2025", langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "SN", nature: "LOI_DE_FINANCES", titre: "Loi n° 2025-19 portant loi de finances 2026", version: "JO n° 7873 du 08/01/2026", url: "https://www.vie-publique.sn/documents/13860/JO-7873-du-08-janvier-2026-numero-special", langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "SN", nature: "LOI_DE_FINANCES", titre: "Loi de finances rectificative 2026", version: "décret n° 2026-2416 du 19/11/2026", url: "https://www.archives.sn/docs/decrets/decret-2026-2416-mise-en-vigueur-loi-finances-rectificative-lfr-2026", langue: "fr", officielle: true, statut: "INTEGRE", note: "Un nouveau CGI a été adopté en Conseil des ministres le 10/12/2026, pas encore voté." },
   { portee: "SN", nature: "SECURITE_SOCIALE", titre: "IPRES et CSS : tableau du CLEISS", version: "01/01/2026", url: null, langue: "fr", officielle: false, statut: "INTEGRE" },
 
   // ─── Burkina Faso ───

@@ -14,7 +14,7 @@ export function ResultatsTextes({ resultats, langue = "fr", nomsPays }: { result
         <li key={`${r.code}-${r.index}`} className="space-y-1 p-3 text-sm">
           <Link href={`${BASE_TEXTES[langue]}/${r.code}/${r.index}` as Route} className="flex flex-wrap items-center gap-2 font-medium hover:underline">
             <DrapeauPays code={r.pays} className="h-3.5 w-5 rounded-sm" />
-            {langue === "en" ? (NOMS_ANGLAIS[r.pays] ?? r.pays) : (nomsPays[r.pays] ?? r.pays)} · {langue === "en" ? "Article" : "Article"} {r.numero}
+            {langue === "en" ? (NOMS_ANGLAIS[r.pays] ?? r.pays) : (nomsPays[r.pays] ?? r.pays)} · {r.numero.startsWith("Annexe") ? r.numero : `Article ${r.numero}`}
           </Link>
           {r.chemin && <p className="text-xs text-muted-foreground" lang="fr">{r.chemin}</p>}
           <p className="text-muted-foreground" lang="fr">

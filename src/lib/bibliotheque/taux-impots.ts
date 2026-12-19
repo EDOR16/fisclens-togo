@@ -83,6 +83,30 @@ export const TEXTES_SOURCES: Record<string, TexteSource> = {
     url: "https://budget.gouv.ga/wp-content/uploads/budget-source/85c30d2292bd57008059.pdf",
     enVigueur: "2026-07-17",
   },
+  "sn-cgi-2025": {
+    id: "sn-cgi-2025",
+    titre: "CGI annoté du Sénégal, loi n° 2012-31, mis à jour en janvier 2025 (DGID)",
+    url: "https://www.dgid.sn/storage/docs/CGI-2025.pdf",
+    enVigueur: null,
+  },
+  "sn-loi-2025-17": {
+    id: "sn-loi-2025-17",
+    titre: "Loi n° 2025-17 du 27 septembre 2025 modifiant le CGI (JO n° 7853 du 2 octobre 2025)",
+    url: "https://www.archives.sn/docs/journal-officiel/JO-7853-du-02-octobre-2025",
+    enVigueur: "2025-10-02",
+  },
+  "sn-lf-2026": {
+    id: "sn-lf-2026",
+    titre: "Loi n° 2025-19 du 22 décembre 2025, loi de finances 2026 (JO n° 7873)",
+    url: "https://www.vie-publique.sn/documents/13860/JO-7873-du-08-janvier-2026-numero-special",
+    enVigueur: "2026-01-01",
+  },
+  "sn-lfr-2026": {
+    id: "sn-lfr-2026",
+    titre: "Loi de finances rectificative 2026, mise en vigueur par le décret n° 2026-2416 du 19 novembre 2026",
+    url: "https://www.archives.sn/docs/decrets/decret-2026-2416-mise-en-vigueur-loi-finances-rectificative-lfr-2026",
+    enVigueur: "2026-11-19",
+  },
   "td-lf-2027": {
     id: "td-lf-2027",
     titre: "Loi n° 016/AN-SENAT/2026, loi de finances 2027 du Tchad (promulguée par le décret n° 3563/PR/2026 du 7 décembre 2026)",
@@ -915,6 +939,167 @@ TAUX_RELEVES.push(
   ga26("Pénalités", "Facture électronique normalisée, à partir de 2026", "100 % de la transaction, au moins 200 000 FCFA ; 50 000 FCFA si elle est incomplète ; 5 000 000 FCFA pour un système non conforme", "4 (art. P-1005 du CGI)", { remplace: "Au moins 500 000 FCFA" }),
   ga("Pénalités", "Opposition au droit de communication", "5 000 000 FCFA, plus 500 000 FCFA par jour de retard", "P-1003", { modifiePar: "LF 2025" }),
   ga("Pénalités", "Prix de transfert : documentation absente ou incomplète", "5 % des échanges intragroupes, au moins 65 000 000 FCFA par exercice", "P-1010 bis"),
+);
+
+// --- Sénégal ---
+// CGI annoté de la DGID (janvier 2025, à jour de la LFI 2025), puis trois textes. La loi n° 2025-17 ne fixe
+// pas de date d'effet : date du Journal officiel retenue. La loi rectificative de 2026 a été mise en vigueur
+// par décret, sans vote de l'Assemblée : chacune de ses valeurs porte une question.
+const sn = releve("SN", "sn-cgi-2025");
+const sn17 = releve("SN", "sn-loi-2025-17");
+const sn26 = releve("SN", "sn-lf-2026");
+const snR = releve("SN", "sn-lfr-2026");
+const SN_FIN_OCT = { jusquau: "2025-10-01" };
+const SN_FIN_LFR = { jusquau: "2026-11-18" };
+const SN_DECRET = "La loi rectificative de 2026 a été mise en vigueur par décret. L'administration applique-t-elle déjà cette mesure, et depuis quelle date ?";
+TAUX_RELEVES.push(
+  // Impôt sur les sociétés
+  sn("Impôt sur les sociétés", "Taux", "30 %", "36"),
+  sn("Impôt sur les sociétés", "Sociétés adhérentes à un centre de gestion (réel simplifié)", "Abattement de 15 % du bénéfice", "29"),
+  sn("Impôt sur les sociétés", "Dividendes reçus d'une filiale (participation d'au moins 10 %)", "Quote-part de 5 % imposable", "21 et 22"),
+  sn("Impôt sur les sociétés", "Dividendes reçus d'une autre participation", "Quote-part de 40 % imposable", "25"),
+  sn("Impôt minimum forfaitaire", "Taux, jusqu'au décret de novembre 2026", "0,5 % du chiffre d'affaires hors taxes, au plus 5 000 000 FCFA", "40", { modifiePar: "loi n° 2019-17", ...SN_FIN_LFR }),
+  snR("Impôt minimum forfaitaire", "Taux", "0,5 % du chiffre d'affaires hors taxes", "28 (art. 40 du CGI)", { question: SN_DECRET }),
+  snR("Impôt minimum forfaitaire", "Minimum et maximum selon le service gestionnaire", "Grandes entreprises : de 1 000 000 à 10 000 000 FCFA ; moyennes entreprises : de 500 000 à 5 000 000 FCFA ; services fiscaux : de 250 000 à 5 000 000 FCFA", "28 (art. 40 du CGI)", { remplace: "Au plus 5 000 000 FCFA, sans minimum", question: SN_DECRET }),
+  sn("Taxe sur les excédents de provisions techniques (assurances)", "Taux", "0,33 % par mois", "44"),
+  // Impôt sur le revenu
+  sn("Impôt sur le revenu", "Barème annuel", "0 % jusqu'à 630 000 ; 20 % jusqu'à 1 500 000 ; 30 % jusqu'à 4 000 000 ; 35 % jusqu'à 8 000 000 ; 37 % jusqu'à 13 500 000 ; 40 % jusqu'à 50 000 000 ; 43 % au-delà (FCFA)", "173", { modifiePar: "loi n° 2022-19" }),
+  sn("Impôt sur le revenu", "Réduction pour charge de famille, de 1,5 à 3 parts", "1,5 part : 10 % (de 100 000 à 300 000) ; 2 parts : 15 % (de 200 000 à 650 000) ; 2,5 parts : 20 % (de 300 000 à 1 100 000) ; 3 parts : 25 % (de 400 000 à 1 650 000) (FCFA)", "174"),
+  sn("Impôt sur le revenu", "Réduction pour charge de famille, de 3,5 à 5 parts", "3,5 parts : 30 % (de 500 000 à 2 030 000) ; 4 parts : 35 % (de 600 000 à 2 490 000) ; 4,5 parts : 40 % (de 700 000 à 2 755 000) ; 5 parts : 45 % (de 800 000 à 3 180 000) (FCFA)", "174"),
+  sn("Impôt sur le revenu", "Plafond de l'impôt", "43 % du revenu imposable", "174", { modifiePar: "loi n° 2022-19" }),
+  sn("Impôt sur le revenu", "Abattement sur les salaires", "30 %, au plus 900 000 FCFA", "168"),
+  sn("Impôt sur le revenu", "Abattement sur les pensions et retraites", "40 %, au moins 1 800 000 FCFA", "164. 1"),
+  sn("Impôt sur le revenu", "Avantages en nature, logement par pièce et par mois", "Région de Dakar 33 500 FCFA ; autres chefs-lieux de région 20 000 FCFA ; autres localités 13 500 FCFA", "166"),
+  sn("Impôt sur le revenu", "Avantages en nature, autres, par mois", "Eau 10 500 FCFA ; électricité 30 200 FCFA ; téléphone 67 000 FCFA ; véhicule 26 000 FCFA (jusqu'à 11 CV) ou 77 500 FCFA ; gardien 61 700 FCFA ; cuisinier 92 500 FCFA", "166"),
+  sn("Impôt sur le revenu", "Déduction forfaitaire sur les loyers", "30 %", "68"),
+  sn("Impôt sur le revenu", "Commissions et rémunérations versées à des personnes dont l'identité n'est pas révélée", "43 %, sans abattement", "258", { modifiePar: "loi n° 2023-18" }),
+  // Régimes forfaitaires
+  sn("Contribution globale unique", "Taux (chiffre d'affaires jusqu'à 50 000 000 FCFA)", "5 % (services) ; 2 % (commerçants et producteurs)", "135 et 141", { modifiePar: "loi n° 2019-17" }),
+  sn("Contribution globale unique", "Minimum", "30 000 FCFA (prestataires) ; 25 000 FCFA (commerçants)", "141", { modifiePar: "loi n° 2019-17" }),
+  sn("Contribution globale foncière", "Montant selon les loyers bruts annuels", "1/12 jusqu'à 12 000 000 FCFA ; 1,5/12 jusqu'à 18 000 000 FCFA ; 2/12 au-delà ; au moins 30 000 FCFA", "78", { modifiePar: "loi n° 2018-10" }),
+  // Retenues à la source et acomptes
+  sn("Retenue sur les revenus de capitaux mobiliers", "Dividendes et produits de parts sociales", "10 %", "173"),
+  sn("Retenue sur les revenus de capitaux mobiliers", "Obligations", "13 % ; 6 % pour une échéance d'au moins cinq ans", "173"),
+  sn("Retenue sur les revenus de capitaux mobiliers", "Intérêts des comptes de dépôt et comptes courants", "8 %", "173"),
+  sn("Retenue sur les revenus de capitaux mobiliers", "Bons de caisse ; lots ; autres revenus, dont jetons de présence", "20 % ; 15 % ; 16 %", "173"),
+  sn("Plus-values sur valeurs mobilières", "Cession par l'intermédiaire d'une société de gestion sénégalaise", "25 %", "173"),
+  sn("Plus-values sur valeurs mobilières", "Cession de droits sociaux par un associé personne physique", "25 % sur le tiers de la plus-value (dirigeants détenant plus de 25 %) ; sur la moitié dans les autres cas", "259. 1", { modifiePar: "loi n° 2015-06" }),
+  sn("Retenues à la source", "Prestations de personnes physiques résidentes", "5 % du montant brut hors taxes, à partir de 25 000 FCFA par facture", "200. 1"),
+  sn("Retenues à la source", "Loyers", "5 % du montant brut hors taxes ; facultative sous 150 000 FCFA par mois", "201. 1"),
+  sn("Retenues à la source", "Sommes versées à des non-résidents", "25 % du montant net, après une déduction de 20 %", "202. 1", { question: "Le taux effectif de 20 % du montant brut est-il bien celui que l'administration applique ?" }),
+  sn("Retenues à la source", "Professionnels de santé payés par une clinique privée", "10 % du montant brut hors taxes", "212 ter", { modifiePar: "LFI 2025" }),
+  sn("Retenues à la source", "Hydrocarbures vendus par une entreprise non domiciliée", "0,5 FCFA par kilogramme", "212 bis", { modifiePar: "loi n° 2022-22" }),
+  sn("Acompte sur les importations", "Taux", "3 % de la valeur en douane majorée des droits d'entrée", "220"),
+  sn("Prélèvement de conformité fiscale", "Importateurs qui ne respectent pas leurs obligations fiscales", "12 % de la valeur en douane majorée des droits d'entrée", "220 bis", { modifiePar: "loi n° 2019-17" }),
+  // Jeux et paiements mobiles
+  sn17("Taxe sur les revenus des opérateurs de jeux de hasard", "Taux", "20 % des sommes versées à l'opérateur", "2 (art. 212 quater du CGI)", { question: "La loi ne fixe pas de date d'effet : est-ce bien le 2 octobre 2025, date du Journal officiel ?" }),
+  sn17("Prélèvement sur les gains des jeux de hasard", "Taux", "20 % des gains versés", "3 (art. 212 quinquies du CGI)"),
+  sn17("Prélèvement sur les paiements reçus par transfert d'argent", "Commerçants disposant d'un code marchand", "0,5 % de chaque paiement", "4 (art. 220 ter du CGI)", SN_FIN_LFR),
+  sn17("Taxe sur les transferts d'argent", "Taux, jusqu'à sa suppression par la loi rectificative de 2026", "0,5 %, au plus 2 000 FCFA par transaction ; retraits jusqu'à 20 000 FCFA par jour exonérés", "5 (art. 399 du CGI)", { ...SN_FIN_LFR, question: "La suppression de la taxe par décret est-elle appliquée par les opérateurs, et depuis quelle date ?" }),
+  snR("Contribution de solidarité économique des opérateurs de monnaie électronique", "Barème sur le chiffre d'affaires", "8 % jusqu'à 150 milliards ; 9 % jusqu'à 300 milliards ; 10 % au-delà (FCFA)", "29 (art. 220 ter du CGI)", { remplace: "Prélèvement de 0,5 % sur les paiements reçus par les commerçants", question: SN_DECRET }),
+  // Salaires
+  sn("Contribution forfaitaire à la charge des employeurs", "Taux", "3 % des salaires", "267"),
+  sn("Taxe représentative de l'impôt du minimum fiscal (TRIMF)", "Par an, selon le revenu brut", "900 (jusqu'à 599 999) ; 3 600 (jusqu'à 999 999) ; 4 800 (jusqu'à 1 999 999) ; 12 000 (jusqu'à 6 999 999) ; 18 000 (jusqu'à 11 999 999) ; 36 000 (au-delà) (FCFA)", "282"),
+  sn("Impôt du minimum fiscal", "Par an, selon la catégorie", "Exceptionnelle 24 000 FCFA ; première 8 000 FCFA ; deuxième 4 500 FCFA ; troisième 2 400 FCFA ; quatrième 600 FCFA", "274"),
+  // Réductions d'impôt
+  sn("Crédit d'impôt pour investissement", "Programme d'au moins 100 000 000 FCFA", "40 % de l'investissement (entreprise nouvelle) ; 30 % (extension)", "249 et 252"),
+  sn("Crédit d'impôt pour investissement", "Plafond", "50 % du bénéfice imposable ; 70 % hors de la région de Dakar", "252"),
+  sn("Réductions d'impôt", "Entreprises exportant au moins 80 % de leur production", "50 % du bénéfice déductible", "253", { modifiePar: "loi n° 2015-06" }),
+  sn("Réductions d'impôt", "Production d'énergies renouvelables", "30 % du bénéfice déductible", "253 bis", { modifiePar: "loi n° 2018-10" }),
+  snR("Réductions d'impôt", "Promoteurs de logements économiques agréés", "Impôt sur les sociétés et droits d'enregistrement sur les terrains réduits de 50 % ; TVA suspendue ; droit de douane exonéré", "32", { question: "Les arrêtés sur l'agrément et les logements éligibles sont-ils parus ? La mesure, prise par décret, est-elle appliquée ?" }),
+  // Impôts locaux
+  sn("Contribution foncière des propriétés bâties", "Taux", "5 % de la valeur locative", "294", { modifiePar: "loi n° 2018-10" }),
+  sn("Contribution foncière des propriétés bâties", "Valeur locative des locaux inscrits au bilan", "7 % du prix de revient", "291", { modifiePar: "loi n° 2018-10" }),
+  sn("Contribution foncière des propriétés bâties", "Résidence principale du propriétaire", "Exonérée jusqu'à 1 500 000 FCFA de valeur locative", "285"),
+  sn("Contribution foncière des propriétés non bâties", "Taux", "5 % de la valeur vénale", "302"),
+  sn("Surtaxe sur les terrains non bâtis", "Communes de la région de Dakar", "1 % de 1 à 10 millions ; 2 % jusqu'à 20 millions ; 3 % au-delà (FCFA)", "307"),
+  sn("Surtaxe sur les terrains non bâtis", "Saint-Louis", "1 % de 1 à 4 millions ; 2 % jusqu'à 10 millions ; 3 % au-delà (FCFA)", "307"),
+  sn("Surtaxe sur les terrains non bâtis", "Diourbel, Kaolack, Louga, Thiès et Ziguinchor", "1 % de 1 à 3 millions ; 2 % jusqu'à 5 millions ; 3 % au-delà (FCFA)", "307"),
+  sn("Surtaxe sur les terrains non bâtis", "Fatick, Kolda, Tambacounda, Matam, Sédhiou, Kédougou et Kaffrine", "1 % de 500 000 à 2 millions ; 2 % jusqu'à 4 millions ; 3 % au-delà (FCFA)", "307"),
+  sn("Contribution économique locale", "Part sur la valeur locative", "15 % (locaux loués ou occupés gratuitement) ; 20 % (locaux inscrits au bilan)", "330", { modifiePar: "loi n° 2018-10" }),
+  sn("Contribution économique locale", "Part sur la valeur ajoutée", "1 % de la valeur ajoutée (plafonnée à 70 % du chiffre d'affaires) ; au moins 0,15 % du chiffre d'affaires, ou 0,075 % (faible marge, prix réglementés)", "336 et 337. 1", { modifiePar: "loi n° 2018-10" }),
+  sn("Contribution économique locale", "Télécommunications ; ports ; hydrocarbures exploités en commun avec un autre État", "0,30 % ; 1,5 % ; 0,02 % du chiffre d'affaires", "337. 1 et 340", { modifiePar: "lois n° 2018-10 et n° 2019-13" }),
+  sn("Contribution des licences", "Par an, de la première à la cinquième classe, Dakar", "175 000, 100 000, 70 000, 50 000 et 35 000 FCFA", "Annexe II du livre I (licences)"),
+  sn("Contribution des licences", "Autres communes de la région de Dakar", "130 000, 80 000, 45 000, 35 000 et 25 000 FCFA", "Annexe II du livre I (licences)"),
+  sn("Contribution des licences", "Chefs-lieux des autres régions ; autres localités", "90 000, 50 000, 35 000, 25 000 et 18 000 FCFA ; 30 000, 18 000, 12 000, 9 000 et 6 000 FCFA", "Annexe II du livre I (licences)"),
+  sn("Taxe sur les armes à feu", "Par arme et par an", "Revolver, pistolet, fusil à canon lisse et arme rayée moyenne 60 000 FCFA ; arme de traite 15 000 FCFA ; arme de salon 20 000 FCFA ; arme de grande puissance 120 000 FCFA", "346", { modifiePar: "loi n° 2018-10" }),
+  // TVA et activités financières
+  sn("Taxe sur la valeur ajoutée", "Taux normal", "18 %", "369"),
+  sn("Taxe sur la valeur ajoutée", "Hébergement touristique agréé", "10 %", "369", { modifiePar: "loi n° 2015-06" }),
+  sn("Taxe sur la valeur ajoutée", "Services numériques fournis par des non-résidents", "18 %", "355 bis"),
+  sn("Taxe sur la valeur ajoutée", "Demande de restitution", "À partir de 500 000 FCFA", "390"),
+  sn("Taxe sur les activités financières", "Taux", "17 % ; 7 % pour le financement des ventes à l'exportation", "404"),
+  // Taxes spécifiques
+  sn("Taxe sur les boissons et liquides alcoolisés", "Taux, jusqu'à la loi de septembre 2025", "50 % ; 25 % pour la production locale", "413", { modifiePar: "loi n° 2023-18", ...SN_FIN_OCT }),
+  sn17("Taxe sur les boissons et liquides alcoolisés", "Taux", "65 % ; 40 % pour la production locale", "6 (art. 413 du CGI)", { remplace: "50 % et 25 %" }),
+  sn("Taxe sur les boissons et liquides alcoolisés", "Taxe additionnelle, par litre d'alcool", "800 FCFA (plus de 6° à 15°) ; 3 000 FCFA (plus de 15°)", "413", { modifiePar: "loi n° 2023-18" }),
+  sn("Taxe sur les autres boissons et liquides", "Taux", "5 %", "413"),
+  sn("Taxe sur le café", "Taux", "5 %", "426"),
+  sn("Taxe sur le thé", "Taux", "5 %", "428"),
+  sn("Taxe sur les corps gras alimentaires", "Taux", "15 % (beurres et crèmes de lait) ; 10 % (charcuteries et autres corps gras)", "431"),
+  sn("Taxe sur les tabacs", "Taux, jusqu'à la loi de septembre 2025", "70 %", "434", { modifiePar: "LFI 2025", ...SN_FIN_OCT }),
+  sn17("Taxe sur les tabacs", "Taux", "100 %", "7 (art. 434 du CGI)", { remplace: "70 %" }),
+  sn("Taxe sur les véhicules", "Taux", "10 %", "440"),
+  sn17("Taxe sur les véhicules", "Véhicules visés", "Tous les véhicules importés", "8 (art. 439 du CGI)", { remplace: "Véhicules de tourisme", question: "Les véhicules utilitaires et de transport public importés paient-ils désormais ces 10 % ?" }),
+  sn("Taxe sur les produits cosmétiques", "Taux", "10 %", "442", { modifiePar: "ordonnance n° 007-2020" }),
+  sn("Taxe sur les bouillons alimentaires", "Taux", "15 %", "442 quater", { modifiePar: "loi n° 2021-29" }),
+  sn("Taxe sur les produits pétroliers", "Par hectolitre", "Supercarburant 21 665 FCFA ; essence ordinaire 19 847 FCFA ; essence pirogue 3 856 FCFA ; gasoil 10 395 FCFA", "444"),
+  sn("Taxe sur les produits pétroliers", "Déduction au titre de la taxe sur les véhicules", "1 000 FCFA par hectolitre, sauf essence pirogue", "444"),
+  sn("Taxe sur les emballages plastiques", "Emballages pleins produits au Sénégal", "0,5 % du prix (moins de 20 litres ou de 25 kg) ; 0,3 % au-delà", "444 ter", { modifiePar: "loi n° 2022-19" }),
+  sn("Taxe sur les emballages plastiques", "Emballages pleins importés", "0,6 % de la valeur en douane (moins de 20 litres ou de 25 kg) ; 0,8 % au-delà", "444 ter", { modifiePar: "loi n° 2022-19" }),
+  sn("Taxe sur les emballages plastiques", "Emballages vides", "1,5 % du prix (produits au Sénégal) ; 2,5 % de la valeur en douane (importés)", "444 ter", { modifiePar: "loi n° 2022-19" }),
+  sn("Taxe sur les produits textiles", "Taux", "5 %", "444 quinquies", { modifiePar: "loi n° 2020-33" }),
+  // Enregistrement
+  sn("Droits d'enregistrement", "Ventes d'immeubles et cessions de fonds de commerce", "5 %", "472", { modifiePar: "loi n° 2015-06" }),
+  sn("Droits d'enregistrement", "Cessions de droit au bail", "5 %", "472", { modifiePar: "loi n° 2015-06" }),
+  sn("Droits d'enregistrement", "Ventes de meubles ; échanges d'immeubles ; terrains domaniaux d'habitation", "3 %", "472", { modifiePar: "loi n° 2015-06" }),
+  sn("Droits d'enregistrement", "Baux à durée limitée ; véhicules d'occasion ; brevets", "2 %", "472", { modifiePar: "loi n° 2015-06" }),
+  sn("Droits d'enregistrement", "Cessions d'actions et de parts ; marchés publics ; partages", "1 %", "472", { modifiePar: "lois n° 2015-06 et n° 2019-13" }),
+  sn("Droits d'enregistrement", "Logement social vendu par un promoteur agréé", "1 %", "472", { modifiePar: "loi n° 2015-06" }),
+  sn("Droits d'enregistrement", "Constitution, prorogation et augmentation de capital de sociétés", "1 % si le capital dépasse 100 millions de FCFA ; droit fixe de 10 000 FCFA à la constitution en deçà", "471 et 472", { modifiePar: "lois n° 2015-06 et n° 2019-17", question: "Une augmentation qui laisse le capital sous 100 millions paie-t-elle 5 000 FCFA, comme l'indique la circulaire reproduite sous l'article 472, ou 10 000 FCFA ?" }),
+  sn("Droits d'enregistrement", "Donations", "2 % (entre époux et en ligne directe, après un abattement de 50 %) ; 10 % (autres)", "468. 1 et 472", { modifiePar: "loi n° 2015-06" }),
+  sn("Droits d'enregistrement", "Successions", "2 % (entre époux et en ligne directe) ; 5 % (autres)", "472", { modifiePar: "loi n° 2015-06" }),
+  sn("Droits d'enregistrement", "Abattement sur les successions", "200 000 000 FCFA sur l'actif net", "468. 1"),
+  sn("Droits d'enregistrement", "Droits fixes", "5 000 FCFA (actes innomés) ; 10 000 FCFA (cessions de créances publiques) ; 50 000 FCFA (fusions, véhicules sans cotation)", "471", { modifiePar: "loi n° 2019-17" }),
+  // Timbre
+  sn("Droits de timbre", "Timbre de dimension", "2 000 FCFA (jusqu'au format 21 x 31) ; 6 000 FCFA au-delà ; effets de commerce 1 000 FCFA", "516"),
+  sn("Droits de timbre", "Pari mutuel, loto et jeux", "7 % des mises", "516", { modifiePar: "loi n° 2021-29", question: "Ce timbre se cumule-t-il avec les deux taxes sur les jeux créées en septembre 2025 ?" }),
+  sn("Droits de timbre", "Connaissements", "25 000 FCFA ; petit cabotage 5 000 FCFA", "516"),
+  sn("Droits de timbre", "Actes des tribunaux", "Départementaux 5 000 FCFA ; régionaux et arbitrage 10 000 FCFA ; cours d'appel 15 000 FCFA ; Cour suprême 20 000 FCFA", "516"),
+  sn("Droits de timbre", "Chèques non barrés ; actes du domaine privé de l'État", "25 FCFA par formule ; 50 000 FCFA", "516"),
+  sn("Timbre des quittances", "Tarif, jusqu'à la loi de septembre 2025", "Dispensé jusqu'à 100 000 FCFA ; 1 % au-delà", "516", SN_FIN_OCT),
+  sn17("Timbre des quittances", "Tarif, d'octobre 2025 à novembre 2026", "1 % du paiement en espèces, dès le premier franc, sauf produits fixés par arrêté", "9 (art. 516 du CGI)", { remplace: "Dispensé jusqu'à 100 000 FCFA", ...SN_FIN_LFR }),
+  snR("Timbre des quittances", "Tarif depuis la loi rectificative de 2026", "Dispensé jusqu'à 100 000 FCFA ; 1 % au-delà", "30 (art. 516 du CGI)", { remplace: "1 % dès le premier franc", question: "Le nouveau texte ne parle plus de paiement en espèces : les règlements par chèque, virement ou mobile sont-ils taxés ?" }),
+  sn("Timbre des quittances", "Reçu de dépôt d'espèces", "200 FCFA", "516"),
+  sn("Droits de timbre", "Mise en circulation d'un véhicule, par cheval", "2 000 FCFA ; transport public 1 000 FCFA", "524", { modifiePar: "loi n° 2015-06" }),
+  sn("Droits de timbre", "Visite technique ; NINEA ; quitus fiscal", "2 000 FCFA", "524"),
+  sn("Droits de timbre", "Permis de conduire ; permis de construire ; carte grise (renouvellement)", "10 000 FCFA", "525"),
+  sn("Droits de timbre", "Autorisation de change ; agrément en douane ; autorisation de lotir", "20 000 FCFA", "526"),
+  sn("Droits de timbre", "Permis de chasse ; port d'arme ; renouvellement", "100 000 FCFA ; 50 000 FCFA ; 25 000 FCFA", "526 bis", { modifiePar: "loi n° 2018-10" }),
+  sn("Droits de timbre", "Passeport ordinaire", "20 000 FCFA ; duplicata 40 000 FCFA", "527", { modifiePar: "loi n° 2023-18" }),
+  sn("Droits de délivrance de documents", "Carte d'identité d'étranger ; visa annuel", "15 000 FCFA ; 10 000 FCFA", "533"),
+  sn("Droits de délivrance de documents", "Autorisation de transport ; réception de véhicule", "30 000 FCFA (transport public 15 000 FCFA) ; 37 000 FCFA par type et 7 000 FCFA à l'unité", "534 et 535"),
+  // Publicité foncière, assurances, véhicules, plus-values
+  sn("Droits de publicité foncière", "Tarif, jusqu'à la loi rectificative de 2026", "Immatriculation 1 % de la valeur vénale et 30 000 FCFA par titre ; autres actes 0,80 % ; duplicata 30 000 FCFA ; fusion et morcellement 20 000 FCFA ; autre inscription 5 000 FCFA", "537", SN_FIN_LFR),
+  snR("Droits de publicité foncière", "Tarif", "0,80 % pour tous les actes ; duplicata 30 000 FCFA ; fusion et morcellement 20 000 FCFA ; autre inscription 5 000 FCFA", "31 (art. 537 du CGI)", { remplace: "Immatriculation à 1 %, plus 30 000 FCFA par titre", question: SN_DECRET }),
+  snR("Droits de publicité foncière", "Remboursement des frais d'immatriculation (première concession, bail emphytéotique public ou aliénation)", "1 % de la valeur vénale, une seule fois par immeuble", "31 (art. 537 du CGI)", { question: SN_DECRET }),
+  sn("Taxe sur les conventions d'assurances", "Transport maritime, fluvial ou aérien ; habitation ; groupe", "6 % ; 8 % ; 5 %", "542"),
+  sn("Taxe sur les conventions d'assurances", "Rentes viagères ; crédits à l'exportation ; autres assurances", "7 % ; 0,25 % ; 14 %", "542"),
+  sn("Taxe sur les voitures particulières des personnes morales", "Par an", "50 000 FCFA (jusqu'à 4 CV) ; 100 000 FCFA (5 à 11 CV) ; 200 000 FCFA (plus de 11 CV)", "551"),
+  sn("Taxe de plus-value immobilière", "Taux", "15 % (terrains non bâtis ou insuffisamment bâtis) ; 10 % (autres cas)", "556. 1"),
+  sn("Taxe de plus-value immobilière", "Frais d'acquisition forfaitaires", "20 % du prix d'acquisition", "557"),
+  // Douane
+  sn26("Droit de sortie sur la noix de cajou", "Tarif", "32 FCFA par kilogramme net", "19", { remplace: "Droit créé en 2026" }),
+  // Pénalités
+  sn("Pénalités", "Intérêt de retard", "5 %, plus 0,5 % par mois supplémentaire", "665"),
+  sn("Pénalités", "Intérêt de retard sur les impôts locaux", "10 %", "665", { modifiePar: "loi n° 2018-10" }),
+  sn("Pénalités", "Droits éludés", "25 % ; 50 % dans les cas aggravés ; 100 % en cas de récidive ou d'activité non déclarée", "671"),
+  sn("Pénalités", "Amende générale", "200 000 FCFA par manquement", "667", { modifiePar: "loi n° 2015-06" }),
+  sn("Pénalités", "Prix de transfert", "Déclaration annuelle absente 10 000 000 FCFA ; déclaration pays par pays 25 000 000 FCFA ; documentation non fournie 0,5 % des transactions", "667", { modifiePar: "lois n° 2018-10, n° 2022-19 et n° 2023-18" }),
+  sn("Pénalités", "Bénéficiaires effectifs", "10 000 000 FCFA ; pour les constructions juridiques, 1 000 000 FCFA hors grandes entreprises", "667", { modifiePar: "LFI 2025" }),
+  sn("Pénalités", "Facture électronique", "25 % de la TVA facturée ou qui aurait dû l'être", "667", { modifiePar: "LFI 2025", question: "L'obligation de facture électronique est-elle déjà appliquée, et à quelles entreprises ?" }),
+  sn("Pénalités", "États des salaires ou des sommes versées à des tiers", "5 % des sommes non déclarées", "669"),
+  snR("Pénalités", "Marquage fiscal des produits", "200 000 FCFA ; amende égale à la valeur des marchandises détenues ou vendues sans marque", "37", { question: "L'arrêté qui fixe la liste des produits à marquer est-il paru ?" }),
 );
 
 export const tauxDuPays = (pays: string) => TAUX_RELEVES.filter((t) => t.pays === pays);

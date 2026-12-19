@@ -252,6 +252,47 @@ describe("taux relevés dans les textes", () => {
     }
   });
 
+  it("garde les tableaux et les annexes du code sénégalais", async () => {
+    const articles = await articlesDuCode("sn-cgi");
+    const texte = (n: string) => articles.find((a) => a.numero === n)!.texte;
+    expect(articles.filter((a) => !a.numero.startsWith("Annexe"))).toHaveLength(755);
+    expect(texte("173")).toContain("▪ 13 500 001 - 50 000 000 | 40%");
+    expect(texte("174")).toContain("▪ 5 | 45% | 800 000 | 3 180 000");
+    expect(texte("282")).toContain("▪ 12 000 000 et plus | 36 000");
+    expect(texte("346")).toContain("▪ - armes de traite | 15.000 F");
+    expect(texte("Annexe II du livre I (licences)")).toContain("▪ Première classe | 175.000 | 130.000 | 90.000 | 30.000");
+    expect(texte("Annexe I du livre II (médicaments)")).toContain("▪ 40.14.10.00.00 | Préservatifs");
+    expect(articles.some((a) => a.texte.includes("Janvier 2025"))).toBe(false);
+  });
+
+  it("cite, pour le Sénégal, des articles qui existent et date les changements", async () => {
+    const { tauxDuPays, TEXTES_SOURCES } = await import("@/lib/bibliotheque/taux-impots");
+    const numeros = new Set((await articlesDuCode("sn-cgi")).map((a) => a.numero));
+    const sn = tauxDuPays("SN");
+    const de = (source: string) => sn.filter((t) => t.source === source);
+    expect(de("sn-cgi-2025")).toHaveLength(115);
+    expect(de("sn-loi-2025-17")).toHaveLength(8);
+    expect(de("sn-lf-2026")).toHaveLength(1);
+    expect(de("sn-lfr-2026")).toHaveLength(8);
+    expect(TEXTES_SOURCES["sn-loi-2025-17"].enVigueur).toBe("2025-10-02");
+    expect(TEXTES_SOURCES["sn-lfr-2026"].enVigueur).toBe("2026-11-19");
+    for (const t of sn) expect(t.validePar).toBeNull();
+    // Loi rectificative mise en vigueur par décret, sans vote : chaque valeur doit être confirmée.
+    for (const t of de("sn-lfr-2026")) expect(t.question, t.objet).toBeTruthy();
+    for (const t of de("sn-cgi-2025")) {
+      for (const n of t.article.split(" et ")) expect(numeros.has(n), `art. ${n} (${t.objet})`).toBe(true);
+    }
+    // Les deux taxes sur les paiements mobiles laissent la place à la contribution des opérateurs.
+    const suites: Record<string, string> = {
+      "Taxe sur les transferts d'argent": "Contribution de solidarité économique des opérateurs de monnaie électronique",
+      "Prélèvement sur les paiements reçus par transfert d'argent": "Contribution de solidarité économique des opérateurs de monnaie électronique",
+    };
+    for (const t of sn.filter((x) => x.jusquau)) {
+      expect(["2025-10-01", "2026-11-18"]).toContain(t.jusquau);
+      expect(sn.some((x) => x.impot === (suites[t.impot] ?? t.impot) && x.remplace && x.source !== t.source), t.objet).toBe(true);
+    }
+  });
+
   it("chaque article cité du CGI 2023 existe dans le code découpé", async () => {
     const { tauxDuPays } = await import("@/lib/bibliotheque/taux-impots");
     const numeros = new Set((await articlesDuCode("tg-cgi")).map((a) => a.numero));

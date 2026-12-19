@@ -190,7 +190,7 @@ export async function VueCode({ langue, id }: { langue: Langue; id: string }) {
                 <p style={{ paddingLeft: `${niveaux.length * 0.75}rem` }}>
                   {g.articles.map((a) => (
                     <a key={a.index} href={`${BASE_TEXTES[langue]}/${id}/${a.index}`} className="mr-3 inline-block text-primary hover:underline">
-                      Art. {a.numero}
+                      {a.numero.startsWith("Annexe") ? a.numero : `Art. ${a.numero}`}
                     </a>
                   ))}
                 </p>
@@ -219,7 +219,7 @@ export async function VueArticle({ langue, id, index }: { langue: Langue; id: st
           ← {c.titre}
         </Link>
         <h1 className="flex items-center gap-3 text-3xl font-semibold">
-          <DrapeauPays code={c.pays} className="h-6 w-9 rounded-sm" /> Article {article.numero}
+          <DrapeauPays code={c.pays} className="h-6 w-9 rounded-sm" /> {article.numero.startsWith("Annexe") ? article.numero : `Article ${article.numero}`}
         </h1>
         {article.chemin && (
           <p className="text-sm text-muted-foreground" lang={c.langue}>

@@ -45,7 +45,7 @@ def libelle(intitule):
     return t
 
 
-ARTICLE_DEFINI = re.compile(r"^(les?|la|l['’])\s*", re.I)
+ARTICLE_DEFINI = re.compile(r"^(les?|la|l['’]|des(?=\s+droits?\s+(?:d['’]enregistrement|de timbre|d['’]accises)))\s*", re.I)
 
 
 # L'intitulé d'un impôt commence par le nom du prélèvement.

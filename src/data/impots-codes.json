@@ -1509,6 +1509,20 @@
 ],
 "cg-cgi-2": [
 {
+"libelle": "Des droits d'enregistrement des actes et mutations",
+"famille": "enregistrement",
+"groupe": "",
+"plages": [
+[
+355,
+357,
+"350",
+"352"
+]
+],
+"articles": 3
+},
+{
 "libelle": "Contribution du timbre",
 "famille": "timbre",
 "groupe": "",
@@ -4241,18 +4255,18 @@
 ],
 "td-cgi": [
 {
-"libelle": "Retenue à la Source de 4 %",
-"famille": "retenues",
-"groupe": "Impôts d’état › Impôts directs › Impot sur le revenu",
+"libelle": "Impot sur le revenu des personnes physiques",
+"famille": "revenu",
+"groupe": "Impôts d’état › Impôts directs",
 "plages": [
 [
-116,
-121,
-"120",
-"124"
+0,
+128,
+"1",
+"128"
 ]
 ],
-"articles": 6
+"articles": 129
 },
 {
 "libelle": "Impôt sur les benefices des societes et autres personnes morales",
@@ -4260,9 +4274,9 @@
 "groupe": "Impôts d’état › Impôts directs",
 "plages": [
 [
-123,
-140,
-"127",
+129,
+146,
+"129",
 "146"
 ]
 ],
@@ -4271,11 +4285,11 @@
 {
 "libelle": "Minimum fiscal",
 "famille": "minimum",
-"groupe": "Impôts d’état › Impôts directs › Dispositions : communes ir et IS",
+"groupe": "Impôts d’état › Impôts directs › Dispositions communes ir et IS",
 "plages": [
 [
-143,
-146,
+149,
+152,
 "149",
 "152"
 ]
@@ -4283,52 +4297,46 @@
 "articles": 4
 },
 {
-"libelle": "Redevance : audiovisuelle",
+"libelle": "Redevance audiovisuelle",
 "famille": "telecom",
 "groupe": "Impôts d’état › Autres impots et taxes",
 "plages": [
 [
-161,
-161,
-"171",
-"171"
+167,
+167,
+"167",
+"167"
 ]
 ],
 "articles": 1
 },
 {
-"libelle": "Autres impots et taxes",
+"libelle": "Taxe sur la vente du betail",
 "famille": "autres",
-"groupe": "Impôts d’état",
+"groupe": "Impôts d’état › Autres impots et taxes",
 "plages": [
 [
-162,
-166,
-"172",
+168,
+170,
+"168",
 "170"
-],
-[
-209,
-209,
-"217",
-"217"
 ]
 ],
-"articles": 6
+"articles": 3
 },
 {
-"libelle": "Taxe d'apprentissage : et de formation professionnelle",
+"libelle": "Taxe d'apprentissage et de formation professionnelle",
 "famille": "salaires-employeur",
 "groupe": "Impôts d’état › Autres impots et taxes",
 "plages": [
 [
-167,
-172,
-"174",
-"179"
+171,
+186,
+"171",
+"186"
 ]
 ],
-"articles": 6
+"articles": 16
 },
 {
 "libelle": "Taxe forfaitaire due par les employeurs et debirentiers",
@@ -4336,13 +4344,13 @@
 "groupe": "Impôts d’état › Autres impots et taxes",
 "plages": [
 [
-173,
-182,
-"180",
+187,
+190,
+"187",
 "190"
 ]
 ],
-"articles": 10
+"articles": 4
 },
 {
 "libelle": "Taxe sur les terrains",
@@ -4350,10 +4358,10 @@
 "groupe": "Impôts d’état › Autres impots et taxes",
 "plages": [
 [
-183,
-190,
+191,
+198,
 "191",
-"196"
+"198"
 ]
 ],
 "articles": 8
@@ -4364,8 +4372,8 @@
 "groupe": "Impôts d’état › Autres impots et taxes",
 "plages": [
 [
-191,
-191,
+199,
+199,
 "199",
 "199"
 ]
@@ -4378,13 +4386,13 @@
 "groupe": "Impôts d’état › Autres impots et taxes",
 "plages": [
 [
-192,
-196,
+200,
+203,
 "200",
-"207"
+"203"
 ]
 ],
-"articles": 5
+"articles": 4
 },
 {
 "libelle": "Taxe sur les jeux de hasard",
@@ -4392,13 +4400,13 @@
 "groupe": "Impôts d’état › Autres impots et taxes",
 "plages": [
 [
-197,
-207,
+204,
+215,
 "204",
 "215"
 ]
 ],
-"articles": 11
+"articles": 12
 },
 {
 "libelle": "Taxe au profit du fonds national de developpement du sport",
@@ -4406,8 +4414,8 @@
 "groupe": "Impôts d’état › Autres impots et taxes",
 "plages": [
 [
-208,
-208,
+216,
+216,
 "216",
 "216"
 ]
@@ -4415,18 +4423,32 @@
 "articles": 1
 },
 {
-"libelle": "Impot special sur les",
+"libelle": "Taxe au profit de l’arcep",
 "famille": "autres",
 "groupe": "Impôts d’état › Autres impots et taxes",
 "plages": [
 [
-210,
-215,
+217,
+217,
+"217",
+"217"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Impot special sur les bons de caisse",
+"famille": "autres",
+"groupe": "Impôts d’état › Autres impots et taxes",
+"plages": [
+[
+218,
+225,
 "218",
 "225"
 ]
 ],
-"articles": 6
+"articles": 8
 },
 {
 "libelle": "Taxe sur la valeur ajoutee",
@@ -4434,13 +4456,167 @@
 "groupe": "Impôts d’état",
 "plages": [
 [
-216,
-705,
+226,
+247,
 "226",
+"247"
+]
+],
+"articles": 22
+},
+{
+"libelle": "Des droits d’enregistrement",
+"famille": "enregistrement",
+"groupe": "Impôts d’état › Adjudication, enregistrement et timbre",
+"plages": [
+[
+250,
+533,
+"250",
+"533"
+]
+],
+"articles": 284
+},
+{
+"libelle": "Droit de timbre",
+"famille": "timbre",
+"groupe": "Impôts d’état › Adjudication, enregistrement et timbre",
+"plages": [
+[
+534,
+672,
+"534",
+"672"
+]
+],
+"articles": 139
+},
+{
+"libelle": "Taxe sur les plus-values réalisées à l'occasion de l'aliénation des terrains",
+"famille": "plus-values",
+"groupe": "Impôts d’état › Adjudication, enregistrement et timbre › Taxes perçues comme en matiere d’enregistrement et de timbre",
+"plages": [
+[
+673,
+677,
+"673",
+"677"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Taxe de bornage",
+"famille": "autres",
+"groupe": "Impôts d’état › Adjudication, enregistrement et timbre › Taxes perçues comme en matiere d’enregistrement et de timbre",
+"plages": [
+[
+678,
+678,
+"678",
+"678"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe préalable à l'immatriculation des véhicules",
+"famille": "transport",
+"groupe": "Impôts d’état › Adjudication, enregistrement et timbre › Taxes perçues comme en matiere d’enregistrement et de timbre",
+"plages": [
+[
+679,
+683,
+"679",
+"683"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Taxe de circulation sur les véhicules à moteur",
+"famille": "transport",
+"groupe": "Impôts d’état › Adjudication, enregistrement et timbre › Taxes perçues comme en matiere d’enregistrement et de timbre",
+"plages": [
+[
+684,
+694,
+"684",
+"694"
+]
+],
+"articles": 11
+},
+{
+"libelle": "Taxe préalable à l'immatriculation des embarcations",
+"famille": "autres",
+"groupe": "Impôts d’état › Adjudication, enregistrement et timbre › Taxes perçues comme en matiere d’enregistrement et de timbre",
+"plages": [
+[
+695,
+699,
+"695",
+"699"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Taxe de navigation",
+"famille": "autres",
+"groupe": "Impôts d’état › Adjudication, enregistrement et timbre › Taxes perçues comme en matiere d’enregistrement et de timbre",
+"plages": [
+[
+700,
+705,
+"700",
+"705"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Taxe de navigabilité",
+"famille": "autres",
+"groupe": "Impôts d’état › Adjudication, enregistrement et timbre › Taxes perçues comme en matiere d’enregistrement et de timbre",
+"plages": [
+[
+706,
+708,
+"706",
+"708"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Taxe préalable à l'immatriculation des Aéronefs",
+"famille": "transport",
+"groupe": "Impôts d’état › Adjudication, enregistrement et timbre › Taxes perçues comme en matiere d’enregistrement et de timbre",
+"plages": [
+[
+709,
+714,
+"709",
+"714"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Enregistrement du timbre et frais de procédure",
+"famille": "enregistrement",
+"groupe": "Impôts d’état › Adjudication, enregistrement et timbre › Taxes perçues comme en matiere d’enregistrement et de timbre",
+"plages": [
+[
+758,
+758,
+"758",
 "758"
 ]
 ],
-"articles": 490
+"articles": 1
 },
 {
 "libelle": "Impôts perçus au profit des communes",
@@ -4448,8 +4624,8 @@
 "groupe": "Impôts perçus au profit des collectivites locales et de divers organismes",
 "plages": [
 [
-706,
-706,
+759,
+759,
 "759",
 "759"
 ]
@@ -4462,8 +4638,8 @@
 "groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
 "plages": [
 [
-707,
-718,
+760,
+771,
 "760",
 "771"
 ]
@@ -4476,8 +4652,8 @@
 "groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
 "plages": [
 [
-719,
-720,
+772,
+773,
 "772",
 "773"
 ]
@@ -4490,8 +4666,8 @@
 "groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
 "plages": [
 [
-721,
-734,
+774,
+787,
 "774",
 "787"
 ]
@@ -4504,13 +4680,13 @@
 "groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
 "plages": [
 [
-735,
-749,
+788,
+803,
 "788",
 "803"
 ]
 ],
-"articles": 15
+"articles": 16
 },
 {
 "libelle": "Contribution des licences",
@@ -4518,13 +4694,13 @@
 "groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
 "plages": [
 [
-750,
-752,
+804,
+805,
 "804",
 "805"
 ]
 ],
-"articles": 3
+"articles": 2
 },
 {
 "libelle": "Taxe sur les spectacles, jeux et divertissements",
@@ -4532,8 +4708,8 @@
 "groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
 "plages": [
 [
-753,
-761,
+806,
+814,
 "806",
 "814"
 ]
@@ -4546,8 +4722,8 @@
 "groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
 "plages": [
 [
-762,
-767,
+815,
+820,
 "815",
 "820"
 ]
@@ -4560,8 +4736,8 @@
 "groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
 "plages": [
 [
-768,
-771,
+821,
+824,
 "821",
 "824"
 ]
@@ -4574,8 +4750,8 @@
 "groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
 "plages": [
 [
-772,
-772,
+825,
+825,
 "825",
 "825"
 ]
@@ -4588,8 +4764,8 @@
 "groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
 "plages": [
 [
-773,
-773,
+826,
+826,
 "826",
 "826"
 ]
@@ -4602,8 +4778,8 @@
 "groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Impots et taxes obligatoires",
 "plages": [
 [
-774,
-774,
+827,
+827,
 "827",
 "827"
 ]
@@ -4616,8 +4792,8 @@
 "groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes",
 "plages": [
 [
-775,
-775,
+828,
+828,
 "828",
 "828"
 ]
@@ -4630,13 +4806,13 @@
 "groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Taxes facultatives",
 "plages": [
 [
-776,
-779,
+829,
+833,
 "829",
-"832"
+"833"
 ]
 ],
-"articles": 4
+"articles": 5
 },
 {
 "libelle": "Taxes de Services Publics",
@@ -4644,13 +4820,13 @@
 "groupe": "Impôts perçus au profit des collectivites locales et de divers organismes › Impôts perçus au profit des communes › Taxes facultatives",
 "plages": [
 [
-780,
-783,
+834,
+836,
 "834",
-"833"
+"836"
 ]
 ],
-"articles": 4
+"articles": 3
 },
 {
 "libelle": "Prelevement pour la securite alimentaire (PSA)",
@@ -4658,8 +4834,8 @@
 "groupe": "Impôts perçus au profit des collectivites locales et de divers organismes",
 "plages": [
 [
-784,
-786,
+837,
+839,
 "837",
 "839"
 ]
@@ -4667,18 +4843,60 @@
 "articles": 3
 },
 {
-"libelle": "Taxe sur les spectacles",
-"famille": "jeux-tourisme",
-"groupe": "Iv : declaratives",
+"libelle": "Taxe sur le natron et sel",
+"famille": "autres",
+"groupe": "Loi des finances 2017",
 "plages": [
 [
-964,
-964,
-"1025",
-"1025"
+1502,
+1503,
+"35 LF 2017",
+"35 LF 2017"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Taxe sur le bois de chauffe et la pêche",
+"famille": "environnement",
+"groupe": "Loi des finances 2017",
+"plages": [
+[
+1506,
+1506,
+"41 LF 2017",
+"41 LF 2017"
 ]
 ],
 "articles": 1
+},
+{
+"libelle": "Taxes communales perçues sur titre des recettes",
+"famille": "autres",
+"groupe": "Régime financier et fiscal des collectivités territoriales décentralisées › Regime financier et fiscal de la commune",
+"plages": [
+[
+1523,
+1552,
+"16",
+"45"
+]
+],
+"articles": 30
+},
+{
+"libelle": "Taxes rémunération et redevances",
+"famille": "autres",
+"groupe": "Régime financier et fiscal des collectivités territoriales décentralisées › Regime financier et fiscal de la commune",
+"plages": [
+[
+1553,
+1573,
+"46",
+"66"
+]
+],
+"articles": 21
 }
 ],
 "tg-cgi": [

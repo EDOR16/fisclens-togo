@@ -143,6 +143,18 @@ export const TEXTES_SOURCES: Record<string, TexteSource> = {
     url: "https://dgi.bf/wp-content/uploads/2026/10/CGI-2026-v2.pdf",
     enVigueur: null,
   },
+  "bf-omc-2017": {
+    id: "bf-omc-2017",
+    titre: "Examen des politiques commerciales, annexe Burkina Faso (OMC, WT/TPR/S/362, octobre 2017)",
+    url: "https://www.wto.org/french/tratop_f/tpr_f/s362-02_f.pdf",
+    enVigueur: null,
+  },
+  "bf-aes-2025": {
+    id: "bf-aes-2025",
+    titre: "Décision de l'AES du 28 mars 2025 sur le prélèvement confédéral, d'après L'Essor (presse)",
+    url: "https://journalessor.ml/posts/financement-des-projets-aes-un-prelevement-confederal-institue-par-les-chefs-detat-67e9221e65e25",
+    enVigueur: "2025-03-28",
+  },
   "bf-lf-2026": {
     id: "bf-lf-2026",
     titre: "Loi n° 021-2025/ALT du 27 décembre 2025, loi de finances 2026 du Burkina Faso (JO spécial n° 1 du 2 janvier 2026)",
@@ -1323,6 +1335,7 @@ TAUX_RELEVES.push(
 // « 6 de la loi n° 009-2023 » désigne un article d'un texte reproduit à la suite du code.
 const bf = releve("BF", "bf-cgi-2026");
 const bf26 = releve("BF", "bf-lf-2026");
+const bfO = releve("BF", "bf-omc-2017");
 const bf23 = releve("BF", "bf-cgi-2023");
 const BF_2018 = { modifiePar: "loi n° 042-2018/AN" };
 const BF_2019 = { modifiePar: "loi n° 051-2019/AN" };
@@ -1434,6 +1447,12 @@ TAUX_RELEVES.push(
   bf23("Taxe sur les activités financières", "Taux, jusqu'en 2023", "17 % ; 15 % pour les entreprises au réel normal et le refinancement interbancaire", "392", { ...BF_2020, jusquau: "2023-12-31" }),
   bf("Taxe sur les activités financières", "Taux, depuis 2024", "15 %", "392-7", { ...BF_LF24, remplace: "17 %, ou 15 % au réel normal" }),
   bf("Taxe spécifique sur le ciment", "Tarif", "2 000 FCFA par tonne", "392-14", { ...BF_LF24, remplace: "Taxe créée en 2024" }),
+  // Douane
+  bf("Droits et taxes de douane", "Redevance statistique (RS)", "1 % de la valeur en douane", "164 du Code minier de 2015, reproduit à la suite du CGI", { question: "Ce taux est-il toujours celui de 2026 ?" }),
+  bf("Droits et taxes de douane", "Prélèvement communautaire de solidarité, UEMOA (PCS)", "1 % de la valeur en douane", "164 du Code minier de 2015, reproduit à la suite du CGI", { question: "Le Sénégal, le Togo et la Côte d'Ivoire appliquent aujourd'hui 0,8 %. Est-ce aussi le taux du Burkina Faso ?" }),
+  releve("BF", "bf-aes-2025")("Droits et taxes de douane", "Prélèvement confédéral de l'AES (PC-AES)", "0,5 % de la valeur en douane des marchandises de pays tiers", "Article de presse", { remplace: "Prélèvement communautaire de la CEDEAO, 0,5 %", question: "L'ancien prélèvement communautaire est-il encore perçu en plus ? Quel est le texte officiel, et quelles marchandises sont exclues ?" }),
+  bfO("Droits et taxes de douane", "Contribution au programme de vérification des importations", "1 % de la valeur FOB", "3.14", { question: "Taux de 2017 : est-il toujours appliqué ?" }),
+  bfO("Droits et taxes de douane", "Fonds de garantie de la Chambre de commerce, transport par route", "0,25 % de la valeur déclarée", "3.14", { question: "Taux de 2017 : est-il toujours appliqué ?" }),
   // Contributions spéciales
   bf("Contribution spéciale sur la consommation et les bénéfices", "Bénéfice après impôt des entreprises", "2 %", "6 de la loi n° 009-2023", BF_LF24),
   bf("Contribution spéciale sur la consommation et les bénéfices", "Produits locaux", "Cigarettes 5 % ; boissons alcoolisées 100 FCFA par unité ; boissons non alcoolisées 50 FCFA par unité", "6 de la loi n° 009-2023", BF_LF24),

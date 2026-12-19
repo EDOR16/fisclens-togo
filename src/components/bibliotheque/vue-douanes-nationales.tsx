@@ -39,7 +39,7 @@ export function VueDouanesNationales({ langue }: { langue: Langue }) {
                   {en ? "Search its tariff" : "Chercher dans son tarif"}
                 </a>
               )}
-              {(d.pays === "TG" || d.pays === "SN") && (
+              {["BF", "SN", "TG"].includes(d.pays) && (
                 <a href={`?pays=${d.pays}#cout`} className="underline">
                   {en ? "Estimate an import" : "Estimer une importation"}
                 </a>

@@ -317,11 +317,11 @@ describe("taux relevés dans les textes", () => {
     const numeros = new Set(articles.filter((a) => !a.chemin.startsWith("Textes reproduits")).map((a) => a.numero));
     const bf = tauxDuPays("BF");
     const de = (source: string) => bf.filter((t) => t.source === source);
-    expect(de("bf-cgi-2026")).toHaveLength(135);
+    expect(de("bf-cgi-2026")).toHaveLength(137);
     expect(de("bf-lf-2026")).toHaveLength(2);
     expect(de("bf-cgi-2023")).toHaveLength(4);
     for (const t of bf) expect(t.validePar).toBeNull();
-    const annexe = / (de la loi n° 009-2023|du décret n° 2024-0027|du décret sur les taxes minières)$/;
+    const annexe = / (de la loi n° 009-2023|du décret n° 2024-0027|du décret sur les taxes minières|du Code minier de 2015, reproduit à la suite du CGI)$/;
     for (const t of de("bf-cgi-2026").filter((x) => !annexe.test(x.article))) {
       for (const n of t.article.split(/ et | à /)) expect(numeros.has(n), `art. ${n} (${t.objet})`).toBe(true);
     }

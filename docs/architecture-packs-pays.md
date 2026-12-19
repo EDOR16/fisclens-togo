@@ -716,3 +716,10 @@ Page `/bibliotheque/douane` et module `src/lib/bibliotheque/douane.ts`.
 - `accises-senegal.ts` : seuls les codes des cosmétiques viennent d'une liste officielle ; les autres rattachements sont à valider.
 - À part, hors total : acompte d'impôt (3 %), prélèvement de conformité fiscale (12 %), taxe sur les emballages vides.
 - Non trouvés : décret du PROMAD et ses exclusions, surtaxes en vigueur sur les cigarettes, pommes de terre et oignons.
+
+### Douane du Burkina Faso (19/12/2026)
+
+- Code des douanes 2025 (`bf-douane`, 474 articles). Le texte vient de la version de la commission des finances, sans ses annotations (retirées d'après la taille des caractères), puis comparée mot à mot à la loi signée, dont le PDF est une image avec un texte reconnu. Une seule différence de rédaction trouvée (article 9) : la loi signée est suivie.
+- `accises-burkina.ts` : taxes du CGI, art. 354 à 382-1 ; rattachement aux codes à valider. `tva-bf-exonerations.json` : 359 codes de l'article 308 (266 exonérés, 18 en partie, 75 pour le matériel solaire sur attestation).
+- `coutImportationBurkina` : taxes du CGI sur valeur + tous les droits ; TVA sur le tout ; acompte (1 % ou 5 %) à part.
+- À confirmer : PCS (1 % dans un texte de 2015, 0,8 % ailleurs dans l'UEMOA), cumul du PC-AES et de l'ancien PC, contributions lues dans le rapport OMC de 2017.

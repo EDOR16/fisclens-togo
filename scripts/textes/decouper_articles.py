@@ -100,6 +100,11 @@ while i < len(lignes):
         loi_courante, courant = "", None
         i += 1
         continue
+    if s.startswith("@@ANNEXE@@"):  # annexe placée au milieu du code
+        courant = [s[10:].strip(), chemin[0], []]
+        articles.append(courant)
+        i += 1
+        continue
     if not DEBUT and re.search(r"\.{5,}|…{3,}", s):  # sommaire
         i += 1
         continue

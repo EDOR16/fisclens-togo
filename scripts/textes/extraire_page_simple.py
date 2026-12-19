@@ -32,7 +32,18 @@ tableaux, annexes, plan_annexes = [], None, ""
 if len(sys.argv) > 3:
     for l in open(sys.argv[3], encoding="utf-8"):
         l = l.rstrip("\n")
-        if l.startswith("@="):  # écart relevé avec la loi promulguée
+        if l.startswith("@-"):  # en-tête répété en haut des pages
+            entete = serre(l[2:])
+            pages = ["\n".join(x for x in pg.split("\n") if serre(x) != entete) for pg in pages]
+        elif l.startswith("@+"):  # annexe placée au milieu du code : gardée comme un article
+            p, debut, nom = [x.strip() for x in l[2:].split(" ; ")]
+            pg = pages[int(p) - 1].split("\n")
+            k = [i for i, x in enumerate(pg) if serre(x) == debut]
+            if len(k) != 1:
+                sys.exit(f"page {p} : annexe « {debut} » introuvable")
+            pg[k[0]] = f"@@ANNEXE@@{nom}"
+            pages[int(p) - 1] = "\n".join(pg)
+        elif l.startswith("@="):  # écart relevé avec la loi promulguée
             p, page_, promulgue = [x.strip() for x in l[2:].split(" ; ")]
             if pages[int(p) - 1].count(page_) != 1:
                 sys.exit(f"page {p} : « {page_} » introuvable")

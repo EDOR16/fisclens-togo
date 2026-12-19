@@ -1,0 +1,299 @@
+# Tableaux du CGI annoté du Sénégal (janvier 2025), remis en lignes « ▪ cellule | cellule ».
+# Même format que tableaux-gn.txt ; le script refuse un tableau dont les mots diffèrent de ceux de la page.
+@- SENEGAL – CGI annoté Janvier 2025
+@+ 154 ; ANNEXE II ; Annexe II du livre I (licences)
+@+ 156 ; ANNEXE III ; Annexe III du livre I (navigation maritime)
+@+ 215 ; ANNEXE I ; Annexe I du livre II (médicaments)
+@@ 10 ; Libéralités déductibles ; ou d’un de ses parents
+▪ Libéralités déductibles | Montants admis en déduction
+▪ Prime de médaille du travail | Jusqu’à l’équivalent du salaire mensuel de base brut du bénéficiaire, sans dépasser 100.000 francs
+▪ Frais de pèlerinage aux lieux saints de l’islam et de la Chrétienté | Dans la limite du tarif officiel fixé par les pouvoirs publics
+▪ Dons à l’occasion de décès d’un employé ou d’un de ses parents au 1er degré | Jusqu’à 100.000 francs
+@@ 48 ; Niveau de revenu brut annuel ; A partir de 18 000 001
+▪ Niveau de revenu brut annuel | Fraction correspondante | Montant impôt équivalent
+▪ 1 à 12 000 000 | 1/12 | 1 mois de loyer
+▪ 12 000 001 à 18 000 000 | 1,5/12 | 1 mois et demi de loyer
+▪ A partir de 18 000 001 | 2/12 | 2 mois de loyer
+@@ 80 ; Éléments du train de vie ; Le revenu à retenir sera fonction du coût du
+▪ Éléments du train de vie | Revenu forfaitaire annuel correspondant
+▪ 1- Dépenses d’entretien et d’occupation Résidences principales et secondaires au Sénégal ou hors du Sénégal | 3 fois la valeur locative réelle
+▪ Cette valeur est majorée si la résidence comporte des piscines : par piscine : | 500.000 F
+▪ 2- Gardiens, cuisinier, jardinier et autres : | 400.000 F par personne
+▪ 3- Voitures automobiles de tourisme :
+▪ - d'une puissance supérieure à 20CV : | 3.000.000 FCFA par voiture
+▪ - d'une puissance comprise entre 20 et 15CV: | 2.500.000 F par voiture
+▪ - d'une puissance inférieure à 15CV : | 2.000.000 F par voiture
+▪ Toutefois, la base ainsi déterminée est réduite de moitié pour les voitures qui sont affectées à titre principal à usage professionnel, cette réduction étant limitée à un seul véhicule.
+▪ 4- Bateaux de plaisance à voiles :
+▪ - jusqu'à 3 tonneaux : | 200.000 F
+▪ - par tonneau au-dessus de 3, jusqu'à 10 : | 5.000 F
+▪ au-dessus de 10 : | 100.000 F
+▪ 5- Bateaux de plaisance à moteur fixe hors-bord :
+▪ - pour les 20 premiers CV : | 300.000 F
+▪ - par cheval-vapeur supplémentaire : | 20.000 F
+▪ 6- Chevaux de course :
+▪ - par cheval pur-sang : | 1.500.000 F
+▪ - par cheval demi-sang : | 1.000.000 F
+▪ - par cheval local : | 500.000 F
+▪ 7- Vergers : | en fonction du revenu cadastral moyen à l'hectare
+▪ 8- Avions de tourisme : | 20.000.000 F
+▪ 9- Voyages à l'étranger : Le revenu à retenir sera fonction du coût du
+@@ 81 ; voyage et de la durée du séjour. ; Frais de séjour
+▪ voyage et de la durée du séjour.
+▪ Coût du voyage : | coût réel
+▪ Frais de séjour : | 75.000 F par jour
+@@ 82 ; Tranche Taux ; + 50 000 000
+▪ Tranche | Taux
+▪ 0 - 630 000 | 0%
+▪ 630 001 - 1 500 000 | 20%
+▪ 1 500 001 - 4 000 000 | 30%
+▪ 4 000 001 - 8 000 000 | 35%
+▪ 8 000 001 - 13 500 000 | 37%
+▪ 13 500 001 - 50 000 000 | 40%
+▪ + 50 000 000 | 43%
+@@ 83 ; Nombre de parts Taux ; 5 45%
+▪ Nombre de parts | Taux | Minimum | Maximum
+▪ 1 | 0% | 0 | 0
+▪ 1,5 | 10% | 100 000 | 300 000
+▪ 2 | 15% | 200 000 | 650 000
+▪ 2,5 | 20% | 300 000 | 1 100 000
+▪ 3 | 25% | 400 000 | 1 650 000
+▪ 3,5 | 30% | 500 000 | 2 030 000
+▪ 4 | 35% | 600 000 | 2 490 000
+▪ 4,5 | 40% | 700 000 | 2 755 000
+▪ 5 | 45% | 800 000 | 3 180 000
+@@ 84 ; Situation de famille ; Célibataire ou divorcé ayant 4
+▪ Situation de famille | Nombre de parts
+▪ Célibataire, divorcé ou veuf sans enfant en charge | 1
+▪ Marié sans enfant à charge | 1,5
+▪ Célibataire ou divorcé ayant 1 enfant en charge | 1,5
+▪ Marié ou veuf ayant 1 enfant en charge | 2
+▪ Célibataire ou divorcé ayant 2 enfants en charge | 2
+▪ Marié ou veuf ayant 2 enfants en charge | 2,5
+▪ Célibataire ou divorcé ayant 3 enfants en charge | 2,5
+▪ Marié ou veuf ayant 3 enfants en charge | 3
+▪ Célibataire ou divorcé ayant 4 enfants en charge | 3
+@@ 128 ; Catégorie exceptionnelle 24.000 ; Quatrième catégorie 600
+▪ Catégorie exceptionnelle | 24.000 francs
+▪ Première catégorie | 8.000 francs
+▪ Deuxième catégorie | 4.500 francs
+▪ Troisième catégorie | 2.400 francs
+▪ Quatrième catégorie | 600 francs.
+@@ 130 ; Tranches de revenus ; 12 000 000 et plus
+▪ Tranches de revenus | TRIMF
+▪ 0 | 599 999 | 900
+▪ 600 000 | 999 999 | 3 600
+▪ 1 000 000 | 1 999 999 | 4 800
+▪ 2 000 000 | 6 999 999 | 12 000
+▪ 7 000 000 | 11 999 999 | 18 000
+▪ 12 000 000 et plus | 36 000
+@@ 152 ; - revolvers et pistolets ; tirent)
+▪ - revolvers et pistolets | 60.000 F
+▪ - armes de traite | 15.000 F
+▪ - fusils à canons lisse (quel que soit le nombre de canons) | 60.000 F
+▪ - Armes rayées :
+▪ - dites de salon ou de jardin, ne pouvant servir qu’au tir, calibre 6 et 9 mm tirant la balle dite « bosquette » et 5,5 millimètres (calibre 22) tirant la balle courte | 20.000 F.
+▪ - de moyenne puissance, d’une utilisation semblable à celle d’un fusil de chasse à canons lisses : calibres 8mm (français), 300 (anglais) ou 32 (américain), tirant des cartouches courtes et calibres inférieurs ainsi que les calibres 22 (5,5) long rifle et 6mm à cartouches longues | 60.000 F.
+▪ - de grande puissance pour la chasse au gros gibier : calibres de 8 mm (français), 300 (anglais) ou 32 (américains) tirant des cartouches longues, et tous les calibres supérieurs (quelle que cartouche qu’ils tirent) | 120.000 F.
+@@ 154 ; PREMIERE CLASSE ; Toutes autres
+▪ PREMIERE CLASSE
+▪ - Bar, café avec cinématographe ou télévision (exploitant de ...) ;
+▪ - Hôtelier-restaurateur-bar ;
+▪ - Supermarché ou magasin à grande surface vendant des boissons à emporter.
+▪ DEUXIEME CLASSE
+▪ - Cabaret ;
+▪ - Débitant de boissons au petit détail ;
+▪ - Hôtelier-bar ;
+▪ - Restaurateur ;
+▪ - Wagon-bar- restaurant
+▪ TROISIEME CLASSE
+▪ - Cantinier ;
+▪ - Hôtelier restaurateur ;
+▪ - Pension bourgeoise ;
+▪ - Wagon-restaurant ne livrant des boissons alcoolisées ou fermentées qu’à l’occasion de repas servis
+▪ QUATRIEME CLASSE
+▪ Commerçant vendant des boissons à emporter.
+▪ CINQUIEME CLASSE
+▪ Toutes autres catégories d’établissements non comprises dans les classes précédentes
+@@ 155 ; Classes Commune de ; Cinquième classe
+▪ Classes | Commune de Dakar | Autres Communes de la région de Dakar | Chefs-lieux de régions autres que Dakar | Autres localités
+▪ Première classe | 175.000 | 130.000 | 90.000 | 30.000
+▪ Deuxième classe | 100.000 | 80.000 | 50.000 | 18.000
+▪ Troisième classe | 70.000 | 45.000 | 35.000 | 12.000
+▪ Quatrième classe | 50.000 | 35.000 | 25.000 | 9.000
+▪ Cinquième classe | 35.000 | 25.000 | 18.000 | 6.000
+@@ 176 ; N° PRODUITS ; 7 Lait non transformé
+▪ N° | PRODUITS
+▪ 1 | Céréales à l’exclusion du riz de luxe
+▪ 2 | Légumes, plantes, racines et tubercules alimentaires
+▪ 3 | Arachide, soja, sésame et autres légumineuses
+▪ 4 | Viande et abats comestibles à l’état frais, réfrigérés ou congelés
+▪ 5 | Œufs en coquilles
+▪ 6 | Poisson non transformé (frais, séché, fumé, salé, réfrigéré ou congelé)
+▪ 7 | Lait non transformé.
+@@ 229 ; Age de l’usufruitier ; Plus de 70 ans
+▪ Age de l’usufruitier | Valeur de l’usufruit | Valeur de la nue- propriété
+▪ Moins de 20 ans révolus | 7/10 | 3/10
+▪ Moins de 30 ans révolus | 6/10 | 4/10
+▪ Moins de 40 ans révolus | 5/10 | 5/10
+▪ Moins de 50 ans révolus | 4/10 | 6/10
+▪ Moins de 60 ans révolus | 3/10 | 7/10
+▪ Moins de 70 ans révolus | 2/10 | 8/10
+▪ Plus de 70 ans révolus | 1/10 | 9/10
+@@ 215 ; CODE PRODUIT LIBELLE PRODUIT ; produits
+▪ CODE PRODUIT | LIBELLE PRODUIT
+▪ 19.01.10.00.00 | Préparations pour l’alimentation des enfants, conditionnée par la vente au détail
+▪ 28.01.20.00.00 | Iode
+▪ 29.18.22.00.00 | Acides O – acétylsalicylique, ses sels et ses esters
+▪ 29.30.40 00.00 | Méthionine
+▪ 29.32.21.00.00 | Coumarine, méthylcoumarines et éthyl-coumarines
+▪ 29.36 | Provitamines et vitamines, naturelles ou reproduites…
+▪ 29.36.10.00.00 | Provitamines non mélangées
+▪ 29.36.21.00.00 | Vitamines A et leurs dérivés
+▪ 29.36.22.00.00 | Vitamines B1 et leurs dérivés
+▪ 29.36.23.00.00 | Vitamines B2 et leurs dérivés
+▪ 29.36.24.00.00 | Acides D ou DL pantothénique (Vitamines B3 ou B5) et ses dérivés
+▪ 29.36.25.00.00 | Vitamines B6 et leurs dérivés
+▪ 29.36.26.00.00 | Vitamines B12 et leurs dérivés
+▪ 29.36.27.00.00 | Vitamines C et leurs dérivés
+▪ 29.36.28.00.00 | Vitamines E et leurs dérivés
+▪ 29.36.29.00.00 | Autres Vitamines et leurs dérivés
+▪ 29.36.90.00.00 | Autres, y compris les concentrats naturels
+▪ 29.37.10.00.00 | Hormones du lobe antérieur de l’hypophyse et similaires, et leurs dérivés
+▪ Hormones corticosurrénales et leurs dérivés
+▪ 29.37.21.00.00 | Cortisone, hydrocortisone, prednisone (déhydrocortisone) Prednisolone (déhydrohydrocortisone
+▪ 29.32.22.00.00 | Dérivés halogènes des hormones cortico surrénales
+▪ 29.37.29.00.00 | Autres
+▪ Autres hormones et leurs dérivés ; autres stéroïdes utilisés principalement comme hormones
+▪ 29.37.91 00.00 | Insuline et ses sels
+▪ 29.37.92.00.00 | Œstrogènes et progestagènes
+▪ 29.38.10.00.00 | Rutoside (rutine) et ses dérivés
+▪ 29.39.10.00.00 | - Alcaloïdes de l’opium et leurs dérivés : sels de ces produits
+▪ - Alcaloïdes du quinquina et leurs dérivés sels de ces produits
+▪ 29.39.21.00.00 | Quinine et ses sels
+▪ 29.39.30.00.00 | - Caféine et ses sels
+▪ - Ephédrines et leurs sels
+▪ 29.39.41.00.00 | Ephédrines et sels
+▪ 29.39.42.00.00 | Pseudoéphédrine (DCI) et ses sels
+▪ 29.39.50.00.00 | -Théophylline et aminophylline (théophylline-éthylènediamine et leurs dérivés ; sels de ces produits
+▪ - Alcaloïdes de l’ergot de seigle et leurs dérivés ; sels de ces produits
+@@ 216 ; 29.39.61.00.00 Ergométrine (DCI) et ses sels ; 30.06) constitués par des produits mélangés ou non mélangés,
+▪ 29.39.61.00.00 | Ergométrine (DCI) et ses sels
+▪ 29.39.62.00.00 | Ergométrine (DCI) et ses sels
+▪ 29.39.63.00.00 | Acide lysergique et ses sels
+▪ 29.39.70.00.00 | Nicotine et ses sels
+▪ 29.40.00.00.00 | Sucres chimiques purs….
+▪ 29.41 | Antibiotiques
+▪ 29.41.10.00.00 | Pénicillines et leurs dérivés, à structure d’acide pénicillanique : Sels de ces produits
+▪ 29.41.20.00.00 | Streptomicynes et leurs dérivés : sels de ces produits
+▪ 29.41.30.00.00 | Tétracyclines et leurs dérivés : sels de ces produits
+▪ 29.41.40.00.00 | Chloramphénicol et ses dérivés : sels de ces produits
+▪ 29.41.50.00.00 | Erhytromycine et ses dérivés : sels de ces produits
+▪ 29.41.90.00.00 | Autres
+▪ 29..42.00.00.00 | Autres composés organiques
+▪ 30.01 | Glandes et autres organes à usage opothérapiques, à l’état desséché, même pulvérisé ; extraits, à usages opothérapiques, de glandes ou d’autres organes ou de leurs sécrétions héparine et ses sels ;autres substances humaines ou animales préparées à des fins thérapeutiques ou prophylactiques non dénommées ni comprises ailleurs
+▪ 30.01.10.00.00 | Glandes et autres organes, à l’état desséché, même pulvérisés
+▪ 30.01.20.00.00 | Extraits de glandes ou d’autres organes ou de leurs sécrétions
+▪ 30.01.90.00.00 | Autres
+▪ 30.02 | Sang humain ; sang animal préparé en vue d’usages thérapeutiques prophylactiques ou de diagnostic ; antisérums, autres fractions du sang, produits immunologiques modifiés, même obtenus par voie biotechnologique ; vaccins, toxines, cultures de micro-organismes (à l’exclusion des levures) et produits similaires
+▪ 30.02.10.00.00 | Antisérums, autres fractions du sang, produits immunologiques modifiés, même obtenus par voie biotechnologique
+▪ 30.02.20.00.00 | Vaccins pour la médecine humaine
+▪ 30.02.30.00.00 | Vaccins pour la médecine vétérinaire
+▪ 30.02.90.10.00 | Ferments
+▪ 30.02.90.90.00 | Autres
+▪ 30.03 | Médicaments (à l’exclusion des produits des n°s 30.02, 30.05 ou 30.06) constitués par des produits mélangés entre eux, préparés à des fins thérapeutiques ou prophylactiques, mais ni présentés sous forme de doses, ni conditionnés pour la vente au détail
+▪ 30.03.10.00.00 | Contenant des pénicillines ou des streptomycines ou des dérivés de ces produits, à structure d’acide pénicillanique, ou des streptomycides ou des dérivés de ces produits.
+▪ 30.03.20.00.00 | Contenant d’autres antibiotiques
+▪ Contenant des hormones ou d’autres produits du n°29.37, mais ne contenant pas d’antibiotiques
+▪ 30.03.31.00.00 | Contenant de l’insuline
+▪ 30.03.39.00.00 | Autres
+▪ 30.03.40.00.00 | Contenant des alcaloïdes ou leurs dérivés, mais ne contenant ni hormones, ni autres produits du n°29.37, ni antibiotiques
+▪ 30.03.90.00.00 | Autres
+▪ 30.04 | Médicaments (à l’exclusion des produits des n°s 30.02, 30.05 ou 30.06) constitués par des produits mélangés ou non mélangés,
+@@ 217 ; préparés à de fins thérapeutiques ou prophylactiques, présentées ; 63.04.91.00.10 Moustiquaires imprégnées
+▪ préparés à de fins thérapeutiques ou prophylactiques, présentées sous forme de doses ou conditionnés pour la vente au détail
+▪ 30.04.10.00.00 | Contenant des pénicillines ou des dérivés de ces produits, à structure d’acide pénicillanique, ou des streptomycines ou des dérivés de ces produits.
+▪ 30.04.20.00.00 | Contenant d’autres antibiotiques
+▪ 30.04.20.00.00 | Contenant des hormones ou d’autres produits du n°29.37, mais ne contenant pas d’antibiotiques
+▪ 30.04.31.00.00 | Contenant de l’insuline
+▪ 30.04.32.00.00 | Contenant des hormones corticosurrénales
+▪ 30.04.39.00.00 | Autres
+▪ 30.04.40.00.00 | Contenant des alcaloïdes ou leurs dérivés, mais ne contenant ni hormones, ni autres produits du n°29.37, ni antibiotiques
+▪ 30.04.50.00.00 | Autres médicaments contenant des vitamines ou d’autres produits du n° 29.36
+▪ 30.04.90.00.00 | Autres
+▪ 30.05 | Ouates, gazes, bandes et articles analogues (pansements, sparadraps, sinapismes, par exemple), imprégnés ou recouverts de substances pharmaceutiques ou conditionnés pour la vente au détail à des fins médicales, chirurgicales, dentaires ou vétérinaires
+▪ 30.05.10.00.00 | Pansements adhésifs et autres articles ayant une couche adhésive
+▪ 30.05.90.00.00 | Autres
+▪ 30.06 | Préparations et articles pharmaceutiques visés à la note 4 du présent chapitre
+▪ 30.06.10.00.00 | Catguts stériles, ligatures stériles similaires pour sutures chirurgicales et adhésifs stériles pour tissus organiques utilisés en chirurgie pour refermer les plaies ; laminaires stériles ; hémostatiques résorbables stériles pour la chirurgie ou l’art dentaire
+▪ 30.06.20.00.00 | Réactifs destinés à la détermination des groupes ou des facteurs sanguins
+▪ 30.06.30.00.00 | Préparations opacifiantes pour examens radiographiques ; réactifs de diagnostic conçus pour être employés sur le patient
+▪ 30.06.40.00.00 | Ciments et autres produits d’obturation dentaire, ciments pour la réfection osseuse
+▪ 30.06.50.00.00 | Trousses et boîtes de pharmacie garnies, pour soins de première urgence
+▪ 30.06.60.00.00 | Préparations chimiques contraceptives à base d’hormones ou de spermicides
+▪ 37.01.10.10.00 | Films pour rayons X
+▪ 37.02.10.00.00 | Pellicules pour rayons X
+▪ 38.21.00.00.00 | Milieux de culture préparés pour le développement des micro- organismes
+▪ 38.22.00.00.00 | Réactifs de diagnostic ou de laboratoire sur support et ….
+▪ Ex 39.23.90.00.00 | Poche d’urine en matière plastique
+▪ 39.24.90.20.00 | Biberons
+▪ Ex 39.24.90.90.00 | Bassin de lit en matière plastique
+▪ 40.14.10.00.00 | Préservatifs
+▪ 39.24.90.10.00 | Tétines et similaires
+▪ 41.14.90.20.00 | Poires à injections, pores compte-gouttes et similaires
+▪ 40.15.11.00.00 | Gants pour chirurgie
+▪ 63.04.91.00.10 | Moustiquaires imprégnées
+@@ 218 ; Ex 70.13.99.00.00 Biberons ; infirmité.
+▪ Ex 70.13.99.00.00 | Biberons
+▪ 70.15.10.00.00 | Verres de lunetterie médicale
+▪ 70.17.10.00.00 | En quartz ou en autre silice fondus
+▪ 70.17.20.00.00 | En autre verre d’un coefficient de dilatation linéaire n’excédant pas 5x10-6 par Kelvin entre 0°C et 300°C.
+▪ 84.19.20.00.00 | Stérilisateurs médicaux
+▪ 87.13 | Fauteuils roulants et autres véhicules pour invalides…
+▪ 87.13.10.00.00 | Sans mécanisme de propulsion
+▪ 87.13.90.00.00 | Autres
+▪ 87.14.20.00.00 | De fauteuils roulants ou d’autres véhicules pour invalides
+▪ 90.11 | Microscopes optiques, y compris les microscopes pour la photo micrographie, la cinéphotomicrographie ou la microprojection
+▪ 90.11.10.00.00 | Microscopes stéréoscopiques
+▪ 90.11.20.00.00 | Autres microscopes, pour la photo micrographie, la cinéphotomicrographie ou la microprojection
+▪ 90.11.80.00.00 | Autres microscopes
+▪ 90.11.90.00.00 | Parties et accessoires
+▪ 90.12 | Microscopes autres qu’optiques et diffractographes
+▪ 90.12.10.00.00 | Microscopes autres qu’optiques et diffractographes
+▪ 90.12.90.00.00 | Parties et accessoires
+▪ 90.18 | Instruments et appareils pour la médecine, la chirurgie, l’art dentaire ou l’art vétérinaire, y compris les appareils de scintigraphie et autres appareils électro-médicaux ainsi que les appareils pour tests visuels.
+▪ Appareils d’électrodiagnostic (y compris les appareils d’exploration fonctionnelle ou de surveillance de paramètres physiologiques):
+▪ 90.18.11.00.00 | Electrocardiographes
+▪ 90.18.12.00.00 | Appareils de diagnostic par balayage ultrasonique (scanners)
+▪ 90.18.13.00.00 | Appareils de diagnostic par visualisation à résonance magnétique
+▪ 90.18.14.00.00 | Appareils de sctintigraphie
+▪ 90.18.19.00.00 | Autres
+▪ 90.18.20.00.00 | Appareils à rayons ultraviolets ou infrarouges.
+▪ Seringues, aiguilles, cathéters, canules et instruments similaires :
+▪ 90.18.31.00.00 | Seringues, avec ou sans aiguilles
+▪ 90.18.32.00.00 | Aiguilles tubulaires en métal et aiguilles à sutures
+▪ 90.18.39.00.00 | Autres
+▪ 90.18.41.00.00 | Tours dentaires, même combinés sur une base commune avec d’autres équipements dentaires
+▪ 90.18.49.00.00 | Autres
+▪ 90.18.50.00.00 | Autres instruments et appareils d’ophtalmologie
+▪ 90.18.90.00.00 | Autres instruments et appareils
+▪ 90.21 | Articles et appareils d’orthopédie, y compris les ceintures et bandages médico-chirurgicaux et les béquilles, attelles, gouttières et autres articles et appareils pour fractures ; articles et appareils de prothèse ; appareils pour faciliter l’audition aux sourds et autres appareils à tenir à la main, à porter sur la personne ou à implanter dans l’organisme, afin de compenser une déficience ou une infirmité.
+@@ 219 ; Prothèses articulaires et autres appareils d’orthopédie ou pour ; 90.25.11.00.00 Thermomètres et Pyromètres, à liquide, à lecture directe et autres
+▪ Prothèses articulaires et autres appareils d’orthopédie ou pour fractures dont :
+▪ 90.21.11.00.00 | Prothèses articulaires
+▪ 90.21.19.00.00 | Autres
+▪ 90.21.21.00.00 | Dents artificielles
+▪ 90.21.29.00.00 | Autres
+▪ 90.21.30.00.00 | Autres articles et appareils de prothèse
+▪ 90.21.40.00.00 | Appareils pour faciliter l’audition aux sourds, à l’exclusion des parties et accessoires
+▪ 90.21.50.00.00 | Stimulateurs cardiaques, à l’exclusion des parties et accessoires
+▪ 90.21.90.00.00 | Autres
+▪ 90.22 | Appareils à rayons X et appareils utilisant les radiations alpha, bêta ou gamma, même à usage médical, chirurgical, dentaire ou vétérinaire, y compris les appareils de radiophoto-graphie ou de radiothérapie, les tubes à rayons X et autres dispositifs générateurs de rayons X, les générateurs de tension, les pupitres de commande, les écrans, les tables, fauteuils et supports similaires d’examen ou de traitement.
+▪ Appareils à rayon X, même à usage médical, chirurgical, dentaire ou vétérinaire, y compris les appareils de radiophotographie ou de radiothérapie ;
+▪ 90.22.12.00.00 | Appareils de tomographie pilotés par une machine automatique de traitement d’information
+▪ 90.22.13.00.00 | Autres pour l’art dentaire
+▪ 90.22.14.00.00 | Autres pour usages médicaux, chirurgicaux ou vétérinaires
+▪ 90.22.21.00.00 | A usage médical, chirurgical, dentaire ou vétérinaire
+▪ 90.22.30.00.00 | Tubes à rayons X
+▪ 90.22.90.00.00 | Autres y compris les parties et accessoires
+▪ 90.25.11.00.00 | Thermomètres et Pyromètres, à liquide, à lecture directe et autres

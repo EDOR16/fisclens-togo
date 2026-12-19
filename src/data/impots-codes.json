@@ -3331,12 +3331,12 @@
 "plages": [
 [
 0,
-22,
+14,
 "1",
 "13"
 ]
 ],
-"articles": 23
+"articles": 15
 },
 {
 "libelle": "L’impôt sur les revenus fonciers (IRF)",
@@ -3344,8 +3344,8 @@
 "groupe": "Impôts directs › Les impôts sur le revenu",
 "plages": [
 [
+15,
 23,
-31,
 "14",
 "22"
 ]
@@ -3358,8 +3358,8 @@
 "groupe": "Impôts directs › Les impôts sur le revenu",
 "plages": [
 [
-32,
-51,
+24,
+43,
 "23",
 "42"
 ]
@@ -3372,13 +3372,33 @@
 "groupe": "Impôts directs › Les impôts sur le revenu",
 "plages": [
 [
-52,
-119,
+44,
+74,
 "43",
-"98"
+"70"
+],
+[
+79,
+111,
+"75",
+"98-H"
 ]
 ],
-"articles": 68
+"articles": 64
+},
+{
+"libelle": "Impôt Synthétique",
+"famille": "synthetique",
+"groupe": "",
+"plages": [
+[
+75,
+78,
+"71",
+"74"
+]
+],
+"articles": 4
 },
 {
 "libelle": "L’impôt sur les bénéfices agricoles",
@@ -3386,8 +3406,8 @@
 "groupe": "Impôts directs › Les impôts sur le revenu",
 "plages": [
 [
-120,
-141,
+112,
+133,
 "99",
 "120"
 ]
@@ -3400,8 +3420,8 @@
 "groupe": "Impôts directs › Les impôts sur le revenu",
 "plages": [
 [
+134,
 142,
-150,
 "121",
 "129"
 ]
@@ -3414,10 +3434,10 @@
 "groupe": "Impôts directs › Les impôts sur le revenu",
 "plages": [
 [
-151,
-154,
-"129",
-"129"
+143,
+146,
+"129-A",
+"129-D"
 ]
 ],
 "articles": 4
@@ -3428,13 +3448,13 @@
 "groupe": "Impôts directs",
 "plages": [
 [
-155,
-178,
+147,
+183,
 "130",
-"149"
+"149-C"
 ]
 ],
-"articles": 24
+"articles": 37
 },
 {
 "libelle": "La taxe de voirie",
@@ -3442,8 +3462,8 @@
 "groupe": "Impôts directs › Les impôts forfaitaires sur le revenu",
 "plages": [
 [
-179,
-179,
+184,
+184,
 "151",
 "151"
 ]
@@ -3456,8 +3476,8 @@
 "groupe": "Impôts directs › Les impôts forfaitaires sur le revenu",
 "plages": [
 [
-180,
-183,
+185,
+188,
 "152",
 "155"
 ]
@@ -3470,8 +3490,8 @@
 "groupe": "Impôts directs › Les impôts forfaitaires sur le revenu",
 "plages": [
 [
-184,
-186,
+189,
+191,
 "156",
 "158"
 ]
@@ -3484,8 +3504,8 @@
 "groupe": "Impôts directs › Les impôts assimilés aux impôts directs",
 "plages": [
 [
-187,
-191,
+192,
+196,
 "159",
 "163"
 ]
@@ -3498,8 +3518,8 @@
 "groupe": "Impôts directs › Les impôts assimilés aux impôts directs",
 "plages": [
 [
-192,
-193,
+197,
+198,
 "164",
 "165"
 ]
@@ -3512,8 +3532,8 @@
 "groupe": "Impôts directs › Les impôts assimilés aux impôts directs",
 "plages": [
 [
-194,
 199,
+204,
 "166",
 "171"
 ]
@@ -3526,8 +3546,8 @@
 "groupe": "Impôts directs › Les impôts assimilés aux impôts directs",
 "plages": [
 [
-200,
-203,
+205,
+208,
 "172",
 "175"
 ]
@@ -3540,8 +3560,8 @@
 "groupe": "Impôts directs › Les impôts assimilés aux impôts directs",
 "plages": [
 [
-204,
-210,
+209,
+215,
 "176",
 "182"
 ]
@@ -3554,8 +3574,8 @@
 "groupe": "Impôts directs › Les impôts assimilés aux impôts directs",
 "plages": [
 [
-211,
-213,
+216,
+218,
 "183",
 "185"
 ]
@@ -3568,10 +3588,10 @@
 "groupe": "Impôts directs › Les impôts assimilés aux impôts directs",
 "plages": [
 [
-214,
-217,
-"185",
-"185"
+219,
+222,
+"185-A",
+"185-D"
 ]
 ],
 "articles": 4
@@ -3582,10 +3602,10 @@
 "groupe": "Impôts directs › Les impôts assimilés aux impôts directs",
 "plages": [
 [
-218,
-226,
-"185",
-"185"
+223,
+231,
+"185-E",
+"185-M"
 ]
 ],
 "articles": 9
@@ -3596,13 +3616,13 @@
 "groupe": "Impôts indirects",
 "plages": [
 [
-227,
-236,
+232,
+286,
 "186",
-"195"
+"239"
 ]
 ],
-"articles": 10
+"articles": 55
 },
 {
 "libelle": "Impôt spécial sur certains produits",
@@ -3610,8 +3630,8 @@
 "groupe": "Impôts indirects",
 "plages": [
 [
-281,
-284,
+287,
+290,
 "240",
 "243"
 ]
@@ -3624,8 +3644,8 @@
 "groupe": "Impôts indirects",
 "plages": [
 [
-285,
-290,
+291,
+296,
 "244",
 "249"
 ]
@@ -3638,8 +3658,8 @@
 "groupe": "Impôts indirects",
 "plages": [
 [
-291,
-294,
+297,
+300,
 "250",
 "253"
 ]
@@ -3652,10 +3672,10 @@
 "groupe": "Impôts indirects",
 "plages": [
 [
-295,
-300,
-"253",
-"253"
+301,
+306,
+"253-A",
+"253-F"
 ]
 ],
 "articles": 6
@@ -3666,24 +3686,24 @@
 "groupe": "Impôts indirects",
 "plages": [
 [
-301,
-306,
-"253",
-"253"
+307,
+312,
+"253-AA",
+"253-AF"
 ]
 ],
 "articles": 6
 },
 {
-"libelle": "Taxe : due par les exportateurs d’or et autres produits miniers non régis par le Code",
+"libelle": "Taxe due par les exportateurs d’or et autres produits miniers non régis par le Code Minier",
 "famille": "environnement",
 "groupe": "Impôts indirects",
 "plages": [
 [
-307,
-311,
-"253",
-"253"
+313,
+317,
+"253-AG",
+"253-AK"
 ]
 ],
 "articles": 5
@@ -3694,8 +3714,22 @@
 "groupe": "",
 "plages": [
 [
-425,
+318,
 430,
+"254",
+"366"
+]
+],
+"articles": 113
+},
+{
+"libelle": "Taxe sur les contrats d’assurances",
+"famille": "financier",
+"groupe": "",
+"plages": [
+[
+431,
+436,
 "367",
 "372"
 ]
@@ -3708,13 +3742,13 @@
 "groupe": "",
 "plages": [
 [
-433,
-485,
-"375",
+437,
+491,
+"373",
 "427"
 ]
 ],
-"articles": 53
+"articles": 55
 },
 {
 "libelle": "Droits de la conservation foncière",
@@ -3722,8 +3756,8 @@
 "groupe": "",
 "plages": [
 [
-490,
-495,
+496,
+501,
 "432",
 "437"
 ]

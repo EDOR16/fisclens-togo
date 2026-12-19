@@ -131,8 +131,11 @@ for nom in sorted(os.listdir(dossier)):
             niveaux = [DETERMINANT.sub(r"\1", n) for n in niveaux]
         niveaux = [RELATIVES.sub(r"\1", n) for n in niveaux]
         # Livres ou titres de procédure (contrôle, contentieux, recouvrement) : pas d'impôt.
-        if any(HORS.match(ARTICLE_DEFINI.sub("", libelle(n))) or re.search(r"proc[ée]dures?\s+fiscales", n, re.I) for n in niveaux[:2]) and "› Titre 2 - Régimes synthétiques ›" not in chemin:
+        if any(HORS.match(ARTICLE_DEFINI.sub("", libelle(n))) or re.search(r"proc[ée]dures?\s+fiscales", n, re.I) for n in niveaux[:2]) and "› Titre 2 - Régimes synthétiques ›" not in chemin and not (ident == "ml-cgi" and singulier(niveaux[0])):
             continue
+        if ident == "ml-cgi":  # impôts logés dans le chapitre d'un autre
+            niveaux = next((niveaux[k:] for k, n in enumerate(niveaux) if n.startswith(("Chapitre 3 - Taxe sur les contrats", "I. Le régime de l’Impôt Synthétique"))), niveaux)
+            niveaux[0] = niveaux[0].replace("I. Le régime de l’", "")
         # L'impôt nommé au singulier le plus haut ; sinon le regroupement le plus précis.
         choisi = (next((n for n in niveaux if singulier(n)), None)
                   or next((n for n in reversed(niveaux) if nomme_un_impot(n)), None)

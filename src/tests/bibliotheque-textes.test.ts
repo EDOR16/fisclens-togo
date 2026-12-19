@@ -334,6 +334,39 @@ describe("taux relevés dans les textes", () => {
     }
   });
 
+  it("cite, pour le Mali, des articles qui existent et garde les anciennes valeurs", async () => {
+    const { tauxDuPays } = await import("@/lib/bibliotheque/taux-impots");
+    const articles = await articlesDuCode("ml-cgi");
+    const numeros = new Set(articles.filter((a) => !a.chemin.startsWith("Textes reproduits")).map((a) => a.numero));
+    const ml = tauxDuPays("ML");
+    const de = (source: string) => ml.filter((t) => t.source === source);
+    expect(ml).toHaveLength(161);
+    expect(de("ml-cgi-2017")).toHaveLength(110);
+    for (const t of ml) expect(t.validePar).toBeNull();
+    const annexe = / (de la loi n° \d{2,4}-\d+|du texte sur l'importation de véhicules)$/;
+    for (const t of de("ml-cgi-2017").filter((x) => !annexe.test(x.article))) {
+      for (const n of t.article.split(/ et | à /)) expect(numeros.has(n), `art. ${n} (${t.objet})`).toBe(true);
+    }
+    // Chaque ancienne valeur est suivie de la nouvelle, dans un texte plus récent.
+    const anciennes = ml.filter((t) => t.jusquau);
+    expect(anciennes).toHaveLength(9);
+    for (const t of anciennes) {
+      expect(ml.some((x) => x.impot === t.impot && x.remplace && x.source !== t.source), t.objet).toBe(true);
+    }
+    // Contributions de 2018 votées pour trois ans : leur fin reste à confirmer.
+    for (const t of ml.filter((x) => /pour trois ans à compter de 2018/.test(x.objet))) expect(t.question, t.objet).toBeTruthy();
+    expect(ml.find((t) => t.article === "253-AE" && !t.jusquau)?.valeur).toBe("7 %");
+  });
+
+  it("donne, pour le Mali, les articles et les tableaux de la page officielle", async () => {
+    const articles = await articlesDuCode("ml-cgi");
+    const article = (n: string) => articles.find((a) => a.numero === n);
+    for (const n of ["12-B", "129-A", "185-B", "253-AE", "66 LPF"]) expect(article(n), n).toBeTruthy();
+    expect(article("149-C")?.texte).toContain("150.000 F");
+    expect(article("301")?.texte).toContain("18 %");
+    expect(articles.some((a) => !a.texte.trim())).toBe(false);
+  });
+
   it("chaque article cité du CGI 2023 existe dans le code découpé", async () => {
     const { tauxDuPays } = await import("@/lib/bibliotheque/taux-impots");
     const numeros = new Set((await articlesDuCode("tg-cgi")).map((a) => a.numero));

@@ -1381,20 +1381,6 @@
 "articles": 123
 },
 {
-"libelle": "Impot complementaire",
-"famille": "autres",
-"groupe": "Impots directs et taxes assimilees",
-"plages": [
-[
-123,
-126,
-"102",
-"105"
-]
-],
-"articles": 4
-},
-{
 "libelle": "Impot sur les benefices des societes et autres personnes morales",
 "famille": "societes",
 "groupe": "Impots directs et taxes assimilees",
@@ -1593,18 +1579,12 @@
 "plages": [
 [
 1,
-42,
+44,
 "2",
-"23 bis"
-],
-[
-1179,
-1188,
-"5 bis",
 "23 bis"
 ]
 ],
-"articles": 52
+"articles": 44
 },
 {
 "libelle": "Impot sur le revenu des personnes physiques",
@@ -1612,19 +1592,27 @@
 "groupe": "Impots et taxes › Impots directs",
 "plages": [
 [
-43,
-120,
+45,
+123,
 "24",
 "93 bis A"
-],
-[
-1189,
-1201,
-"42",
-"92 bis"
 ]
 ],
-"articles": 91
+"articles": 79
+},
+{
+"libelle": "Taxe sur la valeur ajoutee et droits d’accises",
+"famille": "tva",
+"groupe": "Impots et taxes",
+"plages": [
+[
+190,
+230,
+"125",
+"153"
+]
+],
+"articles": 41
 },
 {
 "libelle": "Taxe sur les jeux de hasard et de divertissement",
@@ -1632,13 +1620,13 @@
 "groupe": "Impots et taxes › Impots et taxes divers",
 "plages": [
 [
-227,
-240,
+231,
+245,
 "206",
 "220"
 ]
 ],
-"articles": 14
+"articles": 15
 },
 {
 "libelle": "Taxe de sejour",
@@ -1646,13 +1634,19 @@
 "groupe": "Impots et taxes › Impots et taxes divers",
 "plages": [
 [
-241,
-244,
+246,
+249,
 "221",
 "224"
+],
+[
+954,
+957,
+"C 77",
+"C 80"
 ]
 ],
-"articles": 4
+"articles": 8
 },
 {
 "libelle": "Taxe speciale sur le revenu",
@@ -1660,8 +1654,8 @@
 "groupe": "Impots et taxes › Impots et taxes divers",
 "plages": [
 [
-245,
 250,
+255,
 "225",
 "228"
 ]
@@ -1674,8 +1668,8 @@
 "groupe": "Impots et taxes › Impots et taxes divers",
 "plages": [
 [
-251,
-255,
+256,
+260,
 "228 bis",
 "228 sexies"
 ]
@@ -1688,19 +1682,13 @@
 "groupe": "Impots et taxes › Impots et taxes divers",
 "plages": [
 [
-256,
-258,
-"228 septies",
-"228 nonies"
-],
-[
-1229,
-1232,
+261,
+264,
 "228 septies",
 "228 decies"
 ]
 ],
-"articles": 7
+"articles": 4
 },
 {
 "libelle": "Taxe speciale sur les produits petroliers",
@@ -1708,13 +1696,19 @@
 "groupe": "Impots et taxes › Fiscalites specifiques",
 "plages": [
 [
-259,
-272,
+265,
+278,
 "229",
 "238"
+],
+[
+1004,
+1004,
+"C 127",
+"C 127"
 ]
 ],
-"articles": 14
+"articles": 15
 },
 {
 "libelle": "Taxe d’abattage des arbres",
@@ -1722,8 +1716,8 @@
 "groupe": "Impots et taxes › Fiscalites specifiques › Fiscalite forestiere",
 "plages": [
 [
-283,
-284,
+289,
+290,
 "242",
 "242 bis"
 ]
@@ -1736,19 +1730,13 @@
 "groupe": "Impots et taxes › Fiscalites specifiques › Fiscalite forestiere",
 "plages": [
 [
-285,
-285,
-"243",
-"243"
-],
-[
-1234,
-1234,
+291,
+291,
 "243",
 "243"
 ]
 ],
-"articles": 2
+"articles": 1
 },
 {
 "libelle": "Surtaxe a l’exportation et taxe d’entree usine",
@@ -1756,8 +1744,8 @@
 "groupe": "Impots et taxes › Fiscalites specifiques › Fiscalite forestiere",
 "plages": [
 [
-286,
-287,
+292,
+293,
 "244",
 "244 bis"
 ]
@@ -1770,8 +1758,8 @@
 "groupe": "Impots et taxes › Fiscalites specifiques › Fiscalite forestiere",
 "plages": [
 [
-289,
-291,
+295,
+297,
 "246",
 "247 bis"
 ]
@@ -1784,8 +1772,8 @@
 "groupe": "Impots et taxes › Enregistrement, timbre et curatelle",
 "plages": [
 [
-306,
-317,
+314,
+325,
 "264",
 "275"
 ]
@@ -1798,43 +1786,43 @@
 "groupe": "Impots et taxes",
 "plages": [
 [
-318,
-461,
+326,
+469,
 "276",
 "419"
 ],
 [
-540,
-581,
+549,
+591,
 "498",
 "540"
 ],
 [
-583,
-590,
+593,
+600,
 "542",
 "546 quinquies"
 ],
 [
-602,
-619,
+613,
+631,
 "558",
-"573"
+"573 bis"
 ],
 [
-654,
-654,
+666,
+666,
 "604",
 "604"
 ],
 [
-1121,
-1125,
+1291,
+1295,
 "4 bis",
 "2"
 ]
 ],
-"articles": 218
+"articles": 220
 },
 {
 "libelle": "Timbre et contribution du timbre",
@@ -1842,13 +1830,13 @@
 "groupe": "Impots et taxes › Enregistrement, timbre et curatelle",
 "plages": [
 [
-462,
-539,
+470,
+548,
 "420",
 "497"
 ]
 ],
-"articles": 78
+"articles": 79
 },
 {
 "libelle": "Enregistrement du timbre et frais de procedure",
@@ -1856,8 +1844,8 @@
 "groupe": "Impots et taxes › Enregistrement, timbre et curatelle › Curatelle des successions vacantes",
 "plages": [
 [
-582,
-582,
+592,
+592,
 "541",
 "541"
 ]
@@ -1870,8 +1858,8 @@
 "groupe": "Impots et taxes › Enregistrement, timbre et curatelle › Tarifs des droits de timbre",
 "plages": [
 [
-591,
-591,
+601,
+601,
 "547",
 "547"
 ]
@@ -1884,13 +1872,13 @@
 "groupe": "Impots et taxes › Enregistrement, timbre et curatelle › Tarifs des droits de timbre",
 "plages": [
 [
-592,
-601,
+602,
+612,
 "548",
 "557 bis"
 ]
 ],
-"articles": 10
+"articles": 11
 },
 {
 "libelle": "Taxe speciale sur les societes",
@@ -1898,8 +1886,8 @@
 "groupe": "Impots et taxes › Enregistrement, timbre et curatelle",
 "plages": [
 [
-620,
-622,
+632,
+634,
 "574",
 "576"
 ]
@@ -1907,27 +1895,13 @@
 "articles": 3
 },
 {
-"libelle": "Taxe fonciere sur les proprietes immobilieres",
-"famille": "foncier",
-"groupe": "Impots et taxes › Enregistrement, timbre et curatelle",
-"plages": [
-[
-623,
-630,
-"577",
-"584"
-]
-],
-"articles": 8
-},
-{
 "libelle": "Timbre gradue",
 "famille": "timbre",
 "groupe": "Impots et taxes › Enregistrement, timbre et curatelle",
 "plages": [
 [
-631,
-634,
+643,
+646,
 "585",
 "588"
 ]
@@ -1935,27 +1909,13 @@
 "articles": 4
 },
 {
-"libelle": "Timbre sur la publicite",
-"famille": "timbre",
-"groupe": "Impots et taxes › Enregistrement, timbre et curatelle",
-"plages": [
-[
-635,
-639,
-"589",
-"593"
-]
-],
-"articles": 5
-},
-{
 "libelle": "Droit de timbre sur les automobiles",
 "famille": "timbre",
 "groupe": "Impots et taxes › Enregistrement, timbre et curatelle",
 "plages": [
 [
-640,
-653,
+652,
+665,
 "594",
 "603"
 ]
@@ -1968,27 +1928,325 @@
 "groupe": "Impots et taxes › Enregistrement, timbre et curatelle",
 "plages": [
 [
-655,
-659,
+667,
+671,
 "605",
 "608 bis"
+],
+[
+1006,
+1006,
+"C 129",
+"C 129"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Impots communaux",
+"famille": "autres",
+"groupe": "Fiscalite locale",
+"plages": [
+[
+883,
+883,
+"C 7",
+"C 7"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Contribution des patentes",
+"famille": "patente",
+"groupe": "Fiscalite locale › Impots communaux",
+"plages": [
+[
+884,
+901,
+"C 8",
+"C 24"
+]
+],
+"articles": 18
+},
+{
+"libelle": "Contribution des licences",
+"famille": "patente",
+"groupe": "Fiscalite locale › Impots communaux",
+"plages": [
+[
+902,
+914,
+"C 25",
+"C 37"
+]
+],
+"articles": 13
+},
+{
+"libelle": "Impot general synthetique",
+"famille": "synthetique",
+"groupe": "Fiscalite locale › Impots communaux",
+"plages": [
+[
+915,
+925,
+"C 38",
+"C 48"
+]
+],
+"articles": 11
+},
+{
+"libelle": "Taxe sur la propriete fonciere",
+"famille": "foncier",
+"groupe": "Fiscalite locale › Impots communaux",
+"plages": [
+[
+926,
+933,
+"C 49",
+"C 56"
+]
+],
+"articles": 8
+},
+{
+"libelle": "Droits de mutation d’immeuble",
+"famille": "autres",
+"groupe": "Fiscalite locale › Impots communaux",
+"plages": [
+[
+934,
+934,
+"C 57",
+"C 57"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Droit de timbre sur la publicite",
+"famille": "timbre",
+"groupe": "Fiscalite locale › Impots communaux",
+"plages": [
+[
+949,
+953,
+"C 72",
+"C 76"
 ]
 ],
 "articles": 5
 },
 {
-"libelle": "Taxe a l’essieu",
-"famille": "autres",
-"groupe": "Impots et taxes › Enregistrement, timbre et curatelle",
+"libelle": "Droit d’accises special destine au financement de l’enlevement des ordures et du traitement des ordures",
+"famille": "accises",
+"groupe": "Fiscalite locale › Impots communaux",
 "plages": [
 [
-660,
-666,
-"609",
-"614"
+958,
+958,
+"C 81",
+"C 81"
 ]
 ],
-"articles": 7
+"articles": 1
+},
+{
+"libelle": "Centimes additionnels communaux",
+"famille": "autres",
+"groupe": "Fiscalite locale",
+"plages": [
+[
+959,
+962,
+"C 82",
+"C 85"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Taxe de developpement local",
+"famille": "autres",
+"groupe": "Fiscalite locale › Taxes et redevances communales",
+"plages": [
+[
+963,
+965,
+"C 86",
+"C 88"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Droit de timbre local",
+"famille": "timbre",
+"groupe": "Fiscalite locale › Taxes et redevances communales",
+"plages": [
+[
+966,
+966,
+"C 89",
+"C 89"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Redevances communales",
+"famille": "autres",
+"groupe": "Fiscalite locale › Taxes et redevances communales",
+"plages": [
+[
+967,
+968,
+"C 90",
+"C 91"
+],
+[
+974,
+978,
+"C 97",
+"C 102"
+],
+[
+983,
+986,
+"C 107",
+"C 110"
+]
+],
+"articles": 11
+},
+{
+"libelle": "Droits d’abattage du betail",
+"famille": "environnement",
+"groupe": "Fiscalite locale › Taxes et redevances communales › Redevances communales",
+"plages": [
+[
+969,
+971,
+"C 92",
+"C 94"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Droits de fourriere",
+"famille": "autres",
+"groupe": "Fiscalite locale › Taxes et redevances communales › Redevances communales",
+"plages": [
+[
+972,
+973,
+"C 95",
+"C 96"
+]
+],
+"articles": 2
+},
+{
+"libelle": "Droits sur le permis de construire ou d’implanter",
+"famille": "autres",
+"groupe": "Fiscalite locale › Taxes et redevances communales › Redevances communales",
+"plages": [
+[
+979,
+982,
+"C 103",
+"C 106"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Droit d’accises communal sur les activites polluantes",
+"famille": "accises",
+"groupe": "Fiscalite locale › Taxes et redevances communales › Redevances communales",
+"plages": [
+[
+987,
+989,
+"C 111",
+"C 113"
+]
+],
+"articles": 3
+},
+{
+"libelle": "Redevance petroliere et gaziere",
+"famille": "accises",
+"groupe": "Fiscalite locale › Impots, taxes et redevances des regions",
+"plages": [
+[
+1002,
+1002,
+"C 125",
+"C 125"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Redevance miniere",
+"famille": "environnement",
+"groupe": "Fiscalite locale › Impots, taxes et redevances des regions",
+"plages": [
+[
+1003,
+1003,
+"C 126",
+"C 126"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Droit de timbre sur carte grise",
+"famille": "timbre",
+"groupe": "Fiscalite locale › Impots, taxes et redevances des regions",
+"plages": [
+[
+1007,
+1007,
+"C 130",
+"C 130"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Redevance d’utilisation des frequences radioelectriques",
+"famille": "autres",
+"groupe": "Fiscalite locale › Impots, taxes et redevances des regions",
+"plages": [
+[
+1008,
+1008,
+"C 131",
+"C 131"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Redevance annuelle des jeux",
+"famille": "jeux-tourisme",
+"groupe": "Fiscalite locale › Impots, taxes et redevances des regions",
+"plages": [
+[
+1009,
+1009,
+"C 132",
+"C 132"
+]
+],
+"articles": 1
 }
 ],
 "ga-cgi": [
@@ -2089,20 +2347,6 @@
 ]
 ],
 "articles": 24
-},
-{
-"libelle": "Taxe d’abattage (Abrogée)",
-"famille": "environnement",
-"groupe": "Impôts et taxes divers › Taxes spécifiques › Fiscalité forestière",
-"plages": [
-[
-353,
-353,
-"311 à 315",
-"311 à 315"
-]
-],
-"articles": 1
 },
 {
 "libelle": "Taxe de superficie",
@@ -2229,20 +2473,6 @@
 ]
 ],
 "articles": 9
-},
-{
-"libelle": "Taxe à la charge des lotisseurs (abrogé)",
-"famille": "autres",
-"groupe": "Impôts et taxes divers › Taxes diverses",
-"plages": [
-[
-426,
-426,
-"393 à 400",
-"393 à 400"
-]
-],
-"articles": 1
 },
 {
 "libelle": "Prélèvement pour le fonds national de l’habitat",
@@ -2525,20 +2755,6 @@
 ]
 ],
 "articles": 8
-},
-{
-"libelle": "Autres impôts perçus au profit des collectivités locales",
-"famille": "autres",
-"groupe": "",
-"plages": [
-[
-274,
-274,
-"339 à 342",
-"339 à 342"
-]
-],
-"articles": 1
 },
 {
 "libelle": "Taxe sur les armes à feu",

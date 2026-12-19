@@ -4,6 +4,9 @@ Usage : python3 -I extraire_colonnes.py <code.pdf> <texte.txt> [premiere_page] [
 
 --corps : limites du corps de page, en points, quand la page n'a pas de filet
 d'en-tête qui donne sa largeur (code du Tchad).
+--gouttiere : la gouttière est étroite et poppler soude parfois les deux colonnes
+en une seule ligne ; une ligne est coupée là où son blanc couvre le milieu du corps
+(code du Cameroun).
 
 `pdftotext` seul mélange les alinéas des deux colonnes. Ici, chaque page est
 coupée en bandes par ce qui occupe toute la largeur (intitulés sur bandeau,
@@ -24,7 +27,8 @@ import tempfile
 from PIL import Image
 
 options = [a for a in sys.argv[1:] if a.startswith("--corps=")]
-args = [a for a in sys.argv[1:] if a not in options]
+GOUTTIERE = "--gouttiere" in sys.argv[1:]
+args = [a for a in sys.argv[1:] if not a.startswith("--")]
 pdf, sortie = args[0], args[1]
 debut = int(args[2]) if len(args) > 2 else 1
 CORPS = [float(v) for v in options[0].split("=")[1].split(",")] if options else None
@@ -32,6 +36,18 @@ HAUT, BAS = CORPS[:2] if CORPS else (64, 566)
 ECH = 2  # pixels par point
 
 MOT = re.compile(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)</word>')
+
+
+def couper(mots, droite):
+    """Sépare deux colonnes soudées : le blanc entre deux mots couvre le milieu du corps,
+    ou un mot commence exactement à la marge gauche de la colonne de droite."""
+    m = (CORPS[2] + CORPS[3]) / 2
+    mots = sorted(mots)
+    for i in range(1, len(mots)):
+        g, d = mots[i - 1][2], mots[i][0]
+        if (d - g >= 6 and g <= m + 4 and d >= m - 4) or (droite and d - g >= 2 and abs(d - droite) < 0.6):
+            return [mots[:i], mots[i:]]
+    return [mots]
 
 
 def pages_mots():
@@ -42,7 +58,15 @@ def pages_mots():
             mots = [(float(a), float(b), float(c), float(d), html.unescape(t).replace("\u00ad", "-")) for a, b, c, d, t in MOT.findall(bloc)]
             if mots:
                 lignes.append(mots)
-        yield lignes
+        if GOUTTIERE and CORPS:
+            m = (CORPS[2] + CORPS[3]) / 2
+            debuts = [round(min(l)[0], 1) for l in lignes if m - 8 < min(l)[0] < m + 30]
+            # Marge gauche de la colonne de droite : le premier début de ligne fréquent.
+            droite = next((x for x in sorted(set(debuts)) if sum(abs(x - y) < 0.6 for y in debuts) >= 6), None)
+            lignes = [c for l in lignes for c in couper(l, droite)]
+            yield lignes, droite
+        else:
+            yield lignes, None
 
 
 def plages(ok, n):
@@ -70,7 +94,7 @@ def texte(l):
     return res
 
 
-def lire_page(lignes, image):
+def lire_page(lignes, image, droite=None):
     px = image.load()
     W, H = image.size
     corps = [l for l in lignes if HAUT < boite(l)[1] < BAS]  # hors en-tête et pied courants
@@ -85,7 +109,7 @@ def lire_page(lignes, image):
     if filet is None:
         return [texte(l) for l in corps]
     g, d = filet
-    milieu = (g + d) / 2 / ECH
+    milieu = droite - 2 if droite else (g + d) / 2 / ECH
     larg = d - g
 
     sombre = lambda x, y: px[x, y] < 130
@@ -235,5 +259,5 @@ with tempfile.TemporaryDirectory() as tmp, open(sortie, "w", encoding="utf-8") a
     images = sorted(glob.glob(os.path.join(tmp, "p-*")))
     toutes = list(pages_mots())
     assert len(images) == len(toutes), (len(images), len(toutes))
-    for lignes, chemin in zip(toutes, images):
-        f.write("\n".join(lire_page(lignes, Image.open(chemin))) + "\n\f")
+    for (lignes, droite), chemin in zip(toutes, images):
+        f.write("\n".join(lire_page(lignes, Image.open(chemin), droite)) + "\n\f")

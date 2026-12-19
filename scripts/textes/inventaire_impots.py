@@ -81,7 +81,7 @@ def cle(t):
 FAMILLES = [
     ("enregistrement", r"enregistrement"),
     ("timbre", r"timbre"),
-    ("foncier-publicite", r"conservation|publicite fonciere|hypothec|propriete fonciere|curatelle"),
+    ("foncier-publicite", r"conservation|publicite fonciere|hypothec|(?<!taxe sur la )propriete fonciere|curatelle"),
     ("minimum", r"minimum|\bmfp\b|\bimf\b"),
     ("plus-values", r"plus[- ]values?"),
     ("salaires-employeur", r"patronale|apprentissage|a la charge des employeurs|complementaire sur les traitements|taxes? sur les salaires|formation professionnelle|frais generaux"),
@@ -109,6 +109,11 @@ def famille(libelle_):
     return next((nom for nom, rx in FAMILLES if re.search(rx, t)), "autres")
 
 
+# Lois, décrets et arrêtés reproduits après le code (Cameroun).
+ANNEXE = re.compile(r"^(LOI|D[EÉ]CRET|ARR[EÊ]T[EÉ]|INSTRUCTION|ORDONNANCE)\b.{0,30}N°")
+DETERMINANT = re.compile(r"^(.*?(?:[:\-]\s*))(?:DE LA |DE L['’]\s*|DU |DES )(?=\S)")
+RELATIVES = re.compile(r"^(.*?:\s*)DISPOSITIONS RELATIVES A LA (?=TAXE SUR LA VALEUR AJOUTEE)")
+
 resultat = {}
 for nom in sorted(os.listdir(dossier)):
     if not nom.endswith(".json"):
@@ -116,10 +121,13 @@ for nom in sorted(os.listdir(dossier)):
     ident = nom[:-5]
     articles = json.load(open(os.path.join(dossier, nom), encoding="utf-8"))["articles"]
     entrees = []
-    for index, (numero, chemin, _texte) in enumerate(articles):
-        if chemin.startswith("Textes reproduits"):
+    for index, (numero, chemin, texte) in enumerate(articles):
+        if chemin.startswith("Textes reproduits") or ANNEXE.match(chemin):
             continue
         niveaux = [n for n in chemin.split(" › ") if n]
+        if re.match(r"LIVRE TROISI[EÈ]ME : FISCALIT[EÉ] LOCALE", chemin):  # Cameroun : « De la contribution des patentes »
+            niveaux = [DETERMINANT.sub(r"\1", n) for n in niveaux]
+        niveaux = [RELATIVES.sub(r"\1", n) for n in niveaux]
         # Livres ou titres de procédure (contrôle, contentieux, recouvrement) : pas d'impôt.
         if any(HORS.match(ARTICLE_DEFINI.sub("", libelle(n))) or re.search(r"proc[ée]dures?\s+fiscales", n, re.I) for n in niveaux[:2]):
             continue
@@ -129,17 +137,22 @@ for nom in sorted(os.listdir(dossier)):
                   or next((n for n in reversed(niveaux) if repli(n)), None))
         if choisi is None:
             continue
-        impot = libelle(choisi)
+        impot = re.sub(r" et aux droits ", " et droits ", libelle(choisi))
+        abroge = bool(re.match(r"\W*(?:supprim|abrog)[ée]+s?\b\W*$", texte.split("\n")[0], re.I)) and len(texte) < 60
         if entrees and entrees[-1]["cle"] == cle(impot) and entrees[-1]["dernier"] == index - 1:
             entrees[-1]["dernier"] = index
             entrees[-1]["numeroDernier"] = numero
             entrees[-1]["articles"] += 1
+            entrees[-1]["abroge"] += abroge
             continue
         groupe = " › ".join(libelle(n) for n in niveaux[: niveaux.index(choisi)])
-        entrees.append({"cle": cle(impot), "libelle": impot, "groupe": groupe, "premier": index, "dernier": index, "numeroPremier": numero, "numeroDernier": numero, "articles": 1})
+        entrees.append({"cle": cle(impot), "libelle": impot, "groupe": groupe, "premier": index, "dernier": index, "numeroPremier": numero, "numeroDernier": numero, "articles": 1, "abroge": abroge})
     # Un même impôt repris plus loin (articles non contigus) : une seule entrée, plusieurs plages.
     fusion = {}
     for e in entrees:
+        # Tous les articles sont supprimés (ou tous sauf une disposition transitoire) : l'impôt n'existe plus.
+        if e["abroge"] == e["articles"] or (e["articles"] >= 6 and e["abroge"] >= e["articles"] - 1):
+            continue
         f = fusion.setdefault(e["cle"], {"libelle": e["libelle"], "famille": famille(e["libelle"]), "groupe": e["groupe"], "plages": [], "articles": 0})
         f["plages"].append([e["premier"], e["dernier"], e["numeroPremier"], e["numeroDernier"]])
         f["articles"] += e["articles"]

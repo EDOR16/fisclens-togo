@@ -8,6 +8,10 @@ articles (voir `ranger`).
 à points de conduite du code (« Taux général …… 17,5 % ») sont alors gardées.
 --annexes=N : à partir de la page N, des lois, décrets et circulaires sont reproduits à
 la suite du code ; leurs articles sont rangés sous l'intitulé de leur texte.
+--reperes=fichier : lignes « page ; début de ligne ; nom » ; à cet endroit commence
+un texte sans numéro d'article, gardé comme un article portant ce nom.
+« @@SUITE@@ » (voir extraire_colonnes.py) : intitulé d'un texte d'application inséré
+dans le code ; il reste dans l'article qui précède et n'entre pas dans le plan.
 
 Sortie : {"id", "articles": [[numero, chemin, texte], ...]} où `chemin` est la
 suite des intitulés (livre, titre, chapitre, section) sous laquelle l'article
@@ -21,11 +25,20 @@ import sys
 
 src, out, ident = sys.argv[1], sys.argv[2], sys.argv[3]
 ANNOTE = "--annote" in sys.argv[4:]
-option = {k: int(v) for k, v in (a[2:].split("=") for a in sys.argv[4:] if "=" in a)}
+option = {k: int(v) for k, v in (a[2:].split("=") for a in sys.argv[4:] if "=" in a and not a.startswith("--reperes"))}
+REPERES = next((a.split("=", 1)[1] for a in sys.argv[4:] if a.startswith("--reperes=")), None)
 DEBUT, ANNEXES = option.get("debut"), option.get("annexes")
 MARQUE = "@@ANNEXES@@"
 pages = open(src, encoding="utf-8", errors="ignore").read().split("\f")
-TEXTE = "@@TEXTE@@"
+TEXTE, SUITE = "@@TEXTE@@", "@@SUITE@@"
+if REPERES:
+    for l in open(REPERES, encoding="utf-8"):
+        if l.strip() and not l.startswith("#"):
+            p, debut, nom = [x.strip() for x in l.split(" ; ")]
+            if pages[int(p) - 1].count("\n" + debut) != 1:
+                sys.exit(f"page {p} : « {debut} » introuvable")
+            pages[int(p) - 1] = pages[int(p) - 1].replace("\n" + debut, f"\n@@ANNEXE@@{nom}\n{debut}")
+AVEC_SUITE = any(SUITE in p for p in pages)
 TEXTE_ANNEXE = re.compile(r"\s*(LOI|ORDONNANCE|D[EÉ]CRET|ARR[EÊ]T[EÉ]|(?:LETTRE )?CIRCULAIRE|INSTRUCTION|D[EÉ]CISION|CONVENTION)\s+(?!:)\S")
 # Fin de l'intitulé d'un texte reproduit : son auteur, ses visas, sa formule d'adoption.
 FIN_INTITULE = re.compile(r"^(LE PR|LE MINISTRE|LE DIRECTEUR|L['’]Assemblée|Le Parlement|Le Président|PRESIDENCE|V[Uu]\b|A\s*$|A M|L['’]ASSEMBL|La présente|ARTICLE\b|CHAPITRE\b|AUTRES DISPOSITIONS|DISPOSITIONS RELATIVES|Monsieur|Mesdames|Messieurs|ARR[EÊ]T|D[EÉ]CID)")
@@ -36,6 +49,9 @@ if ANNEXES:
             pages[k] = TEXTE + pages[k].lstrip()
     pages[ANNEXES - 1] = MARQUE + "\n" + pages[ANNEXES - 1]
 lignes = "\n".join(pages[(DEBUT or 1) - 1:]).splitlines()
+lignes = [re.sub(r"^(\s*Art\.)-(?=\d)", r"\1", l) for l in lignes]  # « Art.-392-7.- »
+# « Chapitre 4 - (Loi n°…) Taxe … » : la loi qui a créé le chapitre passe après l'intitulé.
+lignes = [re.sub(r"^(\s*Chapitre \d+ - )(\(Loi n°[^()]+\)) (\S.*)$", r"\1\3 \2", l) for l in lignes]
 lignes = [l.replace("\u2010", "-").replace("\u00ad", "").rstrip() for l in lignes]
 # « Article 116 (nouveau) bis.- » : la mention ne fait pas partie du numéro.
 lignes = [re.sub(r"^(\s*Article\s+(?:[LPC]\s*)?\d+)\s*\(nouveau\)\s+(bis|ter|quater|quinquies)\b", r"\1 \2", l) for l in lignes]
@@ -79,6 +95,10 @@ courant = None
 loi_courante = ""
 loi_explicite = False
 en_annexe = False
+# Dans les textes reproduits à la suite du code, ces intitulés font partie de leur propre plan.
+if AVEC_SUITE and MARQUE in (l.strip() for l in lignes):
+    _k = next(k for k, l in enumerate(lignes) if l.strip() == MARQUE)
+    lignes[_k:] = [l.strip()[len(SUITE):] if l.strip().startswith(SUITE) else l for l in lignes[_k:]]
 i = 0
 while i < len(lignes):
     l = lignes[i]
@@ -88,11 +108,16 @@ while i < len(lignes):
         courant = None
         i += 1
         continue
+    if s.startswith(SUITE):
+        if courant is not None:
+            courant[2].append("\n" + s[len(SUITE):])
+        i += 1
+        continue
     if s.startswith(TEXTE):  # texte reproduit en annexe : son intitulé tient lieu de livre
         titre = [s[len(TEXTE):].strip()]
         while i + 1 < len(lignes) and len(titre) < 8:
             suiv = lignes[i + 1].strip()
-            if not suiv or titre[-1].endswith(".") or FIN_INTITULE.match(suiv) or ART.match(suiv) or any(rx.match(suiv) for _, rx in NIVEAUX):
+            if not suiv or suiv.startswith(("@@", "[")) or titre[-1].endswith(".") or FIN_INTITULE.match(suiv) or ART.match(suiv) or any(rx.match(suiv) for _, rx in NIVEAUX):
                 break
             titre.append(suiv)
             i += 1
@@ -103,6 +128,10 @@ while i < len(lignes):
     if s.startswith("@@ANNEXE@@"):  # annexe placée au milieu du code
         courant = [s[10:].strip(), chemin[0], []]
         articles.append(courant)
+        i += 1
+        continue
+    if AVEC_SUITE and s == "Dispositions finales":
+        chemin, courant = [s] + [""] * (len(NIVEAUX) - 1), None
         i += 1
         continue
     if not DEBUT and re.search(r"\.{5,}|…{3,}", s):  # sommaire
@@ -129,7 +158,7 @@ while i < len(lignes):
     if niveau is not None and re.search(r"\s\d{1,4}$", s) and len(s.split()) > 3:  # sommaire sans points de conduite
         i += 1
         continue
-    if niveau is not None and len(s) < (300 if s.startswith("Paragraphe ") else 160):
+    if niveau is not None and len(s) < (300 if s.startswith("Paragraphe ") or re.search(r"\(Loi n°[^()]+\)$", s) else 160):
         titre = s
         # Intitulé poursuivi sur les lignes suivantes, en majuscules.
         while i + 1 < len(lignes):
@@ -150,7 +179,10 @@ while i < len(lignes):
             coupe = (suiv[:1].islower() or re.search(r"\s(?:des|de|du|la|les|et|à|sur)$", titre)) and not re.search(r"[\.:;]$", titre)
             if not (seul or coupe or sum(c.isupper() for c in suiv) >= 0.7 * lettres):
                 break
-            titre = f"{titre} {suiv}" if titre.rstrip().endswith((":", "-", "–")) or len(titre.split()) > 4 or re.match(r"\S+\s+\S+?\s*[:–]\s*\w", titre) else f"{titre} : {suiv}"
+            titre = f"{titre} {suiv}" if (coupe and not seul) or titre.rstrip().endswith((":", "-", "–")) or len(titre.split()) > 4 or re.match(r"\S+\s+\S+?\s*[:–]\s*\w", titre) else f"{titre} : {suiv}"
+            i += 1
+        if AVEC_SUITE and i + 1 < len(lignes) and re.fullmatch(r"\(Loi n°[^()]+\)", lignes[i + 1].strip()):
+            titre += " " + lignes[i + 1].strip()  # loi qui a créé le chapitre
             i += 1
         chemin[niveau] = re.sub(r":\s*:", ":", re.sub(r"\s+", " ", titre))
         # Césures et tirets de mise en page restés dans l'intitulé (« RELA-TIVES », « ET DE - REPARTITION »).
@@ -161,7 +193,7 @@ while i < len(lignes):
         i += 1
         continue
     # Annexes, circulaires, tables : hors articles, rien n'est repris jusqu'à l'article suivant.
-    if FIN_ARTICLES.match(s):
+    if FIN_ARTICLES.match(s) and not AVEC_SUITE:
         courant = None
         i += 1
         continue

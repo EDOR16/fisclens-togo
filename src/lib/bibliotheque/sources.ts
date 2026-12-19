@@ -69,8 +69,9 @@ export const TEXTES: ReadonlyArray<TexteBibliotheque> = [
   { portee: "SN", nature: "SECURITE_SOCIALE", titre: "IPRES et CSS : tableau du CLEISS", version: "01/01/2026", url: null, langue: "fr", officielle: false, statut: "INTEGRE" },
 
   // ─── Burkina Faso ───
-  { portee: "BF", nature: "CGI", titre: "Code général des impôts (loi n° 058-2017/AN)", version: "version 2024", url: "https://dgi.bf/verification/CGI", langue: "fr", officielle: true, statut: "INTEGRE" },
-  { portee: "BF", nature: "LOI_DE_FINANCES", titre: "Lois de finances 2025, LFR 2025 et LF 2026", version: "exposés des motifs seulement", url: null, langue: "fr", officielle: true, statut: "PARTIEL" },
+  { portee: "BF", nature: "CGI", titre: "Code général des impôts (loi n° 058-2017/AN)", version: "édition 2026, à jour de la LF 2026", url: "https://dgi.bf/wp-content/uploads/2026/10/CGI-2026-v2.pdf", langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "BF", nature: "LOI_DE_FINANCES", titre: "Loi n° 021-2025/ALT portant loi de finances 2026", version: "JO spécial n° 1 du 02/01/2026", url: "https://dgi.bf/journal-officiel-n01-special-loi-de-finances-2026/", langue: "fr", officielle: true, statut: "INTEGRE", note: "La loi de finances rectificative 2026, votée le 23/09/2026, n'est pas publiée en ligne : elle n'est pas intégrée." },
+  { portee: "BF", nature: "LOI_DE_FINANCES", titre: "Loi n° 042-2024/ALT portant loi de finances 2025", version: "23/12/2024", url: "https://dgi.bf/wp-content/uploads/2026/01/LOI-DE-FINANCES-2025.pdf", langue: "fr", officielle: true, statut: "INTEGRE" },
   { portee: "BF", nature: "SECURITE_SOCIALE", titre: "CNSS : cotisations sociales", version: "décret n° 2023-0129", url: "https://cnssbf.org/cotisations-sociales/", langue: "fr", officielle: true, statut: "INTEGRE" },
 
   // ─── Mali ───

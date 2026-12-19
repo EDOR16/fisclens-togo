@@ -293,6 +293,47 @@ describe("taux relevés dans les textes", () => {
     }
   });
 
+  it("garde les tableaux, les taxes récentes et les textes annexes du code burkinabè", async () => {
+    const articles = await articlesDuCode("bf-cgi");
+    const code = articles.filter((a) => !a.chemin.startsWith("Textes reproduits"));
+    const texte = (n: string) => code.find((a) => a.numero === n)!.texte;
+    expect(articles).toHaveLength(1803);
+    expect(code).toHaveLength(874);
+    expect(new Set(code.map((a) => a.numero)).size).toBe(874);
+    expect(texte("263")).toContain("▪ Niveau 1 | Non | Non | 2.000 | 1.500 | 1.000");
+    expect(texte("279-5")).toContain("▪ Habitation | 1 000 | 750 | 500");
+    expect(texte("478")).toContain("▪ En ligne directe et entre époux | 0 % | 0 % | 1 % | 2 % | 5 %");
+    expect(texte("536")).toContain("▪ A | 200 000 | 160 000 | 120 000 | 80 000 | 60 000 | 30 000 | 20 000 | 10 000");
+    // La taxe sur les télécommunications a son propre chapitre, à la suite de celle sur les jeux.
+    expect(code.find((a) => a.numero === "351")!.chemin).toContain("Taxe spécifique sur les entreprises de télécommunication");
+    expect(texte("350")).not.toContain("Chapitre 4");
+    // Repère interne de l'extraction : jamais affiché.
+    expect(articles.some((a) => `${a.chemin}${a.texte}`.includes("@@"))).toBe(false);
+  });
+
+  it("cite, pour le Burkina Faso, des articles qui existent et garde les anciennes valeurs", async () => {
+    const { tauxDuPays } = await import("@/lib/bibliotheque/taux-impots");
+    const articles = await articlesDuCode("bf-cgi");
+    const numeros = new Set(articles.filter((a) => !a.chemin.startsWith("Textes reproduits")).map((a) => a.numero));
+    const bf = tauxDuPays("BF");
+    const de = (source: string) => bf.filter((t) => t.source === source);
+    expect(de("bf-cgi-2026")).toHaveLength(135);
+    expect(de("bf-lf-2026")).toHaveLength(2);
+    expect(de("bf-cgi-2023")).toHaveLength(4);
+    for (const t of bf) expect(t.validePar).toBeNull();
+    const annexe = / (de la loi n° 009-2023|du décret n° 2024-0027|du décret sur les taxes minières)$/;
+    for (const t of de("bf-cgi-2026").filter((x) => !annexe.test(x.article))) {
+      for (const n of t.article.split(/ et | à /)) expect(numeros.has(n), `art. ${n} (${t.objet})`).toBe(true);
+    }
+    // Contribution votée hors du code : à confirmer, comme les tarifs miniers d'un ancien décret.
+    for (const t of de("bf-lf-2026")) expect(t.question, t.objet).toBeTruthy();
+    for (const t of bf.filter((x) => x.impot === "Droits et redevances miniers")) expect(t.question, t.objet).toBeTruthy();
+    for (const t of de("bf-cgi-2023")) {
+      expect(["2023-12-31", "2024-12-31", "2025-12-31"]).toContain(t.jusquau);
+      expect(bf.some((x) => x.impot === t.impot && x.remplace && x.source === "bf-cgi-2026"), t.objet).toBe(true);
+    }
+  });
+
   it("chaque article cité du CGI 2023 existe dans le code découpé", async () => {
     const { tauxDuPays } = await import("@/lib/bibliotheque/taux-impots");
     const numeros = new Set((await articlesDuCode("tg-cgi")).map((a) => a.numero));

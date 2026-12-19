@@ -36,6 +36,7 @@ def libelle(intitule):
             break
         t = t2
     t = re.sub(r"\s+", " ", t)
+    t = re.sub(r"\s*\(loi n°[^()]*\)$", "", t, flags=re.I)  # loi qui a créé l'impôt (Burkina Faso)
     t = re.split(r"\s+(?:[ivx]+\)|sous-titre\b|SOUS-TITRE\b)", t)[0].strip(" :.-–")
     if t.isupper():
         t = t.lower()
@@ -89,13 +90,14 @@ FAMILLES = [
     ("capitaux-mobiliers", r"capitaux mobiliers|valeurs mobilieres|\bircm\b|\birvm\b"),
     ("revenus-fonciers", r"revenus? fonciers?|revenus locatifs|\birf\b|loyers"),
     ("retenues", r"retenues?|precompte|prelevements? (?:et retenues )?a la source|a la source|acomptes?"),
-    ("synthetique", r"synthetique|professionnelle unique|\btpu\b|global forfaitaire|entreprenant|impot forfaitaire|minimum fiscal|forfaitaires? sur le revenu"),
+    ("synthetique", r"synthetique|micro entreprises|secteur elevage|professionnelle unique|\btpu\b|global forfaitaire|entreprenant|impot forfaitaire|minimum fiscal|forfaitaires? sur le revenu"),
     ("societes", r"(impot|benefices?).*societes|\bis\b"),
     ("revenu", r"revenu des personnes physiques|\birpp\b|benefices? d.affaires|benefices industriels|non commerciales|benefices agricoles|exploitation agricole|benefices non commerciaux|impots? sur le revenu|benefices et revenus|revenu global|\\bbic\\b|\\bbnc\\b|revenus professionnels|impot professionnel"),
     ("patente", r"patente|contribution economique|taxe professionnelle|licences?|impots professionnels"),
-    ("foncier", r"fonciere?s?|immobiliere|habitation|residence|mainmorte"),
+    ("foncier", r"fonciere?s?|terrains non mis en valeur|immobiliere|habitation|residence|mainmorte"),
     ("tva", r"valeur ajoutee|\btva\b|chiffre d.affaires"),
     ("accises", r"accises?|boissons|tabac|petroli|cosmetique|parfumerie|emballages|sachets|\bcafe\b|\bthe\b|colas|bouillons|corps gras|textiles|produits de luxe|alcool|certains produits|produits specifiques"),
+    ("telecom", r"entreprises de telecommunication"),
     ("financier", r"activites financieres|assurances?|transferts? d.argent|operations bancaires|depots|paiements en numeraire|credits a la consommation"),
     ("transport", r"vehicules?|vignette automobile|billets? d.avion|transport|embarquement|usure de la route|carburants|bateaux|aeronef|permis de conduire"),
     ("jeux-tourisme", r"jeux|loterie|spectacles?|sejour|hotel|touris|divertissement|culturelles|recreatives|machines a sous"),
@@ -129,7 +131,7 @@ for nom in sorted(os.listdir(dossier)):
             niveaux = [DETERMINANT.sub(r"\1", n) for n in niveaux]
         niveaux = [RELATIVES.sub(r"\1", n) for n in niveaux]
         # Livres ou titres de procédure (contrôle, contentieux, recouvrement) : pas d'impôt.
-        if any(HORS.match(ARTICLE_DEFINI.sub("", libelle(n))) or re.search(r"proc[ée]dures?\s+fiscales", n, re.I) for n in niveaux[:2]):
+        if any(HORS.match(ARTICLE_DEFINI.sub("", libelle(n))) or re.search(r"proc[ée]dures?\s+fiscales", n, re.I) for n in niveaux[:2]) and "› Titre 2 - Régimes synthétiques ›" not in chemin:
             continue
         # L'impôt nommé au singulier le plus haut ; sinon le regroupement le plus précis.
         choisi = (next((n for n in niveaux if singulier(n)), None)
@@ -151,7 +153,7 @@ for nom in sorted(os.listdir(dossier)):
     fusion = {}
     for e in entrees:
         # Tous les articles sont supprimés (ou tous sauf une disposition transitoire) : l'impôt n'existe plus.
-        if e["abroge"] == e["articles"] or (e["articles"] >= 6 and e["abroge"] >= e["articles"] - 1):
+        if e["abroge"] == e["articles"] or e["libelle"].endswith("(Abrogé)") or (e["articles"] >= 6 and e["abroge"] >= e["articles"] - 1):
             continue
         f = fusion.setdefault(e["cle"], {"libelle": e["libelle"], "famille": famille(e["libelle"]), "groupe": e["groupe"], "plages": [], "articles": 0})
         f["plages"].append([e["premier"], e["dernier"], e["numeroPremier"], e["numeroDernier"]])

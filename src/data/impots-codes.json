@@ -169,7 +169,7 @@
 "articles": 4
 },
 {
-"libelle": "Retenue à la source sur les sommes versées aux prestataires nonrésidents",
+"libelle": "Retenue à la source sur les sommes versées aux prestataires non-résidents",
 "famille": "retenues",
 "groupe": "Impôts directs et taxes assimilées › Impôts sur le revenu › Prélèvements et retenues à la source",
 "plages": [
@@ -197,7 +197,7 @@
 "articles": 5
 },
 {
-"libelle": "Retenue à la source libératoire sur les sommes perçues par les non déterminés (loi n°029-2022/ALT du 24 décembre 2022 art. 37)",
+"libelle": "Retenue à la source libératoire sur les sommes perçues par les non déterminés",
 "famille": "retenues",
 "groupe": "Impôts directs et taxes assimilées › Impôts sur le revenu › Prélèvements et retenues à la source",
 "plages": [
@@ -323,13 +323,27 @@
 "articles": 11
 },
 {
+"libelle": "Taxe additionnelle sur les terrains non mis en valeur ou insuffisamment mis en valeur",
+"famille": "foncier",
+"groupe": "Impôts directs et taxes assimilées › Autres impôts directs et taxes assimilées",
+"plages": [
+[
+289,
+296,
+"279-1",
+"279-8"
+]
+],
+"articles": 8
+},
+{
 "libelle": "Taxe sur les armes",
 "famille": "autres",
 "groupe": "Impôts directs et taxes assimilées › Autres impôts directs et taxes assimilées",
 "plages": [
 [
-289,
 297,
+305,
 "280",
 "288"
 ]
@@ -342,8 +356,8 @@
 "groupe": "Impôts directs et taxes assimilées › Autres impôts directs et taxes assimilées › Autres taxes directes",
 "plages": [
 [
-298,
-300,
+306,
+308,
 "289",
 "291"
 ]
@@ -356,8 +370,8 @@
 "groupe": "Impôts directs et taxes assimilées › Autres impôts directs et taxes assimilées › Autres taxes directes",
 "plages": [
 [
-301,
-304,
+309,
+312,
 "292",
 "295"
 ]
@@ -370,8 +384,8 @@
 "groupe": "Impôts directs et taxes assimilées › Autres impôts directs et taxes assimilées › Autres taxes directes",
 "plages": [
 [
-305,
-310,
+313,
+318,
 "295-1",
 "295-6"
 ]
@@ -384,8 +398,8 @@
 "groupe": "Impôts indirects et taxes assimilées",
 "plages": [
 [
-311,
-350,
+319,
+358,
 "296",
 "334"
 ]
@@ -398,8 +412,8 @@
 "groupe": "Impôts indirects et taxes assimilées",
 "plages": [
 [
-351,
-351,
+359,
+359,
 "335",
 "335"
 ]
@@ -412,8 +426,8 @@
 "groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes",
 "plages": [
 [
-352,
-357,
+360,
+365,
 "336",
 "341"
 ]
@@ -426,8 +440,8 @@
 "groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes",
 "plages": [
 [
-358,
-363,
+366,
+371,
 "342",
 "347"
 ]
@@ -440,8 +454,8 @@
 "groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes",
 "plages": [
 [
-364,
-366,
+372,
+374,
 "348",
 "350"
 ]
@@ -449,13 +463,13 @@
 "articles": 3
 },
 {
-"libelle": "Taxe spécifique sur les entreprises de télécommunication et les entreprises effectuant le transfert d’argent par téléphone mobile",
-"famille": "financier",
+"libelle": "Taxe spécifique sur les entreprises de télécommunication, de promotion de monnaie électronique et de transfert d’argent",
+"famille": "telecom",
 "groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes",
 "plages": [
 [
-367,
-369,
+375,
+377,
 "351",
 "353"
 ]
@@ -468,8 +482,8 @@
 "groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes",
 "plages": [
 [
-370,
-377,
+378,
+385,
 "354",
 "361"
 ]
@@ -482,8 +496,8 @@
 "groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes",
 "plages": [
 [
-378,
-382,
+386,
+390,
 "362",
 "366"
 ]
@@ -496,8 +510,8 @@
 "groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes",
 "plages": [
 [
-383,
-388,
+391,
+396,
 "367",
 "372"
 ]
@@ -510,8 +524,8 @@
 "groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes",
 "plages": [
 [
-389,
-394,
+397,
+402,
 "373",
 "378"
 ]
@@ -524,8 +538,8 @@
 "groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes › Autres taxes à l’importation",
 "plages": [
 [
-395,
-395,
+403,
+403,
 "379",
 "379"
 ]
@@ -538,8 +552,8 @@
 "groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes › Autres taxes à l’importation",
 "plages": [
 [
-396,
-396,
+404,
+404,
 "380",
 "380"
 ]
@@ -552,8 +566,8 @@
 "groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes › Autres taxes à l’importation",
 "plages": [
 [
-397,
-397,
+405,
+405,
 "381",
 "381"
 ]
@@ -566,10 +580,24 @@
 "groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes › Autres taxes à l’importation",
 "plages": [
 [
-398,
-398,
+406,
+406,
 "382",
 "382"
+]
+],
+"articles": 1
+},
+{
+"libelle": "Taxe spécifique sur l’importation des armes et munitions",
+"famille": "autres",
+"groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes › Autres taxes à l’importation",
+"plages": [
+[
+407,
+407,
+"382-1",
+"382-1"
 ]
 ],
 "articles": 1
@@ -580,8 +608,8 @@
 "groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes",
 "plages": [
 [
-399,
 408,
+417,
 "383",
 "392"
 ]
@@ -589,13 +617,41 @@
 "articles": 10
 },
 {
+"libelle": "Taxe sur les activités financières (TAF)",
+"famille": "financier",
+"groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes",
+"plages": [
+[
+418,
+426,
+"392-1",
+"392-9"
+]
+],
+"articles": 9
+},
+{
+"libelle": "Taxe spécifique sur le ciment",
+"famille": "autres",
+"groupe": "Impôts indirects et taxes assimilées › Autres taxes indirectes",
+"plages": [
+[
+427,
+432,
+"392-10",
+"392-15"
+]
+],
+"articles": 6
+},
+{
 "libelle": "Droits d’enregistrement",
 "famille": "enregistrement",
 "groupe": "Droits d’enregistrement et de timbre",
 "plages": [
 [
-409,
-503,
+433,
+527,
 "393",
 "487"
 ]
@@ -608,13 +664,41 @@
 "groupe": "Droits d’enregistrement et de timbre",
 "plages": [
 [
-504,
-542,
+528,
+566,
 "488",
 "526"
 ]
 ],
 "articles": 39
+},
+{
+"libelle": "Contribution des micro-entreprises",
+"famille": "synthetique",
+"groupe": "Obligations - Régimes d’imposition › Régimes synthétiques",
+"plages": [
+[
+572,
+583,
+"532",
+"540"
+]
+],
+"articles": 12
+},
+{
+"libelle": "Contribution du secteur élevage",
+"famille": "synthetique",
+"groupe": "Obligations - Régimes d’imposition › Régimes synthétiques",
+"plages": [
+[
+585,
+590,
+"548",
+"553"
+]
+],
+"articles": 6
 }
 ],
 "bj-cgi": [

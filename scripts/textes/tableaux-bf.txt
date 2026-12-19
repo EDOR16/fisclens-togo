@@ -1,0 +1,42 @@
+# Passages du CGI 2026 du Burkina Faso remis en ordre (cellules fusionnées, tableau à cheval sur la gouttière).
+# « ″ » reprend la cellule fusionnée du dessus. Le script refuse un passage dont les mots diffèrent de ceux de la page.
+@@ 110 ; ▪ Niveau du confort ; ▪ Niveau 13
+▪ Niveau du confort | Éléments d’appréciation du confort : Électricité | Eau courante | Tarif de base : Zone A | Zone B | Zone C
+▪ Niveau 1 | Non | Non | 2.000 | 1.500 | 1.000
+▪ Niveau 2 | ″ | Oui | 3.500 | 2.500 | 2.000
+▪ Niveau 3 | Consommation faible (tarif social : 3A) | Non | 4.000 | 3.000 | 2.500
+▪ Niveau 4 | ″ | Oui | 5.000 | 4.000 | 3.500
+▪ Niveau 5 | Consommation moyenne (tarif ménage : 5A) | Non | 7.500 | 6.500 | 5.500
+▪ Niveau 6 | ″ | Oui | 9.000 | 8.000 | 7.000
+▪ Niveau 7 | Consommation moyenne (tarif ménage : 10A monophasé) | Non | 10.000 | 9.000 | 8.000
+▪ Niveau 8 | ″ | Oui | 12.500 | 11.500 | 9.000
+▪ Niveau 9 | Consommation forte (tarif confort : 15A monophasé) | Non | 18.000 | 17.000 | 14.000
+▪ Niveau 10 | ″ | Oui | 20.000 | 19.000 | 16.000
+▪ Niveau 11 | Consommation forte (tarif grand confort : 20A et plus ou tout triphasé) | Non | 28.000 | 28.000 | 28.000
+▪ Niveau 12 | ″ | Oui | 32.000 | 32.000 | 32.000
+▪ Niveau 13 | ″ | Consommation forte (existence d’une piscine) | 36.000 | 36.000 | 36.000
+@@ 166 ; ▪ de la première classe ; du paiement de la taxe due.
+Art.342.- Le prélèvement sur les
+billets d’avion s’applique sur les
+billets émis :
+• par les sociétés de navigation aérienne de transport public, les agences de voyage et autres structures de vente de titres de transport aérien ;
+• pour des transports internationaux de personnes.
+Art.343.- Sont exemptés du prélèvement :
+• les vols officiels exclusifs ;
+• les évacuations sanitaires d’urgence ;
+• l’assistance humanitaire d’urgence.
+Art.344.- (Loi n°035-2020/AN du 19 octobre 2020 art. 21) Les tarifs du prélèvement sont déterminés comme suit en fonction de la destination et de la classe de voyage :
+▪ Destinations | Passagers de la première classe | Passagers de la classe affaires | Passagers de la classe économique
+▪ Pays de la zone UEMOA | 2 500 | 1 500 | 1 000
+▪ Autres destinations | 7 500 | 5 000 | 2 500
+Ces dispositions ne s’appliquent pas aux voyageurs en transit.
+Art.345.- La contribution est perçue au moment de l’achat du titre de transport.
+Art.346.- (Loi n°042-2018/AN du 18 décembre 2018 art. 41) Le produit du prélèvement est reversé au budget de l’État.
+Art.347.- (Loi n°035-2020/AN du 19 octobre 2020 art. 22) Les entreprises de transport aérien, les agences de voyage et autres structures redevables du prélèvement sont tenues de déclarer, au plus tard le 15 de chaque mois, sur un formulaire conforme au modèle de l’administration fiscale, la situation des billets émis le mois précédent au Burkina Faso vers l’étranger.
+Cette déclaration, adressée au receveur des impôts territorialement compétent, doit être accompagnée du paiement de la taxe due.
+@@ 172 ; ▪ Valeur de l’emballage ; ▪ Valeur de l’emballage
+▪ Valeur de l’emballage par unité de conditionnement | Valeur des marchandises (francs CFA) : 1 à 200.000 | 200.001 à 1.000.000 | 1.000.001 à 5.000.000 | 5.000.001 et plus
+@@ 184 ; ▪ Age de l’usufruitier ; ▪ Age de l’usufruitier
+▪ Age de l’usufruitier | Valeur par rapport à la pleine propriété : Valeur de l’usufruit | Valeur de la nue propriété
+@@ 202 ; ▪ Indication du degré ; ▪ Indication du degré
+▪ Indication du degré successoral | Tarif applicable à la fraction de part nette comprise entre : (Francs CFA) 1 et 2.000.000 | 2.000.001 et 5.000.000 | 5.000.001 et 10.000.000 | 10.000.001 et 50.000.000 | Au-delà de 50.000.000

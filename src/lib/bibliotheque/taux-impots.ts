@@ -53,6 +53,12 @@ export const TEXTES_SOURCES: Record<string, TexteSource> = {
     url: null,
     enVigueur: "2026-01-01",
   },
+  "td-lf-2027": {
+    id: "td-lf-2027",
+    titre: "Loi n° 016/AN-SENAT/2026, loi de finances 2027 du Tchad (promulguée par le décret n° 3563/PR/2026 du 7 décembre 2026)",
+    url: null,
+    enVigueur: "2027-01-01",
+  },
 };
 
 export type TauxReleve = {
@@ -66,6 +72,8 @@ export type TauxReleve = {
   modifiePar?: string;
   /** Valeur antérieure remplacée par ce texte. */
   remplace?: string;
+  /** Dernier jour d'application, quand un texte déjà publié remplace ou supprime la valeur. */
+  jusquau?: string;
   /** Point que le professionnel doit trancher. */
   question?: string;
   validePar: string | null;
@@ -321,6 +329,10 @@ TAUX_RELEVES.push(
 // CGI 2026 de la DGI. « 44 LF 2026 » désigne l'article 44 de la loi de finances 2026,
 // reproduite à la suite du code. La LF 2027 n'est pas intégrée.
 const td = releve("TD", "td-cgi-2026");
+// LF 2027 : loi lue sur un document numérisé (sans texte), applicable au 1er janvier 2027. Les
+// valeurs de 2026 qu'elle remplace restent affichées, avec leur dernier jour d'application.
+const td27 = releve("TD", "td-lf-2027");
+const FIN_2026 = { jusquau: "2026-12-31" };
 TAUX_RELEVES.push(
   td("IRPP", "Barème annuel des revenus du travail", "0 % jusqu'à 800 000 ; 10,5 % jusqu'à 6 000 000 ; 15 % jusqu'à 7 500 000 ; 20 % jusqu'à 9 000 000 ; 25 % jusqu'à 12 000 000 ; 30 % au-delà", "1", { modifiePar: "LF 2026" }),
   td("IRPP", "Revenus du capital", "15 % du revenu net de chaque catégorie ; 10 % pour les loyers", "1", { modifiePar: "LF 2026" }),
@@ -328,8 +340,12 @@ TAUX_RELEVES.push(
   td("IRPP", "Plus-values", "Retenue de 15 %", "90", { modifiePar: "LF 2026", question: "L'article 86 taxe à 20 % la cession de droits sociaux par un associé dirigeant ; l'article 90, réécrit par la LF 2026, fixe 15 % pour les plus-values. Lequel s'applique aux droits sociaux ?" }),
   td("IRPP", "Cession de droits sociaux (associé dirigeant, plus de 25 % des bénéfices, plus-value supérieure à 500 000 FCFA)", "20 % de la plus-value", "86"),
   td("IRPP", "Livrets d'épargne au-delà de 5 000 000 FCFA", "10 % des intérêts", "83"),
+  td27("IRPP", "Indemnités de départ à la retraite et pour services rendus", "Imposables pour 30 % de leur montant", "4 (art. 44 du CGI)", { remplace: "Imposables en totalité" }),
+  td27("IRPP", "Indemnités et primes versées par les clubs sportifs", "Exonérées (sportifs, entraîneurs, encadreurs, personnel médical)", "5 (art. 45 du CGI)"),
+  td27("IRPP", "Personnel expatrié des holdings agréées", "Exonération de 50 % sur les salaires, 5 ans, pour 5 personnes au plus par holding", "21 (art. 145 du CGI)"),
   td("Retenues à la source", "Revenus de capitaux mobiliers", "15 % du montant brut", "82 et 118", { modifiePar: "LF 2026" }),
-  td("Retenues à la source", "Intérêts et dividendes versés dans la zone CEMAC", "Intérêts 5 % ; dividendes 5 % (société détenant au moins 25 % du capital) ou 10 %", "77", { modifiePar: "LF 2026" }),
+  td("Retenues à la source", "Intérêts et dividendes versés dans la zone CEMAC", "Intérêts 5 % ; dividendes 5 % (société détenant au moins 25 % du capital) ou 10 %", "77", { modifiePar: "LF 2026", ...FIN_2026 }),
+  td27("Retenues à la source", "Intérêts et dividendes versés dans la zone CEMAC, à partir de 2027", "Intérêts 5 % ; dividendes 5 % (société détenant au moins 25 % du capital depuis 365 jours)", "22 (art. 77 du CGI)", { remplace: "Dividendes à 5 % sans durée de détention", question: "Le nouvel article 77 ne reprend pas le 3° (10 % dans les autres cas) et porte « le reste sans changement ». Les 10 % sont-ils maintenus ?" }),
   td("Retenues à la source", "Créances, dépôts et cautionnements de non-résidents", "15 %, libératoire", "84", { modifiePar: "LF 2026" }),
   td("Retenues à la source", "Loyers", "10 % (personnes physiques) ; 15 % (personnes morales) ; 15 % pour la location de matériel", "119", { modifiePar: "LF 2026" }),
   td("Retenues à la source", "Précompte sur les achats et importations", "4 % ; 15 % pour les contribuables non immatriculés ; 30 % en cas de récidive", "120", { modifiePar: "LF 2026" }),
@@ -337,31 +353,50 @@ TAUX_RELEVES.push(
   td("Retenues à la source", "Commissions, courtages et honoraires", "18 %", "124", { modifiePar: "LF 2025" }),
   td("Retenues à la source", "Activités non commerciales de non-résidents", "18 %", "123", { modifiePar: "LF 2024" }),
   td("Retenues à la source", "Sommes versées à des tiers sans installation au Tchad", "18 %", "857", { modifiePar: "LF 2024" }),
-  td("Retenues à la source", "Frais d'assistance et redevances versés à des sociétés non résidentes", "25 % au XXIV ; 18 % au XXV", "26", { question: "Les XXIV et XXV de l'article 26 visent les mêmes sommes avec deux taux, 25 % et 18 %. Lequel est en vigueur ?" }),
+  td("Retenues à la source", "Frais d'assistance et redevances versés à des sociétés non résidentes", "25 % au XXIV ; 18 % au XXV", "26", { question: "Les XXIV et XXV de l'article 26 visent les mêmes sommes avec deux taux, 25 % et 18 %. Lequel est en vigueur ?", ...FIN_2026 }),
+  td27("Retenues à la source", "Frais d'études, de siège et d'assistance versés à des sociétés non résidentes", "20 %, libératoire (XXV) ; 25 % au XXIV, inchangé ; retenue due à la clôture même si la somme reste impayée", "2 (art. 26 du CGI)", { remplace: "18 % au XXV", question: "La LF 2027 ne touche pas au XXIV de l'article 26, qui fixe 25 % pour les mêmes sommes. Quels paiements relèvent encore de ce taux ?" }),
   td("Retenues à la source", "Services et redevances versés à des bénéficiaires de la CEMAC", "7,5 %", "26"),
   td("Retenues à la source", "Marchés financés de l'extérieur, entreprises non résidentes", "12,5 % du montant net du contrat, libératoire", "858", { modifiePar: "LF 2024" }),
   td("Retenues à la source", "Sous-traitants pétroliers et miniers (précompte spécial)", "7 %", "17 LF 2025"),
-  td("Impôt général libératoire (IGL)", "Catégories C à G, par zone", "De 10 000 à 850 000 FCFA par an", "32", { modifiePar: "LF 2025" }),
+  td27("Retenues à la source", "Produits pétroliers : ventes de la raffinerie et importations (précompte sur l'IS)", "1 % du prix sortie usine ou de la valeur CAF", "3"),
+  td27("Retenues à la source", "Commissions des opérateurs mobiles à leurs revendeurs (précompte sur l'IS)", "7 % du montant brut", "3"),
+  td("Impôt général libératoire (IGL)", "Catégories C à G, par zone", "De 10 000 à 850 000 FCFA par an", "32", { modifiePar: "LF 2025", ...FIN_2026 }),
+  td27("Impôt général libératoire (IGL)", "Barème selon le chiffre d'affaires annuel hors taxes", "1,5 % de 2 à moins de 3 millions ; 4 % de 3 à moins de 20 millions ; 5 % de 20 à moins de 50 millions de FCFA ; payé par moitié les 15 avril et 15 juillet", "35 (art. 32 du CGI)", { remplace: "Catégories C à G : 10 000 à 850 000 FCFA selon la zone", question: "Le barème commence à 2 millions de FCFA. Que paie un contribuable en dessous ?" }),
   td("Impôt général libératoire (IGL)", "Catégories A et B", "5 % du chiffre d'affaires", "31"),
-  td("Impôt général libératoire (IGL)", "Taxis et minibus urbains", "75 000 à 110 000 FCFA par véhicule", "35", { modifiePar: "LF 2023" }),
-  td("Impôt général libératoire (IGL)", "Transport de marchandises et de personnes", "Marchandises : 40 000 FCFA + 12 500 par tonne ; personnes : 30 000 FCFA + 5 000 par place", "35", { modifiePar: "LF 2023" }),
+  td("Impôt général libératoire (IGL)", "Taxis et minibus urbains", "75 000 à 110 000 FCFA par véhicule", "35", { modifiePar: "LF 2023", ...FIN_2026 }),
+  td27("Impôt général libératoire (IGL)", "Taxis et minibus urbains, à partir de 2027", "Groupements : minibus 70 000, taxis 52 500 FCFA ; particuliers : minibus 77 000, taxis 59 500 FCFA", "37 (art. 35 du CGI)", { remplace: "Groupements 100 000 et 75 000 ; particuliers 110 000 et 85 000 FCFA" }),
+  td("Impôt général libératoire (IGL)", "Transport de marchandises et de personnes", "Marchandises : 40 000 FCFA + 12 500 par tonne ; personnes : 30 000 FCFA + 5 000 par place", "35", { modifiePar: "LF 2023", ...FIN_2026 }),
+  td27("Impôt général libératoire (IGL)", "Transport de marchandises et de personnes, à partir de 2027", "Marchandises : 28 000 FCFA + 8 750 par tonne ; personnes : 21 000 FCFA + 3 500 par place ; décote de 15 % pour les groupements", "37 (art. 35 du CGI)", { remplace: "Marchandises 40 000 + 12 500 par tonne ; personnes 30 000 + 5 000 par place" }),
   td("Impôt général libératoire (IGL)", "Bétail et peaux exportés", "Bovin 2 000 ; chameau et cheval 3 000 ; porcin 1 000 ; ovin et âne 500 FCFA par tête ; peaux brutes 500 FCFA par kg", "34"),
   td("Impôt sur les sociétés", "Taux", "30 %", "143", { modifiePar: "LF 2024" }),
   td("Impôt sur les sociétés", "Industrie et énergie", "25 %", "144", { modifiePar: "LF 2024" }),
+  td27("Impôt sur les sociétés", "Entreprises numériques non résidentes (impôt libératoire, ISL)", "3 % du chiffre d'affaires hors taxes réalisé au Tchad, déclaré chaque trimestre", "44", { question: "Le texte fixe le paiement « au plus tard le 1er (du mois qui suit le trimestre ». Est-ce le 1er ou le 15 ?" }),
+  td27("Impôt sur les sociétés", "Régime mère-fille : participation minimale", "25 % du capital, détenus pendant les 365 jours précédents ; quote-part de frais de 10 %", "21 (art. 145 du CGI)", { remplace: "50 % du capital" }),
+  td27("Impôt sur les sociétés", "Plus-values de cession de titres de participation", "Exonérées après 2 ans de détention", "21 (art. 145 du CGI)", { question: "Le texte place cette exonération parmi les conditions du régime mère-fille. S'applique-t-elle à toute société ou aux seules holdings agréées ?" }),
+  td27("Impôt sur les sociétés", "Dons déductibles", "0,5 % du chiffre d'affaires hors taxes ; 1 % pour les clubs sportifs", "2 (art. 26 du CGI)", { remplace: "0,5 % pour tous les dons" }),
   td("Minimum fiscal", "Taux", "2 % du chiffre d'affaires hors taxes du mois", "151", { modifiePar: "LF 2024" }),
   td("Taxe sur la valeur ajoutée", "Taux général", "17,5 %", "238", { modifiePar: "LF 2026" }),
   td("Taxe sur la valeur ajoutée", "Taux réduit", "9 % (sucre, huile, savon, textile, fer à béton, agroalimentaire local hors alcool, hébergement, restauration…)", "238", { modifiePar: "LF 2026" }),
+  td27("Taxe sur la valeur ajoutée", "Opérateurs non résidents, services numériques compris", "Assujettis à partir de 50 000 000 FCFA de chiffre d'affaires annuel au Tchad", "13 (art. 229 du CGI)"),
+  td27("Taxe sur la valeur ajoutée", "Commissions sur les transferts d'argent", "Soumises à la TVA", "11 (art. 227 du CGI)"),
+  td27("Taxe sur la valeur ajoutée", "Nouvelles exonérations", "Protections hygiéniques féminines, équipements sportifs, transformation des produits d'élevage, coton, chaîne du froid et abattoirs, intelligence artificielle, réévaluations de change", "9 (art. 230 du CGI)"),
   td("Taxe sur la valeur ajoutée", "Exportations et transports internationaux", "0 %", "238", { modifiePar: "LF 2026" }),
   td("Taxe sur la valeur ajoutée", "Centimes additionnels (provinces et communes)", "10 % du principal de la TVA et de la taxe spécifique sur les liqueurs", "73 LF 2026"),
   td("Taxe sur la valeur ajoutée", "Taux affiché sur les factures, centimes compris", "19,25 %", "1017", { modifiePar: "LF 2024", question: "19,25 % correspond à 17,5 % majoré de 10 %. Les centimes s'ajoutent-ils aussi au taux réduit de 9 % sur les factures ?" }),
   td("Droits d'accises", "Boissons", "Boissons gazeuses et sucrées 10 % (+ 50 FCFA par bouteille importée) ; bières 25 % (+ 10 %) ; vins 25 % (+ 15 %) ; liqueurs 25 % (+ 20 %)", "44 LF 2026"),
-  td("Droits d'accises", "Tabacs", "30 %, plus 50 FCFA par paquet", "44 LF 2026"),
+  td("Droits d'accises", "Tabacs", "30 %, plus 50 FCFA par paquet", "44 LF 2026", FIN_2026),
+  td27("Droits d'accises", "Tabacs, à partir de 2027", "30 %, plus 100 FCFA par paquet", "25 (art. 36 de la LF 2019)", { remplace: "30 %, plus 50 FCFA par paquet" }),
+  td27("Droits d'accises", "Viandes et abats (bovins, caprins, ovins, porcins, volailles)", "30 %", "25 (art. 36 de la LF 2019)"),
   td("Droits d'accises", "Parfums et cosmétiques", "20 % ; taxe spécifique de 30 % en plus pour les produits à l'hydroquinone", "44 LF 2026"),
-  td("Droits d'accises", "Jeux de hasard, bijoux, véhicules", "Jeux de hasard 15 % ; bijoux et métaux précieux 20 % ; motocycles de plus de 250 cm3 12,5 % ; véhicules de forte cylindrée 25 % (+ 20 %)", "44 LF 2026"),
+  td("Droits d'accises", "Jeux de hasard, bijoux, véhicules", "Jeux de hasard 15 % ; bijoux et métaux précieux 20 % ; véhicules de forte cylindrée 25 % (+ 20 %)", "44 LF 2026"),
+  td("Droits d'accises", "Motocycles de plus de 250 cm3", "12,5 %", "44 LF 2026", FIN_2026),
+  td27("Droits d'accises", "Motocycles neufs importés (montant unique de droits et taxes)", "De 50 à 250 cm3 80 000 ; de plus de 250 à 500 cm3 150 000 ; au-delà 200 000 ; avec side-car 250 000 FCFA", "61", { remplace: "Accise de 12,5 % au-dessus de 250 cm3", question: "L'article 25 renvoie à l'article 58 pour les motocycles, mais ces montants sont à l'article 61. S'agit-il d'une erreur de renvoi ?" }),
   td("Droits d'accises", "Plastiques et emballages", "Ouvrages en plastique 10 % ; polypropylène 15 % ; emballages non récupérables 25 FCFA", "44 LF 2026"),
   td("Droits d'accises", "Téléphonie mobile", "18 % du chiffre d'affaires mensuel", "28 LF 2018", { question: "Ce droit, reproduit en annexe du CGI 2026, est-il toujours perçu ?" }),
-  td("Taxe sur les transferts d'argent", "Taux", "0,2 % du montant transféré ou retiré", "41 LF 2024"),
-  td("Taxe sur la vente de bétail", "Tarif par tête", "Chameaux et chevaux 8 000 ; bovins 6 500 ; veaux 3 000 ; ânes et porcins 1 500 ; ovins et caprins 750 FCFA", "168", { modifiePar: "LF 2026" }),
+  td("Taxe sur les transferts d'argent", "Taux", "0,2 % du montant transféré ou retiré", "41 LF 2024", FIN_2026),
+  td27("Taxe sur les transferts d'argent", "Suppression", "Taxe supprimée au 1er janvier 2027", "36", { remplace: "0,2 % du montant transféré ou retiré", question: "La loi abroge l'article 24 de la LF 2022 et n'évoque pas l'article 41 de la LF 2024, qui portait le taux de 0,2 %. La suppression est-elle totale ?" }),
+  td("Taxe sur la vente de bétail", "Tarif par tête", "Chameaux et chevaux 8 000 ; bovins 6 500 ; veaux 3 000 ; ânes et porcins 1 500 ; ovins et caprins 750 FCFA", "168", { modifiePar: "LF 2026", ...FIN_2026 }),
+  td27("Taxe sur la vente de bétail", "Tarif maximal par tête, à partir de 2027", "Chameaux et chevaux 8 000 ; bovins 6 500 ; veaux 3 000 ; ânes et porcins 1 500 ; ovins et caprins 750 FCFA ; perception réglée par les conseils provinciaux", "33 (art. 168 du CGI)", { remplace: "Mêmes montants, en tarif fixe" }),
   td("Taxes sur les salaires", "Taxe d'apprentissage et de formation professionnelle", "12 pour mille des rémunérations", "178"),
   td("Taxes sur les salaires", "Taxe forfaitaire à la charge des employeurs", "7,5 % du montant brut imposable", "190"),
   td("Taxes sur les salaires", "Prélèvement pour la sécurité alimentaire (PSA)", "400 FCFA par mois et par employé", "839", { modifiePar: "LF 2024" }),
@@ -417,15 +452,23 @@ TAUX_RELEVES.push(
   td("Taxes des communes", "Valeur locative des locaux professionnels", "10 % au plus de la valeur locative", "833"),
   td("Taxes des communes", "Services publics des communes", "10 000 FCFA par logement ; 15 000 (particuliers) ou 100 000 FCFA (sociétés) par établissement, au plus par an", "836", { modifiePar: "LF 2017" }),
   td("Taxe antirétroviraux (ARV)", "Tabac, boissons gazeuses, vins et alcools", "2 %", "827", { modifiePar: "LF 2017" }),
+  td27("Prélèvement jeunesse et sports", "Tabac et alcool", "10 FCFA par paquet de tabac et par bouteille d'alcool, versés au budget général", "47 (art. 28 de la LF 2015)", { remplace: "10 FCFA au profit du FONAJ" }),
   td("Commerce extérieur", "Droit de sortie sur des produits non transformés", "5 % (arachides, sésame, gommes, cuirs de bovins) ; 20 % (peaux d'ovins et de caprins)", "63 LF 2026"),
   td("Commerce extérieur", "Produits du cru de la CEMAC à l'importation", "5 % pendant trois ans", "65 LF 2026"),
   td("Commerce extérieur", "Redevance statistique sur les minerais exportés", "2 %", "67 LF 2026"),
+  td27("Commerce extérieur", "Droit de sortie sur le bétail", "10 % de la valeur imposable ; exportation du bétail sur pied interdite à partir du 1er janvier 2028", "65", { remplace: "8 %" }),
+  td27("Commerce extérieur", "Céréales", "Droit de sortie de 5 % ; semoules, céréales et farines autres que de froment exonérées à l'importation", "62"),
+  td27("Commerce extérieur", "Abattements de 75 % sur la valeur à l'importation", "Équipements des start-ups d'intelligence artificielle (3 ans) ; véhicules neufs de transport achetés aux concessionnaires (3 ans) ; équipements sportifs ; équipements d'abattoirs et de boucheries", "57, 60, 63 et 66"),
   td("Commerce extérieur", "Taxe de l'Union africaine", "0,2 % des importations hors zone Afrique", "32 LF 2017"),
   td("Ressources naturelles", "Natron et sel transportés", "Camion 2 500 (1 à 10 tonnes) ou 12 500 (11 à 50 tonnes) ; âne 12 500 ; bœuf 750 ; chameau 1 000 FCFA par tonne", "35 LF 2017", { modifiePar: "LF 2019", question: "Le tarif de 12 500 FCFA par tonne à dos d'âne paraît anormal face au bœuf (750) et au chameau (1 000). Est-ce une erreur d'impression ?" }),
   td("Ressources naturelles", "Bois de chauffe", "De 1 000 FCFA (dos d'âne) à 200 000 FCFA (gros porteur semi-remorque) par chargement", "41 LF 2017"),
   td("Ressources naturelles", "Pêche", "Permis 50 000 (nationaux) ou 200 000 FCFA (étrangers) ; circulation du poisson de 25 à 250 FCFA par kg", "41 LF 2017"),
   td("Pétrole", "Impôt sur les sociétés des contrats pétroliers", "De 40 % à 75 % selon le contrat", "74.1"),
   td("Pétrole", "Redevance sur la production", "Hydrocarbures liquides 16,5 % au moins ; gazeux 5 % à 10 %", "70.1"),
+  td27("Avantages sectoriels", "Compagnies aériennes de droit tchadien", "Exonération d'impôt sur les sociétés et d'impôt minimum pendant 3 ans", "48"),
+  td27("Sanctions et procédures", "Déclaration annuelle des salaires (DADS)", "Retard : 1 500 000 FCFA, puis 750 000 par mois ; défaut après mise en demeure : 5 % des rémunérations, 5 000 000 FCFA au moins", "7 (art. 1060 du CGI)"),
+  td27("Sanctions et procédures", "Commissionnaires en douane", "Renseignements non produits 5 000 000 ; inexactitude ou omission 2 000 000 ; usage frauduleux d'un NIF 5 000 000 FCFA par opération", "42 (art. 1037 du CGI)", { remplace: "1 000 000 et 500 000 FCFA" }),
+  td27("Sanctions et procédures", "Sursis de paiement en cas de réclamation", "Versement de 25 % des impositions contestées", "29 et 30 (art. L102 et L150)", { remplace: "15 %" }),
 );
 
 export const tauxDuPays = (pays: string) => TAUX_RELEVES.filter((t) => t.pays === pays);

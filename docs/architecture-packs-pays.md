@@ -722,4 +722,12 @@ Page `/bibliotheque/douane` et module `src/lib/bibliotheque/douane.ts`.
 - Code des douanes 2025 (`bf-douane`, 474 articles). Le texte vient de la version de la commission des finances, sans ses annotations (retirées d'après la taille des caractères), puis comparée mot à mot à la loi signée, dont le PDF est une image avec un texte reconnu. Une seule différence de rédaction trouvée (article 9) : la loi signée est suivie.
 - `accises-burkina.ts` : taxes du CGI, art. 354 à 382-1 ; rattachement aux codes à valider. `tva-bf-exonerations.json` : 359 codes de l'article 308 (266 exonérés, 18 en partie, 75 pour le matériel solaire sur attestation).
 - `coutImportationBurkina` : taxes du CGI sur valeur + tous les droits ; TVA sur le tout ; acompte (1 % ou 5 %) à part.
-- À confirmer : PCS (1 % dans un texte de 2015, 0,8 % ailleurs dans l'UEMOA), cumul du PC-AES et de l'ancien PC, contributions lues dans le rapport OMC de 2017.
+- À confirmer : PCS (1 % dans un texte de 2015 ; l'acte additionnel n° 03/2017/CCEG/UEMOA l'a réduit, 0,8 % ailleurs dans l'UEMOA), cumul du PC-AES et de l'ancien PC, contributions lues dans le rapport OMC de 2017.
+
+### Douane du Mali (19/12/2026)
+
+- Prélèvements : lettre circulaire n° 0021 du 05/12/2022 (RS 1 %, PCS 0,8 %). PC-AES cité par un arrêté de février 2026 ; son taux (0,5 %) vient de la presse.
+- `accises-mali.ts` : codes et taux de l'ISCP écrits dans l'annexe du décret n° 2025-0732. Le code 2202.90 de l'annexe est ramené à 2202.91 et 2202.99 (SH 2022).
+- `tva-ml.json` : listes de l'article 195 et de l'annexe D du CGI, et de l'ordonnance n° 2020-012 (énergies renouvelables), ramenées à la nomenclature 2022. `conversions` garde chaque équivalence, `sansEquivalent` les codes laissés de côté.
+- `coutImportationMali` : ISCP sur valeur + tous les droits ; TVA sur le tout ; précompte de 5 % à part.
+- Non trouvés : produits et taux de la TAI et de la TCI, montants de la TIPP, annexe fiscale 2026.

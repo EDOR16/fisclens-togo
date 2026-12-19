@@ -1,5 +1,5 @@
 /**
- * Coût d'une importation au Togo, au Sénégal ou au Burkina Faso : droits et taxes perçus par la douane.
+ * Coût d'une importation au Togo, au Sénégal, au Burkina Faso ou au Mali : droits et taxes perçus par la douane.
  *
  * Chaque taux vient d'un texte lu (voir `source`). Ce que les textes ne
  * disent pas n'est pas deviné : les prélèvements dont l'assiette n'est écrite
@@ -8,14 +8,15 @@
  */
 
 import { exonerationTvaBurkina, taxeBurkina } from "@/lib/bibliotheque/accises-burkina";
+import { regimeTvaMali, taxeMali } from "@/lib/bibliotheque/accises-mali";
 import { alimentPeutEtreExonere, taxeSpecifiqueSenegal, tvaSenegal } from "@/lib/bibliotheque/accises-senegal";
 import { acciseTogo } from "@/lib/bibliotheque/accises-togo";
 import { ligneTec } from "@/lib/bibliotheque/douane";
 
 type Bi = { fr: string; en: string };
 
-export type PaysCout = "TG" | "SN" | "BF";
-export const PAYS_COUT: PaysCout[] = ["BF", "SN", "TG"];
+export type PaysCout = "TG" | "SN" | "BF" | "ML";
+export const PAYS_COUT: PaysCout[] = ["BF", "ML", "SN", "TG"];
 export type Origine = "HORS_AFRIQUE" | "AFRIQUE_HORS_CEDEAO";
 /** Véhicules de cinq ans au plus : abattements de l'article 8 de la loi de finances 2026. */
 export type EtatVehicule = "ELECTRIQUE_NEUF" | "NEUF" | "1_2_ANS" | "3_5_ANS" | "PLUS_5_ANS" | "USAGE";
@@ -368,7 +369,7 @@ export function coutImportationBurkina(d: DemandeCout): ResultatCout | null {
   let porte = base;
   porte += ajouter("DD", { fr: "Droit de douane", en: "Customs duty" }, tarif.droit, base, "TEC UEMOA 2022, version 4");
   porte += ajouter("RS", { fr: "Redevance statistique", en: "Statistical fee" }, 0.01, base, MINIER);
-  porte += ajouter("PCS", { fr: "Prélèvement communautaire de solidarité (UEMOA)", en: "WAEMU community solidarity levy" }, 0.008, base, "Taux relevé au Sénégal, au Togo et en Côte d'Ivoire ; à confirmer");
+  porte += ajouter("PCS", { fr: "Prélèvement communautaire de solidarité (UEMOA)", en: "WAEMU community solidarity levy" }, 0.008, base, "Taux réduit par un acte de l'UEMOA du 10/04/2017 ; à confirmer au Burkina Faso");
   porte += ajouter("PC", { fr: "Prélèvement confédéral (AES)", en: "AES confederal levy" }, 0.005, base, "Décision de l'AES du 28/03/2025, selon la presse");
 
   let taxes = 0;
@@ -437,8 +438,8 @@ export function coutImportationBurkina(d: DemandeCout): ResultatCout | null {
       en: "Confederal levy: in 2025 it replaced the ECOWAS levy, at the same rate. A private guide says the old one still appears in a 2026 customs bulletin; if it is charged as well, add 0.5%.",
     },
     {
-      fr: "PCS : un texte burkinabè de 2015 indique 1 %. Le taux de 0,8 % retenu ici est celui que publient aujourd'hui d'autres pays de l'UEMOA.",
-      en: "PCS: a 2015 Burkinabè text gives 1%. The 0.8% used here is the rate now published by other WAEMU countries.",
+      fr: "PCS : un texte burkinabè de 2015 indique 1 %. Un acte de l'UEMOA du 10 avril 2017 a réduit ce taux : le Mali, le Sénégal, le Togo et la Côte d'Ivoire appliquent 0,8 %, retenu ici.",
+      en: "PCS: a 2015 Burkinabè text gives 1%. A WAEMU act of 10 April 2017 lowered it: Mali, Senegal, Togo and Côte d'Ivoire apply 0.8%, used here.",
     },
     {
       fr: "Selon l'OMC (2017), s'ajoutaient 1 % de la valeur FOB pour la vérification des importations et 0,25 % de la valeur déclarée pour le transport par route. Ces taux sont anciens et ne sont pas comptés.",
@@ -457,7 +458,122 @@ export function coutImportationBurkina(d: DemandeCout): ResultatCout | null {
   return { code, designation, valeur: base, valeurRetenue: base, lignes, totalTaxes, acompte: null, aPayer: totalTaxes, aConfirmer, texteAConfirmer: TEXTE_BURKINA, notes };
 }
 
-export const coutImportation = (d: DemandeCout) => (d.pays === "BF" ? coutImportationBurkina(d) : d.pays === "SN" ? coutImportationSenegal(d) : coutImportationTogo(d));
+const TEXTE_MALI: Bi = {
+  fr: "Précompte sur l'impôt sur les bénéfices : il n'est dû que par l'importateur sans numéro d'identification fiscale, ou qui ne remplit pas les conditions du commerce extérieur.",
+  en: "Advance on income tax: due only from importers with no tax identification number, or who do not meet the foreign trade requirements.",
+};
+const CIRCULAIRE = "Lettre circulaire de la douane n° 0021 du 05/12/2022";
+
+/** Base de l'ISCP et du précompte : valeur en douane et droits et taxes d'entrée, hors TVA (CGI, art. 243 et 98-E) ; TVA sur le tout (art. 198 et 199). */
+export function coutImportationMali(d: DemandeCout): ResultatCout | null {
+  const tarif = ligneTec(d.code);
+  if (!tarif || tarif.droit === null || !Number.isFinite(d.valeur) || d.valeur <= 0) return null;
+  const code = tarif.code;
+  const base = d.valeur;
+  const notes: Bi[] = [];
+  const lignes: LigneCout[] = [];
+  const ajouter = (sigle: string, libelle: Bi, taux: number, assiette: number, source: string) => {
+    const l = { sigle, libelle, taux, base: assiette, montant: Math.round(assiette * taux), source };
+    lignes.push(l);
+    return l.montant;
+  };
+  const regime = regimeTvaMali(code);
+  const solaireExonere = regime === "solaire" && d.exonereTva === true;
+
+  let porte = base;
+  if (!solaireExonere) porte += ajouter("DD", { fr: "Droit de douane", en: "Customs duty" }, tarif.droit, base, "TEC UEMOA 2022, version 4");
+  porte += ajouter("RS", { fr: "Redevance statistique", en: "Statistical fee" }, 0.01, base, CIRCULAIRE);
+  porte += ajouter("PCS", { fr: "Prélèvement communautaire de solidarité (UEMOA)", en: "WAEMU community solidarity levy" }, 0.008, base, CIRCULAIRE);
+  porte += ajouter("PC-AES", { fr: "Prélèvement confédéral (AES)", en: "AES confederal levy" }, 0.005, base, "JO du Mali n° 11 de 2026 pour le prélèvement ; taux selon la presse");
+
+  let iscp = 0;
+  const taxe = taxeMali(code);
+  if (taxe) {
+    iscp = ajouter("ISCP", { fr: `Impôt spécial sur certains produits : ${taxe.produit.fr}`, en: `Special tax on certain products: ${taxe.produit.en}` }, taxe.taux, porte, "Décret n° 2025-0732, annexe ; CGI, art. 243");
+    if (taxe.note) notes.push(taxe.note);
+  }
+  if (commence(code, ["2203", "2204", "2205", "2206", "2207", "2208"])) {
+    notes.push({
+      fr: "À ajouter selon la quantité : 2 000 FCFA par litre (plus de 6° et jusqu'à 15°) ou 6 000 FCFA par litre (plus de 15°). L'ordonnance n° 2025-007 (art. 17) cite les positions 2203, 2204, 2205 et 2208 pour le premier tarif, 2207 pour le second. Ce montant n'est pas compté ici.",
+      en: "To be added, depending on quantity: 2,000 FCFA per litre (above 6% and up to 15% alcohol) or 6,000 FCFA per litre (above 15%). Ordinance No. 2025-007 (art. 17) cites headings 2203, 2204, 2205 and 2208 for the first rate, 2207 for the second. This amount is not included here.",
+    });
+  }
+  if (regime === "petrole" || code.startsWith("2711.13")) {
+    notes.push({
+      fr: "Produit pétrolier : la taxe intérieure sur les produits pétroliers s'ajoute (CGI, art. 250 à 253). Un arrêté fixe ses montants, que nous n'avons pas trouvés : le total est donc incomplet.",
+      en: "Petroleum product: the domestic tax on petroleum products is added (tax code, art. 250 to 253). Its amounts are set by a ministerial order we have not found, so the total is incomplete.",
+    });
+  }
+  if (code.startsWith("8703")) {
+    notes.push({
+      fr: "Véhicule d'occasion de plus de 12 mois : la valeur en douane est de 85 % de la cote Argus, plus 10 % pour le transport et l'assurance ; si le modèle n'est plus coté, on prend 80 % de la dernière cote (arrêté n° 2024-4417). Saisissez la valeur ainsi calculée.",
+      en: "Used vehicle over 12 months old: the customs value is 85% of the Argus price guide value, plus 10% for transport and insurance; if the model is no longer listed, 80% of its last value is used (Order No. 2024-4417). Enter the value worked out this way.",
+    });
+  }
+
+  if (regime === "oui") {
+    notes.push({
+      fr: "Ce produit figure dans la liste des exonérations de TVA (CGI, art. 195). Cette liste suit une ancienne nomenclature : le code 2022 est à confirmer.",
+      en: "This product is on the list of VAT exemptions (tax code, art. 195). That list follows an older nomenclature: the 2022 code needs confirming.",
+    });
+  } else if (regime === "nom" || regime === "petrole") {
+    notes.push({
+      fr: "Le CGI (art. 195) exonère de TVA les ventes de céréales en grains, de viandes et abats crus et de produits pétroliers. Cette exonération est appliquée ici à l'importation : à confirmer.",
+      en: "The tax code (art. 195) exempts sales of cereal grains, raw meat and offal, and petroleum products from VAT. The exemption is applied here to imports: to be confirmed.",
+    });
+  } else if (!d.exonereTva) {
+    const taux = regime === "reduit" ? 0.05 : 0.18;
+    ajouter("TVA", { fr: "Taxe sur la valeur ajoutée", en: "Value added tax" }, taux, porte + iscp, regime === "reduit" ? "CGI, art. 229 et annexe D" : "CGI, art. 198, 199 et 229");
+    if (regime === "partiel") {
+      notes.push({
+        fr: "Une partie des produits de ce code est exonérée de TVA (CGI, art. 195). Cochez la case si c'est le cas. Pour le riz décortiqué ou blanchi, la loi dit seulement « céréales en grains » : à demander à la douane.",
+        en: "Some products under this code are VAT-exempt (tax code, art. 195). Tick the box if that applies. For husked or milled rice, the law only says “cereal grains”: ask customs.",
+      });
+    } else if (regime === "solaire5") {
+      notes.push({
+        fr: "Pour un équipement d'énergie solaire, éolienne ou de bioénergie, la TVA de ce code est de 5 % au lieu de 18 % (CGI, annexe D).",
+        en: "For solar, wind or bioenergy equipment, VAT on this code is 5% instead of 18% (tax code, annex D).",
+      });
+    }
+  }
+  if (regime === "solaire") {
+    notes.push({
+      fr: "Un équipement d'énergie renouvelable de ce code est exonéré de droit de douane et de TVA ; la redevance statistique et les prélèvements communautaires restent dus (ordonnance n° 2020-012). Cochez la case « Produit exonéré de TVA » pour l'appliquer aux deux.",
+      en: "Renewable energy equipment under this code is exempt from customs duty and VAT; the statistical fee and community levies remain due (Ordinance No. 2020-012). Tick the “VAT-exempt product” box to apply it to both.",
+    });
+  }
+  notes.push(
+    {
+      fr: "Prélèvement confédéral : un arrêté de février 2026 le cite à la place de celui de la CEDEAO. Le taux de 0,5 % vient de la presse, qui cite le ministre malien.",
+      en: "Confederal levy: an order of February 2026 cites it in place of the ECOWAS levy. The 0.5% rate comes from the press, quoting the Malian minister.",
+    },
+    {
+      fr: "Certains produits supportent aussi une taxe d'ajustement (TAI) ou une taxe conjoncturelle (TCI) à l'importation. Le budget 2026 en attend encore des recettes, mais nous n'avons trouvé ni les produits ni les taux.",
+      en: "Some products also bear an import adjustment tax (TAI) or a cyclical import tax (TCI). The 2026 budget still expects revenue from them, but we found neither the products nor the rates.",
+    },
+    {
+      fr: "Selon l'OMC (2017), s'ajoutait 0,75 % de la valeur FOB pour la vérification des importations. Ce taux est ancien et n'est pas compté.",
+      en: "According to the WTO (2017), 0.75% of the FOB value was added for import verification. This rate is old and not included.",
+    }
+  );
+
+  const totalTaxes = lignes.reduce((s, l) => s + l.montant, 0);
+  const basePrecompte = porte + iscp;
+  const aConfirmer: LigneCout[] = [
+    {
+      sigle: "Précompte",
+      libelle: { fr: "Importateur sans numéro fiscal ou hors conditions du commerce extérieur", en: "Importer with no tax number or not meeting foreign trade requirements" },
+      taux: 0.05,
+      base: basePrecompte,
+      montant: Math.round(basePrecompte * 0.05),
+      source: "CGI, art. 98-A à 98-F",
+    },
+  ];
+  const designation = [tarif.libellePosition, tarif.contexte, tarif.designation].map((x) => x.replace(/^[-·/° ]+/, "")).filter(Boolean).join(" · ");
+  return { code, designation, valeur: base, valeurRetenue: base, lignes, totalTaxes, acompte: null, aPayer: totalTaxes, aConfirmer, texteAConfirmer: TEXTE_MALI, notes };
+}
+
+export const coutImportation = (d: DemandeCout) => (d.pays === "ML" ? coutImportationMali(d) : d.pays === "BF" ? coutImportationBurkina(d) : d.pays === "SN" ? coutImportationSenegal(d) : coutImportationTogo(d));
 
 /** Lit une demande dans des paramètres d'adresse. */
 export function lireDemande(p: { get(cle: string): string | null }): DemandeCout | null {

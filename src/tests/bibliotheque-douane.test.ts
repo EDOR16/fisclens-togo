@@ -78,7 +78,7 @@ describe("tarifs nationaux", () => {
   it("un tarif inconnu retombe sur celui de l'UEMOA", () => {
     expect(codeTarif("XX")).toBe("UEMOA");
     expect(codeTarif("GN")).toBe("GN");
-    expect(TARIFS).toHaveLength(6);
+    expect(TARIFS).toHaveLength(7);
   });
 
   it("chaque code des douanes annoncé est en ligne, articles complets et dans l'ordre", async () => {
@@ -258,5 +258,51 @@ describe("coût d'une importation au Burkina Faso", () => {
     for (const p of [...liste.oui, ...liste.partiel, ...liste.solaire]) expect(codes.some((c) => c.startsWith(p)), p).toBe(true);
     const code = (await import("@/data/textes/bf-douane.json")).default.articles as unknown as [string, string, string][];
     expect(code[8][2]).toContain("sortent du territoire douanier national");
+  });
+});
+
+describe("coût d'une importation au Mali", () => {
+  const calcul = async (d: Record<string, unknown>) => {
+    const { coutImportation } = await import("@/lib/bibliotheque/cout-importation");
+    return coutImportation({ pays: "ML", valeur: 1_000_000, origine: "HORS_AFRIQUE", ...d } as never)!;
+  };
+  const sigles = (r: { lignes: { sigle: string }[] }) => r.lignes.map((l) => l.sigle);
+
+  it("assoit l'ISCP sur la valeur et les droits, puis la TVA sur le tout", async () => {
+    const r = await calcul({ code: "2208.30.00.00" });
+    // 223 000 + 50 % de 1 223 000 + 18 % de 1 834 500
+    expect(r.lignes.find((l) => l.sigle === "ISCP")!.montant).toBe(611_500);
+    expect(r.lignes.find((l) => l.sigle === "TVA")!.montant).toBe(330_210);
+    expect(r.totalTaxes).toBe(1_164_710);
+    expect(r.aConfirmer[0].montant).toBe(91_725); // 5 % de 1 834 500, hors total
+    expect(r.notes.some((n) => n.fr.includes("2 000 FCFA par litre"))).toBe(true);
+  });
+
+  it("applique la TVA réduite aux ordinateurs et l'exonération aux médicaments", async () => {
+    const ordinateur = await calcul({ code: "8471.30.90.00" });
+    expect(ordinateur.lignes.find((l) => l.sigle === "TVA")!.taux).toBe(0.05);
+    expect(sigles(await calcul({ code: "3004.10.00.00" }))).not.toContain("TVA");
+    expect(sigles(await calcul({ code: "1006.30.90.00" }))).toContain("TVA");
+  });
+
+  it("retire droit de douane et TVA du matériel solaire seulement si la case est cochée", async () => {
+    expect(sigles(await calcul({ code: "8504.40.10.00" }))).toEqual(["DD", "RS", "PCS", "PC-AES", "TVA"]);
+    const r = await calcul({ code: "8504.40.10.00", exonereTva: true });
+    expect(sigles(r)).toEqual(["RS", "PCS", "PC-AES"]);
+    expect(r.totalTaxes).toBe(23_000);
+  });
+
+  it("n'utilise que des codes du tarif, une seule fois chacun, et des prefixes d'ISCP qui existent", async () => {
+    const { source: _s, note: _n, conversions: _c, sansEquivalent, ...regimes } = (await import("@/data/douane/tva-ml.json")).default;
+    const tec = (await import("@/data/douane/tec-uemoa-2022.json")).default.lignes as unknown as [string][];
+    const codes = new Set(tec.map((l) => l[0].replace(/\D/g, "")));
+    const tous = Object.values(regimes).flat();
+    expect(new Set(tous).size).toBe(tous.length);
+    for (const c of tous) expect(codes.has(c), c).toBe(true);
+    for (const c of sansEquivalent) expect(tous).not.toContain(c);
+    const { taxeMali } = await import("@/lib/bibliotheque/accises-mali");
+    const taux = (c: string) => taxeMali(c)?.taux ?? null;
+    expect([taux("2009.89.39.00"), taux("2009.89.31.00"), taux("2202.99.10.00"), taux("2402.20.00.00"), taux("3923.21.00.00"), taux("9301.10.00.00"), taux("8704.21.10.00")]).toEqual([0.12, null, 0.15, 0.45, 0.1, null, null]);
+    for (const t of new Set(tec.map((l) => taxeMali(l[0])).filter(Boolean))) for (const p of t!.prefixes) expect(tec.some((l) => l[0].startsWith(p)), p).toBe(true);
   });
 });

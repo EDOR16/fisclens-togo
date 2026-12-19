@@ -5,6 +5,7 @@ const CHAMP = "w-full rounded-md border bg-background px-3 py-2 text-sm";
 
 const PAYS: Array<{ code: PaysCout; fr: string; en: string }> = [
   { code: "BF", fr: "Burkina Faso", en: "Burkina Faso" },
+  { code: "ML", fr: "Mali", en: "Mali" },
   { code: "SN", fr: "Sénégal", en: "Senegal" },
   { code: "TG", fr: "Togo", en: "Togo" },
 ];
@@ -17,7 +18,9 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
   const pct = (t: number) => `${(Math.round(t * 1e4) / 100).toLocaleString(locale)}${en ? "" : " "}%`;
   const lire = (cle: string) => (typeof params[cle] === "string" ? (params[cle] as string).slice(0, 40) : "");
   const pays: PaysCout = PAYS_COUT.find((p) => p === params.pays) ?? "TG";
-  const bf = pays === "BF";
+  const ml = pays === "ML";
+  /** Pays de l'AES : ni origine, ni transport, ni état du véhicule dans le calcul. */
+  const aes = pays === "BF" || ml;
   const sn = pays === "SN";
   const nom = PAYS.find((p) => p.code === pays)![langue];
   const soumis = params.code !== undefined;
@@ -51,8 +54,8 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
         <h2 className="text-xl font-semibold">{en ? `Estimate import duties and taxes: ${nom}` : `Estimer les droits et taxes d'une importation : ${nom}`}</h2>
         <p className="max-w-3xl text-sm text-muted-foreground">
           {en
-            ? `Rates ${bf ? "mostly " : ""}read in official texts, still to be validated by a local customs professional. Goods released for home use and originating outside ${bf ? "WAEMU and the AES" : "ECOWAS"}.`
-            : `Taux lus ${bf ? "surtout " : ""}dans les textes officiels, encore à valider par un professionnel local de la douane. Marchandises mises à la consommation et originaires d'un pays hors ${bf ? "UEMOA et hors AES" : "CEDEAO"}.`}
+            ? `Rates ${aes ? "mostly " : ""}read in official texts, still to be validated by a local customs professional. Goods released for home use and originating outside ${aes ? "WAEMU and the AES" : "ECOWAS"}.`
+            : `Taux lus ${aes ? "surtout " : ""}dans les textes officiels, encore à valider par un professionnel local de la douane. Marchandises mises à la consommation et originaires d'un pays hors ${aes ? "UEMOA et hors AES" : "CEDEAO"}.`}
         </p>
       </div>
       <nav aria-label={en ? "Country" : "Pays"} className="flex flex-wrap gap-2 text-sm">
@@ -72,7 +75,7 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
           <span>{en ? "Customs value, in FCFA" : "Valeur en douane, en FCFA"}</span>
           <input name="valeur" required inputMode="numeric" defaultValue={lire("valeur")} placeholder="1 000 000" className={CHAMP} />
         </label>
-        {bf ? null : sn ? (
+        {aes ? null : sn ? (
           <label className="space-y-1 text-sm">
             <span>Transport</span>
             <select name="transport" defaultValue={lire("transport") || "MER"} className={CHAMP}>
@@ -95,7 +98,7 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
             </label>
           </>
         )}
-        {!bf && (
+        {!aes && (
           <label className="space-y-1 text-sm">
             <span>{en ? "Vehicles only: condition" : "Véhicules seulement : état"}</span>
             <select name="etat" defaultValue={lire("etat")} className={CHAMP}>
@@ -118,7 +121,7 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
           </label>
         )}
         <div className="space-y-2 self-end text-sm">
-          {!sn && (
+          {!sn && !ml && (
             <label className="flex items-center gap-2">
               <input type="checkbox" name="cv" value="1" defaultChecked={lire("cv") === "1"} />
               {en ? "Passenger car of 13 fiscal horsepower or more" : "Véhicule de tourisme de 13 chevaux ou plus"}
@@ -148,7 +151,7 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
           <p className="text-sm">
             <span className="font-mono text-xs">{r.code}</span> · <span lang="fr">{r.designation}</span>
           </p>
-          {!bf && (sn ? estVehiculeSenegal(r.code) && !r.lignes.some((l) => l.sigle === "DE") : estVehicule(r.code) && !demande?.etat) && (
+          {!aes && (sn ? estVehiculeSenegal(r.code) && !r.lignes.some((l) => l.sigle === "DE") : estVehicule(r.code) && !demande?.etat) && (
             <p className="text-sm" role="alert">
               {en ? "This code is a vehicle: choose its condition, as the amount depends on it." : "Ce code est un véhicule : choisissez son état, car le montant en dépend."}
             </p>

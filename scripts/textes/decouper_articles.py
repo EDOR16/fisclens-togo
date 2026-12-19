@@ -46,7 +46,7 @@ freq = collections.Counter(l.strip() for l in lignes if l.strip())
 repetees = {l for l, n in freq.items() if n >= 15 and 15 <= len(l) < 140 and not re.match(r"^(Art|ARTICLE|Article|Abrog)", l)}
 lignes = [l for l in lignes if l.strip() not in repetees and not re.fullmatch(r"\s*(\d{1,4}|-\s*\d+\s*-|Page \d+.*)\s*", l)]
 
-SUFFIXE = r"(?:\s*(?:bis|ter|quater|quinquies|sexies|septies|octies|nonies|decies|[A-Z])\b\s*\d*)?"
+SUFFIXE = r"(?:\s*(?:bis|ter|quater|quinquies|sexies|septies|octies|nonies|decies|undecies|duodecies|[A-Z])\b\s*\d*)?"
 NUM = r"(?P<num>(?:[LPC]\s*[\.\-]?\s*)?(?:\d+|1er|premier)" + SUFFIXE + r"(?:\s*[\.\-]\s*\d+)*" + SUFFIXE + r"(?:\s+(?:à|et)\s+\d+" + SUFFIXE + ")?)"
 ART = re.compile(r"^\s*(?:ARTICLE|Article|Art)\s*\.?\s*" + NUM + r"(?:\s+\d{1,3}(?=\s*:))?\s*(?:[\.\-–:)]|\(|$|(?=Abrog))\s*[\.\-–:]*\s*(?P<corps>.*)$")
 # Rang d'un intitulé : chiffres romains ou arabes, ou « premier », « unique »…
@@ -124,7 +124,7 @@ while i < len(lignes):
     if niveau is not None and re.search(r"\s\d{1,4}$", s) and len(s.split()) > 3:  # sommaire sans points de conduite
         i += 1
         continue
-    if niveau is not None and len(s) < 160:
+    if niveau is not None and len(s) < (300 if s.startswith("Paragraphe ") else 160):
         titre = s
         # Intitulé poursuivi sur les lignes suivantes, en majuscules.
         while i + 1 < len(lignes):

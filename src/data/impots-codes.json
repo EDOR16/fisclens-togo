@@ -2549,67 +2549,101 @@
 {
 "libelle": "Impôt sur les traitements et salaires, impôt sur les pensions et rentes viagères",
 "famille": "salaires",
-"groupe": " › Impôts catégoriels sur le revenu › Détermination des impôts sur les revenus catégoriels",
+"groupe": "Fiscalité directe › Impôts catégoriels sur le revenu › Détermination des impôts sur les revenus catégoriels",
 "plages": [
 [
 20,
-54,
+30,
 "50",
+"60"
+],
+[
+41,
+54,
+"71",
 "86"
 ]
 ],
-"articles": 35
+"articles": 25
+},
+{
+"libelle": "Retenue sur les traitements et salaires",
+"famille": "salaires",
+"groupe": "Fiscalité directe › Impôts catégoriels sur le revenu › Détermination des impôts sur les revenus catégoriels › Impôt sur les traitements et salaires, impôt sur les pensions et rentes viagères",
+"plages": [
+[
+31,
+35,
+"61",
+"65"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Retenue sur les pensions et rentes viagères",
+"famille": "retenues",
+"groupe": "Fiscalité directe › Impôts catégoriels sur le revenu › Détermination des impôts sur les revenus catégoriels › Impôt sur les traitements et salaires, impôt sur les pensions et rentes viagères",
+"plages": [
+[
+36,
+40,
+"66",
+"70"
+]
+],
+"articles": 5
 },
 {
 "libelle": "L’impôt sur les bénéfices industriels et commerciaux",
 "famille": "revenu",
-"groupe": " › Impôts catégoriels sur le revenu › Détermination des impôts sur les revenus catégoriels",
+"groupe": "Fiscalité directe › Impôts catégoriels sur le revenu › Détermination des impôts sur les revenus catégoriels",
 "plages": [
 [
 55,
-92,
+97,
 "87",
 "137"
 ]
 ],
-"articles": 38
+"articles": 43
 },
 {
 "libelle": "Impôt sur les benefices non commerciaux",
 "famille": "revenu",
-"groupe": " › Impôts catégoriels sur le revenu › Détermination des impôts sur les revenus catégoriels",
+"groupe": "Fiscalité directe › Impôts catégoriels sur le revenu › Détermination des impôts sur les revenus catégoriels",
 "plages": [
 [
-93,
-103,
+98,
+110,
 "138",
-"152"
+"152 bis"
 ]
 ],
-"articles": 11
+"articles": 13
 },
 {
 "libelle": "Impôt sur les benefices de l’exploitation agricole",
 "famille": "revenu",
-"groupe": " › Impôts catégoriels sur le revenu › Détermination des impôts sur les revenus catégoriels",
+"groupe": "Fiscalité directe › Impôts catégoriels sur le revenu › Détermination des impôts sur les revenus catégoriels",
 "plages": [
 [
-104,
-110,
+111,
+118,
 "153",
 "159"
 ]
 ],
-"articles": 7
+"articles": 8
 },
 {
 "libelle": "L’impôt sur les plus-values immobilières non professionnelles",
 "famille": "plus-values",
-"groupe": " › Impôts catégoriels sur le revenu › Détermination des impôts sur les revenus catégoriels",
+"groupe": "Fiscalité directe › Impôts catégoriels sur le revenu › Détermination des impôts sur les revenus catégoriels",
 "plages": [
 [
-111,
-119,
+125,
+133,
 "160",
 "169"
 ]
@@ -2619,25 +2653,25 @@
 {
 "libelle": "Impôt sur les revenus de capitaux mobiliers",
 "famille": "capitaux-mobiliers",
-"groupe": " › Impôts catégoriels sur le revenu › Détermination des impôts sur les revenus catégoriels",
+"groupe": "Fiscalité directe › Impôts catégoriels sur le revenu › Détermination des impôts sur les revenus catégoriels",
 "plages": [
 [
-120,
-146,
+134,
+161,
 "170",
 "196 à 197"
 ]
 ],
-"articles": 27
+"articles": 28
 },
 {
 "libelle": "Retenue à la source sur les revenus non salariaux",
 "famille": "retenues",
-"groupe": " › Impôts catégoriels sur le revenu › Dispositions diverses",
+"groupe": "Fiscalité directe › Impôts catégoriels sur le revenu › Dispositions diverses",
 "plages": [
 [
-147,
-148,
+162,
+163,
 "198",
 "198 bis à 198 ter"
 ]
@@ -2647,25 +2681,25 @@
 {
 "libelle": "Taxes sur les salaires",
 "famille": "salaires-employeur",
-"groupe": "",
+"groupe": "Fiscalité directe",
 "plages": [
 [
-151,
-153,
+166,
+170,
 "201",
-"203"
+"203 ter"
 ]
 ],
-"articles": 3
+"articles": 5
 },
 {
 "libelle": "Taxe d’apprentissage",
 "famille": "salaires-employeur",
-"groupe": " › Taxes sur les salaires",
+"groupe": "Fiscalité directe › Taxes sur les salaires",
 "plages": [
 [
-154,
-164,
+171,
+181,
 "204",
 "215 à 218"
 ]
@@ -2675,41 +2709,41 @@
 {
 "libelle": "Impôt sur les sociétés",
 "famille": "societes",
-"groupe": "",
+"groupe": "Fiscalité directe",
 "plages": [
 [
-165,
-190,
-"220",
-"244"
+182,
+209,
+"219",
+"243 quater"
 ]
 ],
-"articles": 26
+"articles": 28
 },
 {
 "libelle": "Impôt minimum forfaitaire des sociétés et des entreprises relevant du régime déclaratif",
 "famille": "minimum",
-"groupe": "",
+"groupe": "Fiscalité directe",
 "plages": [
 [
-191,
-193,
-"245",
+210,
+213,
+"244",
 "247 à 250"
 ]
 ],
-"articles": 3
+"articles": 4
 },
 {
 "libelle": "Prélèvement forfaitaire",
 "famille": "autres",
-"groupe": "",
+"groupe": "Fiscalité directe",
 "plages": [
 [
-194,
-197,
+214,
+217,
 "251",
-"252 à 254"
+"255 bis et 256"
 ]
 ],
 "articles": 4
@@ -2717,39 +2751,53 @@
 {
 "libelle": "Contribution foncière unique",
 "famille": "foncier",
-"groupe": "",
+"groupe": "Fiscalité directe",
 "plages": [
 [
-198,
-228,
+218,
+236,
 "257",
+"274"
+]
+],
+"articles": 19
+},
+{
+"libelle": "Taxe professionnelle unique",
+"famille": "synthetique",
+"groupe": "Fiscalité directe",
+"plages": [
+[
+237,
+249,
+"275",
 "287"
 ]
 ],
-"articles": 31
+"articles": 13
 },
 {
 "libelle": "Patentes et licences",
 "famille": "patente",
-"groupe": "",
+"groupe": "Fiscalité directe",
 "plages": [
 [
-229,
-265,
+250,
+290,
 "288",
 "329"
 ]
 ],
-"articles": 37
+"articles": 41
 },
 {
 "libelle": "Taxe unique sur les véhicules (TUV)",
 "famille": "transport",
-"groupe": "",
+"groupe": "Fiscalité directe",
 "plages": [
 [
-266,
-273,
+291,
+298,
 "330",
 "338"
 ]
@@ -2759,11 +2807,11 @@
 {
 "libelle": "Taxe sur les armes à feu",
 "famille": "autres",
-"groupe": " › Autres impôts perçus au profit des collectivités locales",
+"groupe": "Fiscalité directe › Autres impôts perçus au profit des collectivités locales",
 "plages": [
 [
-275,
-286,
+300,
+311,
 "343",
 "354"
 ]
@@ -2776,13 +2824,13 @@
 "groupe": "Fiscalité indirecte",
 "plages": [
 [
-287,
-318,
+312,
+384,
 "355",
-"410"
+"410 quater"
 ]
 ],
-"articles": 32
+"articles": 73
 },
 {
 "libelle": "Taxe sur les activites financieres (TAF)",
@@ -2790,8 +2838,8 @@
 "groupe": "Fiscalité indirecte",
 "plages": [
 [
-319,
-328,
+385,
+394,
 "411",
 "420"
 ]
@@ -2804,13 +2852,13 @@
 "groupe": "Fiscalité indirecte",
 "plages": [
 [
-329,
-333,
+395,
+401,
 "421",
-"425"
+"427"
 ]
 ],
-"articles": 5
+"articles": 7
 },
 {
 "libelle": "Droits d’accises",
@@ -2818,95 +2866,83 @@
 "groupe": "Fiscalité indirecte",
 "plages": [
 [
-334,
-352,
+402,
+418,
 "428",
 "447 à 484"
 ]
 ],
-"articles": 19
+"articles": 17
 },
 {
 "libelle": "Autres impôts, redevances droits et taxes",
 "famille": "autres",
-"groupe": "Autres impôts, redevances droits et taxes",
+"groupe": "",
 "plages": [
 [
-353,
-355,
+419,
+422,
 "485",
 "488"
-],
-[
-365,
-368,
-"498",
-"501"
-],
-[
-381,
-383,
-"515",
-"518"
 ]
 ],
-"articles": 10
+"articles": 4
 },
 {
 "libelle": "Taxe de promotion touristique (TPT)",
 "famille": "jeux-tourisme",
-"groupe": "Autres impôts, redevances droits et taxes › Autres impôts, redevances droits et taxes › Ressources du fonds de promotion et de developpement du tourisme",
+"groupe": "Autres impôts, redevances droits et taxes › Ressources du fonds de promotion et de developpement du tourisme",
 "plages": [
 [
-356,
-358,
+423,
+429,
 "489",
-"491"
+"495"
 ]
 ],
-"articles": 3
+"articles": 7
 },
 {
 "libelle": "Taxe de plage (TP)",
 "famille": "autres",
-"groupe": "2. les restaurants non classés : deux cent cinquante mille (250 000) francs guinéens ;",
+"groupe": "Autres impôts, redevances droits et taxes › Ressources du fonds de promotion et de developpement du tourisme",
 "plages": [
 [
-363,
-364,
+430,
+435,
 "496",
-"497"
+"501"
 ]
 ],
-"articles": 2
+"articles": 6
 },
 {
 "libelle": "Taxe sur la location de véhicules (TLV)",
 "famille": "transport",
-"groupe": "Autres impôts, redevances droits et taxes",
+"groupe": "Autres impôts, redevances droits et taxes › Ressources du fonds de promotion et de developpement du tourisme",
 "plages": [
 [
-369,
-371,
+436,
+441,
 "502",
-"504"
+"507"
 ]
 ],
-"articles": 3
+"articles": 6
 },
 {
 "libelle": "Redevance sur les antennes paraboliques",
 "famille": "autres",
-"groupe": "",
+"groupe": "Autres impôts, redevances droits et taxes",
 "plages": [
 [
-374,
-378,
+442,
+445,
 "508",
-"507"
+"511 et 512"
 ]
 ],
-"articles": 5
+"articles": 4
 },
 {
 "libelle": "Taxe sur les jeux de hasard",
@@ -2914,13 +2950,13 @@
 "groupe": "Autres impôts, redevances droits et taxes",
 "plages": [
 [
-379,
-379,
+446,
+449,
 "513",
-"513"
+"513 quater"
 ]
 ],
-"articles": 1
+"articles": 4
 },
 {
 "libelle": "Redevances de licences de peche industrielle",
@@ -2928,41 +2964,69 @@
 "groupe": "Autres impôts, redevances droits et taxes",
 "plages": [
 [
-380,
-380,
+450,
+454,
 "514",
-"514"
+"518"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Contribution de solidarité à l’unitaid",
+"famille": "autres",
+"groupe": "Autres impôts, redevances droits et taxes",
+"plages": [
+[
+455,
+458,
+"518 bis",
+"518 quinquies"
+]
+],
+"articles": 4
+},
+{
+"libelle": "Taxe sur l’accès aux réseaux des télécommunications (TARTEL)",
+"famille": "telecom",
+"groupe": "Autres impôts, redevances droits et taxes",
+"plages": [
+[
+459,
+467,
+"518 sexies A",
+"518 sexies I"
+]
+],
+"articles": 9
+},
+{
+"libelle": "Taxe sur la consommation téléphonique (TCT)",
+"famille": "autres",
+"groupe": "Autres impôts, redevances droits et taxes",
+"plages": [
+[
+468,
+468,
+"518 septies",
+"518 septies"
 ]
 ],
 "articles": 1
 },
 {
-"libelle": "Les droits d’enregistrement",
+"libelle": "Enregistrement et timbre",
 "famille": "enregistrement",
-"groupe": " › 5. les certificats de propriété ;",
+"groupe": "",
 "plages": [
 [
-384,
-386,
+469,
+537,
 "519",
-"521"
+"613 à 624"
 ]
 ],
-"articles": 3
-},
-{
-"libelle": "Les droits de timbre",
-"famille": "timbre",
-"groupe": "le paiement pour solde puisse intervenir plus de trois (3) ans après l’expiration du délai prévu pour souscrire la déclaration de succession",
-"plages": [
-[
-419,
-424,
-"562",
-"597"
-]
-],
-"articles": 6
+"articles": 69
 }
 ],
 "ml-cgi": [

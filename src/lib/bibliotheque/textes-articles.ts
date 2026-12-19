@@ -36,7 +36,7 @@ export const CODES_ARTICLES: ReadonlyArray<CodeArticles> = [
   { id: "td-cgi", pays: "TD", titre: "Code général des impôts du Tchad", version: "édition 2026 (LF 2026)", url: null, langue: "fr", court: "CGI 2026" },
   { id: "cg-cgi-1", pays: "CG", titre: "Code général des impôts du Congo, tome 1", version: "2021", url: null, langue: "fr", court: "CGI, tome 1" },
   { id: "cg-cgi-2", pays: "CG", titre: "Code général des impôts du Congo, tome 2", version: "2021", url: null, langue: "fr", court: "CGI, tome 2" },
-  { id: "gn-cgi", pays: "GN", titre: "Code général des impôts de Guinée (Loi L/2021/032/AN)", version: "applicable au 01/01/2022", url: "https://dgi.gov.gn/code-general-des-impots/", langue: "fr", court: "CGI 2022" },
+  { id: "gn-cgi", pays: "GN", titre: "Code général des impôts de Guinée (Loi L/2021/032/AN)", version: "applicable au 01/01/2022", url: "https://mbudget.gov.gn/wp-content/uploads/Code-General-des-Impots.pdf", langue: "fr", court: "CGI 2022" },
   { id: "cd-code", pays: "CD", titre: "Code des impôts de la RDC", version: "édition 2023", url: "https://dgi.gouv.cd/wp-content/uploads/2025/10/CODE-DES-IMPOTS-2023.pdf", langue: "fr", court: "Code des impôts 2023" },
 ];
 

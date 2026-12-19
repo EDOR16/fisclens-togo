@@ -75,7 +75,10 @@ export const TEXTES: ReadonlyArray<TexteBibliotheque> = [
   { portee: "BF", nature: "SECURITE_SOCIALE", titre: "CNSS : cotisations sociales", version: "décret n° 2023-0129", url: "https://cnssbf.org/cotisations-sociales/", langue: "fr", officielle: true, statut: "INTEGRE" },
 
   // ─── Mali ───
-  { portee: "ML", nature: "CGI", titre: "Code général des impôts (loi n° 06-067)", version: "à jour du 02/08/2017", url: "https://www.dgi.gouv.ml/CGI/", langue: "fr", officielle: true, statut: "PARTIEL", note: "La DGI ne publie pas de version plus récente." },
+  { portee: "ML", nature: "CGI", titre: "Code général des impôts et Livre de procédures fiscales (lois n° 06-067 et 06-068)", version: "à jour du 02/08/2017", url: "https://www.dgi.gouv.ml/CGI/", langue: "fr", officielle: true, statut: "PARTIEL", note: "La DGI ne publie pas de version plus récente. Les modifications de 2018 à 2026 sont relevées dans les Journaux officiels, dont quelques numéros étaient indisponibles en ligne ; la loi de finances 2018 (fin 2017) n'a pas été lue." },
+  { portee: "ML", nature: "CGI", titre: "Lois et ordonnances modifiant le CGI : n° 2018-009, n° 2023-048 et 2023-049, n° 2025-006 et n° 2025-015", version: "JO 2018-07, 2023-24, 2025-03 et 2025-09", url: "https://sgg-mali.ml/JO/2025/mali-jo-2025-09.pdf", langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "ML", nature: "CGI", titre: "Décret n° 2025-0732/PT-RM : taux de l'impôt spécial sur certains produits", version: "JO n° 31 bis du 21/11/2025", url: "https://sgg-mali.ml/JO/2025/mali-jo-2025-31-bis.pdf", langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "ML", nature: "CGI", titre: "Ordonnance n° 2026-022/PT-RM : ressources fiscales des collectivités territoriales", version: "JO n° 21 du 11/09/2026", url: "https://sgg-mali.ml/JO/2026/mali-jo-2026-21.pdf", langue: "fr", officielle: true, statut: "INTEGRE" },
   { portee: "ML", nature: "SECURITE_SOCIALE", titre: "INPS et AMO : tableau du CLEISS", version: "01/01/2025", url: null, langue: "fr", officielle: false, statut: "INTEGRE" },
 
   // ─── Niger ───

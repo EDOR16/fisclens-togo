@@ -4,6 +4,9 @@ export const SIGLES_SN: Record<string, { fr: string; en: string }> = {
 export const SIGLES_BF: Record<string, { fr: string; en: string }> = {
   TS: { fr: "taxe sur le produit (CGI du Burkina Faso, art. 354 à 382-1)", en: "tax on the product (Burkina Faso tax code, art. 354 to 382-1)" },
 };
+export const SIGLES_NE: Record<string, { fr: string; en: string }> = {
+  TIPP: { fr: "taxe intérieure sur les produits pétroliers (Niger, par litre ou par kg)", en: "domestic tax on petroleum products (Niger, per litre or kg)" },
+};
 export const SIGLES_ML: Record<string, { fr: string; en: string }> = {
   ISCP: { fr: "impôt spécial sur certains produits (décret n° 2025-0732 du Mali)", en: "special tax on certain products (Mali, Decree No. 2025-0732)" },
 };

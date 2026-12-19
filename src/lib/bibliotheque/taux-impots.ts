@@ -59,6 +59,36 @@ export const TEXTES_SOURCES: Record<string, TexteSource> = {
     url: "https://www.impots.ne/assets/docs/CODE%20GENERAL%20DES%20IMPOTS%20CGI%202026.pdf",
     enVigueur: "2026-01-01",
   },
+  "ne-lfr-2026": {
+    id: "ne-lfr-2026",
+    titre: "Ordonnance n° 2026-45 du 21 août 2026, première rectification de la loi de finances 2026 du Niger",
+    url: "https://finances.gouv.ne/index.php/lois-de-finances/category/165-loi-de-finances-2026",
+    enVigueur: "2026-08-21",
+  },
+  "ne-budget-2025": {
+    id: "ne-budget-2025",
+    titre: "Budget citoyen 2025 du Niger, mesures fiscales et douanières (ministère des Finances, reproduit par CABRI)",
+    url: "https://www.cabri-sbo.org/uploads/bia/Niger_2025_Approval_External_CitizensBudget_Institution_ECOWASCEN-SAD_French_00e5bc.pdf",
+    enVigueur: "2025-01-01",
+  },
+  "ne-lf-2023": {
+    id: "ne-lf-2023",
+    titre: "Loi n° 2022-44 du 6 décembre 2022, loi de finances 2023 du Niger (Journal officiel, 1er cahier)",
+    url: "https://finances.gouv.ne/index.php/lois-de-finances/category/152-loi-de-finances-2023",
+    enVigueur: "2023-01-01",
+  },
+  "ne-fssp-2025": {
+    id: "ne-fssp-2025",
+    titre: "Ordonnance n° 2025-35 du 22 octobre 2025 (Fonds de solidarité pour la sauvegarde de la patrie) ; texte non trouvé, taux publiés par GTAI, agence publique allemande",
+    url: "https://www.gtai.de/de/trade/niger/zoll/niger-erhebt-neue-abgabe-auf-importe-und-exporte-1951690",
+    enVigueur: "2025-12-05",
+  },
+  "ne-omc-2017": {
+    id: "ne-omc-2017",
+    titre: "Examen des politiques commerciales du Niger, octobre 2017 (OMC)",
+    url: "https://www.wto.org/french/tratop_f/tpr_f/s362-06_f.pdf",
+    enVigueur: null,
+  },
   "td-cgi-2026": {
     id: "td-cgi-2026",
     titre: "CGI du Tchad 2026, à jour de la loi de finances 2026, et textes reproduits en annexe (DGI)",
@@ -486,6 +516,12 @@ const releve = (pays: string, source: string) => (impot: string, objet: string, 
 });
 const bj = releve("BJ", "bj-cgi-2026");
 const ne = releve("NE", "ne-cgi-2026");
+const neLfr = releve("NE", "ne-lfr-2026");
+const neBudget = releve("NE", "ne-budget-2025");
+const neLf23 = releve("NE", "ne-lf-2023");
+const neFssp = releve("NE", "ne-fssp-2025");
+/** Veille de la signature de l'ordonnance n° 2026-45. */
+const NE_FIN_LFR = { jusquau: "2026-08-20" };
 
 // Bénin : tout est lu dans le CGI 2026, qui intègre les lois de finances 2024 à 2026 ;
 // `remplace` compare avec le CGI 2023.
@@ -555,6 +591,7 @@ TAUX_RELEVES.push(
 TAUX_RELEVES.push(
   ne("Impôt sur les sociétés", "Taux", "30 % ; 26 % (industries manufacturières, presse agréée, enseignement et soins de santé exclusifs)", "58"),
   ne("Impôt sur les sociétés", "Impôt minimum forfaitaire", "1,75 % du CA ; 0,75 % (industrie) ; 3 % de la marge brute quand elle sert de base ; 8 % de la marge brute (marketeurs et promoteurs d'hydrocarbures)", "62"),
+  neLfr("Impôt sur les sociétés", "Impôt minimum forfaitaire des entreprises agréées à la commercialisation de l'or", "35 % de la marge brute des marchandises exportées et déclarées ; libératoire de l'impôt sur ce bénéfice", "62"),
   ne("Impôt sur les sociétés", "Acomptes", "3 acomptes de 20 % de l'impôt de l'exercice précédent", "67"),
   ne("Impôt sur les bénéfices d'affaires des personnes physiques", "Taux", "28 %, avec le même impôt minimum forfaitaire que l'IS", "83"),
   ne("Impôt forfaitaire", "Régime général (CA inférieur à 50 millions)", "3 % du CA (négoce), 30 000 FCFA au moins ; 5 % (autres activités), 40 000 FCFA au moins", "122"),
@@ -564,6 +601,7 @@ TAUX_RELEVES.push(
   ne("Précompte IS/IBA", "Marché intérieur", "Services : 5 % avec NIF, 8 % sans NIF ; biens : 2 % avec NIF, 5 % sans NIF", "93"),
   ne("Retenues à la source", "Prestataires non-résidents", "20 % de la rémunération brute hors TVA", "105"),
   ne("Retenues à la source", "Retenue de conformité fiscale (contribuables inconnus ou non à jour)", "10 % de la valeur en douane majorée ou du prix toutes taxes comprises", "110"),
+  neLfr("Retenues à la source", "Intermédiaires d'assurances", "2 % du montant hors taxes versé par les compagnies d'assurances", "112 ter"),
   ne("Impôt sur les traitements et salaires", "Barème mensuel", "1 % jusqu'à 25 000 ; 2 % ; 6 % ; 13 % ; 25 % ; 30 % ; 32 % ; 34 % ; 35 % au-delà de 1 000 000 FCFA", "150", { modifiePar: "LF 2026" }),
   ne("Impôt sur les traitements et salaires", "Abattement pour charges de famille", "7 % (1 charge) à 30 % (7 charges)", "149"),
   ne("Impôt sur les revenus locatifs", "Taux", "12 % ; 6 % pour les revenus en nature", "166"),
@@ -589,12 +627,14 @@ TAUX_RELEVES.push(
   ne("Droits d'accises", "Boissons", "Non alcoolisées et eau minérale importée 15 % ; énergisantes 20 % ; bières, vins et vermouths 45 % ; spiritueux 50 %", "369"),
   ne("Droits d'accises", "Tabacs et cigarettes électroniques", "50 %", "369"),
   ne("Droits d'accises", "Autres produits", "Huiles 15 % ; noix de cola 20 % ; parfumerie 20 % ; café et thé 15 ou 20 % ; véhicules de tourisme 5 % ; sachets plastiques 10 %", "369"),
-  ne("Droits d'accises", "Or et métaux précieux exportés", "5 % de la valeur", "379"),
+  neLfr("Taxe à l'exportation de l'or brut", "Taxe unique, perçue par la douane", "100 000 FCFA par kilogramme", "379", { remplace: "Taxe spécifique de 5 % de la valeur" }),
   ne("Taxe intérieure sur les produits pétroliers", "Production", "7,5 % du prix sortie usine (super et gasoil)", "384"),
   ne("Taxe intérieure sur les produits pétroliers", "Importation", "Super 75 F/l ; gasoil 29 F/l ; carburéacteur 30 F/l ; essence aviation 85 F/l ; graisses 480 F/kg ; huiles 450 F/kg ; pétrole, fuels et gaz 0", "384", { question: "L'article 385 prévoit des ajustements automatiques par voie réglementaire : quels tarifs s'appliquent aujourd'hui ?" }),
   ne("Taxe sur les activités financières", "Taux", "18 %", "391"),
-  ne("Taxe sur les dépôts et transferts d'argent", "Taux", "0,5 % du montant brut ; 5 % au-delà de 2 000 000 FCFA", "394 sexies", { question: "Au-delà de 2 000 000 FCFA, le taux de 5 % porte-t-il sur tout le montant ou sur la seule part qui dépasse ?" }),
+  ne("Taxe sur les dépôts et transferts d'argent", "Taux, jusqu'à sa suppression en août 2026", "0,5 % du montant brut ; 5 % au-delà de 2 000 000 FCFA", "394 sexies", NE_FIN_LFR),
+  neLfr("Taxe sur les dépôts et transferts d'argent", "Suppression", "Taxe supprimée le 21 août 2026", "394 sexies", { remplace: "0,5 % du montant brut ; 5 % au-delà de 2 000 000 FCFA" }),
   ne("Taxe sur les paiements en numéraire", "Taux", "1 % du montant hors TVA ; exonération jusqu'à 100 000 FCFA", "394 decies", { modifiePar: "LF 2026" }),
+  neLfr("Taxe sur les paiements en numéraire", "Qui la supporte", "L'acquéreur ; le client au régime réel, l'État et les ONG la retiennent quand le fournisseur a demandé des espèces", "394 decies", { remplace: "Collecte par les entreprises au régime réel" }),
   ne("Taxe unique sur les assurances", "Tarif", "Navigation 8 % ; incendie 20 % ; rente viagère 9 % ; crédits à l'exportation 1,20 % ; autres risques 12 %", "399"),
   ne("Taxe sur l'utilisation des réseaux de télécommunications", "Taux", "3 % du CA hors taxes", "407"),
   ne("Taxe sur les abonnements audiovisuels", "Taux", "10 % de l'abonnement", "414"),
@@ -608,10 +648,12 @@ TAUX_RELEVES.push(
   ne("Droits d'enregistrement", "Baux", "3 % (immeubles et meubles) ; emphytéose et crédit-bail immobilier 1 %", "464 et 465"),
   ne("Droits d'enregistrement", "Partages", "1 % ; soulte sur meubles 7 %", "466"),
   ne("Droits d'enregistrement", "Commande publique et contrats privés", "Commande publique 5 % ; contrats entre personnes privées 2 % ; sous-traitance 50 000 FCFA", "470 et 471", { modifiePar: "LF 2026" }),
+  neLfr("Droits d'enregistrement", "Marchés des sociétés d'État et d'économie mixte au régime dérogatoire", "2 %", "470", { remplace: "5 %" }),
   ne("Droits d'enregistrement", "Jugements", "5 % des condamnations", "475"),
   ne("Droits d'enregistrement", "Successions et donations", "0 à 4 % (ligne directe, époux) ; 2 à 6 % (frères et sœurs) ; 4 à 8 % (3e degré) ; 5 à 9 % (4e degré) ; 15 à 19 % (au-delà)", "532"),
   ne("Droits d'enregistrement", "Minimum de perception", "6 000 FCFA", "447"),
   ne("Droits de timbre", "Timbre de dimension", "1 500 FCFA par page ; 200 FCFA pour les actes des articles 549 à 551", "552"),
+  neLfr("Droits de timbre", "Attestation de régularité fiscale (original)", "10 000 FCFA", "552", { remplace: "1 500 FCFA par page" }),
   ne("Droits de timbre", "Effets de commerce", "1 % ; 2,5 % (effets tirés de l'étranger) ; 0,25 % (effets domiciliés)", "557"),
   ne("Droits de timbre", "Quittances", "200 FCFA par facture", "560"),
   ne("Droits de timbre", "Passeport et carte d'identité", "Passeport 20 000 FCFA (50 000 FCFA à l'étranger) + 5 000 FCFA de dossier ; carte d'identité 500 FCFA", "561 et 562"),
@@ -623,6 +665,26 @@ TAUX_RELEVES.push(
   ne("Taxes communales et régionales", "Permis de conduire, zoos privés, chasse", "2 000 FCFA par permis ; 30 000 FCFA par an ; 20 000 000 FCFA par saison de chasse", "919, 920 et 921"),
   ne("Publicité foncière et domaine", "Droits", "Mutation 1 % ; superficie 0,5 % ; immatriculation 2 % (habitat) ou 3 % (zones industrielles et commerciales) ; autres inscriptions 1,5 %", "1049"),
   ne("Publicité foncière et domaine", "Occupation du domaine public", "3 000 FCFA par m² et par an (usage commercial)", "1125"),
+  // Mines : articles réinsérés par l'ordonnance n° 2026-45
+  neLfr("Redevances et taxes minières", "Redevance minière", "Diamants 7,5 % ; uranium 7 % ; pierres précieuses 6 % ; or 5,5 à 7 % selon le cours de l'once ; métaux de base et autres 4,5 % du chiffre d'affaires hors TVA", "865"),
+  neLfr("Redevances et taxes minières", "Taxe d'exploitation (artisanal, semi-mécanisé, haldes et résidus)", "Or : 0,75 % de la valeur déclarée, 2,5 % pour le minerai brut des haldes, terrils et résidus, au moins 2 500 000 FCFA par an et par autorisation à partir de la 2e année ; autres substances 2,5 %", "866"),
+  neLfr("Redevances et taxes minières", "Taxe de commercialisation", "Or 0,1 % de la valeur déclarée, au moins 2 500 000 FCFA par an et par agrément ; autres substances 3 %", "867", { remplace: "3 % de la valeur du produit à exporter, toutes substances" }),
+  neLfr("Redevances et taxes minières", "Taxe trimestrielle sur les équipements", "10 000 à 300 000 FCFA par équipement", "869"),
+  neLfr("Prélèvement pour la modernisation de l'administration fiscale", "Grandes entreprises", "0,1 % du chiffre d'affaires, plafonné à 3 000 000 FCFA (CA jusqu'à 10 milliards), 7 000 000 (jusqu'à 30 milliards) ou 15 000 000 (au-delà)", "Ordonnance, art. 16"),
+  // Douane
+  releve("NE", "ne-omc-2017")("Droits et taxes de douane", "Droit de douane", "0 %, 5 %, 10 %, 20 % ou 35 % de la valeur en douane, selon le produit (TEC de l'UEMOA)", "Rapport, 3.21"),
+  neBudget("Droits et taxes de douane", "Redevance statistique à l'importation (RS)", "1 % de la valeur en douane, produits exonérés compris ; sauf ambassades et organismes des Nations unies", "Budget citoyen, p. 16"),
+  releve("NE", "ne-omc-2017")("Droits et taxes de douane", "Prélèvement communautaire de solidarité, UEMOA (PCS)", "0,8 % de la valeur en douane", "Rapport, 3.21", { remplace: "1 %, avant l'acte de l'UEMOA du 10 avril 2017", question: "Le rapport de l'OMC cite ce prélèvement sans son taux ; 0,8 % est celui d'autres pays de l'UEMOA. Est-ce aussi celui du Niger ?" }),
+  neLfr("Droits et taxes de douane", "Prélèvement confédéral de l'AES (PC-AES)", "0,5 % de la valeur en douane", "Ordonnance, art. 20", { remplace: "Prélèvement communautaire de la CEDEAO", question: "L'ordonnance cite la recette, pas le taux : 0,5 % vient de la presse. Quel texte nigérien le fixe ?" }),
+  neLfr("Droits et taxes de douane", "Prélèvement de l'Union africaine (PUA)", "0,2 % de la valeur en douane", "Ordonnance, art. 20", { question: "L'ordonnance cite la recette, pas le taux : 0,2 % est celui de la décision de l'Union africaine de 2016. Est-il appliqué au Niger, et à quelles marchandises ?" }),
+  neFssp("Droits et taxes de douane", "Prélèvement du FSSP sur les biens importés dits de luxe", "12 % : boissons alcoolisées, bière sans alcool, boissons énergisantes, cosmétiques et parfums ; 10 % : jus de fruits, soupes et bouillons, réfrigérateurs ; 7 % : tabacs ; 5 % : véhicules neufs, eaux minérales et gazeuses, meubles ; 3 % : voitures de tourisme, sachets et emballages plastiques", "Source secondaire", { question: "Le texte de l'ordonnance n'a pas été trouvé, et une partie de la presse annonce 2 à 3 %. Quels sont les codes, les taux et la base ?" }),
+  neFssp("Droits et taxes de douane", "Prélèvement du FSSP à l'exportation", "4 % sur certains produits agricoles, d'élevage et de la pêche", "Source secondaire", { question: "Quels produits et quelle base ? S'ajoute-t-il à la redevance statistique à l'exportation ?" }),
+  neBudget("Droits et taxes de douane", "Redevance statistique à l'exportation (RSE)", "3 % sur les produits agro-sylvo-pastoraux et de la pisciculture", "Budget citoyen, p. 16"),
+  neBudget("Droits et taxes de douane", "Taxe d'admission temporaire (TAT)", "1 % de la valeur en douane, renouvellements et mutations compris", "Budget citoyen, p. 16"),
+  neLf23("Droits et taxes de douane", "Véhicules neufs de transport de marchandises et de voyageurs", "Exonérés de droits et taxes, sauf redevance statistique et prélèvements communautaires", "LF 2023, art. 48", { question: "L'exonération, rappelée par le budget 2025, s'applique-t-elle à tous les importateurs ?" }),
+  neLf23("Droits et taxes de douane", "Matériels agricoles et d'irrigation importés", "Exonérés de droits et taxes, sauf prélèvements communautaires, selon une liste réglementaire", "LF 2023, art. 47", { question: "Quel texte fixe la liste des matériels ?" }),
+  neLf23("Droits et taxes de douane", "Taxe spéciale de réexportation, cigarettes électroniques", "25 %", "LF 2023, art. 46"),
+  releve("NE", "ne-omc-2017")("Droits et taxes de douane", "Taxe de vérification des importations", "1 % de la valeur FOB", "Rapport, 3.16", { question: "Taux de 2017 : est-il toujours appliqué ?" }),
 );
 
 // --- Tchad ---

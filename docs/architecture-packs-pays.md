@@ -724,6 +724,13 @@ Page `/bibliotheque/douane` et module `src/lib/bibliotheque/douane.ts`.
 - `coutImportationBurkina` : taxes du CGI sur valeur + tous les droits ; TVA sur le tout ; acompte (1 % ou 5 %) à part.
 - À confirmer : PCS (1 % dans un texte de 2015 ; l'acte additionnel n° 03/2017/CCEG/UEMOA l'a réduit, 0,8 % ailleurs dans l'UEMOA), cumul du PC-AES et de l'ancien PC, contributions lues dans le rapport OMC de 2017.
 
+### Douane et impôts du Niger (19/12/2026)
+
+- `ne-cgi.json` : articles modifiés ou créés par l'ordonnance n° 2026-45 du 21/08/2026 recopiés à la main depuis le scan (mention sous chaque article). Tableaux des articles 863 et 864 non recopiés.
+- `ne-douane.json` : loi n° 2018-19, 382 articles, extraite avec `pdftotext -layout` (sans cette option, les alinéas sont mélangés).
+- `accises-niger.ts` : accises (art. 369), TVA (art. 322 et 336), TIPP (art. 384), avec les codes du CGI ramenés à la nomenclature 2022. Prélèvement FSSP : source secondaire, hors total.
+- Non trouvés : texte de l'ordonnance n° 2025-35, liste des quotas de l'ordonnance n° 2025-36, liste du matériel agricole exonéré, liste des produits de la taxe environnement, taux nigériens du PCS et du PC-AES.
+
 ### Douane du Mali (19/12/2026)
 
 - Prélèvements : lettre circulaire n° 0021 du 05/12/2022 (RS 1 %, PCS 0,8 %). PC-AES cité par un arrêté de février 2026 ; son taux (0,5 %) vient de la presse.

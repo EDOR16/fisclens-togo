@@ -1,5 +1,5 @@
 /**
- * Coût d'une importation au Togo, au Sénégal, au Burkina Faso ou au Mali : droits et taxes perçus par la douane.
+ * Coût d'une importation au Togo, au Sénégal, au Burkina Faso, au Mali ou au Niger : droits et taxes perçus par la douane.
  *
  * Chaque taux vient d'un texte lu (voir `source`). Ce que les textes ne
  * disent pas n'est pas deviné : les prélèvements dont l'assiette n'est écrite
@@ -8,6 +8,7 @@
  */
 
 import { exonerationTvaBurkina, taxeBurkina } from "@/lib/bibliotheque/accises-burkina";
+import { acciseNiger, emballagePlastique, estTransportNeuf, materielAgricole, prelevementFssp, regimeTvaNiger, tippNiger } from "@/lib/bibliotheque/accises-niger";
 import { regimeTvaMali, taxeMali } from "@/lib/bibliotheque/accises-mali";
 import { alimentPeutEtreExonere, taxeSpecifiqueSenegal, tvaSenegal } from "@/lib/bibliotheque/accises-senegal";
 import { acciseTogo } from "@/lib/bibliotheque/accises-togo";
@@ -15,8 +16,8 @@ import { ligneTec } from "@/lib/bibliotheque/douane";
 
 type Bi = { fr: string; en: string };
 
-export type PaysCout = "TG" | "SN" | "BF" | "ML";
-export const PAYS_COUT: PaysCout[] = ["BF", "ML", "SN", "TG"];
+export type PaysCout = "TG" | "SN" | "BF" | "ML" | "NE";
+export const PAYS_COUT: PaysCout[] = ["BF", "ML", "NE", "SN", "TG"];
 export type Origine = "HORS_AFRIQUE" | "AFRIQUE_HORS_CEDEAO";
 /** Véhicules de cinq ans au plus : abattements de l'article 8 de la loi de finances 2026. */
 export type EtatVehicule = "ELECTRIQUE_NEUF" | "NEUF" | "1_2_ANS" | "3_5_ANS" | "PLUS_5_ANS" | "USAGE";
@@ -573,7 +574,139 @@ export function coutImportationMali(d: DemandeCout): ResultatCout | null {
   return { code, designation, valeur: base, valeurRetenue: base, lignes, totalTaxes, acompte: null, aPayer: totalTaxes, aConfirmer, texteAConfirmer: TEXTE_MALI, notes };
 }
 
-export const coutImportation = (d: DemandeCout) => (d.pays === "ML" ? coutImportationMali(d) : d.pays === "BF" ? coutImportationBurkina(d) : d.pays === "SN" ? coutImportationSenegal(d) : coutImportationTogo(d));
+const TEXTE_NIGER: Bi = {
+  fr: "Ces montants dépendent de l'importateur ou du produit, ou bien leur texte officiel n'a pas été trouvé. Ils ne s'appliquent pas à tous.",
+  en: "These charges depend on the importer or the product, or their official text was not found. They do not apply to everyone.",
+};
+const BUDGET_NE = "Ministère des Finances, budget citoyen 2025, p. 16";
+
+/** Accise sur valeur + droits d'entrée (CGI, art. 372) ; TVA sur le tout sauf TIPP (art. 328 et 329) ; précompte sur le tout, TVA comprise (art. 92). */
+export function coutImportationNiger(d: DemandeCout): ResultatCout | null {
+  const tarif = ligneTec(d.code);
+  if (!tarif || tarif.droit === null || !Number.isFinite(d.valeur) || d.valeur <= 0) return null;
+  const code = tarif.code;
+  const base = d.valeur;
+  const notes: Bi[] = [];
+  const lignes: LigneCout[] = [];
+  const ajouter = (sigle: string, libelle: Bi, taux: number, assiette: number, source: string) => {
+    const l = { sigle, libelle, taux, base: assiette, montant: Math.round(assiette * taux), source };
+    lignes.push(l);
+    return l.montant;
+  };
+  const neuf = estTransportNeuf(code);
+
+  let total = base;
+  if (!neuf) total += ajouter("DD", { fr: "Droit de douane", en: "Customs duty" }, tarif.droit, base, "TEC UEMOA 2022, version 4");
+  total += ajouter("RS", { fr: "Redevance statistique", en: "Statistical fee" }, 0.01, base, BUDGET_NE);
+  total += ajouter("PCS", { fr: "Prélèvement communautaire de solidarité (UEMOA)", en: "WAEMU community solidarity levy" }, 0.008, base, "Taux réduit par un acte de l'UEMOA du 10/04/2017 ; à confirmer au Niger");
+  total += ajouter("PC-AES", { fr: "Prélèvement confédéral (AES)", en: "AES confederal levy" }, 0.005, base, "Ordonnance n° 2026-45, art. 20, pour le prélèvement ; taux selon la presse");
+  if (neuf) {
+    notes.push({
+      fr: "Véhicule neuf de transport de marchandises ou de voyageurs : exonéré de droits et taxes, sauf la redevance statistique et les prélèvements communautaires (loi de finances 2023, art. 48, rappelé par le budget 2025). À confirmer pour votre véhicule.",
+      en: "New goods or passenger transport vehicle: exempt from duties and taxes, except the statistical fee and community levies (2023 finance law, art. 48, restated in the 2025 budget). Confirm for your vehicle.",
+    });
+  }
+
+  const accise = acciseNiger(code);
+  if (accise) {
+    total += ajouter("ACC", { fr: `Droit d'accise : ${accise.produit.fr}`, en: `Excise duty: ${accise.produit.en}` }, accise.taux, total, "CGI 2026, art. 369 et 372");
+    if (accise.note) notes.push(accise.note);
+  }
+  const tipp = tippNiger(code);
+  if (tipp) {
+    const u = tipp.unite === "l" ? { fr: "litre", en: "litre" } : { fr: "kilogramme net", en: "net kilogram" };
+    notes.push({
+      fr: `Produit pétrolier : ajoutez ${tipp.montant} FCFA par ${u.fr} (CGI, art. 384). Ce montant n'est pas compté ici et n'entre pas dans la base de la TVA. Un texte réglementaire peut l'ajuster.`,
+      en: `Petroleum product: add ${tipp.montant} FCFA per ${u.en} (tax code, art. 384). This amount is not included here and is not part of the VAT base. It may be adjusted by regulation.`,
+    });
+  }
+
+  const regime = regimeTvaNiger(code);
+  const horsTva = total;
+  const aConfirmer: LigneCout[] = [];
+  if (!neuf && !d.exonereTva && regime !== "riz" && regime !== "exonere") {
+    total += ajouter("TVA", { fr: "Taxe sur la valeur ajoutée", en: "Value added tax" }, regime === "reduit" ? 0.05 : 0.19, horsTva, "CGI 2026, art. 328, 329 et 336");
+    if (regime === "reduit") {
+      notes.push({
+        fr: "TVA réduite à 5 % pour le sucre, l'huile alimentaire, les aliments du bétail, le lait manufacturé et les farines de céréales (CGI, art. 336). La loi ne donne pas leurs codes : rattachement à confirmer.",
+        en: "VAT is reduced to 5% for sugar, edible oil, livestock feed, manufactured milk and cereal flours (tax code, art. 336). The law gives no codes: the match needs confirming.",
+      });
+    } else if (regime === "reduit-partiel") {
+      notes.push({
+        fr: "Ce produit relève peut-être de la TVA à 5 %, comme lait manufacturé ou aliment du bétail (CGI, art. 336) : à demander à la douane. Le taux de 19 % est compté ici.",
+        en: "This product may qualify for 5% VAT, as manufactured milk or livestock feed (tax code, art. 336): ask customs. 19% is used here.",
+      });
+    } else if (regime === "partiel") {
+      notes.push({
+        fr: "Une partie des produits de ce code est exonérée de TVA (CGI, art. 322) : cochez la case si c'est le cas.",
+        en: "Some products under this code are VAT-exempt (tax code, art. 322): tick the box if that applies.",
+      });
+    }
+  } else if (regime === "riz") {
+    notes.push({
+      fr: "Le riz est exonéré de TVA, sauf le « riz de luxe » (CGI, art. 322). La loi ne dit pas ce qu'est un riz de luxe : demandez à la douane.",
+      en: "Rice is VAT-exempt, except “luxury rice” (tax code, art. 322). The law does not say what luxury rice is: ask customs.",
+    });
+    if (!d.exonereTva) aConfirmer.push({ sigle: "TVA", libelle: { fr: "Si c'est un « riz de luxe »", en: "If it counts as “luxury rice”" }, taux: 0.19, base: horsTva, montant: Math.round(horsTva * 0.19), source: "CGI 2026, art. 322 et 336" });
+  } else if (regime === "exonere" && !neuf) {
+    notes.push({
+      fr: "Ce produit figure dans la liste des exonérations de TVA (CGI, art. 322, dans sa rédaction du 21 août 2026).",
+      en: "This product is on the list of VAT exemptions (tax code, art. 322, as amended on 21 August 2026).",
+    });
+  }
+
+  const libelle = `${tarif.contexte} ${tarif.designation}`;
+  const fssp = prelevementFssp(code, libelle);
+  if (fssp) aConfirmer.push({ sigle: "FSSP", libelle: { fr: `Prélèvement pour le Fonds de solidarité : ${fssp.produit.fr}`, en: `Solidarity fund levy: ${fssp.produit.en}` }, taux: fssp.taux, base, montant: Math.round(base * fssp.taux), source: "Ordonnance n° 2025-35, texte non trouvé ; taux publiés par GTAI (agence publique allemande)" });
+  aConfirmer.push({ sigle: "PUA", libelle: { fr: "Prélèvement de l'Union africaine, marchandises non africaines", en: "African Union levy, non-African goods" }, taux: 0.002, base, montant: Math.round(base * 0.002), source: "Recette citée par l'ordonnance n° 2026-45, art. 20 ; taux de la décision de l'UA de 2016" });
+  if (emballagePlastique(code)) aConfirmer.push({ sigle: "TPE", libelle: { fr: "Taxe de protection de l'environnement, emballages plastiques", en: "Environmental protection tax, plastic packaging" }, taux: 0.4, base, montant: Math.round(base * 0.4), source: "CGI 2026, art. 430 à 432 ; calculée ici sur la valeur en douane" });
+  const sansNif = Math.round(total * 0.05);
+  aConfirmer.push(
+    { sigle: "Précompte 5 %", libelle: { fr: "Importateur sans numéro d'identification fiscale : remplace l'acompte de 3 %", en: "Importer with no tax identification number: replaces the 3% advance" }, taux: 0.05, base: total, montant: sansNif, source: "CGI 2026, art. 92 et 93" },
+    { sigle: "Retenue de conformité", libelle: { fr: "Importateur inconnu du fichier des impôts, sans attestation de régularité fiscale", en: "Importer not on the tax register, with no tax compliance certificate" }, taux: 0.1, base: total, montant: Math.round(total * 0.1), source: "CGI 2026, art. 108 à 110 ; base hors précompte, à confirmer" }
+  );
+
+  if (materielAgricole(code)) {
+    notes.push({
+      fr: "Le matériel agricole et d'irrigation est exonéré de droits et taxes, sauf les prélèvements communautaires, selon une liste réglementaire que nous n'avons pas trouvée (loi de finances 2023, art. 47). L'avantage n'est pas appliqué ici.",
+      en: "Farming and irrigation equipment is exempt from duties and taxes, except community levies, under a regulatory list we have not found (2023 finance law, art. 47). The benefit is not applied here.",
+    });
+  }
+  if (!fssp) {
+    notes.push({
+      fr: "Un prélèvement de 3 à 12 % frappe les biens dits de luxe depuis fin 2025 (ordonnance n° 2025-35). Ce produit ne figure pas dans les catégories que nous connaissons, mais le texte officiel n'a pas été trouvé.",
+      en: "A 3 to 12% levy has applied to so-called luxury goods since late 2025 (Ordinance No. 2025-35). This product is not in the categories we know of, but the official text was not found.",
+    });
+  }
+  notes.push(
+    {
+      fr: "L'acompte d'impôt n'est pas dû sur ce qu'un particulier importe pour son usage personnel. Une entreprise le déduit de son impôt (CGI, art. 90 et 95).",
+      en: "The income tax advance is not due on goods individuals import for personal use. Companies deduct it from their tax (tax code, art. 90 and 95).",
+    },
+    {
+      fr: "Pour certains produits aussi fabriqués au Niger, il faut une autorisation d'importation et l'achat d'un quota local (ordonnance n° 2025-36). Leur liste est fixée par un arrêté non trouvé.",
+      en: "For some goods also made in Niger, importers need an import permit and must buy a quota locally (Ordinance No. 2025-36). The list is set by an order we have not found.",
+    },
+    {
+      fr: "Selon l'OMC (2017), s'ajoutait 1 % de la valeur FOB pour la vérification des importations. Ce taux est ancien et n'est pas compté.",
+      en: "According to the WTO (2017), 1% of the FOB value was added for import verification. This rate is old and not included.",
+    }
+  );
+
+  const totalTaxes = lignes.reduce((s, l) => s + l.montant, 0);
+  const acompte: LigneCout = {
+    sigle: "Précompte",
+    libelle: { fr: "Acompte sur l'impôt sur les bénéfices, importateur avec numéro d'identification fiscale", en: "Advance on income tax, importer with a tax identification number" },
+    taux: 0.03,
+    base: total,
+    montant: Math.round(total * 0.03),
+    source: "CGI 2026, art. 92 et 93",
+  };
+  const designation = [tarif.libellePosition, tarif.contexte, tarif.designation].map((x) => x.replace(/^[-·/° ]+/, "")).filter(Boolean).join(" · ");
+  return { code, designation, valeur: base, valeurRetenue: base, lignes, totalTaxes, acompte, aPayer: totalTaxes + acompte.montant, aConfirmer, texteAConfirmer: TEXTE_NIGER, notes };
+}
+
+export const coutImportation = (d: DemandeCout) => (d.pays === "NE" ? coutImportationNiger(d) : d.pays === "ML" ? coutImportationMali(d) : d.pays === "BF" ? coutImportationBurkina(d) : d.pays === "SN" ? coutImportationSenegal(d) : coutImportationTogo(d));
 
 /** Lit une demande dans des paramètres d'adresse. */
 export function lireDemande(p: { get(cle: string): string | null }): DemandeCout | null {

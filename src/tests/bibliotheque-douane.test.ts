@@ -78,11 +78,11 @@ describe("tarifs nationaux", () => {
   it("un tarif inconnu retombe sur celui de l'UEMOA", () => {
     expect(codeTarif("XX")).toBe("UEMOA");
     expect(codeTarif("GN")).toBe("GN");
-    expect(TARIFS).toHaveLength(7);
+    expect(TARIFS).toHaveLength(8);
   });
 
   it("chaque code des douanes annoncé est en ligne, articles complets et dans l'ordre", async () => {
-    const attendus: Record<string, number> = { "ci-douane": 478, "ml-douane": 462, "gn-douane": 466, "cd-douane": 403, "sn-douane": 429, "bf-douane": 474 };
+    const attendus: Record<string, number> = { "ci-douane": 478, "ml-douane": 462, "gn-douane": 466, "cd-douane": 403, "sn-douane": 429, "bf-douane": 474, "ne-douane": 382 };
     const annonces = DOUANES_NATIONALES.flatMap((d) => (d.codeEnLigne ? [d.codeEnLigne] : []));
     expect(annonces.sort()).toEqual(Object.keys(attendus).sort());
     for (const id of annonces) {
@@ -304,5 +304,55 @@ describe("coût d'une importation au Mali", () => {
     const taux = (c: string) => taxeMali(c)?.taux ?? null;
     expect([taux("2009.89.39.00"), taux("2009.89.31.00"), taux("2202.99.10.00"), taux("2402.20.00.00"), taux("3923.21.00.00"), taux("9301.10.00.00"), taux("8704.21.10.00")]).toEqual([0.12, null, 0.15, 0.45, 0.1, null, null]);
     for (const t of new Set(tec.map((l) => taxeMali(l[0])).filter(Boolean))) for (const p of t!.prefixes) expect(tec.some((l) => l[0].startsWith(p)), p).toBe(true);
+  });
+});
+
+describe("coût d'une importation au Niger", () => {
+  const calcul = async (d: Record<string, unknown>) => {
+    const { coutImportation } = await import("@/lib/bibliotheque/cout-importation");
+    return coutImportation({ pays: "NE", valeur: 1_000_000, origine: "HORS_AFRIQUE", ...d } as never)!;
+  };
+  const sigles = (r: { lignes: { sigle: string }[] }) => r.lignes.map((l) => l.sigle);
+
+  it("enchaîne droits, accise, TVA puis précompte TVA comprise", async () => {
+    const r = await calcul({ code: "2208.30.00.00" });
+    // 223 000 ; 50 % de 1 223 000 = 611 500 ; 19 % de 1 834 500 = 348 555 ; 3 % de 2 183 055
+    expect(r.lignes.map((l) => l.montant)).toEqual([200_000, 10_000, 8_000, 5_000, 611_500, 348_555]);
+    expect(r.totalTaxes).toBe(1_183_055);
+    expect(r.acompte!.montant).toBe(65_492);
+    expect(r.aPayer).toBe(1_248_547);
+    const a = Object.fromEntries(r.aConfirmer.map((l) => [l.sigle, l.montant]));
+    expect(a).toEqual({ FSSP: 120_000, PUA: 2_000, "Précompte 5 %": 109_153, "Retenue de conformité": 218_306 });
+  });
+
+  it("riz exonéré, riz de luxe hors total, sucre à 5 %, lait infantile exonéré", async () => {
+    const riz = await calcul({ code: "1006.30.90.00" });
+    expect(sigles(riz)).toEqual(["DD", "RS", "PCS", "PC-AES"]);
+    expect(riz.aConfirmer[0]).toMatchObject({ sigle: "TVA", montant: 213_370 });
+    expect((await calcul({ code: "1701.99.10.00" })).lignes.find((l) => l.sigle === "TVA")!.taux).toBe(0.05);
+    expect(sigles(await calcul({ code: "1901.10.00.00" }))).not.toContain("TVA");
+    // 1901.90.99 : retiré de la liste des exonérations le 21/08/2026.
+    expect((await calcul({ code: "1901.90.99.00" })).lignes.find((l) => l.sigle === "TVA")!.taux).toBe(0.19);
+  });
+
+  it("camion neuf exonéré de droit et de TVA, camion usagé et voiture taxés", async () => {
+    expect(sigles(await calcul({ code: "8704.21.19.90" }))).toEqual(["RS", "PCS", "PC-AES"]);
+    expect(sigles(await calcul({ code: "8704.21.20.00" }))).toEqual(["DD", "RS", "PCS", "PC-AES", "TVA"]);
+    expect(sigles(await calcul({ code: "8703.23.19.00" }))).toContain("ACC");
+  });
+
+  it("donne la taxe pétrolière par litre et l'huile alimentaire avec accise et TVA réduite", async () => {
+    const r = await calcul({ code: "2710.12.40.00" });
+    expect(r.notes.some((n) => n.fr.includes("75 FCFA par litre"))).toBe(true);
+    const huile = await calcul({ code: "1511.90.91.00" });
+    expect(huile.lignes.filter((l) => ["ACC", "TVA"].includes(l.sigle)).map((l) => l.taux)).toEqual([0.15, 0.05]);
+    expect(sigles(await calcul({ code: "1511.90.10.00" }))).not.toContain("ACC");
+  });
+
+  it("n'utilise que des préfixes qui existent dans le tarif", async () => {
+    const { PREFIXES_NIGER: P } = await import("@/lib/bibliotheque/accises-niger");
+    const tec = (await import("@/data/douane/tec-uemoa-2022.json")).default.lignes as unknown as [string][];
+    const tous = Object.values(P).flatMap((v) => (v as unknown[]).flatMap((x) => (typeof x === "string" ? [x] : (x as { prefixes: string[] }).prefixes)));
+    for (const p of tous) expect(tec.some((l) => l[0].startsWith(p)), p).toBe(true);
   });
 });

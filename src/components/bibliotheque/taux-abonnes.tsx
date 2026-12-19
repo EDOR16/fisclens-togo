@@ -50,9 +50,13 @@ export function TauxAbonnes({ code, langue, retour }: { code: string; langue: "f
                             </td>
                             <td className="w-1/4 p-3 text-xs text-muted-foreground">
                               {t.art} {x.article} ·{" "}
-                              <a href={s.url} className="underline" target="_blank" rel="noreferrer">
-                                {s.titre}
-                              </a>
+                              {s.url ? (
+                                <a href={s.url} className="underline" target="_blank" rel="noreferrer">
+                                  {s.titre}
+                                </a>
+                              ) : (
+                                s.titre
+                              )}
                               {x.modifiePar && (
                                 <span className="block">
                                   {t.modifie} {x.modifiePar}

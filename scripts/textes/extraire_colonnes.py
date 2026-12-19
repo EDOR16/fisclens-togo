@@ -1,6 +1,9 @@
 """Extrait le texte d'un code mis en page sur deux colonnes, dans l'ordre de lecture.
 
-Usage : python3 -I extraire_colonnes.py <code.pdf> <texte.txt> [premiere_page]
+Usage : python3 -I extraire_colonnes.py <code.pdf> <texte.txt> [premiere_page] [--corps=haut,bas,gauche,droite]
+
+--corps : limites du corps de page, en points, quand la page n'a pas de filet
+d'en-tête qui donne sa largeur (code du Tchad).
 
 `pdftotext` seul mélange les alinéas des deux colonnes. Ici, chaque page est
 coupée en bandes par ce qui occupe toute la largeur (intitulés sur bandeau,
@@ -20,8 +23,12 @@ import tempfile
 
 from PIL import Image
 
-pdf, sortie = sys.argv[1], sys.argv[2]
-debut = int(sys.argv[3]) if len(sys.argv) > 3 else 1
+options = [a for a in sys.argv[1:] if a.startswith("--corps=")]
+args = [a for a in sys.argv[1:] if a not in options]
+pdf, sortie = args[0], args[1]
+debut = int(args[2]) if len(args) > 2 else 1
+CORPS = [float(v) for v in options[0].split("=")[1].split(",")] if options else None
+HAUT, BAS = CORPS[:2] if CORPS else (64, 566)
 ECH = 2  # pixels par point
 
 MOT = re.compile(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)</word>')
@@ -56,18 +63,22 @@ def boite(l):
 
 
 def texte(l):
-    return " ".join(m[4] for m in sorted(l, key=lambda m: m[0]))
+    res, fin = "", None
+    for m in sorted(l, key=lambda m: m[0]):  # « 1 » et « er » en exposant se touchent : un seul mot
+        res += m[4] if fin is None or abs(m[0] - fin) < 0.4 else " " + m[4]
+        fin = m[2]
+    return res
 
 
 def lire_page(lignes, image):
     px = image.load()
     W, H = image.size
-    corps = [l for l in lignes if 64 < boite(l)[1] < 566]  # hors en-tête et pied courants
+    corps = [l for l in lignes if HAUT < boite(l)[1] < BAS]  # hors en-tête et pied courants
     if not corps:
         return []
     # Largeur du corps : filet d'en-tête de la page.
-    filet = None
-    for y in range(50 * ECH, 64 * ECH):
+    filet = (int(CORPS[2] * ECH), int(CORPS[3] * ECH)) if CORPS else None
+    for y in () if CORPS else range(50 * ECH, 64 * ECH):
         for a, b in plages(lambda x: px[x, y] < 130, W):
             if b - a > 280 * ECH:
                 filet = (a, b)
@@ -81,45 +92,71 @@ def lire_page(lignes, image):
     gris = lambda x, y: px[x, y] < 225
     pas = range(g + 4, d - 4, 3)
     bandeau = [sum(gris(x, y) for x in pas) / len(pas) > 0.55 for y in range(H)]
-    trait = []
-    for y in range(64 * ECH, 566 * ECH):
-        if sum(sombre(x, y) for x in pas) / len(pas) < 0.15:
-            trait.append(False)
-            continue
-        # Un filet est un trait continu ; une ligne de texte gras ne l'est pas.
-        trait.append(any(q - p > 0.15 * larg for p, q in plages(lambda x: sombre(x, y), W)))
     regions = []
     for a, b in plages(lambda y: bandeau[y], H):
-        if b - a >= 8 * ECH and 60 * ECH < a < 566 * ECH:
+        if b - a >= 8 * ECH and (HAUT - 4) * ECH < a < BAS * ECH:
             regions.append(("titre", a / ECH, b / ECH))
-    dans_titre = lambda y: any(r[1] - 2 <= y <= r[2] + 2 for r in regions)
-    filets = [((a + b) / 2 + 64 * ECH) / ECH for a, b in plages(lambda i: trait[i], len(trait)) if b - a < 4 * ECH]
-    filets = [y for y in filets if not dans_titre(y)]
+    dans_titre = lambda y: any(r[1] - 2 <= y <= r[2] + 2 for r in regions if r[0] == "titre")
 
-    def bord(y1, y2):
-        """Un filet vertical relie-t-il deux filets horizontaux, près du bord gauche ?"""
-        ys = range(int(y1 * ECH) + 3, int(y2 * ECH) - 2, 2)
-        if not ys:
-            return True
-        return any(sum(sombre(x, y) for y in ys) / len(ys) > 0.9 for x in range(max(0, g - 6 * ECH), g + 8 * ECH))
+    def tableaux_entre(g, d, largeur_min):
+        """Tableaux tracés entre deux abscisses : filets horizontaux reliés par leur bord gauche."""
+        larg = d - g
+        y0 = int(HAUT * ECH)
 
-    tableaux, cour = [], []
-    for y in filets:
-        if cour and not bord(cour[-1], y):
-            tableaux.append(cour)
-            cour = []
-        cour.append(y)
-    if cour:
-        tableaux.append(cour)
-    tableaux = [t for t in tableaux if len(t) >= 2 and t[-1] - t[0] > 12]
-    for t in tableaux:
-        regions.append(("tableau", t[0], t[-1], t))
+        def trait(y):
+            if sum(sombre(x, y) for x in range(g + 4, d - 4, 3)) * 3 / larg < 0.15:
+                return False
+            # Un filet est un trait continu ; une ligne de texte gras ne l'est pas.
+            return any(q - p > 0.15 * larg for p, q in plages(lambda i: sombre(g + i, y), larg + 1))
+
+        traits = [trait(y) for y in range(y0, int(BAS * ECH))]
+        filets = [((a + b) / 2 + y0) / ECH for a, b in plages(lambda i: traits[i], len(traits)) if b - a < 4 * ECH]
+        filets = [y for y in filets if not dans_titre(y)]
+
+        def bord(y1, y2):
+            """Un filet vertical relie-t-il deux filets horizontaux, près du bord gauche ?"""
+            ys = range(int(y1 * ECH) + 3, int(y2 * ECH) - 2, 2)
+            if not ys:
+                return True
+            return any(sum(sombre(x, y) for y in ys) / len(ys) > 0.9 for x in range(max(0, g - 6 * ECH), g + (24 if CORPS else 8) * ECH))
+
+        def largeur(t):
+            """Étendue du plus long filet du tableau, en part de la largeur."""
+            return max((q - p) / larg for y in t for dy in (-1, 0, 1) for p, q in plages(lambda i: sombre(g + i, int(y * ECH) + dy), larg + 1) or [(0, 0)])
+
+        groupes, cour = [], []
+        for y in filets:
+            if cour and not bord(cour[-1], y):
+                groupes.append(cour)
+                cour = []
+            cour.append(y)
+        if cour:
+            groupes.append(cour)
+        return [t for t in groupes if len(t) >= 2 and t[-1] - t[0] > 12 and largeur(t) >= largeur_min]
+
+    def traverse(t):
+        """Un filet du tableau passe-t-il d'une colonne à l'autre ? Sinon ce sont deux tableaux côte à côte."""
+        m = int(milieu * ECH)
+        return any(all(sombre(x, int(y * ECH) + dy) for x in range(m - 6 * ECH, m + 6 * ECH)) for y in t for dy in (-1, 0, 1))
+
+    for t in tableaux_entre(g, d, 0.85 if CORPS else 0):
+        if CORPS and not traverse(t):
+            continue
+        regions.append(("tableau", t[0], t[-1], t, 0, W / ECH, None))
+    if CORPS:  # tableaux tenant dans une seule colonne
+        m = int(milieu * ECH)
+        for cote, (a, b) in enumerate(((g, m - 4 * ECH), (m + 4 * ECH, d))):
+            for t in tableaux_entre(a, b, 0):
+                if not any(r[1] < t[-1] and t[0] < r[2] for r in regions if r[0] == "tableau" and r[6] is None):
+                    regions.append(("tableau", t[0], t[-1], t, 0 if cote == 0 else milieu, milieu if cote == 0 else W / ECH, cote))
 
     def dans(l, r):
-        _, a, _, b = boite(l)
+        x1, a, x2, b = boite(l)
+        if r[0] == "tableau" and not r[4] <= (x1 if r[6] is not None else (x1 + x2) / 2) <= r[5]:
+            return False
         return r[1] - 2 <= (a + b) / 2 <= r[2] + 2
 
-    libres, morceaux = [], []
+    libres, morceaux, places = [], [], []
     contenu = {i: [] for i in range(len(regions))}
     for l in corps:
         i = next((i for i, r in enumerate(regions) if dans(l, r)), None)
@@ -140,6 +177,7 @@ def lire_page(lignes, image):
                 if not len(ys):
                     continue
                 vert = [((a + b) / 2) / ECH for a, b in plages(lambda x: sum(sombre(x, y) for y in ys) / len(ys) > 0.9, W)]
+                vert = [v for v in vert if r[4] <= v <= r[5]]
                 cell = {}
                 for l in contenu[i]:
                     for m in l:
@@ -157,7 +195,10 @@ def lire_page(lignes, image):
                     rendu.append(re.sub(r"(?<=[a-zà-ÿ])- (?=[a-zà-ÿ])", "", " ".join(texte(x) for x in rs)))
                 if rendu:
                     rangs.append("▪ " + " | ".join(rendu))
-            morceaux.append((r[1], r[2], rangs))
+            if r[6] is None:
+                morceaux.append((r[1], r[2], rangs))
+            else:
+                places.append((r[6], r[1], rangs))
     colonnes = []
     for l in libres:
         x1, y1, x2, y2 = boite(l)
@@ -172,12 +213,18 @@ def lire_page(lignes, image):
         for cote in (0, 1):
             cs = sorted((c for c in bande if c[0] == cote), key=lambda c: c[1])
             rs = []
+            poses = sorted(p[1:] for p in places if p[0] == cote and bas <= p[1] < a)
             for c in cs:  # une puce et son texte peuvent être deux lignes de même hauteur
                 if rs and abs(c[1] - rs[-1][0][1]) < 4:
                     rs[-1].append(c)
                 else:
                     rs.append([c])
-            res += [" ".join(texte(c[3]) for c in sorted(r, key=lambda c: c[2])) for r in rs]
+            for r in rs:
+                while poses and poses[0][0] < r[0][1]:
+                    res += poses.pop(0)[1]
+                res.append(" ".join(texte(c[3]) for c in sorted(r, key=lambda c: c[2])))
+            for p in poses:
+                res += p[1]
         res += t
         bas = a
     return res

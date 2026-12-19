@@ -27,9 +27,9 @@ lignes = [l for l in lignes if l.strip() not in repetees and not re.fullmatch(r"
 
 SUFFIXE = r"(?:\s*(?:bis|ter|quater|quinquies|sexies|septies|octies|nonies|decies|[A-Z])\b\s*\d*)?"
 NUM = r"(?P<num>(?:[LP]\s*[\.\-]?\s*)?(?:\d+|1er|premier)" + SUFFIXE + r"(?:\s*[\.\-]\s*\d+)*" + SUFFIXE + r"(?:\s+(?:à|et)\s+\d+" + SUFFIXE + ")?)"
-ART = re.compile(r"^\s*(?:ARTICLE|Article|Art)\s*\.?\s*" + NUM + r"(?:\s+\d{1,3}(?=\s*:))?\s*(?:[\.\-–:)]|\(|$)\s*[\.\-–:]*\s*(?P<corps>.*)$")
+ART = re.compile(r"^\s*(?:ARTICLE|Article|Art)\s*\.?\s*" + NUM + r"(?:\s+\d{1,3}(?=\s*:))?\s*(?:[\.\-–:)]|\(|$|(?=Abrog))\s*[\.\-–:]*\s*(?P<corps>.*)$")
 # Rang d'un intitulé : chiffres romains ou arabes, ou « premier », « unique »…
-RANG = r"(?:[IVXLC0-9]+|PREMIER|Premier|premier|UNIQUE|Unique|unique|PRELIMINAIRE|PRÉLIMINAIRE|Préliminaire|1er|1ER)\b"
+RANG = r"(?:[IVXLC]+|\d{1,3}|PREMIER|Premier|premier|UNIQUE|Unique|unique|PRELIMINAIRE|PRÉLIMINAIRE|Préliminaire|1er|1ER)\b"
 NIVEAUX = [
     (0, re.compile(r"^\s*(LIVRE|Livre\s+(?:\d+|[IVX]+|premier|Premier)\s*(?:[:\-–]|$))")),
     (1, re.compile(r"^\s*(PARTIE|(?:PREMI[EÈ]RE|DEUXI[EÈ]ME|TROISI[EÈ]ME|QUATRI[EÈ]ME|CINQUI[EÈ]ME) PARTIE)\b")),
@@ -55,6 +55,8 @@ AVEC_LIVRES = any(NIVEAUX[0][1].match(l.strip()) for l in lignes)
 chemin = [""] * len(NIVEAUX)
 articles = []
 courant = None
+loi_courante = ""
+loi_explicite = False
 i = 0
 while i < len(lignes):
     l = lignes[i]
@@ -62,7 +64,20 @@ while i < len(lignes):
     if re.search(r"\.{5,}|…{3,}", s):  # sommaire
         i += 1
         continue
+    # Lois de finances reproduites en annexe, chacune avec sa propre numérotation.
+    loi_annexe = re.fullmatch(r"LOI DES? FINANCES (20\d\d)", s)
+    if loi_annexe:
+        loi_courante = f"LF {loi_annexe.group(1)}"
+        chemin = [s] + [""] * (len(NIVEAUX) - 1)
+        courant = None
+        loi_explicite = False
+        i += 1
+        continue
     niveau = next((n for n, rx in NIVEAUX if rx.match(s)), None)
+    if niveau is not None and niveau <= 2:
+        loi_courante = ""
+        if chemin[0].startswith("LOI D"):
+            chemin[0] = ""
     if niveau == 1 and not AVEC_LIVRES:  # sans livres, la partie est le premier niveau
         niveau = 0
     if niveau is not None and re.search(r"\s\d{1,4}$", s) and len(s.split()) > 3:  # sommaire sans points de conduite
@@ -86,12 +101,12 @@ while i < len(lignes):
                 break
             # « Titre 1 : » seul (intitulé à la ligne), ligne coupée qui reprend en minuscule,
             # ou suite en majuscules.
-            coupe = suiv[:1].islower() and not re.search(r"[\.:;]$", titre)
+            coupe = (suiv[:1].islower() or re.search(r"\s(?:des|de|du|la|les|et|à|sur)$", titre)) and not re.search(r"[\.:;]$", titre)
             if not (seul or coupe or sum(c.isupper() for c in suiv) >= 0.7 * lettres):
                 break
-            titre = f"{titre} {suiv}" if titre.rstrip().endswith((":", "-", "–")) or len(titre.split()) > 4 else f"{titre} : {suiv}"
+            titre = f"{titre} {suiv}" if titre.rstrip().endswith((":", "-", "–")) or len(titre.split()) > 4 or re.match(r"\S+\s+\S+?\s*[:–]\s*\w", titre) else f"{titre} : {suiv}"
             i += 1
-        chemin[niveau] = re.sub(r"\s+", " ", titre)
+        chemin[niveau] = re.sub(r":\s*:", ":", re.sub(r"\s+", " ", titre))
         for k in range(niveau + 1, len(chemin)):
             chemin[k] = ""
         i += 1
@@ -101,9 +116,23 @@ while i < len(lignes):
         courant = None
         i += 1
         continue
+    # Loi de finances reproduite en annexe : l'article garde le nom de sa loi (« 44 LFI 2026 »).
+    loi = re.fullmatch(r"\s*Art(?:icle)?\.?\s+(\d+)\s+(LFI?\s+20\d\d)\s*", l)
+    if loi:
+        courant = [f"{loi.group(1)} {loi.group(2).replace('LFI', 'LF')}", " › ".join(c for c in chemin if c), []]
+        articles.append(courant)
+        loi_explicite = True
+        i += 1
+        continue
     m = ART.match(l)
+    # « Article 14 (nouveau) » cité par un article de la loi : c'est son contenu, pas un article à part.
+    if m and loi_courante and courant and loi_explicite and re.search(r"nouveau|ancien", l, re.I):
+        m = None
+        courant[2].append(l)
+        i += 1
+        continue
     if m:
-        courant = [numero(m), " › ".join(c for c in chemin if c), [m.group("corps") or ""]]
+        courant = [numero(m) + (f" {loi_courante}" if loi_courante else ""), " › ".join(c for c in chemin if c), [re.sub(r"^(?=art(?:icle)?\.?\s*\d+[^()]{0,40}\))", "(", m.group("corps") or "", flags=re.I)]]
         articles.append(courant)
     elif courant is not None:
         courant[2].append(l)
@@ -190,6 +219,23 @@ def ranger(articles):
     return sortie
 
 
+# Titre d'une loi de finances omis par l'édition : l'article qui prend effet une année
+# antérieure à celle de la section où il se trouve (« Pour compter du 1er janvier 2017 »
+# sous « LOI DES FINANCES 2018 ») est rattaché à la loi de cette année-là.
+section = annee = None
+for a in resultat:
+    m = re.fullmatch(r"(.+) LF (20\d\d)", a[0])
+    if not m:
+        section = annee = None
+        continue
+    if m.group(2) != section:
+        section = annee = m.group(2)
+    effet = re.match(r"\W*Pour compter du\W+\S+ janvier (20\d\d)", a[2], re.I)
+    if effet:
+        annee = min(effet.group(1), section)
+    if annee != section:
+        a[0] = f"{m.group(1)} LF {annee}"
+        a[1] = f"LOI DES FINANCES {annee}" + (" › " + a[1].split(" › ", 1)[1] if " › " in a[1] else "")
 resultat = ranger(resultat)
 json.dump({"id": ident, "articles": resultat}, open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print(ident, len(resultat), "articles", sum(len(a[2]) for a in resultat), "caractères")

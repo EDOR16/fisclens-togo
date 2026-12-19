@@ -107,6 +107,28 @@ describe("taux relevés dans les textes", () => {
     }
   });
 
+  it("cite, pour le Tchad, des articles qui existent dans le CGI 2026", async () => {
+    const { tauxDuPays } = await import("@/lib/bibliotheque/taux-impots");
+    const numeros = new Set((await articlesDuCode("td-cgi")).map((a) => a.numero));
+    const td = tauxDuPays("TD");
+    expect(td.length).toBeGreaterThanOrEqual(95);
+    for (const t of td) {
+      expect(t.validePar).toBeNull();
+      for (const n of t.article.split(/, | et /)) expect(numeros.has(n.trim()), `art. ${n} (${t.objet})`).toBe(true);
+    }
+  });
+
+  it("le CGI tchadien est complet et les lois de finances en annexe gardent leur année", async () => {
+    const articles = await articlesDuCode("td-cgi");
+    const numeros = new Set(articles.map((a) => a.numero));
+    const manquants = Array.from({ length: 1133 }, (_, i) => String(i + 1)).filter((n) => !numeros.has(n));
+    expect(manquants).toEqual(["769"]);
+    const texte = (n: string) => articles.find((a) => a.numero === n)!.texte;
+    expect(texte("679")).toContain("Autocars de plus de 40 places | 48 000");
+    expect(texte("44 LF 2026")).toContain("Bières 25% 10%");
+    expect(texte("32 LF 2017")).toContain("Union Africaine au taux de 0,2%");
+  });
+
   it("le CGI nigérien, sur deux colonnes, est lu dans l'ordre", async () => {
     const articles = await articlesDuCode("ne-cgi");
     const texte = (n: string) => articles.find((a) => a.numero === n)!.texte;

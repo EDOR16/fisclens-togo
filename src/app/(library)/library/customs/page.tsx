@@ -1,32 +1,32 @@
 import type { Metadata } from "next";
 import { ExternalLink } from "lucide-react";
-import { REGIMES_DOUANIERS, NOMBRE_LIGNES_TEC_UEMOA, rechercherTec, regimeEnAnglais } from "@/lib/bibliotheque/douane";
+import { REGIMES_DOUANIERS, codeTarif, regimeEnAnglais } from "@/lib/bibliotheque/douane";
 import { NOMS_ANGLAIS } from "@/lib/bibliotheque/noms-anglais";
-import { TableauTarif } from "@/components/bibliotheque/tableau-tarif";
-import { TarifAbonnes } from "@/components/bibliotheque/tarif-abonnes";
+import { VueDouanesNationales, VueRechercheTarif } from "@/components/bibliotheque/vue-douanes-nationales";
 import { Badge } from "@/components/ui/badge";
 
-export const metadata: Metadata = { title: "WAEMU and CEMAC customs: codes and common external tariff · FiscLens" };
+export const metadata: Metadata = { title: "OHADA customs: codes and tariffs by product · FiscLens" };
 export const dynamic = "force-dynamic";
 
-const APERCU = 5;
 const pct = (t: number) => `${(Math.round(t * 1e4) / 100).toLocaleString("en-GB")}%`;
 const ZONE_EN: Record<string, string> = { UEMOA: "WAEMU (UEMOA)", CEMAC: "CEMAC" };
 
-export default function CustomsPage({ searchParams }: { searchParams: { q?: string } }) {
+export default function CustomsPage({ searchParams }: { searchParams: { q?: string; tarif?: string } }) {
   const q = (searchParams.q ?? "").slice(0, 80);
-  const resultat = q ? rechercherTec(q, APERCU) : null;
+  const tarif = codeTarif(searchParams.tarif);
   const regimes = REGIMES_DOUANIERS.map(regimeEnAnglais);
 
   return (
     <div className="space-y-10">
       <div className="space-y-2">
-        <h1 className="text-3xl font-semibold">Customs: WAEMU and CEMAC</h1>
+        <h1 className="text-3xl font-semibold">Customs: codes and tariffs</h1>
         <p className="max-w-3xl text-muted-foreground">
           The States of each union apply a common customs code and a common external tariff to goods from non-member
-          countries. Each union has its own texts, rates and community levies.
+          countries. Each union has its own texts, rates and community levies. Guinea, the DRC and the Comoros have their own texts.
         </p>
       </div>
+
+      <VueRechercheTarif langue="en" q={q} tarif={tarif} />
 
       <section className="grid gap-4 lg:grid-cols-2">
         {regimes.map((r) => (
@@ -106,38 +106,7 @@ export default function CustomsPage({ searchParams }: { searchParams: { q?: stri
         ))}
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-xl font-semibold">Look up a product in the WAEMU tariff</h2>
-        <p className="text-sm text-muted-foreground">
-          {NOMBRE_LIGNES_TEC_UEMOA.toLocaleString("en-GB")} lines of the 2022 CET. Type a code (e.g. 8703) or French words
-          from the official description (e.g. riz for rice, ciment for cement). Customs duty is followed by the statistical
-          fee, the WAEMU solidarity levy and the ECOWAS levy, then by the country&apos;s VAT and excise duties.
-        </p>
-        <form method="get" className="flex max-w-xl gap-2">
-          <input name="q" defaultValue={q} placeholder="Code or French description" className="flex-1 rounded-md border bg-background px-3 py-2 text-sm" />
-          <button type="submit" className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground">
-            Search
-          </button>
-        </form>
-        {resultat && resultat.total === 0 && <p className="text-sm text-muted-foreground">No line found.</p>}
-        {resultat && resultat.total > 0 && (
-          <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">{resultat.total.toLocaleString("en-GB")} lines found.</p>
-            {resultat.total <= APERCU ? (
-              <TableauTarif lignes={resultat.lignes} langue="en" />
-            ) : (
-              <TarifAbonnes q={q} total={resultat.total} apercu={resultat.lignes} langue="en" />
-            )}
-          </div>
-        )}
-        <p className="text-xs text-muted-foreground">
-          Descriptions are taken from the official French tariff, sometimes shortened: only the{" "}
-          <a href={regimes[0].tarif.url ?? "#"} target="_blank" rel="noopener noreferrer" className="underline">
-            tariff published by WAEMU
-          </a>{" "}
-          is authoritative.
-        </p>
-      </section>
+      <VueDouanesNationales langue="en" />
     </div>
   );
 }

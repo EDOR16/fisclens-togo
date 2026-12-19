@@ -16,7 +16,7 @@ const nomPays = (code: string, l: Langue) => (l === "en" ? (NOMS_ANGLAIS[code] ?
 
 const T = {
   fr: {
-    titre: "Les codes des impôts, article par article",
+    titre: "Les codes des impôts et des douanes, article par article",
     intro:
       "Lisez les codes officiels article par article et cherchez un mot ou un numéro d'article dans un code ou dans tous à la fois. Le texte est repris du document officiel cité ; le découpage en articles est automatique : en cas de doute, seul le document officiel fait foi.",
     chercher: "Chercher",
@@ -27,7 +27,7 @@ const T = {
     disponibles: "Codes disponibles",
     articles: "articles",
     aVenir:
-      "Pas encore repris : Côte d'Ivoire (le CGI 2026 n'est publié qu'en consultation en ligne, par l'éditeur indiqué par la DGI), Guinée-Bissau (impôts répartis en plusieurs codes, en portugais), Guinée équatoriale (texte officiel disponible seulement en image) et Comores (aucun code publié en ligne).",
+      "Codes des impôts pas encore repris : Côte d'Ivoire (le CGI 2026 n'est publié qu'en consultation en ligne, par l'éditeur indiqué par la DGI), Guinée-Bissau (impôts répartis en plusieurs codes, en portugais), Guinée équatoriale (texte officiel disponible seulement en image) et Comores (aucun code publié en ligne). Codes des douanes disponibles : Côte d'Ivoire, Mali, Guinée et RDC ; ceux de l'UEMOA et de la CEMAC n'ont été trouvés qu'en image.",
     officiel: "Document officiel",
     sommaire: "Sommaire",
     sansIntitule: "Dispositions",
@@ -38,7 +38,7 @@ const T = {
     chercherDans: "Chercher dans ce code",
   },
   en: {
-    titre: "Tax codes, article by article",
+    titre: "Tax and customs codes, article by article",
     intro:
       "Read the official codes article by article and search for a word or an article number in one code or in all of them. Texts are in their official language (mostly French), taken from the official document cited; the split into articles is automatic: if in doubt, only the official document is authoritative.",
     chercher: "Search",
@@ -49,7 +49,7 @@ const T = {
     disponibles: "Available codes",
     articles: "articles",
     aVenir:
-      "Not yet included: Côte d'Ivoire (the 2026 code is only published for online reading, by the publisher the tax administration points to), Guinea-Bissau (taxes spread over several codes, in Portuguese), Equatorial Guinea (official text only available as images) and the Comoros (no code published online).",
+      "Tax codes not yet included: Côte d'Ivoire (the 2026 code is only published for online reading, by the publisher the tax administration points to), Guinea-Bissau (taxes spread over several codes, in Portuguese), Equatorial Guinea (official text only available as images) and the Comoros (no code published online). Customs codes available: Côte d'Ivoire, Mali, Guinea and DRC; those of WAEMU and CEMAC were only found as images.",
     officiel: "Official document",
     sommaire: "Contents",
     sansIntitule: "Provisions",

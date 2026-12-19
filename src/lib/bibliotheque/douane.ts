@@ -3,11 +3,15 @@
  *
  * Seules des valeurs lues dans un texte figurent ici, avec leur source. Le tarif
  * de l'UEMOA vient des tableaux officiels du TEC 2022 (e-docucenter.uemoa.int) ;
- * les nombres de lignes par taux ont été comptés sur ces tableaux. Pour la CEMAC,
+ * les nombres de lignes par taux ont été comptés sur ces tableaux. 27 lignes
+ * illisibles dans ce document (`lignesCompletees`) viennent des tarifs du Bénin et
+ * de la Côte d'Ivoire, qui donnent le même droit. Pour la CEMAC,
  * le nouveau tarif CEEAC n'a été trouvé que dans la presse : ses taux ne sont pas
  * repris, seulement signalés « à collecter ».
  */
 
+import tarifCi from "@/data/douane/tarif-ci-2026.json";
+import tarifGn from "@/data/douane/tarif-gn-2022.json";
 import tecUemoa from "@/data/douane/tec-uemoa-2022.json";
 
 export type Prelevement = { sigle: string; libelle: string; taux: number | null; assiette: string; source: string; officielle: boolean };
@@ -31,7 +35,7 @@ export type RegimeDouanier = {
 
 const URL_TEC_UEMOA = "https://e-docucenter.uemoa.int/sites/default/files/2024-09/UEMOA_TEC2022_V4.pdf";
 
-type TecJson = { chapitres: Record<string, string>; positions: Record<string, string>; lignes: Array<[string, string, number, string, string]> };
+type TecJson = { chapitres: Record<string, string>; positions: Record<string, string>; lignes: Array<[string, string, number, string, string]>; lignesCompletees: string[] };
 const TEC = tecUemoa as unknown as TecJson;
 
 function compterBandes(): Map<number, number> {
@@ -68,7 +72,7 @@ export const REGIMES_DOUANIERS: ReadonlyArray<RegimeDouanier> = [
         { taux: 0.2, libelle: "Catégorie 3", lignes: BANDES_UEMOA.get(20) ?? 0 },
         { taux: 0.35, libelle: "Catégorie 4", lignes: BANDES_UEMOA.get(35) ?? 0 },
       ],
-      note: `${TEC.lignes.length.toLocaleString("fr-FR")} lignes tarifaires lues sur les 6 381 du document.`,
+      note: `${TEC.lignes.length.toLocaleString("fr-FR")} lignes tarifaires, dont ${TEC.lignesCompletees.length} complétées avec les tarifs du Bénin et de la Côte d'Ivoire, qui concordent. Le code 0403.90.99.00 est à 35 % dans ce document et à 20 % dans ces deux tarifs nationaux : à confirmer.`,
     },
     prelevements: [
       { sigle: "RS", libelle: "Redevance statistique", taux: 0.01, assiette: "valeur en douane", source: "TEC 2022, colonne RS (toutes les lignes)", officielle: true },
@@ -129,8 +133,34 @@ export type LigneTarif = {
   position: string;
   libellePosition: string;
   contexte: string;
-  droit: number;
+  /** Droit de douane ; null si la ligne n'a pas pu être lue dans le tarif national. */
+  droit: number | null;
+  /** Droit du tarif commun, seulement quand le tarif national s'en écarte. */
+  droitCommun?: number;
+  /** TVA à l'importation, quand le tarif la donne (null : case vide). */
+  tva?: number | null;
+  /** Autres droits et taxes propres à la ligne, tels que le document les écrit. */
+  autres?: Array<{ sigle: string; valeur: string }>;
 };
+
+/** Tarifs consultables : le tarif commun de l'UEMOA, et deux tarifs nationaux fondés sur le TEC de la CEDEAO. */
+export type CodeTarif = "UEMOA" | "CI" | "GN";
+export const TARIFS: ReadonlyArray<{ code: CodeTarif; titre: string; titreEn: string; version: string; versionEn: string; url: string }> = [
+  { code: "UEMOA", titre: "UEMOA (tarif commun)", titreEn: "WAEMU (common tariff)", version: "TEC 2022, version 4", versionEn: "CET 2022, version 4", url: URL_TEC_UEMOA },
+  {
+    code: "CI",
+    titre: "Côte d'Ivoire (avec taxes nationales)",
+    titreEn: "Côte d'Ivoire (with national taxes)",
+    version: "TEC enrichi, 27/03/2026",
+    versionEn: "CET with national taxes, 27 March 2026",
+    url: "https://www.douanes.ci/info/tec",
+  },
+  { code: "GN", titre: "Guinée (avec taxes nationales)", titreEn: "Guinea (with national taxes)", version: "TEC SH 2022, publié en février 2024", versionEn: "CET HS 2022, published February 2024", url: "https://dgd.gov.gn/tec/" },
+];
+export const codeTarif = (v: string | null | undefined): CodeTarif => TARIFS.find((t) => t.code === v)?.code ?? "UEMOA";
+
+const LIGNES_CI = tarifCi.lignes as unknown as Record<string, [number, number | null, Record<string, number>?]>;
+const LIGNES_GN = tarifGn.lignes as unknown as Record<string, [number, number, string | null]>;
 
 const sansAccents = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
@@ -139,8 +169,19 @@ const INDEX = TEC.lignes.map((l) => ({
   texte: sansAccents(`${l[0]} ${l[0].replace(/\./g, "")} ${l[1]} ${l[4]} ${TEC.positions[l[3]] ?? ""}`),
 }));
 
-function versLigne(l: TecJson["lignes"][number]): LigneTarif {
-  return { code: l[0], designation: l[1], position: l[3], libellePosition: TEC.positions[l[3]] ?? "", contexte: l[4], droit: l[2] / 100 };
+function versLigne(l: TecJson["lignes"][number], tarif: CodeTarif): LigneTarif {
+  const commune: LigneTarif = { code: l[0], designation: l[1], position: l[3], libellePosition: TEC.positions[l[3]] ?? "", contexte: l[4], droit: l[2] / 100 };
+  if (tarif === "UEMOA") return commune;
+  const ecart = (droit: number) => (droit === l[2] ? {} : { droitCommun: l[2] / 100 });
+  if (tarif === "CI") {
+    const n = LIGNES_CI[l[0]];
+    if (!n) return { ...commune, droit: null };
+    const autres = Object.entries(n[2] ?? {}).map(([sigle, v]) => ({ sigle, valeur: v.toLocaleString("fr-FR") }));
+    return { ...commune, droit: n[0] / 100, ...ecart(n[0]), tva: n[1] === null ? null : n[1] / 100, autres };
+  }
+  const n = LIGNES_GN[l[0]];
+  if (!n) return { ...commune, droit: null };
+  return { ...commune, droit: n[0] / 100, ...ecart(n[0]), tva: n[1] / 100, autres: n[2] ? [{ sigle: "AC", valeur: n[2].replace("%", " %") }] : [] };
 }
 
 /**
@@ -148,7 +189,7 @@ function versLigne(l: TecJson["lignes"][number]): LigneTarif {
  * désignation (tous les mots doivent figurer). Renvoie au plus `limite` lignes
  * et le nombre total trouvé.
  */
-export function rechercherTec(requete: string, limite = 50): { total: number; lignes: LigneTarif[] } {
+export function rechercherTec(requete: string, limite = 50, tarif: CodeTarif = "UEMOA"): { total: number; lignes: LigneTarif[] } {
   const q = sansAccents(requete.trim());
   if (q.length < 2) return { total: 0, lignes: [] };
   const chiffres = q.replace(/[.\s]/g, "");
@@ -159,10 +200,106 @@ export function rechercherTec(requete: string, limite = 50): { total: number; li
     const mots = q.split(/\s+/).filter((m) => m.length >= 2);
     trouves = INDEX.filter((x) => mots.every((m) => x.texte.includes(m)));
   }
-  return { total: trouves.length, lignes: trouves.slice(0, limite).map((x) => versLigne(x.ligne)) };
+  return { total: trouves.length, lignes: trouves.slice(0, limite).map((x) => versLigne(x.ligne, tarif)) };
 }
 
 export const NOMBRE_LIGNES_TEC_UEMOA = TEC.lignes.length;
+export const NOMBRE_LIGNES_LUES: Record<CodeTarif, number> = { UEMOA: TEC.lignes.length, CI: Object.keys(LIGNES_CI).length, GN: Object.keys(LIGNES_GN).length };
+
+/** Prélèvements portés sur toutes les lignes d'un tarif national ; sens des sigles donné seulement s'il est écrit dans un texte lu. */
+export const PRELEVEMENTS_GENERAUX: Record<CodeTarif, { fr: string; en: string }> = {
+  UEMOA: {
+    fr: "Au droit de douane s'ajoutent la RS (1 %), le PCS (0,8 %) et le prélèvement CEDEAO (0,5 %), puis la TVA et les accises du pays.",
+    en: "Customs duty is followed by the statistical fee (1%), the WAEMU solidarity levy (0.8%) and the ECOWAS levy (0.5%), then by the country's VAT and excise duties.",
+  },
+  CI: {
+    fr: "Sur toutes les lignes s'ajoutent la redevance statistique RST (1 %), PCS (0,8 %), PCC (0,5 %) et PUA (0,2 %). Les autres taxes sont reprises telles qu'écrites dans le document : il n'indique ni leur unité (certaines sont des montants en francs, pas des pourcentages), ni le sens de tous les sigles.",
+    en: "Every line also bears the statistical fee RST (1%), PCS (0.8%), PCC (0.5%) and PUA (0.2%). Other taxes are shown exactly as written in the document, which states neither their unit (some are amounts in francs, not percentages) nor the meaning of every abbreviation.",
+  },
+  GN: {
+    fr: "S'ajoutent la redevance de traitement des liquidations RTL (2 %), le prélèvement communautaire PC (0,5 %) et le centime additionnel CA (0,25 %), ainsi qu'une colonne DFE (2 %, 3 % sur 10 lignes) que le document ne définit pas. AC : accise, en pourcentage ou en montant sans unité indiquée (produits pétroliers).",
+    en: "Every line also bears the processing fee RTL (2%), the community levy PC (0.5%) and the additional centime CA (0.25%), plus a DFE column (2%, 3% on 10 lines) that the document does not define. AC: excise duty, as a percentage or as an amount without a stated unit (petroleum products).",
+  },
+};
+
+/** Ce qui a été trouvé, État par État, en plus des textes communs. */
+export type DouaneNationale = {
+  pays: string;
+  /** Code des douanes lisible article par article dans la bibliothèque. */
+  codeEnLigne: string | null;
+  tarifConsultable: CodeTarif | null;
+  texte: { fr: string; en: string };
+  url: string | null;
+};
+export const DOUANES_NATIONALES: ReadonlyArray<DouaneNationale> = [
+  {
+    pays: "BJ",
+    codeEnLigne: null,
+    tarifConsultable: "UEMOA",
+    texte: {
+      fr: "Tarif national SH 2022 comparé au tarif commun, ligne à ligne : 6 381 lignes, mêmes droits, sauf 0403.90.99.00 (20 % au lieu de 35 %).",
+      en: "National HS 2022 tariff compared with the common tariff line by line: 6,381 lines, same duties, except 0403.90.99.00 (20% instead of 35%).",
+    },
+    url: "https://douanes.gouv.bj/wp-content/uploads/2025/06/BJ-Tarif-Douanier-SH2022-a-jour_2.0.pdf",
+  },
+  {
+    pays: "CI",
+    codeEnLigne: "ci-douane",
+    tarifConsultable: "CI",
+    texte: {
+      fr: "Tarif du 27/03/2026 avec TVA et taxes nationales par produit. Dix droits diffèrent du tarif commun : ils sont signalés dans la recherche.",
+      en: "Tariff of 27 March 2026 with VAT and national taxes for each product. Ten duties differ from the common tariff: they are flagged in the search.",
+    },
+    url: "https://www.douanes.ci/info/tec",
+  },
+  {
+    pays: "ML",
+    codeEnLigne: "ml-douane",
+    tarifConsultable: "UEMOA",
+    texte: { fr: "Code national de 2022. Taxes nationales par produit : pas encore collectées.", en: "National code of 2022. National taxes by product: not collected yet." },
+    url: "https://douanes.gouv.ml/sites/default/files/Code_des_douanes_2022_JO.pdf",
+  },
+  {
+    pays: "GN",
+    codeEnLigne: "gn-douane",
+    tarifConsultable: "GN",
+    texte: {
+      fr: "Hors UEMOA, la Guinée applique le tarif de la CEDEAO : 75 droits diffèrent de ceux de l'UEMOA. 34 lignes, dont certains carburants, n'ont pas pu être lues et sont signalées.",
+      en: "Guinea is outside WAEMU but applies the ECOWAS tariff: 75 duties differ from WAEMU's. 34 lines, including some fuels, could not be read and are flagged.",
+    },
+    url: "https://dgd.gov.gn/tec/",
+  },
+  {
+    pays: "GA",
+    codeEnLigne: null,
+    tarifConsultable: null,
+    texte: {
+      fr: "Note de la douane gabonaise, antérieure au tarif CEEAC-CEMAC : TCI 1 %, CCI 0,4 %, prélèvement OHADA 0,05 %, contribution Union africaine 0,2 %. Droits de sortie : manganèse et or 3 %, bois 7,5 %, 3 % ou 0 % selon la transformation. À confirmer pour 2026.",
+      en: "Note by Gabon's customs, older than the ECCAS-CEMAC tariff: TCI 1%, CCI 0.4%, OHADA levy 0.05%, African Union contribution 0.2%. Export duties: manganese and gold 3%, timber 7.5%, 3% or 0% depending on processing. To be confirmed for 2026.",
+    },
+    url: "https://douanes.ga/medias/documents/15/la-fiscalite-douaniere",
+  },
+  {
+    pays: "CD",
+    codeEnLigne: "cd-douane",
+    tarifConsultable: null,
+    texte: {
+      fr: "Code de 2010. La douane annonce un tarif SH 2022 mais ne publie pas le fichier : aucun droit par produit n'est affiché.",
+      en: "Code of 2010. Customs announces an HS 2022 tariff but does not publish the file: no duty by product is shown.",
+    },
+    url: "https://faolex.fao.org/docs/pdf/cng207527.pdf",
+  },
+  {
+    pays: "KM",
+    codeEnLigne: null,
+    tarifConsultable: null,
+    texte: {
+      fr: "Tarif national SH 2022 lu : 1 410 codes sur 7 526 n'existent pas dans le Système harmonisé. Ses lignes ne sont pas reprises tant que la douane ne l'a pas corrigé ou confirmé.",
+      en: "National HS 2022 tariff read: 1,410 of its 7,526 codes do not exist in the Harmonized System. Its lines are not shown until customs corrects or confirms them.",
+    },
+    url: "https://douane.gov.km/douane-comorienne/reglementation/",
+  },
+];
 
 // ─── Version anglaise (traduction des libellés ; les références légales restent en français) ───
 
@@ -200,7 +337,7 @@ export function regimeEnAnglais(r: RegimeDouanier): RegimeDouanier {
         version: "CET 2022, version 4",
         nomenclature: "Harmonized System 2022, 10-digit codes",
         bandes: r.tarif.bandes.map((b) => ({ ...b, libelle: b.libelle.replace("Catégorie", "Category") })),
-        note: `${TEC.lignes.length.toLocaleString("en-GB")} tariff lines read out of the 6,381 in the document.`,
+        note: `${TEC.lignes.length.toLocaleString("en-GB")} tariff lines, ${TEC.lignesCompletees.length} of them completed from the Benin and Côte d'Ivoire tariffs, which agree. Code 0403.90.99.00 is at 35% in this document and at 20% in those two national tariffs: to be confirmed.`,
       },
       prelevements: r.prelevements.map((p) => ({
         ...p,

@@ -1,5 +1,5 @@
 /**
- * Codes des impôts découpés article par article (script
+ * Codes des impôts et codes des douanes découpés article par article (script
  * scripts/textes/decouper_articles.py) et recherche dans leurs articles.
  *
  * Le texte des articles est celui du document officiel cité, sans réécriture ;
@@ -21,6 +21,8 @@ export type CodeArticles = {
   langue: "fr" | "pt" | "es";
   /** Intitulé court, pour les listes. */
   court: string;
+  /** Code des douanes : absent de l'inventaire des impôts. */
+  douane?: true;
 };
 
 export const CODES_ARTICLES: ReadonlyArray<CodeArticles> = [
@@ -38,6 +40,10 @@ export const CODES_ARTICLES: ReadonlyArray<CodeArticles> = [
   { id: "cg-cgi-2", pays: "CG", titre: "Code général des impôts du Congo, tome 2", version: "2021", url: null, langue: "fr", court: "CGI, tome 2" },
   { id: "gn-cgi", pays: "GN", titre: "Code général des impôts de Guinée (Loi L/2021/032/AN)", version: "applicable au 01/01/2022", url: "https://mbudget.gov.gn/wp-content/uploads/Code-General-des-Impots.pdf", langue: "fr", court: "CGI 2022" },
   { id: "cd-code", pays: "CD", titre: "Code des impôts de la RDC", version: "édition 2023", url: "https://dgi.gouv.cd/wp-content/uploads/2025/10/CODE-DES-IMPOTS-2023.pdf", langue: "fr", court: "Code des impôts 2023" },
+  { id: "ci-douane", pays: "CI", titre: "Code des douanes de la Côte d'Ivoire, partie législative", version: "loi n° 2022-975, signée le 20/12/2022, Journal officiel du 21/07/2023", url: "https://www.douanes.ci/sites/default/files/code_de_douanes/Code_des_Douanes_Partie_Partie_Legis.pdf", langue: "fr", court: "Douanes 2022", douane: true },
+  { id: "ml-douane", pays: "ML", titre: "Code des douanes du Mali", version: "loi n° 2022-013 du 23/06/2022", url: "https://douanes.gouv.ml/sites/default/files/Code_des_douanes_2022_JO.pdf", langue: "fr", court: "Douanes 2022", douane: true },
+  { id: "gn-douane", pays: "GN", titre: "Code des douanes de Guinée", version: "loi L/2015/007/AN du 25/05/2015", url: "https://dgd.gov.gn/wp-content/uploads/2024/02/CODE-DES-DOUANESDE-GUINEE.pdf", langue: "fr", court: "Douanes 2015", douane: true },
+  { id: "cd-douane", pays: "CD", titre: "Code des douanes de la RDC", version: "ordonnance-loi n° 10/002 du 20/08/2010", url: "https://faolex.fao.org/docs/pdf/cng207527.pdf", langue: "fr", court: "Douanes 2010", douane: true },
 ];
 
 export function codeArticles(id: string): CodeArticles | undefined {

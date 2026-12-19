@@ -1,33 +1,34 @@
 import type { Metadata } from "next";
 import { ExternalLink } from "lucide-react";
-import { REGIMES_DOUANIERS, rechercherTec, NOMBRE_LIGNES_TEC_UEMOA } from "@/lib/bibliotheque/douane";
+import { REGIMES_DOUANIERS, codeTarif } from "@/lib/bibliotheque/douane";
 import { paysParCode } from "@/lib/pays/registre";
-import { TableauTarif } from "@/components/bibliotheque/tableau-tarif";
-import { TarifAbonnes } from "@/components/bibliotheque/tarif-abonnes";
+import { VueDouanesNationales, VueRechercheTarif } from "@/components/bibliotheque/vue-douanes-nationales";
 import { Badge } from "@/components/ui/badge";
 
-export const metadata: Metadata = { title: "Douane UEMOA et CEMAC : codes et tarif extérieur commun · FiscLens" };
+export const metadata: Metadata = { title: "Douane en Afrique OHADA : codes et tarifs par produit · FiscLens" };
 export const dynamic = "force-dynamic";
 
-const APERCU = 5;
 const pct = (t: number) => `${(Math.round(t * 1e4) / 100).toLocaleString("fr-FR")} %`;
 
-export default function DouanePage({ searchParams }: { searchParams: { q?: string } }) {
+export default function DouanePage({ searchParams }: { searchParams: { q?: string; tarif?: string } }) {
   const q = (searchParams.q ?? "").slice(0, 80);
-  const resultat = q ? rechercherTec(q, APERCU) : null;
+  const tarif = codeTarif(searchParams.tarif);
 
   return (
     <div className="space-y-10">
       <div className="space-y-2">
-        <h1 className="text-3xl font-semibold">Douane : UEMOA et CEMAC</h1>
-        <a href={`/library/customs${q ? `?q=${encodeURIComponent(q)}` : ""}`} className="block text-sm underline" hrefLang="en">
+        <h1 className="text-3xl font-semibold">Douane : codes et tarifs</h1>
+        <a href={`/library/customs${q ? `?q=${encodeURIComponent(q)}&tarif=${tarif}` : ""}`} className="block text-sm underline" hrefLang="en">
           In English
         </a>
         <p className="max-w-3xl text-muted-foreground">
           Les États de chaque union appliquent un code des douanes et un tarif extérieur communs aux marchandises venant
-          de pays tiers. Les deux unions ont chacune leurs textes, leurs taux et leurs prélèvements communautaires.
+          de pays tiers. Les deux unions ont chacune leurs textes,
+          leurs taux et leurs prélèvements. La Guinée, la RDC et les Comores ont leurs propres textes.
         </p>
       </div>
+
+      <VueRechercheTarif langue="fr" q={q} tarif={tarif} />
 
       <section className="grid gap-4 lg:grid-cols-2">
         {REGIMES_DOUANIERS.map((r) => (
@@ -104,43 +105,7 @@ export default function DouanePage({ searchParams }: { searchParams: { q?: strin
         ))}
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-xl font-semibold">Chercher un produit dans le tarif de l&apos;UEMOA</h2>
-        <p className="text-sm text-muted-foreground">
-          {NOMBRE_LIGNES_TEC_UEMOA.toLocaleString("fr-FR")} lignes du TEC 2022. Tapez un code (ex. 8703) ou des mots
-          (ex. riz, ciment). Aux droits de douane s&apos;ajoutent la RS, le PCS et le prélèvement CEDEAO, puis la TVA et
-          les accises du pays.
-        </p>
-        <form method="get" className="flex max-w-xl gap-2">
-          <input
-            name="q"
-            defaultValue={q}
-            placeholder="Code ou désignation"
-            className="flex-1 rounded-md border bg-background px-3 py-2 text-sm"
-          />
-          <button type="submit" className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground">
-            Chercher
-          </button>
-        </form>
-        {resultat && resultat.total === 0 && <p className="text-sm text-muted-foreground">Aucune ligne trouvée.</p>}
-        {resultat && resultat.total > 0 && (
-          <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">{resultat.total.toLocaleString("fr-FR")} lignes trouvées.</p>
-            {resultat.total <= APERCU ? (
-              <TableauTarif lignes={resultat.lignes} />
-            ) : (
-              <TarifAbonnes q={q} total={resultat.total} apercu={resultat.lignes} />
-            )}
-          </div>
-        )}
-        <p className="text-xs text-muted-foreground">
-          Désignations reprises du tarif officiel, parfois abrégées : seul le{" "}
-          <a href={REGIMES_DOUANIERS[0].tarif.url ?? "#"} target="_blank" rel="noopener noreferrer" className="underline">
-            tarif publié par l&apos;UEMOA
-          </a>{" "}
-          fait foi.
-        </p>
-      </section>
+      <VueDouanesNationales langue="fr" />
     </div>
   );
 }

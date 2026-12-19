@@ -78,11 +78,11 @@ describe("tarifs nationaux", () => {
   it("un tarif inconnu retombe sur celui de l'UEMOA", () => {
     expect(codeTarif("XX")).toBe("UEMOA");
     expect(codeTarif("GN")).toBe("GN");
-    expect(TARIFS).toHaveLength(5);
+    expect(TARIFS).toHaveLength(6);
   });
 
   it("chaque code des douanes annoncé est en ligne, articles complets et dans l'ordre", async () => {
-    const attendus: Record<string, number> = { "ci-douane": 478, "ml-douane": 462, "gn-douane": 466, "cd-douane": 403, "sn-douane": 429 };
+    const attendus: Record<string, number> = { "ci-douane": 478, "ml-douane": 462, "gn-douane": 466, "cd-douane": 403, "sn-douane": 429, "bf-douane": 474 };
     const annonces = DOUANES_NATIONALES.flatMap((d) => (d.codeEnLigne ? [d.codeEnLigne] : []));
     expect(annonces.sort()).toEqual(Object.keys(attendus).sort());
     for (const id of annonces) {
@@ -218,5 +218,45 @@ describe("coût d'une importation au Sénégal", () => {
     const lire = (o: Record<string, string>) => lireDemande({ get: (k) => o[k] ?? null })!;
     expect(lire({ code: "1", valeur: "5", pays: "SN", transport: "AUTRE", etat: "USAGE" })).toMatchObject({ pays: "SN", mer: false, etat: "USAGE" });
     expect(lire({ code: "1", valeur: "5" })).toMatchObject({ pays: "TG", mer: true });
+  });
+});
+
+describe("coût d'une importation au Burkina Faso", () => {
+  const calcul = async (d: Record<string, unknown>) => {
+    const { coutImportation } = await import("@/lib/bibliotheque/cout-importation");
+    return coutImportation({ pays: "BF", valeur: 1_000_000, origine: "HORS_AFRIQUE", ...d } as never)!;
+  };
+
+  it("exonère le riz de TVA d'après la liste du CGI", async () => {
+    const r = await calcul({ code: "1006.30.90.00" });
+    // 10 % + 1 % + 0,8 % + 0,5 %
+    expect(r.totalTaxes).toBe(123_000);
+    expect(r.notes.some((n) => n.fr.includes("exonérés de TVA"))).toBe(true);
+  });
+
+  it("assoit les taxes du CGI sur la valeur et tous les droits, puis la TVA sur le tout", async () => {
+    const voiture = await calcul({ code: "8703.23.19.00", treizeChevaux: true });
+    expect(voiture.lignes.find((l) => l.sigle === "TVT")!.montant).toBe(61_150); // 5 % de 1 223 000
+    expect(voiture.lignes.find((l) => l.sigle === "TVA")!.montant).toBe(231_147); // 18 % de 1 284 150
+    expect(voiture.totalTaxes).toBe(515_297);
+    const whisky = await calcul({ code: "2208.30.00.00" });
+    expect(whisky.totalTaxes).toBe(1_453_338); // 223 000 + 856 100 + 374 238
+    expect(whisky.aConfirmer.map((l) => [l.sigle, l.montant])).toEqual([["AIB 1 %", 24_533], ["AIB 5 %", 122_667]]);
+  });
+
+  it("ne retire pas la TVA du matériel solaire sans la case cochée", async () => {
+    const sans = await calcul({ code: "8541.43.00.00" });
+    expect(sans.lignes.some((l) => l.sigle === "TVA")).toBe(true);
+    expect(sans.notes.some((n) => n.fr.includes("ANEREE"))).toBe(true);
+    expect((await calcul({ code: "8541.43.00.00", exonereTva: true })).lignes.some((l) => l.sigle === "TVA")).toBe(false);
+  });
+
+  it("chaque code exonéré existe au tarif, et l'article 9 suit la loi signée", async () => {
+    const liste = (await import("@/data/douane/tva-bf-exonerations.json")).default;
+    const tec = (await import("@/data/douane/tec-uemoa-2022.json")).default.lignes as unknown as [string][];
+    const codes = tec.map((l) => l[0].replace(/\D/g, ""));
+    for (const p of [...liste.oui, ...liste.partiel, ...liste.solaire]) expect(codes.some((c) => c.startsWith(p)), p).toBe(true);
+    const code = (await import("@/data/textes/bf-douane.json")).default.articles as unknown as [string, string, string][];
+    expect(code[8][2]).toContain("sortent du territoire douanier national");
   });
 });

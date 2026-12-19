@@ -1,9 +1,10 @@
-import { coutImportation, estVehicule, estVehiculeSenegal, lireDemande, type LigneCout, type PaysCout } from "@/lib/bibliotheque/cout-importation";
+import { coutImportation, estVehicule, estVehiculeSenegal, lireDemande, PAYS_COUT, type LigneCout, type PaysCout } from "@/lib/bibliotheque/cout-importation";
 
 type Langue = "fr" | "en";
 const CHAMP = "w-full rounded-md border bg-background px-3 py-2 text-sm";
 
 const PAYS: Array<{ code: PaysCout; fr: string; en: string }> = [
+  { code: "BF", fr: "Burkina Faso", en: "Burkina Faso" },
   { code: "SN", fr: "Sénégal", en: "Senegal" },
   { code: "TG", fr: "Togo", en: "Togo" },
 ];
@@ -15,7 +16,8 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
   const montant = (n: number) => `${n.toLocaleString(locale)} FCFA`;
   const pct = (t: number) => `${(Math.round(t * 1e4) / 100).toLocaleString(locale)}${en ? "" : " "}%`;
   const lire = (cle: string) => (typeof params[cle] === "string" ? (params[cle] as string).slice(0, 40) : "");
-  const pays: PaysCout = params.pays === "SN" ? "SN" : "TG";
+  const pays: PaysCout = PAYS_COUT.find((p) => p === params.pays) ?? "TG";
+  const bf = pays === "BF";
   const sn = pays === "SN";
   const nom = PAYS.find((p) => p.code === pays)![langue];
   const soumis = params.code !== undefined;
@@ -49,8 +51,8 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
         <h2 className="text-xl font-semibold">{en ? `Estimate import duties and taxes: ${nom}` : `Estimer les droits et taxes d'une importation : ${nom}`}</h2>
         <p className="max-w-3xl text-sm text-muted-foreground">
           {en
-            ? "Rates read in official texts, still to be validated by a local customs professional. Goods released for home use and originating outside ECOWAS."
-            : "Taux lus dans les textes officiels, encore à valider par un professionnel local de la douane. Marchandises mises à la consommation et originaires d'un pays hors CEDEAO."}
+            ? `Rates ${bf ? "mostly " : ""}read in official texts, still to be validated by a local customs professional. Goods released for home use and originating outside ${bf ? "WAEMU and the AES" : "ECOWAS"}.`
+            : `Taux lus ${bf ? "surtout " : ""}dans les textes officiels, encore à valider par un professionnel local de la douane. Marchandises mises à la consommation et originaires d'un pays hors ${bf ? "UEMOA et hors AES" : "CEDEAO"}.`}
         </p>
       </div>
       <nav aria-label={en ? "Country" : "Pays"} className="flex flex-wrap gap-2 text-sm">
@@ -70,7 +72,7 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
           <span>{en ? "Customs value, in FCFA" : "Valeur en douane, en FCFA"}</span>
           <input name="valeur" required inputMode="numeric" defaultValue={lire("valeur")} placeholder="1 000 000" className={CHAMP} />
         </label>
-        {sn ? (
+        {bf ? null : sn ? (
           <label className="space-y-1 text-sm">
             <span>Transport</span>
             <select name="transport" defaultValue={lire("transport") || "MER"} className={CHAMP}>
@@ -93,26 +95,28 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
             </label>
           </>
         )}
-        <label className="space-y-1 text-sm">
-          <span>{en ? "Vehicles only: condition" : "Véhicules seulement : état"}</span>
-          <select name="etat" defaultValue={lire("etat")} className={CHAMP}>
-            <option value="">{en ? "Not a vehicle" : "Ce n'est pas un véhicule"}</option>
-            {sn ? (
-              <>
-                <option value="NEUF">{en ? "New" : "Neuf"}</option>
-                <option value="USAGE">{en ? "Used" : "Usagé"}</option>
-              </>
-            ) : (
-              <>
-                <option value="ELECTRIQUE_NEUF">{en ? "New, electric or hybrid" : "Neuf, électrique ou hybride"}</option>
-                <option value="NEUF">{en ? "New" : "Neuf"}</option>
-                <option value="1_2_ANS">{en ? "1 to 2 years old" : "1 à 2 ans"}</option>
-                <option value="3_5_ANS">{en ? "3 to 5 years old" : "3 à 5 ans"}</option>
-                <option value="PLUS_5_ANS">{en ? "Over 5 years old" : "Plus de 5 ans"}</option>
-              </>
-            )}
-          </select>
-        </label>
+        {!bf && (
+          <label className="space-y-1 text-sm">
+            <span>{en ? "Vehicles only: condition" : "Véhicules seulement : état"}</span>
+            <select name="etat" defaultValue={lire("etat")} className={CHAMP}>
+              <option value="">{en ? "Not a vehicle" : "Ce n'est pas un véhicule"}</option>
+              {sn ? (
+                <>
+                  <option value="NEUF">{en ? "New" : "Neuf"}</option>
+                  <option value="USAGE">{en ? "Used" : "Usagé"}</option>
+                </>
+              ) : (
+                <>
+                  <option value="ELECTRIQUE_NEUF">{en ? "New, electric or hybrid" : "Neuf, électrique ou hybride"}</option>
+                  <option value="NEUF">{en ? "New" : "Neuf"}</option>
+                  <option value="1_2_ANS">{en ? "1 to 2 years old" : "1 à 2 ans"}</option>
+                  <option value="3_5_ANS">{en ? "3 to 5 years old" : "3 à 5 ans"}</option>
+                  <option value="PLUS_5_ANS">{en ? "Over 5 years old" : "Plus de 5 ans"}</option>
+                </>
+              )}
+            </select>
+          </label>
+        )}
         <div className="space-y-2 self-end text-sm">
           {!sn && (
             <label className="flex items-center gap-2">
@@ -144,7 +148,7 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
           <p className="text-sm">
             <span className="font-mono text-xs">{r.code}</span> · <span lang="fr">{r.designation}</span>
           </p>
-          {(sn ? estVehiculeSenegal(r.code) && !r.lignes.some((l) => l.sigle === "DE") : estVehicule(r.code) && !demande?.etat) && (
+          {!bf && (sn ? estVehiculeSenegal(r.code) && !r.lignes.some((l) => l.sigle === "DE") : estVehicule(r.code) && !demande?.etat) && (
             <p className="text-sm" role="alert">
               {en ? "This code is a vehicle: choose its condition, as the amount depends on it." : "Ce code est un véhicule : choisissez son état, car le montant en dépend."}
             </p>

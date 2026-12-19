@@ -1,6 +1,9 @@
 export const SIGLES_SN: Record<string, { fr: string; en: string }> = {
   TSP: { fr: "taxe spécifique (CGI du Sénégal, art. 411 à 444 quinquies)", en: "specific tax (Senegal tax code, art. 411 to 444 quinquies)" },
 };
+export const SIGLES_BF: Record<string, { fr: string; en: string }> = {
+  TS: { fr: "taxe sur le produit (CGI du Burkina Faso, art. 354 à 382-1)", en: "tax on the product (Burkina Faso tax code, art. 354 to 382-1)" },
+};
 export const SIGLES_TG: Record<string, { fr: string; en: string }> = {
   ACC: { fr: "droit d'accise (CGI du Togo, art. 243)", en: "excise duty (Togo tax code, art. 243)" },
 };

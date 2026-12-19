@@ -1,5 +1,5 @@
 /**
- * Coût d'une importation au Togo ou au Sénégal : droits et taxes perçus par la douane.
+ * Coût d'une importation au Togo, au Sénégal ou au Burkina Faso : droits et taxes perçus par la douane.
  *
  * Chaque taux vient d'un texte lu (voir `source`). Ce que les textes ne
  * disent pas n'est pas deviné : les prélèvements dont l'assiette n'est écrite
@@ -7,13 +7,15 @@
  * Aucune valeur n'a encore été validée par un professionnel du pays.
  */
 
+import { exonerationTvaBurkina, taxeBurkina } from "@/lib/bibliotheque/accises-burkina";
 import { alimentPeutEtreExonere, taxeSpecifiqueSenegal, tvaSenegal } from "@/lib/bibliotheque/accises-senegal";
 import { acciseTogo } from "@/lib/bibliotheque/accises-togo";
 import { ligneTec } from "@/lib/bibliotheque/douane";
 
 type Bi = { fr: string; en: string };
 
-export type PaysCout = "TG" | "SN";
+export type PaysCout = "TG" | "SN" | "BF";
+export const PAYS_COUT: PaysCout[] = ["BF", "SN", "TG"];
 export type Origine = "HORS_AFRIQUE" | "AFRIQUE_HORS_CEDEAO";
 /** Véhicules de cinq ans au plus : abattements de l'article 8 de la loi de finances 2026. */
 export type EtatVehicule = "ELECTRIQUE_NEUF" | "NEUF" | "1_2_ANS" | "3_5_ANS" | "PLUS_5_ANS" | "USAGE";
@@ -344,7 +346,118 @@ export function coutImportationSenegal(d: DemandeCout): ResultatCout | null {
   return { code, designation, valeur: base, valeurRetenue: base, lignes, totalTaxes, acompte: null, aPayer: totalTaxes, aConfirmer, texteAConfirmer: TEXTE_SENEGAL, notes };
 }
 
-export const coutImportation = (d: DemandeCout) => (d.pays === "SN" ? coutImportationSenegal(d) : coutImportationTogo(d));
+const TEXTE_BURKINA: Bi = {
+  fr: "Acompte d'impôt : on paie l'un de ces deux montants, selon le régime fiscal de l'importateur. Les entreprises suivies par la Direction des grandes entreprises en sont exonérées sur attestation.",
+  en: "Income tax advance: one of these two amounts is due, depending on the importer's tax regime. Companies handled by the Large Companies Directorate are exempt, with a certificate.",
+};
+const MINIER = "Code minier de 2015, art. 164, reproduit dans le CGI";
+
+/** Base des taxes du CGI : valeur en douane et tous les droits et taxes de la douane, hors TVA (art. 358, 364, 370, 376, 380 à 382-1) ; TVA sur le tout (art. 310). */
+export function coutImportationBurkina(d: DemandeCout): ResultatCout | null {
+  const tarif = ligneTec(d.code);
+  if (!tarif || tarif.droit === null || !Number.isFinite(d.valeur) || d.valeur <= 0) return null;
+  const code = tarif.code;
+  const base = d.valeur;
+  const notes: Bi[] = [];
+  const lignes: LigneCout[] = [];
+  const ajouter = (sigle: string, libelle: Bi, taux: number, assiette: number, source: string) => {
+    const l = { sigle, libelle, taux, base: assiette, montant: Math.round(assiette * taux), source };
+    lignes.push(l);
+    return l.montant;
+  };
+  let porte = base;
+  porte += ajouter("DD", { fr: "Droit de douane", en: "Customs duty" }, tarif.droit, base, "TEC UEMOA 2022, version 4");
+  porte += ajouter("RS", { fr: "Redevance statistique", en: "Statistical fee" }, 0.01, base, MINIER);
+  porte += ajouter("PCS", { fr: "Prélèvement communautaire de solidarité (UEMOA)", en: "WAEMU community solidarity levy" }, 0.008, base, "Taux relevé au Sénégal, au Togo et en Côte d'Ivoire ; à confirmer");
+  porte += ajouter("PC", { fr: "Prélèvement confédéral (AES)", en: "AES confederal levy" }, 0.005, base, "Décision de l'AES du 28/03/2025, selon la presse");
+
+  let taxes = 0;
+  const taxe = taxeBurkina(code);
+  if (taxe) {
+    taxes += ajouter("TS", { fr: `Taxe sur le produit : ${taxe.produit.fr}`, en: `Tax on the product: ${taxe.produit.en}` }, taxe.taux, porte, `CGI, art. ${taxe.article}`);
+    if (taxe.note) notes.push(taxe.note);
+    notes.push({
+      fr: "La loi nomme les produits taxés, pas leurs codes : le rattachement de ce code est à confirmer.",
+      en: "The law names the taxed products, not their codes: the match for this code needs confirming.",
+    });
+  }
+  const tourisme = code.startsWith("8703");
+  if (tourisme && d.treizeChevaux) {
+    taxes += ajouter("TVT", { fr: "Taxe sur les véhicules de tourisme de 13 chevaux ou plus", en: "Tax on passenger cars of 13 fiscal horsepower or more" }, 0.05, porte, "CGI, art. 382");
+  }
+  if (tourisme && !d.treizeChevaux) {
+    notes.push({ fr: "À partir de 13 chevaux, une taxe de 5 % s'ajoute (CGI, art. 382) : cochez la case.", en: "From 13 fiscal horsepower, a 5% tax is added (tax code, art. 382): tick the box." });
+  }
+  if (code.startsWith("2402")) {
+    taxes += ajouter("CSCB", { fr: "Contribution spéciale sur la consommation, cigarettes", en: "Special consumption contribution, cigarettes" }, 0.05, porte, "Loi n° 009-2023, art. 6");
+  }
+
+  // Taxes au poids, au litre ou à l'unité : la quantité n'est pas demandée, elles ne sont pas comptées.
+  const quantite: Bi | null =
+    commence(code, ["2203"])
+      ? { fr: "160 FCFA par litre de bière (contribution spéciale sur la consommation)", en: "160 FCFA per litre of beer (special consumption contribution)" }
+      : commence(code, ["2204", "2205", "2206"])
+        ? { fr: "250 FCFA par litre (contribution spéciale sur la consommation)", en: "250 FCFA per litre (special consumption contribution)" }
+        : commence(code, ["2207", "2208"])
+          ? { fr: "200 ou 350 FCFA par litre (contribution spéciale sur la consommation)", en: "200 or 350 FCFA per litre (special consumption contribution)" }
+          : commence(code, ["2202", "2009"])
+            ? { fr: "80 FCFA par litre (contribution spéciale sur la consommation)", en: "80 FCFA per litre (special consumption contribution)" }
+            : commence(code, ["3303", "3304", "3305", "3307"])
+              ? { fr: "50 FCFA par kg (contribution spéciale sur la consommation)", en: "50 FCFA per kg (special consumption contribution)" }
+              : commence(code, ["3923.21", "3923.29"])
+                ? { fr: "20 FCFA par kg de sachets (contribution spéciale sur la consommation)", en: "20 FCFA per kg of bags (special consumption contribution)" }
+                : commence(code, ["8711"])
+                  ? { fr: "5 000 FCFA par deux-roues, 10 000 FCFA par trois-roues (contribution spéciale sur la consommation)", en: "5,000 FCFA per two-wheeler, 10,000 FCFA per three-wheeler (special consumption contribution)" }
+                  : commence(code, ["8701", "8702", "8703", "8704", "8705"])
+                    ? { fr: "par véhicule de quatre roues ou plus, 20 000 FCFA (contribution spéciale sur la consommation) et 15 000 FCFA (contribution pour la recherche, créée en 2026)", en: "per vehicle with four wheels or more, 20,000 FCFA (special consumption contribution) and 15,000 FCFA (research contribution, created in 2026)" }
+                    : commence(code, ["2523"])
+                      ? { fr: "2 000 FCFA par tonne de ciment (CGI, art. 392-14)", en: "2,000 FCFA per tonne of cement (tax code, art. 392-14)" }
+                      : commence(code, ["2710"])
+                        ? { fr: "125 FCFA par litre de super et 50 FCFA par litre de gasoil (CGI, art. 379)", en: "125 FCFA per litre of premium petrol and 50 FCFA per litre of diesel (tax code, art. 379)" }
+                        : null;
+  if (quantite) {
+    notes.push({ fr: `À ajouter, selon la quantité : ${quantite.fr}. Ces montants ne sont pas comptés ici.`, en: `To be added, depending on quantity: ${quantite.en}. These amounts are not included here.` });
+  }
+
+  const exo = exonerationTvaBurkina(code);
+  let tva = 0;
+  if (exo === "oui") {
+    notes.push({ fr: "Ce code figure dans la liste des produits exonérés de TVA (CGI, art. 308).", en: "This code is on the list of VAT-exempt products (tax code, art. 308)." });
+  } else if (!d.exonereTva) {
+    tva = ajouter("TVA", { fr: "Taxe sur la valeur ajoutée", en: "Value added tax" }, 0.18, porte + taxes, "CGI, art. 310 et 317");
+    if (exo === "partiel") {
+      notes.push({ fr: "Une partie des produits de ce code est exonérée de TVA (CGI, art. 308). Cochez la case si c'est le cas.", en: "Some products under this code are VAT-exempt (tax code, art. 308). Tick the box if that applies." });
+    } else if (exo === "solaire") {
+      notes.push({ fr: "Le matériel solaire de ce code est exonéré de TVA avec une attestation de l'ANEREE (CGI, art. 308). Cochez alors la case.", en: "Solar equipment under this code is VAT-exempt with a certificate from ANEREE (tax code, art. 308). If so, tick the box." });
+    }
+  }
+  notes.push(
+    {
+      fr: "Prélèvement confédéral : il a remplacé en 2025 celui de la CEDEAO, au même taux. Un guide privé indique que l'ancien apparaît encore dans un bulletin de la douane de 2026 ; s'il est perçu en plus, ajoutez 0,5 %.",
+      en: "Confederal levy: in 2025 it replaced the ECOWAS levy, at the same rate. A private guide says the old one still appears in a 2026 customs bulletin; if it is charged as well, add 0.5%.",
+    },
+    {
+      fr: "PCS : un texte burkinabè de 2015 indique 1 %. Le taux de 0,8 % retenu ici est celui que publient aujourd'hui d'autres pays de l'UEMOA.",
+      en: "PCS: a 2015 Burkinabè text gives 1%. The 0.8% used here is the rate now published by other WAEMU countries.",
+    },
+    {
+      fr: "Selon l'OMC (2017), s'ajoutaient 1 % de la valeur FOB pour la vérification des importations et 0,25 % de la valeur déclarée pour le transport par route. Ces taux sont anciens et ne sont pas comptés.",
+      en: "According to the WTO (2017), 1% of the FOB value was added for import verification and 0.25% of the declared value for road transport. These rates are old and not included.",
+    }
+  );
+
+  const totalTaxes = lignes.reduce((s, l) => s + l.montant, 0);
+  const baseAib = porte + taxes + tva;
+  const acompte = (taux: number, sigle: string, libelle: Bi): LigneCout => ({ sigle, libelle, taux, base: baseAib, montant: Math.round(baseAib * taux), source: "CGI, art. 200 et 202" });
+  const aConfirmer = [
+    acompte(0.01, "AIB 1 %", { fr: "Importateur au régime réel", en: "Importer under the standard (réel) regime" }),
+    acompte(0.05, "AIB 5 %", { fr: "Autres importateurs", en: "Other importers" }),
+  ];
+  const designation = [tarif.libellePosition, tarif.contexte, tarif.designation].map((x) => x.replace(/^[-·/° ]+/, "")).filter(Boolean).join(" · ");
+  return { code, designation, valeur: base, valeurRetenue: base, lignes, totalTaxes, acompte: null, aPayer: totalTaxes, aConfirmer, texteAConfirmer: TEXTE_BURKINA, notes };
+}
+
+export const coutImportation = (d: DemandeCout) => (d.pays === "BF" ? coutImportationBurkina(d) : d.pays === "SN" ? coutImportationSenegal(d) : coutImportationTogo(d));
 
 /** Lit une demande dans des paramètres d'adresse. */
 export function lireDemande(p: { get(cle: string): string | null }): DemandeCout | null {
@@ -355,7 +468,7 @@ export function lireDemande(p: { get(cle: string): string | null }): DemandeCout
   const etats: EtatVehicule[] = ["ELECTRIQUE_NEUF", "NEUF", "1_2_ANS", "3_5_ANS", "PLUS_5_ANS", "USAGE"];
   const poids = nombre(p.get("poids"));
   return {
-    pays: p.get("pays") === "SN" ? "SN" : "TG",
+    pays: PAYS_COUT.find((c) => c === p.get("pays")) ?? "TG",
     mer: p.get("transport") !== "AUTRE",
     code,
     valeur,

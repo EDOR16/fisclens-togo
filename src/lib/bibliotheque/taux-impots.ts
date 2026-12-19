@@ -179,6 +179,36 @@ export const TEXTES_SOURCES: Record<string, TexteSource> = {
     url: "https://sgg-mali.ml/JO/2022/mali-jo-2022-31.pdf",
     enVigueur: null,
   },
+  "ml-douane-circ-2022": {
+    id: "ml-douane-circ-2022",
+    titre: "Lettre circulaire n° 0021/MEF-DGD-DRFRI du 5 décembre 2022, application du TEC 2022 (Direction générale des douanes du Mali)",
+    url: "https://douanes.gouv.ml/system/files/douanes.gouv.ml/sites/default/files/private/LETTRE%20CIRCULAIRE%20N%C2%B00021%20MEF-DGD-DRFRI%20DU%2005-12-2022%20%281%29.pdf",
+    enVigueur: "2022-12-12",
+  },
+  "ml-ord-2020-012": {
+    id: "ml-ord-2020-012",
+    titre: "Ordonnance n° 2020-012/P-RM du 23 mars 2020 exonérant les équipements d'énergies renouvelables (JO du Mali n° 8 du 27 mars 2020), ratifiée par la loi n° 2020-009",
+    url: "https://sgg-mali.ml/JO/2020/mali-jo-2020-08.pdf",
+    enVigueur: null,
+  },
+  "ml-arr-4417-2024": {
+    id: "ml-arr-4417-2024",
+    titre: "Arrêté n° 2024-4417 du 31 décembre 2024, valeur en douane des véhicules d'occasion (JO du Mali n° 6 de 2025)",
+    url: "https://sgg-mali.ml/JO/2025/mali-jo-2025-06.pdf",
+    enVigueur: null,
+  },
+  "ml-aes-2026": {
+    id: "ml-aes-2026",
+    titre: "Arrêté du 3 février 2026 citant le prélèvement confédéral (JO du Mali n° 11 de 2026, p. 463) ; taux d'après APA News (presse)",
+    url: "https://sgg-mali.ml/JO/2026/mali-jo-2026-11.pdf",
+    enVigueur: null,
+  },
+  "ml-omc-2017": {
+    id: "ml-omc-2017",
+    titre: "Examen des politiques commerciales du Mali, octobre 2017 (OMC)",
+    url: "https://www.wto.org/french/tratop_f/tpr_f/s362-05_f.pdf",
+    enVigueur: null,
+  },
   "ml-voiture-2022": {
     id: "ml-voiture-2022",
     titre: "Décret n° 2022-0606/PT-RM du 5 octobre 2022, redevance sur la lettre de voiture (JO du Mali n° 33 du 14 octobre 2022)",
@@ -1449,7 +1479,7 @@ TAUX_RELEVES.push(
   bf("Taxe spécifique sur le ciment", "Tarif", "2 000 FCFA par tonne", "392-14", { ...BF_LF24, remplace: "Taxe créée en 2024" }),
   // Douane
   bf("Droits et taxes de douane", "Redevance statistique (RS)", "1 % de la valeur en douane", "164 du Code minier de 2015, reproduit à la suite du CGI", { question: "Ce taux est-il toujours celui de 2026 ?" }),
-  bf("Droits et taxes de douane", "Prélèvement communautaire de solidarité, UEMOA (PCS)", "1 % de la valeur en douane", "164 du Code minier de 2015, reproduit à la suite du CGI", { question: "Le Sénégal, le Togo et la Côte d'Ivoire appliquent aujourd'hui 0,8 %. Est-ce aussi le taux du Burkina Faso ?" }),
+  bf("Droits et taxes de douane", "Prélèvement communautaire de solidarité, UEMOA (PCS)", "1 % de la valeur en douane", "164 du Code minier de 2015, reproduit à la suite du CGI", { question: "Un acte de l'UEMOA du 10 avril 2017 a réduit ce taux ; le Mali, le Sénégal, le Togo et la Côte d'Ivoire appliquent 0,8 %. Est-ce aussi le taux du Burkina Faso ?" }),
   releve("BF", "bf-aes-2025")("Droits et taxes de douane", "Prélèvement confédéral de l'AES (PC-AES)", "0,5 % de la valeur en douane des marchandises de pays tiers", "Article de presse", { remplace: "Prélèvement communautaire de la CEDEAO, 0,5 %", question: "L'ancien prélèvement communautaire est-il encore perçu en plus ? Quel est le texte officiel, et quelles marchandises sont exclues ?" }),
   bfO("Droits et taxes de douane", "Contribution au programme de vérification des importations", "1 % de la valeur FOB", "3.14", { question: "Taux de 2017 : est-il toujours appliqué ?" }),
   bfO("Droits et taxes de douane", "Fonds de garantie de la Chambre de commerce, transport par route", "0,25 % de la valeur déclarée", "3.14", { question: "Taux de 2017 : est-il toujours appliqué ?" }),
@@ -1525,6 +1555,7 @@ const mlOrd25 = releve("ML", "ml-ord-2025-02");
 const mlOrd25b = releve("ML", "ml-ord-2025-015");
 const mlDec25 = releve("ML", "ml-decrets-2025-10");
 const mlLocal = releve("ML", "ml-local-2026");
+const mlCirc = releve("ML", "ml-douane-circ-2022");
 const ML_VIGUEUR = { question: "À quelle date exacte ce texte est-il entré en vigueur ?" };
 const ML_240A = "Les décrets de 2018 à 2025 citent un article 240 A, absent du code en ligne et des JO lus : quel est son texte ?";
 
@@ -1680,6 +1711,15 @@ TAUX_RELEVES.push(
   ml("Droits de timbre", "Intentions d'exportation d'or et de coton, jusqu'au 20 mars 2025", "600 FCFA par 50 000 FCFA jusqu'à 500 000 FCFA ; 3 000 FCFA par 500 000 FCFA au-delà", "425", { modifiePar: "ordonnance n° 2015-19", jusquau: "2025-03-20" }),
   mlOrd25b("Droits de timbre", "Intentions d'exportation de produits miniers et de coton, depuis mars 2025", "1,2 % jusqu'à 500 000 FCFA ; 0,6 % au-delà", "425", { remplace: "Mêmes proportions, mais pour l'or et le coton seulement", ...ML_VIGUEUR }),
   ml("Droits de timbre", "Attestation d'importation de véhicule", "Léger 5 000 FCFA, ou 25 000 FCFA par année au-delà de deux ans ; lourd 7 500 FCFA, ou 7 500 FCFA par année au-delà de cinq ans", "10 du texte sur l'importation de véhicules", { question: "Ce tarif vient d'une ordonnance de 1975 : est-il encore perçu ?" }),
+  // Douane
+  mlCirc("Droits et taxes de douane", "Droit de douane", "0 %, 5 %, 10 %, 20 % ou 35 % de la valeur en douane, selon le produit", "Circulaire"),
+  mlCirc("Droits et taxes de douane", "Redevance statistique (RS)", "1 % de la valeur en douane", "Circulaire", { question: "Ce taux de décembre 2022 est-il toujours celui de 2026 ?" }),
+  mlCirc("Droits et taxes de douane", "Prélèvement communautaire de solidarité, UEMOA (PCS)", "0,8 % de la valeur en douane des marchandises de pays tiers", "Circulaire", { remplace: "1 %, avant l'acte additionnel n° 03/2017/CCEG/UEMOA du 10 avril 2017" }),
+  releve("ML", "ml-aes-2026")("Droits et taxes de douane", "Prélèvement confédéral de l'AES (PC-AES)", "0,5 % de la valeur en douane des marchandises de pays tiers", "Arrêté et article de presse", { remplace: "Prélèvement communautaire de la CEDEAO, 0,5 %", question: "Quel texte malien fixe ce taux, et quelles marchandises sont exclues ?" }),
+  mlCirc("Droits et taxes de douane", "Taxe d'ajustement (TAI) et taxe conjoncturelle (TCI) à l'importation", "Taux variables, sur certains produits", "Circulaire", { question: "Quels produits et quels taux en 2026 ? Le budget 2026 prévoit encore des recettes pour ces deux taxes." }),
+  releve("ML", "ml-arr-4417-2024")("Droits et taxes de douane", "Valeur en douane des véhicules d'occasion de plus de 12 mois", "85 % de la cote Argus (80 % de la dernière cote si le modèle n'est plus coté), plus 10 % pour le transport et l'assurance", "3 à 7"),
+  releve("ML", "ml-ord-2020-012")("Droits et taxes de douane", "Équipements d'énergies renouvelables importés", "Exonérés de droit de douane et de TVA ; RS et prélèvements communautaires dus", "1er", { question: "Cette exonération, encore citée par un texte de 2026, s'applique-t-elle toujours ? Quelle attestation la douane demande-t-elle ?" }),
+  releve("ML", "ml-omc-2017")("Droits et taxes de douane", "Contribution au programme de vérification des importations", "0,75 % de la valeur FOB", "3.11", { question: "Taux de 2017 : est-il toujours appliqué ?" }),
   // Conservation foncière
   ml("Droits de la conservation foncière", "Droits proportionnels, jusqu'en septembre 2023", "Immatriculation 1 % ; inscription 0,60 % ; taux réduit 0,30 %", "432", { jusquau: "2023-09-14" }),
   mlLoi23("Droits de la conservation foncière", "Droits proportionnels, depuis septembre 2023", "Immatriculation 1 % ; inscription 0,70 % ; taux réduit 0,35 %", "432", { remplace: "Inscription 0,60 % ; taux réduit 0,30 %", ...ML_VIGUEUR }),

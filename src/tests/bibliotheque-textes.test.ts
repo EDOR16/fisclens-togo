@@ -340,7 +340,7 @@ describe("taux relevés dans les textes", () => {
     const numeros = new Set(articles.filter((a) => !a.chemin.startsWith("Textes reproduits")).map((a) => a.numero));
     const ml = tauxDuPays("ML");
     const de = (source: string) => ml.filter((t) => t.source === source);
-    expect(ml).toHaveLength(161);
+    expect(ml).toHaveLength(169);
     expect(de("ml-cgi-2017")).toHaveLength(110);
     for (const t of ml) expect(t.validePar).toBeNull();
     const annexe = / (de la loi n° \d{2,4}-\d+|du texte sur l'importation de véhicules)$/;

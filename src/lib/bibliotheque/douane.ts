@@ -12,6 +12,7 @@
 
 import { taxeSpecifiqueSenegal, tvaSenegal } from "@/lib/bibliotheque/accises-senegal";
 import { exonerationTvaBurkina, taxeBurkina } from "@/lib/bibliotheque/accises-burkina";
+import { taxeMali, tvaMali } from "@/lib/bibliotheque/accises-mali";
 import { acciseTogo } from "@/lib/bibliotheque/accises-togo";
 import tarifCi from "@/data/douane/tarif-ci-2026.json";
 import tarifGn from "@/data/douane/tarif-gn-2022.json";
@@ -150,7 +151,7 @@ export type LigneTarif = {
 };
 
 /** Tarifs consultables : le tarif commun de l'UEMOA, et des tarifs nationaux fondés sur le TEC de la CEDEAO. */
-export type CodeTarif = "UEMOA" | "CI" | "GN" | "TG" | "SN" | "BF";
+export type CodeTarif = "UEMOA" | "CI" | "GN" | "TG" | "SN" | "BF" | "ML";
 export const TARIFS: ReadonlyArray<{ code: CodeTarif; titre: string; titreEn: string; version: string; versionEn: string; url: string }> = [
   { code: "UEMOA", titre: "UEMOA (tarif commun)", titreEn: "WAEMU (common tariff)", version: "TEC 2022, version 4", versionEn: "CET 2022, version 4", url: URL_TEC_UEMOA },
   {
@@ -163,6 +164,7 @@ export const TARIFS: ReadonlyArray<{ code: CodeTarif; titre: string; titreEn: st
   },
   { code: "GN", titre: "Guinée (avec taxes nationales)", titreEn: "Guinea (with national taxes)", version: "TEC SH 2022, publié en février 2024", versionEn: "CET HS 2022, published February 2024", url: "https://dgd.gov.gn/tec/" },
   { code: "BF", titre: "Burkina Faso (avec taxes nationales)", titreEn: "Burkina Faso (with national taxes)", version: "TEC UEMOA 2022, taxes du CGI 2026", versionEn: "WAEMU CET 2022, taxes of the 2026 tax code", url: URL_TEC_UEMOA },
+  { code: "ML", titre: "Mali (avec taxes nationales)", titreEn: "Mali (with national taxes)", version: "TEC UEMOA 2022, ISCP de novembre 2025, TVA du CGI", versionEn: "WAEMU CET 2022, special tax (ISCP) of November 2025, VAT from the tax code", url: URL_TEC_UEMOA },
   { code: "SN", titre: "Sénégal (avec taxes nationales)", titreEn: "Senegal (with national taxes)", version: "TEC UEMOA 2022, taux de la douane sénégalaise de juillet 2026", versionEn: "WAEMU CET 2022, Senegalese customs rates of July 2026", url: URL_TEC_UEMOA },
   { code: "TG", titre: "Togo (avec taxes nationales)", titreEn: "Togo (with national taxes)", version: "TEC UEMOA 2022, loi de finances 2026", versionEn: "WAEMU CET 2022, 2026 finance law", url: URL_TEC_UEMOA },
 ];
@@ -193,6 +195,10 @@ function versLigne(l: TecJson["lignes"][number], tarif: CodeTarif): LigneTarif {
   if (tarif === "BF") {
     const t = taxeBurkina(l[0]);
     return { ...commune, tva: exonerationTvaBurkina(l[0]) === "oui" ? 0 : 0.18, autres: t ? [{ sigle: "TS", valeur: `${Math.round(t.taux * 100)} %` }] : [] };
+  }
+  if (tarif === "ML") {
+    const t = taxeMali(l[0]);
+    return { ...commune, tva: tvaMali(l[0]), autres: t ? [{ sigle: "ISCP", valeur: `${Math.round(t.taux * 100)} %` }] : [] };
   }
   if (tarif === "SN") {
     const t = taxeSpecifiqueSenegal(l[0]);
@@ -235,7 +241,7 @@ export function rechercherTec(requete: string, limite = 50, tarif: CodeTarif = "
 }
 
 export const NOMBRE_LIGNES_TEC_UEMOA = TEC.lignes.length;
-export const NOMBRE_LIGNES_LUES: Record<CodeTarif, number> = { UEMOA: TEC.lignes.length, CI: Object.keys(LIGNES_CI).length, GN: Object.keys(LIGNES_GN).length, TG: TEC.lignes.length, SN: TEC.lignes.length, BF: TEC.lignes.length };
+export const NOMBRE_LIGNES_LUES: Record<CodeTarif, number> = { UEMOA: TEC.lignes.length, CI: Object.keys(LIGNES_CI).length, GN: Object.keys(LIGNES_GN).length, TG: TEC.lignes.length, SN: TEC.lignes.length, BF: TEC.lignes.length, ML: TEC.lignes.length };
 
 /** Ligne du tarif commun, avec l'écart du portail togolais ; code avec ou sans points. */
 export function ligneTec(code: string): LigneTarif | null {
@@ -257,6 +263,10 @@ export const PRELEVEMENTS_GENERAUX: Record<CodeTarif, { fr: string; en: string }
   BF: {
     fr: "S'ajoutent RS (1 %), PCS (0,8 %) et PC (0,5 %). TS : taxe du code des impôts ; la loi nomme les produits, pas les codes, donc le rattachement est à confirmer. TVA : les codes exonérés viennent de la liste du code des impôts (art. 308) ; le matériel solaire est exonéré sur attestation.",
     en: "Every line also bears RS (1%), PCS (0.8%) and PC (0.5%). TS: tax from the tax code; the law names products, not codes, so the match needs confirming. VAT: exempt codes come from the tax code list (art. 308); solar equipment is exempt on presentation of a certificate.",
+  },
+  ML: {
+    fr: "S'ajoutent RS (1 %), PCS (0,8 %) et le prélèvement de l'AES (0,5 %). ISCP : impôt spécial sur certains produits, avec les codes et les taux du décret d'octobre 2025. TVA : la liste des produits exonérés ou à 5 % suit une ancienne nomenclature, convertie ici en codes 2022, à confirmer. Les équipements d'énergie renouvelable ont un régime à part, selon leur usage.",
+    en: "Every line also bears RS (1%), PCS (0.8%) and the AES levy (0.5%). ISCP: special tax on certain products, with the codes and rates of the October 2025 decree. VAT: the list of exempt and 5% products follows an older nomenclature, converted here to 2022 codes, to be confirmed. Renewable energy equipment has its own regime, depending on use.",
   },
   SN: {
     fr: "S'ajoutent RS (1 %), PCS (0,8 %), PCC (0,5 %), PROMAD (2 %) et COSEC (0,4 %, voie maritime). TSP : taxe spécifique ; sauf pour les cosmétiques, la loi nomme les produits, pas les codes, donc le rattachement est à confirmer. Des aliments non transformés et des médicaments sont exonérés de TVA.",
@@ -305,8 +315,11 @@ export const DOUANES_NATIONALES: ReadonlyArray<DouaneNationale> = [
   {
     pays: "ML",
     codeEnLigne: "ml-douane",
-    tarifConsultable: "UEMOA",
-    texte: { fr: "Code national de 2022. Taxes nationales par produit : pas encore collectées.", en: "National code of 2022. National taxes by product: not collected yet." },
+    tarifConsultable: "ML",
+    texte: {
+      fr: "Code national de 2022 (loi n° 2022-013, 462 articles). Les prélèvements viennent d'une circulaire de la douane de décembre 2022, l'impôt spécial sur certains produits d'un décret d'octobre 2025. Le CGI en ligne s'arrête à 2017 et l'annexe fiscale 2026 n'a pas été trouvée.",
+      en: "National code of 2022 (Law No. 2022-013, 462 articles). Levies come from a customs circular of December 2022, the special tax on certain products from a decree of October 2025. The online tax code stops at 2017 and the 2026 tax annex was not found.",
+    },
     url: "https://douanes.gouv.ml/sites/default/files/Code_des_douanes_2022_JO.pdf",
   },
   {

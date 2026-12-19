@@ -90,7 +90,8 @@ export const TEXTES: ReadonlyArray<TexteBibliotheque> = [
 
   // ─── Gabon ───
   { portee: "GA", nature: "CGI", titre: "Code général des impôts 2025", version: "2025 (pas d'édition 2026)", url: "https://dgi.ga/document/code-general-des-impots-2025/", langue: "fr", officielle: true, statut: "INTEGRE" },
-  { portee: "GA", nature: "LOI_DE_FINANCES", titre: "LF 2026 et loi n° 002/2026 portant LFR 2026", version: "17/07/2026", url: null, langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "GA", nature: "LOI_DE_FINANCES", titre: "Loi n° 041/2025 portant loi de finances 2026", version: "JO n° 96 quater du 30/12/2025", url: "https://gouvernement.ga/wp-content/uploads/2026/02/Journal-Officiel_n%C2%B096-Quater-du-30-decembre-2025_LOI-FIN-2026-1.pdf", langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "GA", nature: "LOI_DE_FINANCES", titre: "Loi n° 002/2026 portant loi de finances rectificative 2026", version: "JO n° 123 bis du 17/07/2026", url: "https://budget.gouv.ga/wp-content/uploads/budget-source/85c30d2292bd57008059.pdf", langue: "fr", officielle: true, statut: "INTEGRE" },
   { portee: "GA", nature: "SECURITE_SOCIALE", titre: "Cotisations : tableau du CLEISS", version: "01/01/2026", url: null, langue: "fr", officielle: false, statut: "INTEGRE" },
 
   // ─── Congo ───

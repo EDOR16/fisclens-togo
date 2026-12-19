@@ -2543,6 +2543,216 @@
 ]
 ],
 "articles": 117
+},
+{
+"libelle": "Taxe de solidarité sur les billets d’avions (Loi de finances rectificative pour 2007)",
+"famille": "transport",
+"groupe": "Textes fiscaux non codifiés",
+"plages": [
+[
+1180,
+1187,
+"8",
+"15"
+]
+],
+"articles": 8
+},
+{
+"libelle": "Redevance passager aérien (Loi de finances pour 2023)",
+"famille": "autres",
+"groupe": "Textes fiscaux non codifiés",
+"plages": [
+[
+1188,
+1193,
+"8",
+"13"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Taxe de consommation sur le gaz butane (Loi de finances rectificative pour 2007)",
+"famille": "autres",
+"groupe": "Textes fiscaux non codifiés",
+"plages": [
+[
+1194,
+1199,
+"17",
+"22"
+]
+],
+"articles": 6
+},
+{
+"libelle": "Taxe sur les véhicules de luxe (Loi de finances rectificative pour 2018)",
+"famille": "transport",
+"groupe": "Textes fiscaux non codifiés",
+"plages": [
+[
+1200,
+1206,
+"5",
+"11"
+]
+],
+"articles": 7
+},
+{
+"libelle": "Taxe sur les immatriculations personnalisées (Loi de finances rectificative pour 2018)",
+"famille": "autres",
+"groupe": "Textes fiscaux non codifiés",
+"plages": [
+[
+1207,
+1213,
+"12",
+"18"
+]
+],
+"articles": 7
+},
+{
+"libelle": "Taxe de transfert des droits sur les permis forestiers et concessions forestières (Loi de finances rectificative pour 2020)",
+"famille": "environnement",
+"groupe": "Textes fiscaux non codifiés",
+"plages": [
+[
+1214,
+1223,
+"25",
+"34"
+]
+],
+"articles": 10
+},
+{
+"libelle": "Taxe de fermage des permis forestiers et concessions forestières (Loi de finances rectificative pour 2020)",
+"famille": "environnement",
+"groupe": "Textes fiscaux non codifiés",
+"plages": [
+[
+1224,
+1233,
+"35",
+"44"
+]
+],
+"articles": 10
+},
+{
+"libelle": "Contribution à la formation professionnelle (Loi de finances pour 2017)",
+"famille": "salaires-employeur",
+"groupe": "Textes fiscaux non codifiés",
+"plages": [
+[
+1257,
+1264,
+"5",
+"12"
+]
+],
+"articles": 8
+},
+{
+"libelle": "Contribution spéciale de solidarité (CSS) (Loi de finances pour 2017)",
+"famille": "autres",
+"groupe": "Textes fiscaux non codifiés",
+"plages": [
+[
+1265,
+1286,
+"13",
+"34"
+]
+],
+"articles": 22
+},
+{
+"libelle": "Taxe sur les transferts de fonds (Loi de finances rectificative pour 2008)",
+"famille": "autres",
+"groupe": "Textes fiscaux non codifiés",
+"plages": [
+[
+1287,
+1301,
+"8",
+"19"
+]
+],
+"articles": 15
+},
+{
+"libelle": "Impôt synthétique libératoire (ISL) (Loi de finances pour 2014)",
+"famille": "synthetique",
+"groupe": "Textes fiscaux non codifiés",
+"plages": [
+[
+1332,
+1341,
+"13",
+"13"
+]
+],
+"articles": 10
+},
+{
+"libelle": "Redevance audiovisuelle et cinématographique (RAC) (Loi de finances rectificative pour 2017, modifiée)",
+"famille": "telecom",
+"groupe": "Textes fiscaux non codifiés",
+"plages": [
+[
+1363,
+1379,
+"5",
+"21"
+]
+],
+"articles": 17
+},
+{
+"libelle": "Redevance de surveillance (Loi de finances pour 2018)",
+"famille": "autres",
+"groupe": "Textes fiscaux non codifiés",
+"plages": [
+[
+1380,
+1384,
+"11",
+"15"
+]
+],
+"articles": 5
+},
+{
+"libelle": "Contribution pour les ordures ménagères (Loi de finances pour 2019)",
+"famille": "environnement",
+"groupe": "Textes fiscaux non codifiés",
+"plages": [
+[
+1389,
+1398,
+"7",
+"16"
+]
+],
+"articles": 10
+},
+{
+"libelle": "Redevance pour la Protection des Données Personnelles et de la Vie Privée (Loi de finances pour 2025)",
+"famille": "autres",
+"groupe": "Textes fiscaux non codifiés",
+"plages": [
+[
+1399,
+1403,
+"5",
+"9"
+]
+],
+"articles": 5
 }
 ],
 "gn-cgi": [

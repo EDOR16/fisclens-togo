@@ -122,7 +122,7 @@ for nom in sorted(os.listdir(dossier)):
     articles = json.load(open(os.path.join(dossier, nom), encoding="utf-8"))["articles"]
     entrees = []
     for index, (numero, chemin, texte) in enumerate(articles):
-        if chemin.startswith("Textes reproduits") or ANNEXE.match(chemin):
+        if chemin.startswith("Textes reproduits") or ANNEXE.match(chemin) or "› Chapitre 2 - Incidences fiscales" in chemin:
             continue
         niveaux = [n for n in chemin.split(" › ") if n]
         if re.match(r"LIVRE TROISI[EÈ]ME : FISCALIT[EÉ] LOCALE", chemin):  # Cameroun : « De la contribution des patentes »

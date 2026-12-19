@@ -213,6 +213,45 @@ describe("taux relevés dans les textes", () => {
     for (const t of taux) for (const n of t.article.split(" et ")) expect(numeros.has(n), `art. ${n} (${t.objet})`).toBe(true);
   });
 
+  it("le CGI gabonais garde ses tableaux et sépare les textes non codifiés", async () => {
+    const articles = await articlesDuCode("ga-cgi");
+    const duCode = (n: string) => articles.find((a) => a.numero === n && /^livre/i.test(a.chemin))!.texte;
+    expect(articles).toHaveLength(1404);
+    expect(duCode("174")).toContain("35");
+    expect(duCode("605")).toContain("▪ - 2 enfants vivants ou représentés | Exempt | 3% | 6% | 9%");
+    expect(duCode("250")).toMatch(/22 ?% \|/);
+    const solidarite = articles.find((a) => a.numero === "25" && a.chemin.includes("(CSS)"))!;
+    expect(solidarite.chemin).toContain("Textes fiscaux non codifiés");
+    expect(solidarite.texte).toContain("1 %");
+  });
+
+  it("cite, pour le Gabon, des articles qui existent et date les changements de 2026", async () => {
+    const { tauxDuPays, TEXTES_SOURCES } = await import("@/lib/bibliotheque/taux-impots");
+    const articles = await articlesDuCode("ga-cgi");
+    const ga = tauxDuPays("GA");
+    const de = (source: string) => ga.filter((t) => t.source === source);
+    expect(de("ga-cgi-2025")).toHaveLength(106);
+    expect(de("ga-lf-2026")).toHaveLength(25);
+    expect(de("ga-lfr-2026")).toHaveLength(16);
+    expect(TEXTES_SOURCES["ga-lf-2026"].enVigueur).toBe("2026-01-01");
+    expect(TEXTES_SOURCES["ga-lfr-2026"].enVigueur).toBe("2026-07-17");
+    for (const t of ga) expect(t.validePar).toBeNull();
+    for (const t of de("ga-cgi-2025")) {
+      const [numeros, loi] = t.article.split(", ");
+      const annee = loi?.match(/20\d\d/)?.[0];
+      for (const n of numeros.split(" et ")) {
+        const trouve = articles.some((a) => a.numero === n && (annee ? a.chemin.includes("non codifiés") && a.chemin.includes(annee) : /^livre/i.test(a.chemin)));
+        expect(trouve, `art. ${t.article} (${t.objet})`).toBe(true);
+      }
+    }
+    // Une valeur arrêtée est toujours suivie, dans le même impôt ou la taxe qui le remplace.
+    const suites: Record<string, string> = { "Contribution pour les ordures ménagères": "Contribution pour l'amélioration du cadre de vie" };
+    for (const t of ga.filter((x) => x.jusquau)) {
+      expect(["2025-12-31", "2026-07-16"]).toContain(t.jusquau);
+      expect(ga.some((x) => x.impot === (suites[t.impot] ?? t.impot) && x.remplace && x.source !== t.source), t.objet).toBe(true);
+    }
+  });
+
   it("chaque article cité du CGI 2023 existe dans le code découpé", async () => {
     const { tauxDuPays } = await import("@/lib/bibliotheque/taux-impots");
     const numeros = new Set((await articlesDuCode("tg-cgi")).map((a) => a.numero));

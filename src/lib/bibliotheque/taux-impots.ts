@@ -107,6 +107,24 @@ export const TEXTES_SOURCES: Record<string, TexteSource> = {
     url: "https://www.archives.sn/docs/decrets/decret-2026-2416-mise-en-vigueur-loi-finances-rectificative-lfr-2026",
     enVigueur: "2026-11-19",
   },
+  "bf-cgi-2023": {
+    id: "bf-cgi-2023",
+    titre: "CGI du Burkina Faso, à jour de la loi de finances 2023 (DGI) : anciennes valeurs",
+    url: "https://dgi.bf/wp-content/uploads/2023/10/CODE-GENERAL-DES-IMPOTS-2023-A-JOUR-AVEC-LA-LOI-DE-FINANCE-2023.pdf",
+    enVigueur: null,
+  },
+  "bf-cgi-2026": {
+    id: "bf-cgi-2026",
+    titre: "CGI du Burkina Faso, édition 2026, à jour de la loi n° 021-2025/ALT (LF 2026), et textes reproduits en annexe (DGI)",
+    url: "https://dgi.bf/wp-content/uploads/2026/10/CGI-2026-v2.pdf",
+    enVigueur: null,
+  },
+  "bf-lf-2026": {
+    id: "bf-lf-2026",
+    titre: "Loi n° 021-2025/ALT du 27 décembre 2025, loi de finances 2026 du Burkina Faso (JO spécial n° 1 du 2 janvier 2026)",
+    url: "https://dgi.bf/journal-officiel-n01-special-loi-de-finances-2026/",
+    enVigueur: "2026-01-01",
+  },
   "td-lf-2027": {
     id: "td-lf-2027",
     titre: "Loi n° 016/AN-SENAT/2026, loi de finances 2027 du Tchad (promulguée par le décret n° 3563/PR/2026 du 7 décembre 2026)",
@@ -1100,6 +1118,178 @@ TAUX_RELEVES.push(
   sn("Pénalités", "Facture électronique", "25 % de la TVA facturée ou qui aurait dû l'être", "667", { modifiePar: "LFI 2025", question: "L'obligation de facture électronique est-elle déjà appliquée, et à quelles entreprises ?" }),
   sn("Pénalités", "États des salaires ou des sommes versées à des tiers", "5 % des sommes non déclarées", "669"),
   snR("Pénalités", "Marquage fiscal des produits", "200 000 FCFA ; amende égale à la valeur des marchandises détenues ou vendues sans marque", "37", { question: "L'arrêté qui fixe la liste des produits à marquer est-il paru ?" }),
+);
+
+// --- Burkina Faso ---
+// CGI édition 2026 (DGI, juillet 2026), à jour de la LF 2026. La loi rectificative de 2026 n'est pas
+// publiée : elle n'est pas intégrée. `bf-cgi-2023` ne sert qu'aux anciennes valeurs dont la fin est certaine.
+// « 6 de la loi n° 009-2023 » désigne un article d'un texte reproduit à la suite du code.
+const bf = releve("BF", "bf-cgi-2026");
+const bf26 = releve("BF", "bf-lf-2026");
+const bf23 = releve("BF", "bf-cgi-2023");
+const BF_2018 = { modifiePar: "loi n° 042-2018/AN" };
+const BF_2019 = { modifiePar: "loi n° 051-2019/AN" };
+const BF_2020 = { modifiePar: "loi n° 035-2020/AN" };
+const BF_LF23 = { modifiePar: "LF 2023" };
+const BF_LF24 = { modifiePar: "LF 2024" };
+const BF_LF25 = { modifiePar: "LF 2025" };
+const BF_LFR25 = { modifiePar: "LFR 2025 (loi n° 014-2025/ALT)" };
+const BF_LF26 = { modifiePar: "LF 2026" };
+const BF_MINES = "Le décret reproduit dans le code applique le Code minier de 2015. La presse signale un décret de 2023 qui porte la redevance sur l'or jusqu'à 7 % : quels sont les tarifs en vigueur ?";
+
+TAUX_RELEVES.push(
+  // Bénéfices
+  bf("Impôt sur les bénéfices industriels, commerciaux et agricoles (IBICA)", "Barème", "10 % jusqu'à 500 000 ; 20 % jusqu'à 1 000 000 ; 27,5 % au-delà (FCFA)", "13"),
+  bf("Impôt sur les bénéfices industriels, commerciaux et agricoles (IBICA)", "Adhérents d'un centre de gestion agréé", "Réduction de 30 % de l'impôt", "14"),
+  bf("Impôt sur les bénéfices des professions non commerciales (IBNC)", "Barème", "10 % jusqu'à 500 000 ; 20 % jusqu'à 1 000 000 ; 27,5 % au-delà (FCFA) ; réduction de 30 % pour les adhérents d'un centre de gestion agréé", "39", BF_LF23),
+  bf("Impôt sur les bénéfices des professions non commerciales (IBNC)", "Minimum, même en cas de déficit", "Cabinets de soins infirmiers 50 000 FCFA ; cliniques d'accouchement 200 000 FCFA ; enseignement 500 000 FCFA (réel normal) ou 200 000 FCFA (réel simplifié) ; autres professions 1 000 000 FCFA ou 300 000 FCFA", "39", BF_LF23),
+  bf("Impôt sur les sociétés", "Taux", "27,5 %", "87"),
+  bf("Impôt sur les sociétés", "Acomptes", "Trois acomptes égaux, calculés sur 75 % de l'impôt du dernier exercice clos", "91"),
+  bf("Impôt sur les sociétés", "Dividendes reçus d'une filiale (participation d'au moins 10 %, siège dans l'UEMOA)", "Quote-part de 10 % imposable", "103"),
+  bf("Impôt sur les sociétés", "Frais de siège, d'assistance technique et d'études versés à des entreprises liées", "Déductibles jusqu'à 10 % des frais généraux", "62", { ...BF_LF26, question: "La LF 2026 définit les « frais généraux » sans changer le taux. Cette définition vaut-elle dès l'exercice 2025 ?" }),
+  bf("Impôt sur les sociétés", "Redevances versées à une entreprise liée ; commissions sur achats", "Déductibles jusqu'à 3,5 % du chiffre d'affaires concerné ; jusqu'à 5 % des achats", "63 et 64", BF_2019),
+  bf("Impôt sur les sociétés", "Intérêts d'emprunts", "Déductibles jusqu'à 15 % de l'excédent brut d'exploitation (hors banques) ; comptes d'associés : taux légal plus deux points", "72", BF_2018),
+  bf("Impôt sur les sociétés", "Retraite des expatriés ; assurance maladie du personnel", "Déductibles jusqu'à 20 % du salaire de base ; jusqu'à 5 % de la masse salariale assurée", "55 et 68", BF_2018),
+  bf("Impôt sur les sociétés", "Dons et libéralités", "Déductibles jusqu'à 3 ‰ du chiffre d'affaires ; sans limite pour les dons à l'État et à ses démembrements", "71", BF_LF24),
+  bf("Minimum forfaitaire de perception", "Taux", "0,5 % du chiffre d'affaires hors taxes", "24 et 89", BF_LF23),
+  bf("Minimum forfaitaire de perception", "Montant plancher", "1 000 000 FCFA (réel normal) ; 300 000 FCFA (réel simplifié)", "24 et 89", BF_LF23),
+  bf("Minimum forfaitaire de perception", "Adhérents d'un centre de gestion agréé", "Réduction de 50 %", "25 et 89"),
+  bf("Régimes d'imposition", "Seuils de chiffre d'affaires hors taxes", "Réel normal à partir de 50 000 000 FCFA ; réel simplifié à partir de 15 000 000 FCFA ; contribution des micro-entreprises en deçà", "527 et 529", { ...BF_LF26, question: "La loi rectificative de 2026 rétablirait des avantages pour les PME du 1er octobre 2026 au 31 décembre 2027 (presse ; texte non trouvé). Lesquels, et à quelles conditions ?" }),
+  bf("Contribution des micro-entreprises", "Ouagadougou et Bobo-Dioulasso (zone A), par an", "De 10 000 FCFA (recettes jusqu'à 1 500 000) à 200 000 FCFA (recettes de plus de 13 000 000)", "536", BF_2020),
+  bf("Contribution des micro-entreprises", "Autres localités, par an", "Zone B de 6 000 à 160 000 FCFA ; zone C de 2 500 à 120 000 FCFA ; zone D de 2 000 à 80 000 FCFA", "536", BF_2020),
+  bf("Contribution des micro-entreprises", "Commerce ambulant, par an", "Véhicule automobile 40 000 FCFA ; deux ou trois roues et charrette 12 000 FCFA ; vélo 9 000 FCFA ; autres moyens 6 000 FCFA ; à pied 4 000 FCFA", "538"),
+  bf("Contribution des micro-entreprises", "Adhérents d'un centre de gestion agréé", "Réduction de 25 %", "197"),
+  bf("Contribution du secteur élevage", "Tarif", "Bovins, camelins, équins 3 000 FCFA par animal ; asins, porcins, ovins, caprins 250 FCFA ; volailles 50 FCFA ; peaux brutes 100 FCFA par kg ; poisson 25 FCFA par kg", "551", { ...BF_2020, question: "La loi rectificative de 2026 exonérerait des produits de l'élevage (presse ; texte non trouvé). Ce tarif est-il touché ?" }),
+  // Salaires
+  bf("Impôt unique sur les traitements et salaires (IUTS)", "Barème mensuel", "0 % jusqu'à 30 000 ; 12,10 % jusqu'à 50 000 ; 13,90 % jusqu'à 80 000 ; 15,70 % jusqu'à 120 000 ; 18,40 % jusqu'à 170 000 ; 21,70 % jusqu'à 250 000 ; 25 % au-delà (FCFA)", "112"),
+  bf("Impôt unique sur les traitements et salaires (IUTS)", "Réduction pour charges de famille", "8 % (1 charge) ; 10 % (2) ; 12 % (3) ; 14 % (4)", "113", BF_2018),
+  bf("Impôt unique sur les traitements et salaires (IUTS)", "Abattement pour frais professionnels", "25 % du salaire de base ; 20 % pour les catégories supérieures", "111"),
+  bf("Impôt unique sur les traitements et salaires (IUTS)", "Retenues pour la retraite", "Déductibles jusqu'à 8 % du salaire de base", "111"),
+  bf("Impôt unique sur les traitements et salaires (IUTS)", "Indemnités exonérées, par mois", "Logement 20 % du salaire brut, au plus 75 000 FCFA ; fonction 5 %, au plus 50 000 FCFA ; transport 5 %, au plus 30 000 FCFA", "106", BF_2019),
+  bf("Impôt unique sur les traitements et salaires (IUTS)", "Bien de l'entreprise mis à disposition du salarié", "5 % de la valeur brute du bien, par douzième chaque mois", "110"),
+  bf("Taxe patronale et d'apprentissage", "Taux", "3 % des salaires ; base réduite de 20 % pour les adhérents d'un centre de gestion agréé", "228 et 229"),
+  bf("Prélèvement sur les rémunérations (Fonds de soutien patriotique)", "Agents publics et travailleurs du secteur privé", "1 % du salaire net", "4 du décret n° 2024-0027", { question: "Ce prélèvement court pendant la mobilisation générale : est-il toujours appliqué en 2026 ?" }),
+  bf("Prélèvement sur les rémunérations (Fonds de soutien patriotique)", "Primes des agents des institutions, établissements publics et sociétés d'État", "25 % des primes de motivation, de rendement, de bilan et de treizième mois", "7 du décret n° 2024-0027"),
+  // Revenus fonciers, capitaux mobiliers, plus-values
+  bf("Impôt sur les revenus fonciers", "Barème mensuel", "18 % jusqu'à 100 000 FCFA ; 25 % au-delà", "126"),
+  bf("Impôt sur les revenus fonciers", "Abattement sur le loyer brut", "50 %", "125"),
+  bf("Impôt sur le revenu des capitaux mobiliers", "Dividendes et autres produits de valeurs mobilières", "12,5 %", "140"),
+  bf("Impôt sur le revenu des capitaux mobiliers", "Intérêts des obligations émises au Burkina Faso", "6 %", "140"),
+  bf("Impôt sur le revenu des capitaux mobiliers", "Revenus des créances et autres revenus", "25 % ; moitié de ce taux pour les intérêts des comptes de dépôt et des comptes courants", "140"),
+  bf("Impôt sur le revenu des capitaux mobiliers", "Dividendes des trois premiers exercices d'une société nouvelle", "Tarif réduit de moitié ; 3 % pour les entreprises communautaires", "141", { modifiePar: "loi n° 38-2023/ALT" }),
+  bf("Impôt sur le revenu des capitaux mobiliers", "Établissement stable d'une société non résidente", "Dû sur 75 % du bénéfice réalisé au Burkina Faso", "157", BF_2019),
+  bf("Taxe sur les plus-values immobilières", "Taux", "10 %", "166"),
+  bf("Taxe sur les plus-values immobilières", "Frais et travaux forfaitaires", "Frais d'acquisition 10 % du prix ; travaux 15 % du prix ; prix d'acquisition inconnu : 75 % de la valeur de cession", "165"),
+  bf("Taxe sur les plus-values de cession de titres miniers", "Taux", "20 %", "172"),
+  bf("Taxe sur les plus-values de cession de titres de sociétés", "Taux", "10 % ; 20 % si le cédant réside dans un pays non coopératif ou à fiscalité privilégiée", "179"),
+  // Retenues
+  bf("Prélèvement à la source sur les importations et les ventes", "Importations", "5 % ; 1 % pour les contribuables d'un régime réel", "202", BF_LF23),
+  bf("Prélèvement à la source sur les importations et les ventes", "Ventes", "2 % ; 1 % pour le ciment, le sucre, la farine de froment et la noix de cola ; 0,2 % pour les hydrocarbures", "202", BF_LF23),
+  bf("Retenue à la source sur les prestataires résidents", "Taux", "5 % du montant hors taxes ; 1 % pour les travaux immobiliers et publics ; 2 % pour le travail temporaire ; 25 % sans numéro IFU", "207", BF_LF26),
+  bf("Retenue à la source sur les prestataires non résidents", "Taux", "20 % du montant net ; 10 % pour le transport routier de marchandises", "212", { ...BF_LFR25, remplace: "Le taux de 10 % ne visait que les transporteurs établis dans la CEDEAO" }),
+  bf("Retenue libératoire sur les non déterminés", "Enseignement et prestations manuelles", "2 % des sommes versées", "221", BF_LF26),
+  bf("Retenue libératoire sur les non déterminés", "Entités publiques et personnes morales sans activité lucrative habituelle", "5 % des sommes versées", "221", BF_LF26),
+  bf("Retenue libératoire sur les non déterminés", "Salariés et prestations intellectuelles occasionnelles", "10 % des sommes versées", "221", BF_LF26),
+  bf("Retenue libératoire sur les gains de paris et de jeux de hasard", "Taux", "15 %", "225", BF_LF23),
+  bf("Retenue à la source sur les commandes publiques", "Taux", "5 % du montant hors taxes ; 1 % pour les biens et les travaux ; 0,2 % pour les hydrocarbures et les recharges téléphoniques", "226-1", BF_LF24),
+  // Patente, licences, foncier, taxes locales
+  bf("Contribution des patentes", "Droit fixe, cas général", "De 10 000 FCFA (chiffre d'affaires jusqu'à 5 millions) à 400 000 FCFA (jusqu'à 200 millions), puis 100 000 FCFA par 100 millions", "239", BF_LF26),
+  bf("Contribution des patentes", "Droit fixe, professions libérales", "De 25 000 FCFA (chiffre d'affaires jusqu'à 1 million) à 400 000 FCFA (jusqu'à 50 millions), puis 50 000 FCFA par 10 millions", "239", BF_LF26),
+  bf("Contribution des patentes", "Droit fixe, grossistes en boissons, stations-service, recharges téléphoniques, achat public d'or", "De 5 000 FCFA (chiffre d'affaires jusqu'à 5 millions) à 220 000 FCFA (jusqu'à 300 millions), puis 50 000 FCFA par 100 millions", "239", BF_LF26),
+  bf("Contribution des patentes", "Droit fixe, transporteurs", "6 000 FCFA par véhicule, plus 500 FCFA par place ou 1 500 FCFA par tonne utile", "239", BF_LF25),
+  bf("Contribution des patentes", "Droit proportionnel", "8 % de la valeur locative, au moins un cinquième du droit fixe", "241"),
+  bf("Contribution des patentes", "Commandes publiques attribuées à des non-résidents", "2 % du montant hors taxes", "242", BF_LF26),
+  bf("Contribution des licences", "Débits de boissons, par an", "Ouagadougou de 48 000 à 150 000 FCFA ; Bobo-Dioulasso de 36 000 à 125 000 FCFA ; autres communes urbaines de 24 000 à 100 000 FCFA ; communes rurales de 18 000 à 80 000 FCFA ; autres localités 12 000 ou 24 000 FCFA", "248", BF_2019),
+  bf("Taxe foncière des sociétés", "Taux", "10 % de la valeur locative, après une déduction de 50 %", "254 et 256"),
+  bf("Contribution foncière", "Taux", "Immeubles bâtis : 0,1 % (habitation), 0,2 % (autres usages) ; non bâtis : 0,2 %", "276"),
+  bf("Taxe additionnelle sur les terrains non mis en valeur", "Habitation, enseignement et santé, par m² et par an", "1 000 FCFA (Kadiogo et Bobo-Dioulasso) ; 750 FCFA (chefs-lieux de région) ; 500 FCFA (autres communes)", "279-5", { ...BF_LFR25, remplace: "Taxe créée en octobre 2025" }),
+  bf("Taxe additionnelle sur les terrains non mis en valeur", "Commerce, professions libérales, industrie et artisanat, par m² et par an", "2 500 FCFA (Kadiogo et Bobo-Dioulasso) ; 2 000 FCFA (chefs-lieux de région) ; 1 750 FCFA (autres communes)", "279-5", { ...BF_LFR25, remplace: "Taxe créée en octobre 2025" }),
+  bf("Taxe additionnelle sur les terrains non mis en valeur", "Autres usages ; majoration", "750 FCFA, 500 FCFA ou 300 FCFA selon la zone ; plus 20 % par année de retard supplémentaire", "279-5 et 279-6", { ...BF_LFR25, remplace: "Taxe créée en octobre 2025" }),
+  bf("Taxe de résidence", "Par an, selon la zone et le confort du logement", "De 1 000 à 2 000 FCFA (niveau 1) à 36 000 FCFA (niveau 13, avec piscine)", "263"),
+  bf23("Taxe sur les armes", "Tarif, jusqu'en 2025", "Armes de traite 900 FCFA ; lisses à un coup 3 000 FCFA ; lisses à deux coups ou à répétition 4 500 FCFA ; de salon 1 500 FCFA ; calibre 22 long rifle 3 750 FCFA ; calibre supérieur, pistolets et revolvers 7 500 FCFA", "283", { ...BF_2018, jusquau: "2025-12-31" }),
+  bf("Taxe sur les armes", "Tarif, à partir de 2026", "Armes de traite et lisses à un coup 3 000 FCFA ; lisses à deux coups ou à répétition 30 000 FCFA ; de salon 10 000 FCFA ; calibre 22 long rifle 25 000 FCFA ; calibre supérieur, pistolets et revolvers 50 000 FCFA", "283", { ...BF_LF26, remplace: "De 900 à 7 500 FCFA" }),
+  bf("Taxe de voirie", "Tarif", "Ouagadougou et Bobo-Dioulasso 2 000 FCFA ; autres communes urbaines 1 000 FCFA ; communes rurales 500 FCFA", "290", BF_LFR25),
+  bf("Taxe sur les spectacles", "Maximum fixé par les communes", "15 % des recettes brutes ; cinémas : en plus 25 FCFA par place ; bals 1 000 FCFA ; tam-tams 400 ou 200 FCFA", "292 et 295", BF_LFR25),
+  bf("Taxe sur les véhicules à moteur", "Quatre roues et plus, par an", "7 000 FCFA (jusqu'à 8 CV) ; 10 000 (jusqu'à 15 CV) ; 20 000 (jusqu'à 20 CV) ; 30 000 (jusqu'à 30 CV) ; 40 000 (jusqu'à 40 CV) ; 50 000 FCFA (au-delà)", "295-5", BF_LF23),
+  bf("Taxe sur les véhicules à moteur", "Deux roues, trois roues et quadricycles, tarif libératoire", "10 000 FCFA (moins de 3 CV) ; 20 000 FCFA (3 à 5 CV) ; 30 000 FCFA (plus de 5 CV)", "295-5", BF_LF23),
+  // TVA et taxes indirectes
+  bf("Taxe sur la valeur ajoutée", "Taux normal", "18 %", "317"),
+  bf("Taxe sur la valeur ajoutée", "Taux réduit", "10 % (hébergement et restauration des établissements agréés ; transports aériens nationaux)", "317", { ...BF_LF25, remplace: "10 % pour l'hébergement et la restauration seulement" }),
+  bf23("Taxe sur la valeur ajoutée", "Retenue à la source, jusqu'en 2025", "20 % de la TVA due, par les entreprises exportatrices", "334", { ...BF_LF23, jusquau: "2025-12-31" }),
+  bf("Taxe sur la valeur ajoutée", "Retenue à la source, à partir de 2026", "30 % de la TVA due, par les entreprises exportatrices, les grandes entreprises et les organismes payeurs de commandes publiques", "334", { ...BF_LF26, remplace: "20 %, par les seules entreprises exportatrices" }),
+  bf("Taxe de développement touristique", "Billets d'avion", "3 000 FCFA (vols internationaux) ; 2 000 FCFA (vols intérieurs)", "339"),
+  bf("Taxe de développement touristique", "Hôtels, par personne et par jour", "1 000 FCFA (trois étoiles et plus) ; 700 FCFA (deux étoiles) ; 500 FCFA (une étoile) ; 200 FCFA (non classés)", "339"),
+  bf("Prélèvement sur les billets d'avion", "Pays de l'UEMOA", "2 500 FCFA (première classe) ; 1 500 FCFA (affaires) ; 1 000 FCFA (économique)", "344", BF_2020),
+  bf("Prélèvement sur les billets d'avion", "Autres destinations", "7 500 FCFA (première classe) ; 5 000 FCFA (affaires) ; 2 500 FCFA (économique)", "344", BF_2020),
+  bf("Taxe sur les jeux de hasard", "Taux", "5 % du produit brut des jeux ou du chiffre d'affaires", "349"),
+  bf("Taxe sur les télécommunications, la monnaie électronique et les transferts d'argent", "Taux", "7 % du chiffre d'affaires mensuel hors taxes", "351", BF_LF24),
+  bf("Taxe sur les boissons", "Boissons alcoolisées", "Bières 30 % (moins de 8°) ou 40 % (8° et plus) ; vins 70 % ; autres alcools 50 % (moins de 35°) ou 70 % (35° et plus)", "359", BF_LF24),
+  bf("Taxe sur les boissons", "Boissons non alcoolisées", "Énergisantes 50 % ; autres 15 %", "359", BF_LF24),
+  bf("Taxe sur les tabacs", "Taux", "55 %", "365", BF_LF23),
+  bf("Taxe sur la parfumerie et les cosmétiques", "Taux", "15 %", "371", BF_2018),
+  bf("Taxe sur les emballages et sachets plastiques", "Taux", "5 % ; réduction de 50 % avec un dispositif de récupération", "377", BF_2018),
+  bf("Taxe sur les produits pétroliers", "Tarif au litre", "Super carburant 125 FCFA ; gasoil 50 FCFA", "379", BF_2019),
+  bf("Taxe sur le café et le thé", "Taux", "12 %", "380", BF_LF24),
+  bf("Taxe sur les noix de cola", "Taux", "10 %", "381", BF_LF24),
+  bf("Taxe sur les véhicules de tourisme importés", "Puissance d'au moins 13 chevaux", "5 %", "382"),
+  bf("Taxe sur l'importation des armes et munitions", "Taux", "40 % de la valeur en douane majorée des droits", "382-1", { ...BF_LF26, remplace: "Taxe créée en 2026" }),
+  bf("Taxe unique sur les assurances", "Taux", "Transport maritime, fluvial, aérien ou ferroviaire 8 % ; responsabilité civile des voitures particulières 10 % ; risques divers et transports publics routiers 12 % ; incendie 20 %", "387"),
+  bf23("Taxe sur les activités financières", "Taux, jusqu'en 2023", "17 % ; 15 % pour les entreprises au réel normal et le refinancement interbancaire", "392", { ...BF_2020, jusquau: "2023-12-31" }),
+  bf("Taxe sur les activités financières", "Taux, depuis 2024", "15 %", "392-7", { ...BF_LF24, remplace: "17 %, ou 15 % au réel normal" }),
+  bf("Taxe spécifique sur le ciment", "Tarif", "2 000 FCFA par tonne", "392-14", { ...BF_LF24, remplace: "Taxe créée en 2024" }),
+  // Contributions spéciales
+  bf("Contribution spéciale sur la consommation et les bénéfices", "Bénéfice après impôt des entreprises", "2 %", "6 de la loi n° 009-2023", BF_LF24),
+  bf("Contribution spéciale sur la consommation et les bénéfices", "Produits locaux", "Cigarettes 5 % ; boissons alcoolisées 100 FCFA par unité ; boissons non alcoolisées 50 FCFA par unité", "6 de la loi n° 009-2023", BF_LF24),
+  bf("Contribution spéciale sur la consommation et les bénéfices", "Cigarettes et boissons importées", "Cigarettes 5 % ; par litre : bières 160 FCFA, vins 250 FCFA, alcools 200 ou 350 FCFA, boissons non alcoolisées 80 FCFA", "6 de la loi n° 009-2023", BF_LF24),
+  bf("Contribution spéciale sur la consommation et les bénéfices", "Véhicules, sachets et cosmétiques importés", "Deux roues 5 000 FCFA ; trois roues et quadricycles 10 000 FCFA ; quatre roues 20 000 FCFA ; sachets plastiques 20 FCFA par kg ; parfumerie et cosmétiques 50 FCFA par kg", "6 de la loi n° 009-2023", BF_LF24),
+  bf("Contribution spéciale sur la consommation et les bénéfices", "Services et terrains", "Téléphonie mobile prépayée 5 % ; télévision privée 10 % ; terrains hors lotissement 1 %", "6 de la loi n° 009-2023", BF_LF24),
+  bf26("Contribution pour la recherche et l'innovation", "Importations taxées au poids ou à l'unité", "Textiles 50 FCFA par kg ; savons 10 FCFA par kg ; produits céramiques 5 FCFA par kg ; véhicules de quatre roues ou plus 15 000 FCFA", "42", { remplace: "Contribution créée en 2026", question: "Cette contribution, votée avec la LF 2026, n'est pas reprise dans l'édition 2026 du code. Est-elle perçue ?" }),
+  bf26("Contribution pour la recherche et l'innovation", "Importations taxées à la valeur", "Meubles et literie, mèches et perruques 5 % ; produits chimiques, pièces de véhicules et de machines, matières plastiques 1 %", "42", { remplace: "Contribution créée en 2026", question: "Le tarif parle de « valeur CAF », mais la base est la valeur en douane majorée des droits et taxes. Laquelle la douane retient-elle ?" }),
+  // Mines
+  bf("Droits et redevances miniers", "Redevance proportionnelle, part des ventes", "Uranium 8 % ; diamants et pierres précieuses 7 % ; autres métaux précieux 4 % ; métaux de base et autres 3 %", "14 du décret sur les taxes minières", { question: BF_MINES }),
+  bf("Droits et redevances miniers", "Redevance proportionnelle sur l'or", "3 % (once à moins de 1 000 dollars) ; 4 % (de 1 000 à 1 300 dollars) ; 5 % (au-delà)", "14 du décret sur les taxes minières", { question: BF_MINES }),
+  bf("Droits et redevances miniers", "Droits fixes d'octroi", "Permis de recherche 2 000 000 FCFA (uranium 5 000 000) ; petite mine 5 000 000 FCFA ; grande mine 10 000 000 FCFA (uranium 25 000 000) ; semi-mécanisé 3 000 000 FCFA", "4 du décret sur les taxes minières", { question: BF_MINES }),
+  bf("Droits et redevances miniers", "Carrières, par hectare et par an", "Industrielles 100 000 FCFA ; semi-mécanisées 10 000 FCFA ; artisanales 2 000 FCFA", "10 du décret sur les taxes minières", { question: BF_MINES }),
+  // Enregistrement
+  bf("Droits d'enregistrement", "Ventes d'immeubles", "5 %", "410", BF_LF23),
+  bf("Droits d'enregistrement", "Premier logement acquis en location-vente (au plus 10 000 000 FCFA, sur dix ans au moins)", "3 %", "412"),
+  bf("Droits d'enregistrement", "Cessions de fonds de commerce, de clientèle ou de droit au bail", "8 % ; stock vendu avec le fonds 2 %, ou exonéré s'il supporte la TVA", "414 à 416"),
+  bf("Droits d'enregistrement", "Ventes publiques de meubles", "5 %", "417"),
+  bf("Droits d'enregistrement", "Baux", "5 % ; 3 % pour l'habitation ; 8 % pour les baux à vie ou illimités ; location-gérance et propriété intellectuelle 5 %", "422", BF_LF24),
+  bf("Droits d'enregistrement", "Partages", "0,5 % de l'actif net ; communauté de mariage 6 000 FCFA", "424"),
+  bf("Droits d'enregistrement", "Commandes publiques", "3 % à partir de 1 000 000 FCFA hors taxes ; gratis en deçà et pour l'approvisionnement public en hydrocarbures", "428", BF_LF26),
+  bf("Droits d'enregistrement", "Commandes publiques sur financement extérieur, droits à la charge de l'État", "25 000 FCFA (jusqu'à 50 millions) ; 200 000 FCFA (jusqu'à 500 millions) ; 500 000 FCFA (jusqu'à un milliard) ; 1 000 000 FCFA (au-delà)", "428", BF_LF26),
+  bf("Droits d'enregistrement", "Droit fixe (actes innomés, crédit-bail immobilier, titres miniers, contrats de travaux privés d'au moins 500 millions)", "6 000 FCFA", "422 et 429", BF_LF25),
+  bf("Droits d'enregistrement", "Successions et donations, en ligne directe et entre époux", "0 % jusqu'à 5 000 000 ; 1 % jusqu'à 10 000 000 ; 2 % jusqu'à 50 000 000 ; 5 % au-delà (FCFA)", "478"),
+  bf("Droits d'enregistrement", "Successions et donations, frères, sœurs, oncles, tantes, neveux et nièces", "0 % jusqu'à 2 000 000 ; 7 % jusqu'à 5 000 000 ; 10 % jusqu'à 10 000 000 ; 15 % jusqu'à 50 000 000 ; 20 % au-delà (FCFA)", "478"),
+  bf("Droits d'enregistrement", "Successions et donations, autres personnes", "10 % jusqu'à 2 000 000 ; 15 % jusqu'à 5 000 000 ; 20 % jusqu'à 10 000 000 ; 30 % jusqu'à 50 000 000 ; 40 % au-delà (FCFA)", "478"),
+  bf("Droits d'enregistrement", "Réduction par enfant, à partir du troisième", "Au plus 100 000 FCFA par enfant (bénéficiaires de nationalité burkinabè)", "479"),
+  bf("Droits d'enregistrement", "Dons et legs aux associations d'utilité publique et organismes de prévoyance", "2 %", "480"),
+  // Timbre
+  bf("Droits de timbre", "Timbre de dimension", "400 FCFA par feuille A4 ; 800 FCFA au-delà de ce format", "509"),
+  bf("Droits de timbre", "Effets de commerce", "3 ‰", "510"),
+  bf("Droits de timbre", "Pari mutuel ; cinéma", "5 % des mises ; 5 % des recettes brutes", "517 et 518"),
+  bf("Droits de timbre", "Quittances", "30 FCFA (de 1 000 à 5 000) ; 50 FCFA (jusqu'à 10 000) ; 100 FCFA (jusqu'à 50 000) ; puis 50 FCFA par fraction de 50 000", "519", { question: "La LF 2026 dispense les paiements par monnaie électronique (art. 520). Les quittances électroniques des administrations le sont-elles aussi ?" }),
+  bf23("Droits de timbre", "Reçu de dépôt d'espèces en banque, jusqu'en 2024", "50 FCFA", "519", { jusquau: "2024-12-31" }),
+  bf("Droits de timbre", "Reçu de dépôt d'espèces en banque, depuis 2025", "100 FCFA", "519", { ...BF_LF25, remplace: "50 FCFA" }),
+  bf("Droits de timbre", "Chèques non barrés ; lettres de voiture ; bulletins de bagages", "25 FCFA ; 500 FCFA ; 100 FCFA", "521 à 523"),
+  bf("Droits de timbre", "Requêtes ; documents fiscaux et factures à l'État ; permis de conduire", "200 FCFA ; 500 FCFA ; 1 000 FCFA", "525", BF_LF25),
+  bf("Droits de timbre", "Attestation de domiciliation fiscale ; carte grise et passeport ; certificat d'exonération et demande de rescrit", "5 000 FCFA ; 10 000 FCFA ; 15 000 FCFA", "525", BF_LF25),
+  bf("Droits de timbre", "Port d'arme ; permis de recherche minière et de carrière ; vendeur d'armes ; ouverture d'un établissement de jeux", "25 000 FCFA ; 50 000 FCFA ; 75 000 FCFA ; 1 000 000 FCFA", "525", BF_LF25),
+  // Pénalités
+  bf("Pénalités", "Déclaration de bénéfices déposée en retard", "10 % ; 25 % en cas de récidive ou après mise en demeure ; 50 % en cas de taxation d'office ; 100 % au-delà de trente jours après la mise en demeure", "754"),
+  bf("Pénalités", "Déclaration de bénéfices insuffisante", "25 % (bonne foi) ; 50 % (mauvaise foi) ; 100 % (manœuvres frauduleuses) ; doublée en cas de récidive", "755"),
+  bf("Pénalités", "Paiement tardif des impôts sur les bénéfices et de la TVA", "10 %, plus 1 % par mois de retard", "756 et 778"),
+  bf("Pénalités", "Déclaration de TVA", "25 % plus 1 % par mois (retard) ; 50 % plus 1 % par mois (taxation d'office) ; insuffisance : 50 %, 100 % ou 200 %", "777"),
+  bf("Pénalités", "Retenues à la source", "Non opérées 25 % ; versées en retard 15 % par mois ; non versées après trois mois 200 %", "768", BF_LF23),
+  bf("Pénalités", "IUTS non retenu ou insuffisant", "50 %, plus 1 % par mois", "760"),
+  bf("Pénalités", "Taxe foncière des sociétés", "25 %, au moins 100 000 FCFA (inexactitude) ou 500 000 FCFA (taxation d'office) ; paiement tardif 10 % plus 1 % par mois", "772", { ...BF_LF26, remplace: "Amende de 10 000 FCFA par omission" }),
+  bf("Pénalités", "Acte enregistré hors délai", "25 %, plus 1 % par mois, au moins 6 000 FCFA", "786", BF_2018),
+  bf("Pénalités", "Paiement en espèces d'un achat d'au moins 1 000 000 FCFA", "Charge et TVA non déductibles ; amende de 25 % pour le fournisseur", "568", BF_LF25),
+  bf("Pénalités", "Défaut de facture ; TVA facturée illégalement", "100 % de la taxe due ; 200 % du montant facturé", "776"),
+  bf("Pénalités", "Facture électronique certifiée", "Cinq fois la TVA compromise, au moins 500 000 FCFA ; récidive : dix fois, au moins 1 000 000 FCFA ; système non homologué 1 000 000 FCFA", "798-2", { ...BF_LF25, question: "Depuis quand ces amendes sont-elles appliquées, et à quelles entreprises ?" }),
+  bf("Pénalités", "Prix de transfert", "Déclaration annuelle absente 10 000 000 FCFA ; documentation non fournie 0,5 % des transactions, au moins 10 000 000 FCFA ; déclaration pays par pays 50 000 000 FCFA", "757", BF_LF26),
+  bf("Pénalités", "Refus de communication", "1 000 000 FCFA, plus 100 000 FCFA par jour de retard", "800", { ...BF_LF26, remplace: "100 000 FCFA" }),
 );
 
 export const tauxDuPays = (pays: string) => TAUX_RELEVES.filter((t) => t.pays === pays);

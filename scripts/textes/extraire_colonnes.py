@@ -7,6 +7,15 @@ d'en-tête qui donne sa largeur (code du Tchad).
 --gouttiere : la gouttière est étroite et poppler soude parfois les deux colonnes
 en une seule ligne ; une ligne est coupée là où son blanc couvre le milieu du corps
 (code du Cameroun).
+--intitules=h : les intitulés du plan (« Livre 1 - », « Section 2 - »…) d'au moins h
+points de haut séparent les colonnes sur toute la largeur. Les mêmes mots en plus
+petit appartiennent à un texte d'application inséré dans le code : ils sont marqués
+« @@SUITE@@ » pour ne pas entrer dans le plan (code du Burkina Faso).
+--annexes=N : à partir de la page N, seuls les titres numérotés des textes reproduits
+(« 2.1. Convention avec la France ») traversent les colonnes ; ils sont marqués « @@TEXTE@@ ».
+--tableaux=fichier : passages à remettre en ordre (cellules fusionnées, tableau à cheval sur
+la gouttière), au format de extraire_page_simple.py ; chacun doit compter exactement les
+mêmes mots et les mêmes chiffres que le passage qu'il remplace, sinon le script s'arrête.
 
 `pdftotext` seul mélange les alinéas des deux colonnes. Ici, chaque page est
 coupée en bandes par ce qui occupe toute la largeur (intitulés sur bandeau,
@@ -16,6 +25,7 @@ ligne par ligne : « ▪ cellule | cellule ». Le texte n'est pas réécrit.
 
 Dépend de poppler (pdftotext, pdftoppm) et de Pillow.
 """
+import collections
 import glob
 import html
 import os
@@ -28,6 +38,10 @@ from PIL import Image
 
 options = [a for a in sys.argv[1:] if a.startswith("--corps=")]
 GOUTTIERE = "--gouttiere" in sys.argv[1:]
+INTITULES = next((float(a.split("=")[1]) for a in sys.argv[1:] if a.startswith("--intitules=")), None)
+ANNEXES = next((int(a.split("=")[1]) for a in sys.argv[1:] if a.startswith("--annexes=")), 10**6)
+TITRE_TEXTE = re.compile(r"(?:\d\. |\d\.\d\.)")
+PLAN = re.compile(r"(Livre|Titre|Chapitre|Section)\s+(\d+|[IVX]+|premier)\b|(Autres textes fiscaux|Dispositions finales)$", re.I)
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 pdf, sortie = args[0], args[1]
 debut = int(args[2]) if len(args) > 2 else 1
@@ -36,6 +50,26 @@ HAUT, BAS = CORPS[:2] if CORPS else (64, 566)
 ECH = 2  # pixels par point
 
 MOT = re.compile(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)</word>')
+
+TABLEAUX = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--tableaux=")), None)
+
+
+def corriger(textes):
+    mots = lambda t: collections.Counter(re.findall(r"[\w%]+", t))
+    passages = []
+    for l in open(TABLEAUX, encoding="utf-8"):
+        l = l.rstrip("\n")
+        if l.startswith("@@ "):
+            p, deb, fin = [x.strip() for x in l[3:].split(" ; ")]
+            passages.append((int(p), deb, fin, []))
+        elif l and not l.startswith("#"):
+            passages[-1][3].append(l)
+    for p, deb, fin, rangs in passages:
+        ls = textes[p].split("\n")
+        ok = [(i, j) for i in range(len(ls)) if ls[i].startswith(deb) for j in range(i, len(ls)) if ls[j].startswith(fin) and mots("\n".join(ls[i:j + 1])) == mots("\n".join(rangs))]
+        if not ok:
+            sys.exit(f"page {p} : le passage « {deb} » ne correspond pas à la page")
+        textes[p] = "\n".join(ls[:ok[0][0]] + rangs + ls[ok[0][1] + 1:])
 
 
 def couper(mots, droite):
@@ -94,12 +128,29 @@ def texte(l):
     return res
 
 
-def lire_page(lignes, image, droite=None):
+def lire_page(lignes, image, droite=None, annexe=False):
     px = image.load()
     W, H = image.size
     corps = [l for l in lignes if HAUT < boite(l)[1] < BAS]  # hors en-tête et pied courants
     if not corps:
         return []
+    intitules = []
+    if INTITULES:
+        haut = lambda l: max(m[3] - m[1] for m in l)
+        ordre = sorted(corps, key=lambda l: (round(boite(l)[1]), boite(l)[0]))
+        for l in ordre:
+            seuil, plan = (12.5, TITRE_TEXTE) if annexe else (INTITULES, PLAN)
+            if l not in corps or haut(l) < seuil or not plan.match(texte(l)):
+                continue
+            titre = [l]
+            for n in ordre:  # suite du même intitulé, juste en dessous et de même taille
+                if n is not l and abs(haut(n) - haut(l)) < 0.3 and 0 <= boite(n)[1] - boite(titre[-1])[1] < 1.5 * haut(l) and not plan.match(texte(n)):
+                    titre.append(n)
+            entier = re.sub(r"(?<=[a-zà-ÿ])- (?=[a-zà-ÿ])", "", " ".join(texte(t) for t in titre))
+            if annexe and re.match(r"\d\.\d\.", entier):
+                entier = "@@TEXTE@@" + entier
+            intitules.append((boite(l)[1], boite(titre[-1])[3], [entier]))
+            corps = [c for c in corps if c not in titre]
     # Largeur du corps : filet d'en-tête de la page.
     filet = (int(CORPS[2] * ECH), int(CORPS[3] * ECH)) if CORPS else None
     for y in () if CORPS else range(50 * ECH, 64 * ECH):
@@ -174,13 +225,25 @@ def lire_page(lignes, image, droite=None):
                 if not any(r[1] < t[-1] and t[0] < r[2] for r in regions if r[0] == "tableau" and r[6] is None):
                     regions.append(("tableau", t[0], t[-1], t, 0 if cote == 0 else milieu, milieu if cote == 0 else W / ECH, cote))
 
+    entetes = set()
+    if INTITULES:  # en-tête de tableau sur fond sombre, juste au-dessus du premier filet repéré
+        for i, r in enumerate(regions):
+            if r[0] != "tableau" or r[6] is not None:
+                continue
+            e = next((b for b in regions if b[0] == "titre" and -3 <= r[3][0] - b[2] < 60), None)
+            if e:
+                entetes.add(e[1])
+                filets = [e[1], e[2]] + [y for y in r[3] if y > e[2] + 4]
+                regions[i] = (r[0], e[1], r[2], filets) + r[4:]
+        regions = [r for r in regions if not (r[0] == "titre" and r[1] in entetes)]
+
     def dans(l, r):
         x1, a, x2, b = boite(l)
         if r[0] == "tableau" and not r[4] <= (x1 if r[6] is not None else (x1 + x2) / 2) <= r[5]:
             return False
         return r[1] - 2 <= (a + b) / 2 <= r[2] + 2
 
-    libres, morceaux, places = [], [], []
+    libres, morceaux, places = [], list(intitules), []
     contenu = {i: [] for i in range(len(regions))}
     for l in corps:
         i = next((i for i, r in enumerate(regions) if dans(l, r)), None)
@@ -196,8 +259,10 @@ def lire_page(lignes, image, droite=None):
             morceaux.append((r[1], r[2], [" ".join(texte(l) for l in ls)]))
         else:
             rangs = []
-            for y1, y2 in zip(r[3], r[3][1:]):
-                ys = range(int(y1 * ECH) + 3, int(y2 * ECH) - 2, 2)
+            for n, (y1, y2) in enumerate(zip(r[3], r[3][1:])):
+                # Sur fond sombre, les colonnes sont celles de la ligne suivante.
+                v1, v2 = (y2, r[3][n + 2]) if y1 in entetes and len(r[3]) > n + 2 else (y1, y2)
+                ys = range(int(v1 * ECH) + 3, int(v2 * ECH) - 2, 2)
                 if not len(ys):
                     continue
                 vert = [((a + b) / 2) / ECH for a, b in plages(lambda x: sum(sombre(x, y) for y in ys) / len(ys) > 0.9, W)]
@@ -246,7 +311,8 @@ def lire_page(lignes, image, droite=None):
             for r in rs:
                 while poses and poses[0][0] < r[0][1]:
                     res += poses.pop(0)[1]
-                res.append(" ".join(texte(c[3]) for c in sorted(r, key=lambda c: c[2])))
+                ligne = " ".join(texte(c[3]) for c in sorted(r, key=lambda c: c[2]))
+                res.append("@@SUITE@@" + ligne if INTITULES and PLAN.match(ligne) else ligne)
             for p in poses:
                 res += p[1]
         res += t
@@ -254,10 +320,15 @@ def lire_page(lignes, image, droite=None):
     return res
 
 
-with tempfile.TemporaryDirectory() as tmp, open(sortie, "w", encoding="utf-8") as f:
+with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["pdftoppm", "-gray", "-r", str(72 * ECH), "-f", str(debut), pdf, os.path.join(tmp, "p")], check=True)
     images = sorted(glob.glob(os.path.join(tmp, "p-*")))
     toutes = list(pages_mots())
     assert len(images) == len(toutes), (len(images), len(toutes))
-    for (lignes, droite), chemin in zip(toutes, images):
-        f.write("\n".join(lire_page(lignes, Image.open(chemin), droite)) + "\n\f")
+    textes = {}
+    for k, ((lignes, droite), chemin) in enumerate(zip(toutes, images), debut):
+        textes[k] = "\n".join(lire_page(lignes, Image.open(chemin), droite, k >= ANNEXES))
+if TABLEAUX:
+    corriger(textes)
+with open(sortie, "w", encoding="utf-8") as f:
+    f.write("".join(t + "\n\f" for t in textes.values()))

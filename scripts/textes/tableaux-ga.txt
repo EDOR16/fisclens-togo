@@ -1,0 +1,855 @@
+# Tableaux du CGI du Gabon 2025, remis en lignes « ▪ cellule | cellule ».
+# @@ page ; début de la première ligne remplacée ; début de la dernière ligne remplacée
+# @# page ; intitulé : à partir de cette page, chaque texte annexé prend son titre et sa loi pour plan
+# Le script refuse un tableau dont les mots diffèrent de ceux de la page.
+# Articles 265 à 271 (pages 99 à 106) : la page officielle coupe les colonnes de droite du tarif.
+# Décalages d'une ligne entre libellés et montants redressés : pages 57 (véhicules), 100 (boucher), 165 et 166 (ligne descendante).
+@# 252 ; Textes fiscaux non codifiés
+@@ 57 ; Revenu forfaitaire ; 8) Consommation d’eau
+▪ Éléments de train de vie | Revenu forfaitaire correspondant
+▪ 1) Valeur locative de la résidence principale hormis le cas de logement de fonction, déduction faite de celle s’appliquant aux locaux ayant un caractère professionnel : | 2 fois la valeur locative réelle
+▪ 2) Valeur locative des résidences secondaires au Gabon et hors du Gabon : | 1 fois la valeur locative réelle
+▪ 3) Employés de maison et autres employés, pour chaque personne : | 300.000 FCFA
+▪ 4) Voitures automobiles destinées au transport des personnes, par cheval-vapeur de la puissance de la voiture :
+▪ - lorsque celle-ci est égale ou inférieure à 6 Cv | 180.000 FCFA
+▪ - lorsque celle-ci est comprise entre 7 et 10 Cv | 360.000 FCFA
+▪ - lorsque celle-ci est comprise entre 11 et 15 Cv | 540.000 FCFA
+▪ - lorsque celle-ci est supérieure à 15 Cv | 720.000 FCFA
+▪ Dans tous les cas : abattement de 1/3 pour les voitures âgées de 5 à 10 ans et 2/3 pour celles âgées de plus de 10 ans.
+▪ 5) Yachts ou bateaux de plaisance jaugeant au moins 3 tonneaux de jauge internationale, pour chaque tonneau : | 1.000.000 FCFA
+▪ 6) Piscine : | 500.000 FCFA
+▪ 7) Avion de tourisme, par Cv de la puissance de l’avion : | 500.000 FCFA
+▪ 8) Consommation d’eau, d’électricité et téléphone : | 5 % du revenu brut
+@@ 62 ; Fraction du revenu imposable ; 11.000.001 FCFA et plus
+▪ Fraction du revenu imposable (1 part) | Montant de l’impôt
+▪ De 0 à 1.500.000 FCFA | 0
+▪ De 1.500.001 à 1.920.000 FCFA | 5 % x Q - 75.000
+▪ De 1.920.001 à 2.700.000 FCFA | 10 % x Q - 171.000
+▪ De 2.700.001 à 3.600.000 FCFA | 15 % x Q - 306.000
+▪ De 3.600.001 à 5.160.000 FCFA | 20 % x Q - 486.000
+▪ De 5.160.001 à 7.500.000 FCFA | 25 % x Q - 744.000
+▪ De 7.500.001 à 11.000.000 FCFA | 30 % x Q - 1.119.000
+▪ 11.000.001 FCFA et plus | 35 % x Q - 1.669.000
+@@ 93 ; Taux ad ; Activités de téléphonie mobile
+▪ Produits | Taux ad valorem | Taxe spécifique
+▪ Bières locales | 22 % | 20 FCFA par litre
+▪ Bières d’importation | 25 % | 180 FCFA par litre
+▪ Vins locaux | 22 % | 100 FCFA par litre
+▪ Vins d’importation dont le prix d’achat est inférieur ou égal à 50.000 FCFA | 25 % | 500 FCFA par litre
+▪ Vins d’importation dont le prix d’achat est supérieur à 50.000 FCFA | 40 % | 3.000 FCFA par litre
+▪ Champagnes dont le prix d’achat est inférieur ou égal à 50.000 FCFA | 25 % | 500 FCFA par litre
+▪ Champagnes dont le prix d’achat est supérieur à 50.000 FCFA | 40 % | 4.000 FCFA par litre
+▪ Autres boissons locales titrant un degré d’alcool volumétrique supérieur à 12 % | 25 % | 500 FCFA par litre
+▪ Autres boissons importées titrant un degré d’alcool volumétrique supérieur à 12 % | 30 % | 500 FCFA par litre
+▪ Boissons sucrées et autres boissons titrant un degré d’alcool volumétrique inférieur à 12 % | 5% | –
+▪ Cigarettes, cigares, cigarillos, tabacs | 32 % | 250 FCFA par paquet
+▪ Jeux de hasard | 5% | 100.000 FCFA par appareil exploité
+▪ Produit de parfumerie et cosmétiques | 25 % | –
+▪ Caviar, foie gras | 40 % | –
+▪ Saumon | 30 % | –
+▪ Activités de téléphonie mobile (appels) | 5% | –
+@@ 99 ; Droits fixe ; - avec un agent général travaillant seul A 4° 110.000
+▪ Professions (par ordre alphabétique) | Droit entier | Tableau | Classe ou TD | Droits fixe LBV ou POG c
+▪ Acheteur de cacao, sans établissement fixe (patente établie par commune ou par département) | – | B | TD | 60.000
+▪ Acheteur de produits du cru, sans établissement fixe (patente établie par commune ou par département) | – | B | TD | 60.000
+▪ Acconage fluvial (Entreprise de) | – | B | TD | 100.000
+▪ - par personne employée
+▪ - par cheval vapeur du matériel utilisé
+▪ - par tonne métrique des barges, chalands, embarcations utilisées
+▪ Acconage maritime (Entreprise de) | – | B | TD | 170.000
+▪ - par personne employée
+▪ - par cheval vapeur du matériel utilisé
+▪ - par tonne métrique des barges, chalands, embarcations utilisées
+▪ Affaires (Agent d’)
+▪ - employant plus d’une personne | – | A | 3° | 170.000
+▪ - employant une personne | – | A | 4° | 110.000
+▪ - travaillant seul | – | A | 5° | 85.000
+▪ Agence immobilière | – | A | 4° | 150.000
+▪ Agence de publicité (voir Agent d’affaires)
+▪ Agréeurs en bois | DE | A | 1° | 270.000
+▪ Appareils à jeux (Location de) | – | B | TD | 110.000
+▪ - par appareil
+▪ Architecte ou Bureau d’études (Tenant un)
+▪ - employant plus de 2 personnes | – | A | 3° | 170.000
+▪ - employant 1 ou 2 personnes | – | A | 4° | 110.000
+▪ - travaillant seul | – | A | 5° | 85.000
+▪ Armateur | – | B | TD | 100.000
+▪ - par tonneau de jauge nette des bateaux et barges
+▪ - par cheval-vapeur des remorqueurs mis à la disposition des tiers moyennant rétribution
+▪ Armement à la pêche
+▪ - flotte de + de 200 tonneaux de jauge brute par port d’attache | DE | A | 1° | 270.000
+▪ - flotte de 100 à 200 tonneaux de jauge brute par port d’attache | DE | A | 2° | 200.000
+▪ - flotte de 50 à 100 tonneaux de jauge brute par port d’attache | DE | A | 3° | 170.000
+▪ - flotte de 10 à 50 tonneaux de jauge brute par port d’attache | DE | A | 4° | 110.000
+▪ Artisan (charpentier, couvreur, écailliste, voirier, maçon, menuisier, peintre en bâtiment, plombier, teinturier, etc.)
+▪ - travaillant seul | – | A | 7° | 40.000
+▪ - employant 1 à 5 personnes | – | A | 6° | 65.000
+▪ - au-dessus de 5 personnes : voir Entrepreneur de travaux ou exploitant un atelier
+▪ Assurances (Agent d’)
+▪ - employant plus d’une personne | – | A | 2° | 200.000
+▪ - employant une personne | – | A | 4° | 110.000
+▪ - travaillant seul | – | A | 5° | 85.000
+▪ Assurances non mutuelles (Compagnie de)
+▪ - avec un agent général occupant plus d’un employé | – | A | 1° | 270.000
+▪ - avec un agent général occupant un employé | – | A | 3° | 170.000
+▪ - avec un agent général travaillant seul | – | A | 4° | 110.000
+@@ 100 ; Droits fixe ; - ne faisant pas dancing C 200.000
+▪ Professions (par ordre alphabétique) | Droit entier | Tableau | Classe ou TD | Droits fixe LBV ou POG c
+▪ Atelier (Exploitant un) | – | B | TD | 85.000
+▪ - par CV de matériel utilisé, non compris les véhicules
+▪ - par personne employée
+▪ - par personne employée en sus de 10
+▪ (celui qui emploie moins de 6 personnes est classé comme Artisan)
+▪ Atelier mécanographique | DE | A | 3° | 170.000
+▪ Auto‐école (Exploitant une) | – | B | TD | 70.000
+▪ - par véhicule utilisé
+▪ Avion (voir Consignataire)
+▪ Avitaillement maritime (Entreprise de) | – | B | TD | 100.000
+▪ - par bateau
+▪ Avocat ou Avocat défenseur
+▪ - employant plus d’un secrétaire, ayant qualité pour plaider | – | A | 3° | 170.000
+▪ - employant un secrétaire, ayant qualité pour plaider | – | A | 4° | 110.000
+▪ - n’employant aucun secrétaire, ayant qualité pour plaider | – | A | 5° | 85.000
+▪ Avoué
+▪ - employant plus d’une personne | – | A | 3° | 170.000
+▪ - employant une personne | – | A | 4° | 110.000
+▪ - travaillant seul | – | A | 5° | 85.000
+▪ Banque
+▪ - établissement principal du territoire | – | A | 1° | 270.000
+▪ - établissement secondaire du territoire | – | A | 2° | 200.000
+▪ Bétail (Exportateur de)
+▪ - exportant annuellement plus de 200 têtes | – | A | 5° | 85.000
+▪ - exportant annuellement plus de 100 têtes | – | A | 6° | 65.000
+▪ - exportant annuellement moins de 100 têtes | – | A | 7° | 40.000
+▪ Bétail (Marchand de) | – | A | 6° | 65.000
+▪ Biens immobiliers (Entreprise se livrant à l’achat, la vente, l’échange de biens immobiliers ou à toute autre spéculation analogue) | – | A | 3° | 170.000
+▪ Bijoutier ‐ Horloger
+▪ - vendant des objets importés par lui | – | A | 4° | 110.000
+▪ - vendant des objets non fabriqués par lui et n’important pas | – | A | 5° | 85.000
+▪ - vendant des objets fabriqués par lui et n’important pas | – | A | 6° | 65.000
+▪ Blanchisseur (voir Artisan)
+▪ Bois (Exportateur de commissionnaire en) | DE | A | 3° | 170.000
+▪ Bois de chauffe ou de chauffage (Marchand de)
+▪ - vendant à des clients autres que les bateaux de passage | – | A | 7° | 40.000
+▪ - ne vendant qu’à des bateaux de passage | – | A | 8° | 24.000
+▪ - vendant au petit détail | – | A | 9° | 15.000
+▪ Boissons locales (fabricant de) | – | A | 9° | 15.000
+▪ Boucher charcutier
+▪ - importateur ayant boutique ou installation fixe dans un centre | DE | A | 3° | 170.000
+▪ - ayant boutique ou installation fixe dans un centre et n’important pas | DE | A | 5° | 85.000
+▪ - vendant dans un centre sans boutique ni installation fixe | – | A | 7° | 40.000
+▪ - vendant hors d’un centre sans boutique ni installation fixe | – | A | 9° | 15.000
+▪ Boulanger
+▪ - employant des moyens mécaniques | – | A | 4° | 110.000
+▪ - sans moyens mécaniques employant 5 personnes | – | A | 6° | 65.000
+▪ - sans moyens mécaniques employant moins de 5 personnes | – | A | 8° | 24.000
+▪ Bowling (Exploitant un) | – | B | TD | 200.000
+▪ - par piste
+▪ Briqueterie (voir Atelier)
+▪ Brocanteur | – | A | 7° | 40.000
+▪ Bureau d’études (voir Architecte)
+▪ Café titulaire d’une licence de 1ère classe
+▪ - faisant dancing | – | C | – | 260.000
+▪ - ne faisant pas dancing | – | C | – | 160.000
+▪ Café‐restaurant titulaire d’une licence de 1ère classe
+▪ - faisant dancing | – | C | – | 290.000
+▪ - ne faisant pas dancing | – | C | – | 200.000
+@@ 101 ; Droits fixe ; Consignataire de navires ou d’avions A 5° 85.000
+▪ Professions (par ordre alphabétique) | Droit entier | Tableau | Classe ou TD | Droits fixe LBV ou POG c
+▪ Carrières (Exploitant de) | – | B | TD | 70.000
+▪ - par cheval-vapeur du matériel utilisé (véhicules, moteurs)
+▪ - par personne employée
+▪ - par personne employée en sus de 20
+▪ Casino (Exploitant un) | – | Annexe A | – | 500.000
+▪ Cassettes pré‐enregistrées (Location de) | DE | A | 3° | 170.000
+▪ Charbon de bois au petit détail (Marchand de) | – | A | 9° | 15.000
+▪ Charcutier (voir Boucher)
+▪ Charpentier (voir Artisan)
+▪ Cinématographie (Exploitant un)
+▪ - nombre de places supérieur à 500 | DE | A | 2° | 200.000
+▪ - nombre de places compris entre 100 et 500 | DE | A | 3° | 170.000
+▪ - nombre de places inférieur à 100 | DE | A | 4° | 110.000
+▪ - sans établissement fixe | – | A | 7° | 40.000
+▪ Clinique (Exploitant une)
+▪ - disposant de plus de 10 chambres | – | A | 5° | 150.000
+▪ - disposant de moins de 10 chambres | – | A | 6° | 120.000
+▪ Coiffeur ambulant | – | A | 9° | 15.000
+▪ Coiffeur pour dames | – | B | TD | 60.000
+▪ - par personne employée
+▪ - par personne employée en sus de 4
+▪ Coiffeur pour hommes | – | B | TD | 25.000
+▪ - par personne employée
+▪ - par personne employée en sus de 4
+▪ Colis familiaux (Expéditeur de) | – | A | 6° | 65.000
+▪ Commerçant au détail
+▪ - en vrac et ambulant | – | B | TD | 60.000
+▪ - épicerie | – | B | TD | 65.000
+▪ - prêt à porter | – | B | TD | 100.000
+▪ - produit de beauté | – | B | TD | 100.000
+▪ - par personne employée
+▪ - par personne employée en sus de 5
+▪ Commerçant au détail de poissons | – | A | 6° | 65.000
+▪ Commerçant au petit détail (en vrac et ambulant)
+▪ - dont le stock est compris entre 100.000 et 500.000 FCFA | – | A | 6° | 65.000
+▪ - dont le stock est inférieur à 100.000 FCFA | – | A | 8° | 24.000
+▪ Commerçant en gros | – | B | TD | 110.000
+▪ - par personne employée
+▪ - par personne employée en sus de 5
+▪ Commerçant regrattier | – | A | 9 | 15.000
+▪ Commissaire‐priseur | – | A | 6° | 65.000
+▪ Commissionnaire en marchandises (voir Marchandises)
+▪ Compagnie de navigation (aérienne, maritime ou fluviale) (voir Navigation)
+▪ Comptabilité (Société de)
+▪ - établissement principal du territoire | – | A | 2° | 200.000
+▪ - établissement secondaire du territoire | – | A | 3° | 170.000
+▪ Comptable agréé
+▪ - employant plus d’une personne | – | A | 4° | 110.000
+▪ - employant une personne | – | A | 5° | 85.000
+▪ - travaillant seul | – | A | 6° | 65.000
+▪ Concessionnaire d’entrepôt (voir Entrepôt)
+▪ Conseil
+▪ - employant plus d’une personne | – | A | 3° | 170.000
+▪ - employant une personne | – | A | 4° | 110.000
+▪ - travaillant seul | – | A | 5° | 85.000
+▪ Consignataire de navires ou d’avions | – | A | 5° | 85.000
+@@ 102 ; Droits fixe ; Exportateur (voir Importateur) A 3° 170.000
+▪ Professions (par ordre alphabétique) | Droit entier | Tableau | Classe ou TD | Droits fixe LBV ou POG c
+▪ Cordonnier, maroquinier
+▪ - important tout ou partie des produits nécessaires à la fabrication | – | A | 6° | 65.000
+▪ - n’important pas (voir Artisan)
+▪ - ambulant | – | A | 9° | 15.000
+▪ Courtier | – | A | 5° | 85.000
+▪ Couturière ayant un établissement de vente | – | B | TD | 40.000
+▪ - par machine
+▪ - par machine en sus de 3
+▪ - par personne employée
+▪ Couturière en chambre | – | B | TD | 15.000
+▪ - par machine
+▪ - par machine en sus de 3
+▪ Couturier, tailleur ambulant | – | A | 9° | 20.000
+▪ Couvreur (voir Artisan)
+▪ Crédit mobilier ou immobilier
+▪ - établissement principal du territoire | – | A | 2° | 200.000
+▪ - établissement secondaire du territoire | – | A | 4° | 110.000
+▪ Crédit‐bail mobilier ou immobilier
+▪ - établissement principal du territoire | – | A | 2° | 200.000
+▪ - établissement secondaire du territoire | – | A | 4° | 110.000
+▪ Culture physique (Salle de) | – | A | 5° | 85.000
+▪ Cybercafé
+▪ - 1 à 3 appareils (par appareil) | – | B | TD | 110.000
+▪ - plus de 3 appareils | – | B | TD | 110.000
+▪ Dancing (voir Café)
+▪ Débardage (voir Entreprise de travaux pour les TV) | – | B | TD | 120.000
+▪ Déménagement (Exploitant une entreprise de) | – | B | TD | 170.000
+▪ Dentiste | – | A | 5° | 85.000
+▪ Déroulage (Usine de) (voir Atelier pour les TV) | – | B | TD | 270.000
+▪ Détail (Magasin de) (voir Commerçant)
+▪ Eau et énergie électrique (Production et exploitation d’un réseau de distribution de)
+▪ - agglomération de plus de 50.000 habitants | – | A | 1° | 270.000
+▪ - agglomération de 30.000 à 50.000 habitants | – | A | 2° | 200.000
+▪ - agglomération de 10.000 à 30.000 habitants | – | A | 3° | 170.000
+▪ - agglomération de moins de 10.000 habitants | – | A | 4° | 110.000
+▪ Écailleur de poissons | – | A | 9° | 20.000
+▪ École de comptabilité, dactylographie, mécanographie (Tenant une) | – | A | 6° | 65.000
+▪ École de danse gymnastique culture physique (Tenant une) | – | A | 6° | 65.000
+▪ Écrivain public | – | A | 9° | 15.000
+▪ Éditeur | – | A | 6° | 65.000
+▪ Énergie électrique (voir Eau)
+▪ Enseignement à but lucratif (Établissement de)
+▪ - recevant des élèves pensionnaires | – | A | 4° | 110.000
+▪ - recevant des élèves demi-pensionnaires | – | A | 5° | 85.000
+▪ - recevant des élèves externes | – | A | 6° | 65.000
+▪ Entrepôt (Concessionnaire d’) | – | A | 4 | 110.000
+▪ Esthéticienne (voir Coiffeur pour dames pour les TV) | – | B | TD | 60.000
+▪ Études (Tenant un bureau) | – | B | TD | 60.000
+▪ Exécution (Agent d’) | – | A | 6° | 65.000
+▪ Expertise automobile (Tenant un cabinet) | – | A | 3° | 170.000
+▪ Expert‐comptable ou Réviseur comptable
+▪ - employant plus d’une personne | – | A | 3° | 170.000
+▪ - employant une personne | – | A | 4° | 110.000
+▪ - travaillant seul | – | A | 5° | 85.000
+▪ Expertise comptable (Société d’)
+▪ - établissement principal de territoire | – | A | 1° | 270.000
+▪ - établissement secondaire du territoire | – | A | 2° | 200.000
+▪ Expertise maritime (Tenant un cabinet) | – | A | 3° | 170.000
+▪ Exportateur (voir Importateur) | – | A | 3° | 170.000
+@@ 103 ; Droits fixe ; Ivoirier (voir Artisan)
+▪ Professions (par ordre alphabétique) | Droit entier | Tableau | Classe ou TD | Droits fixe LBV ou POG c
+▪ Fabrique (Exploitant une) (voir Atelier pour les TV) | – | B | TD | 85.000
+▪ Ferraille (Marchand de) | – | A | 4° | 120.000
+▪ Fleuriste importateur | – | A | 4° | 110.000
+▪ Fonds de commerce, installations industrielles ou commerciales (Loueur de) | DE | A | 5° | 85.000
+▪ Forage pétrolier (Entreprise de) | – | B | TD | 100.000
+▪ - par plateforme
+▪ Forestier (Exploitant) réalisant par chantier :
+▪ - un chiffre d’affaires annuel supérieur à 250 millions | – | A | 1° | 270.000
+▪ - un chiffre d’affaires annuel compris entre 100 et 250 millions | – | A | 2° | 200.000
+▪ - un chiffre d’affaires annuel compris entre 50 et 100 millions | – | A | 3° | 170.000
+▪ - un chiffre d’affaires annuel compris entre 20 et 50 millions | – | A | 4° | 110.000
+▪ - un chiffre d’affaires annuel compris entre 5 et 20 millions | – | A | 5° | 85.000
+▪ - un chiffre d’affaires annuel inférieur à 5 millions | – | A | 6° | 65.000
+▪ Fripier | – | A | 7° | 40.000
+▪ Garagiste ou mécanicien
+▪ - important uniquement les pièces détachées produits nécessaires aux réparations | – | A | 5° | 85.000
+▪ - n’important pas | – | A | 6° | 65.000
+▪ Garderie d’enfants (Tenant une) | – | A | 6° | 65.000
+▪ Gardiennage et surveillance (Entreprise de) | – | B | TD | 110.000
+▪ Géomètre : par employé
+▪ - employant plus de 4 personnes | – | A | 4° | 110.000
+▪ - employant 3 ou 4 personnes | – | A | 5° | 85.000
+▪ - employant moins de 3 personnes | – | A | 6° | 65.000
+▪ Guide de chasse | – | A | 6° | 65.000
+▪ Horloger (voir Bijoutier)
+▪ Hôtel non titulaire d’une licence
+▪ - disposant de plus de 10 chambres | – | A | 5° | 85.000
+▪ - disposant de moins de 10 chambres | – | A | 6° | 65.000
+▪ Hôtel titulaire d’une licence de 1ère classe
+▪ - comprenant plus de 100 chambres | – | C | – | 260.000
+▪ - comprenant entre 50 et 100 chambres | – | C | – | 190.000
+▪ - comprenant entre 20 et 49 chambres | – | C | – | 160.000
+▪ - comprenant moins de 20 chambres | – | C | – | 100.000
+▪ Hôtel‐café‐restaurant, titulaire d’une licence de 1ère classe
+▪ 1) Faisant dancing
+▪ - comprenant plus de 100 chambres | – | C | – | 540.000
+▪ - comprenant entre 50 et 100 chambres | – | C | – | 450.000
+▪ - comprenant entre 20 et 49 chambres | – | C | – | 400.000
+▪ - comprenant moins de 20 chambres | – | C | – | 320.000
+▪ 2) Ne faisant pas dancing
+▪ - comprenant plus de 100 chambres | – | C | – | 440.000
+▪ - comprenant entre 50 et 100 chambres | – | C | – | 360.000
+▪ - comprenant entre 20 et 49 chambres | – | C | – | 300.000
+▪ - comprenant moins de 20 chambres | – | C | – | 250.000
+▪ Huissier | – | A | 5° | 85.000
+▪ Importateur ou exportateur, dont le montant des importations taxées par bureau de douane est :
+▪ - supérieur à 100 millions | DE | A | 1° | 270.000
+▪ - compris entre 50 et 100 millions | DE | A | 2° | 200.000
+▪ - inférieur à 50 millions | DE | A | 3° | 170.000
+▪ Imprimerie (voir Atelier) | – | B | TD | 85.000
+▪ Infirmier ou infirmière travaillant à domicile | – | A | 6° | 65.000
+▪ Installations industrielles ou commerciales (voir Loueur de fonds de commerce)
+▪ Institut de beauté (voir Coiffeur pour dames pour les TV) | – | B | TD | 60.000
+▪ Interprète‐traducteur | – | A | 6° | 65.000
+▪ Ivoirier (voir Artisan)
+@@ 104 ; Droits fixe ; Meubles (Loueur de) A 8° 24.000
+▪ Professions (par ordre alphabétique) | Droit entier | Tableau | Classe ou TD | Droits fixe LBV ou POG c
+▪ Kinésithérapeute | – | A | 5° | 85.000
+▪ Kiosque de journaux (Tenant un) | – | A | 7° | 40.000
+▪ Laboratoire de biologie et d’analyses médicales | DE | A | 2° | 200.000
+▪ Libraire ou papetier
+▪ - importateur | – | A | 3° | 170.000
+▪ - n’important pas | – | A | 6° | 65.000
+▪ Location ferroviaire | – | B | TD | 270.000
+▪ - par tonne
+▪ - par place
+▪ Location de matériel et mobilier de maison | – | A | 5° | 65.000
+▪ Maçon (voir Artisan)
+▪ Magasin général (Exploitant un) | – | A | 4° | 170.000
+▪ Main d’œuvre (Location de) | – | B | TD | 110.000
+▪ - par personne employée
+▪ Mandataire auprès des Tribunaux (voir Avocat, Avocat-défenseur, Avoué)
+▪ Manucure (voir Coiffeur pour dames pour les TV) | – | B | TD | 60.000
+▪ Manufacture (Exploitant une) (voir Atelier pour les TV) | – | B | TD | 85.000
+▪ Manutention fluviale (voir Acconage) | – | B | TD | 100.000
+▪ Marchand ambulant
+▪ 1) Sur bateau, embarcation ou pinasse à vapeur, moteur ou voile (a) | – | B | TD | 30.000
+▪ - par bateau, embarcation ou pinasse
+▪ 2) Avec camion automobile (a) | – | B | TD | 30.000
+▪ - par camion ou remorque
+▪ 3) Avec voiture automobile (a) | – | B | TD | 25.000
+▪ - par voiture ou remorque
+▪ 4) Sur pirogue (a) | – | – | TD | 18.000
+▪ - par pirogue
+▪ 5) Par chemin de fer (a) | – | B | TD | 18.000
+▪ - par porteur
+▪ 6) A pied ou avec animaux porteurs (a) | – | B | TD | 18.000
+▪ - par animal porteur
+▪ - par porteur
+▪ 7) Vendant des objets de curiosité (a) | – | B | TD | 18.000
+▪ - par animal porteur
+▪ - par porteur
+▪ (a) la patente n’est valable que dans la commune ou le département
+▪ Marchandises (Commissionnaire en) | – | A | 5° | 85.000
+▪ Marchands casseur (Épaves de véhicules) | – | A | 4° | 110.000
+▪ Maroquinier (voir Cordonnier)
+▪ Masseur, masseuse (voir Coiffeur pour dames pour les TV) | – | B | TD | 60.000
+▪ Matériel aérien (Location de) | – | B | TD | 170.000
+▪ - par appareil
+▪ Matériel et engins (Location, vente et exploitation) | – | B | TD | 110.000
+▪ - par cheval-vapeur
+▪ Matériel ferroviaire (Location de) | – | B | TD | 270.000
+▪ Matériel et mobilier d’occasion | – | A | 3° | 170.000
+▪ Mécanicien (voir Garagiste)
+▪ Médecin | – | A | 5° | 85.000
+▪ Messagerie express (Entreprise de) | – | A | 5° | 85.000
+▪ Meublé (Loueur en) non titulaire de licence
+▪ - disposant de plus de 10 pièces | – | A | 7° | 40.000
+▪ - disposant de 10 pièces et moins | – | A | 9° | 15.000
+▪ Meubles Fabricant de (voir Atelier pour les TV) | – | B | TD | 85.000
+▪ Meubles (Loueur de) | – | A | 8° | 24.000
+@@ 105 ; Droits fixe ; Taxibus urbain (Exploitant individuel)
+▪ Professions (par ordre alphabétique) | Droit entier | Tableau | Classe ou TD | Droits fixe LBV ou POG c
+▪ Navigation aérienne (Compagnie de)
+▪ - établissement principal du territoire | – | A | 1° | 270.000
+▪ - établissement secondaire du territoire | – | A | 4° | 110.000
+▪ Navigation fluviale (Compagnie de)
+▪ - établissement principal du territoire | – | A | 3° | 170.000
+▪ - établissement secondaire du territoire | – | A | 5° | 85.00
+▪ Navigation maritime (Compagnie de)
+▪ - établissement principal du territoire | – | A | 1° | 270.000
+▪ - établissement secondaire du territoire | – | A | 2° | 200.000
+▪ Navires (voir Consignataire)
+▪ Notaire
+▪ - employant plus d’une personne | – | A | 3° | 170.000
+▪ - employant une personne | – | A | 4° | 110.000
+▪ - travaillant seul | – | A | 5° | 85.000
+▪ Opticien ‐ lunetier | – | A | 3° | 170.000
+▪ Orfèvre (voir Bijoutier)
+▪ Orthophoniste | – | A | 6° | 65.000
+▪ Papetier (voir Libraire)
+▪ Pâtissier | DE | A | 3° | 170.000
+▪ Paysagiste, entrepreneur de jardins | – | A | 6° | 65.000
+▪ Pédicure (voir Coiffeur pour dames pour les TV) | – | B | TD | 60.000
+▪ Peintre en bâtiment (voir Artisan)
+▪ Pharmacien
+▪ - importateur | – | A | 2° | 200.000
+▪ - n’important pas | – | A | 5° | 85.000
+▪ Photographe
+▪ - importateur avec établissement fixe | – | A | 3° | 170.000
+▪ - n’important pas avec établissement fixe | – | A | 5° | 85.000
+▪ - sans établissement fixe | – | A | 8° | 24.000
+▪ Plats cuisinés à emporter (Vente sur la voie publique) | – | A | 5° | 75.000
+▪ Plombier (voir Artisan)
+▪ Pompes funèbres (Entreprise de)
+▪ - agglomération de plus de 50.000 habitants | – | A | 1° | 270.000
+▪ - agglomération de 30.000 à 50.000 habitants | – | A | 2° | 200.000
+▪ - agglomération de 10.000 à 30.000 habitants | – | A | 3° | 170.000
+▪ - agglomération de moins de 10.000 habitants | – | A | 4° | 110.000
+▪ Produit du cru (voir Acheteur-vendeur)
+▪ Prospection (Entreprise) | – | A | 2° | 200.000
+▪ Remorquage (Entreprise de) | – | B | TD | 100.000
+▪ - par personne employée
+▪ - par cheval-vapeur du matériel utilisé
+▪ Représentant de commerce | – | A | 6° | 65.000
+▪ Restaurant (voir Café-restaurant)
+▪ Restaurant ambulant (Véhicule et licence 3e classe) | – | A | 5° | 85.000
+▪ Restaurant titulaire d’une licence de 3° classe | – | A | 6° | 65.000
+▪ Scierie mécanique (voir Atelier)
+▪ Soins médicaux (Exercice ambulant de) | – | A | 6° | 65.000
+▪ Station émettrice de radio ou télévision | – | A | 1° | 270.000
+▪ Station‐service d’essence | DE | A | 6° | 65.000
+▪ Syndic de faillite | – | A | 6° | 65.000
+▪ Tailleur ayant boutique | – | B | TD | 40.000
+▪ - par machine
+▪ - par machine en sus de 3
+▪ - par personne employée
+▪ Tailleur sans boutique | – | B | TD | 15.000
+▪ - par machine
+▪ - par machine en sus de 3
+▪ Tanneur (voir Artisan)
+▪ Taxi (Exploitant individuel)
+▪ - par taxi et par an (5 passagers maximum) | – | Annexe A | – | –
+▪ Taxibus urbain (Exploitant individuel)
+@@ 106 ; Droits fixe ; - travaillant seul A 5° 85.000
+▪ Professions (par ordre alphabétique) | Droit entier | Tableau | Classe ou TD | Droits fixe LBV ou POG c
+▪ - par taxi-bus et par an 6 à 10 passagers) | – | Annexe A | – | –
+▪ - par taxi-bus et par an plus de 10 passagers | – | Annexe A | – | –
+▪ Télécommunications (Entreprise de) | – | A | 1° | 270.000
+▪ Téléphonie mobile (Entreprise de) | – | B | TD | 270.000
+▪ Téléboutique
+▪ - 1 à 3 boxes, par boxe | – | B | TD | 110.000
+▪ - plus de 3 boxes | – | B | TD | 110.000
+▪ Tradipraticien
+▪ - exploitant en clinique avec lit | – | A | – | 6°
+▪ - exploitant en clinique sans lit | – | A | – | 7°
+▪ Traiteur | – | A | 4° | 110.000
+▪ Transfert d’argent (Entreprise de) | – | B | TD | 300.000
+▪ Transitaire | – | A | 5° | 85.000
+▪ Transport ferroviaire
+▪ - établissement principal (siège social) | – | B | TD | 370.000
+▪ - établissement secondaire (gare) | – | B | TD | 170.000
+▪ - par chevaux vapeur
+▪ - par place
+▪ Transports terrestres lagunaires et maritimes (Entrepreneur de)
+▪ - de personnes (par place) | – | B | TD | 80.000
+▪ - de marchandises (par tonne) | – | B | TD | 80.000
+▪ Transports terrestres par autobus (Entrepreneur individuel de) | – | Annexe A | – | –
+▪ - par autobus et par an
+▪ - par place et par an
+▪ Transports terrestres par camion (Entrepreneur individuel de) | – | Annexe A | – | –
+▪ - par camion et par an
+▪ - par tonne et par an
+▪ - par camionnettes « TM »
+▪ Transports terrestres société (Entrepreneur de) | – | B | TD | 70.000
+▪ - par place des autocars ou taxi-bus
+▪ - par tonne de charge utile des camions, camionnettes ou remorques
+▪ Travaux (Entrepreneur de) | – | B | TD | 120.000
+▪ - par cheval-vapeur du matériel utilisé (véhicules moteurs, etc.)
+▪ - par personne employée
+▪ - par personne employée en sus de 20
+▪ Usine (Exploitant une), (voir Atelier pour les TV) | – | B | TD | 270.000
+▪ Vannier | – | A | 7° | 40.000
+▪ Véhicules (Laveurs de) | – | B | TD | 40.000
+▪ Véhicules d’occasion | – | A | 3° | 170.000
+▪ Véhicules (Loueur de)
+▪ 1) Utilitaires (sociétés) | – | B | TD | 40.000
+▪ - par véhicule loué
+▪ 2) Utilitaires (particuliers) | – | Annexe A | – | –
+▪ - par camion et par an
+▪ - par tonne et par an
+▪ 3) De tourisme (particulier ou société) | – | B | TD | 70.000
+▪ - par véhicule loué
+▪ Vendeurs de produits du cru, y compris le cacao, sans établissement fixe, (en tant que vendeur de produit de crû) dans la commune ou le département (patente établie par commune ou département) | – | B | TD | 35.000
+▪ Vétérinaire | – | A | 5° | 85.000
+▪ Vidange (Entreprise de) | – | B | TD | 70.000
+▪ Voyage (Agent de) par véhicule
+▪ - employant plus d’une personne | – | A | 3° | 170.000
+▪ - employant une personne | – | A | 4° | 110.000
+▪ - travaillant seul | – | A | 5° | 85.000
+@@ 107 ; Tarifs (en FCFA) ; boissons alcoolisées
+▪ Professions | Classe | Tarifs (en FCFA) LBV/POG/ FCV | Autres communes | Départe ments
+▪ Hôtels, cafés, restaurant faisant dancing ; Marchands en gros de boissons alcoolisées | 1ère | 400.000 | 250.000 | 150.000
+▪ Vente au détail des boissons alcoolisées à emporter | 2e | 250.000 | 150.000 | 100.000
+▪ Cafés-restaurants ne faisant pas dancing | 3e | 180.000 | 100.000 | 90.000
+▪ Vente au détail des boissons alcoolisées à consommer sur place | 4e | 90.000 | 60.000 | 40.000
+▪ Commerçants au petit détail vendant des boissons alcoolisées | 5e | 40.000 | 30.000 | 25.000
+@@ 138 ; Valeur de la nue‐propriété par ; Au-delà de 70 ans
+▪ Age de l’usufruitier | Valeur de l’usufruit par rapport à la valeur de la pleine propriété | Valeur de la nue‐propriété par rapport à la valeur de la pleine propriété
+▪ Moins de 20 ans | 7/10 | 3/10
+▪ De 20 ans à 30 ans | 6/10 | 4/10
+▪ De 30 ans à 40 ans | 5/10 | 5/10
+▪ De 40 ans à 50 ans | 4/10 | 6/10
+▪ De 50 ans à 60 ans | 3/10 | 7/10
+▪ De 60 ans à 70 ans | 2/10 | 8/10
+▪ Au-delà de 70 ans | 1/10 | 9/10
+@@ 165 ; Tarif applicable par centaines ; personnes non parents
+▪ Tarif applicable par centaines de francs à la fraction de part nette comprise entre (en FCFA)
+▪ Indication du degré de parenté et nombre d’enfants du donateur | 1 et 200.000 | 200.001 et 1.000.000 | 1.000.001 et 2.000.000 | Plus de 2.000.000
+▪ a) En ligne directe descendant au 1er degré :
+▪ - 1 enfant vivant ou représenté | Exempt | 4% | 8% | 12 %
+▪ - 2 enfants vivants ou représentés | Exempt | 3% | 6% | 9%
+▪ - 3 enfants ou plus vivants ou représentés | Exempt | 2% | 4% | 7%
+▪ b) En ligne descendante au-delà du 1er degré :
+▪ - 1 enfant vivant ou représenté | Exempt | 5% | 9% | 14 %
+▪ - 2 enfants vivants ou représentés | Exempt | 4% | 7% | 12 %
+▪ - 3 enfants ou plus vivants ou représentés | Exempt | 3% | 6% | 10 %
+▪ c) Entre époux :
+▪ - pas d’enfant vivant ou représenté | 4% | 8% | 12 % | 16 %
+▪ - 1 enfant vivant ou représenté | 3% | 6% | 10 % | 14 %
+▪ - 2 enfants vivants ou représentés | 2% | 4% | 8% | 12 %
+▪ - 3 enfants ou plus vivants ou représentés | 1% | 2% | 6% | 10 %
+▪ d) En ligne directe ascendante :
+▪ - pas d’enfant vivant ou représenté | 8% | 14 % | 16 % | 20 %
+▪ - 1 enfant vivant ou représenté | 6% | 12 % | 14 % | 18 %
+▪ - 2 enfants vivants ou représentés | 4% | 9% | 12 % | 15 %
+▪ - 3 enfants ou plus vivants ou représentés | 3% | 7% | 10 % | 12 %
+▪ e) En ligne collatérale :
+▪ - entre frères et sœurs | 10 % | 18 % | 22 % | 25 %
+▪ - entre oncles et tantes, neveux et nièces | 13 % | 22 % | 25 % | 27 %
+▪ - entre grands-oncles ou grand-tantes et petits neveux ou petites nièces, entre cousins germains | 15 % | 24 % | 26 % | 30 %
+▪ f) Entre parents au-delà du 4e degré et entre personnes non parents | 18 % | 28 % | 28 % | 35 %
+@@ 166 ; Tarif applicable par centaines ; personnes non parents
+▪ Tarif applicable par centaines de francs à la fraction de part nette comprise entre (en FCFA)
+▪ Indication du degré de parenté et nombre d’enfants laissés par le défunt | 1 et 200.000 | 200.001 et 1.000.000 | 1.000.001 et 2.000.000 | Plus de 2.000.000
+▪ a) En ligne directe descendant au 1er degré :
+▪ - 1 enfant vivant ou représenté | Exempt | Exempt | Exempt | Exempt
+▪ - 2 enfants vivants ou représentés | Exempt | Exempt | Exempt | Exempt
+▪ - 3 enfants ou plus vivants ou représentés | Exempt | Exempt | Exempt | Exempt
+▪ b) En ligne descendante au-delà du 1er degré :
+▪ - 1 enfant vivant ou représenté | Exempt | 5% | 9% | 14 %
+▪ - 2 enfants vivants ou représentés | Exempt | 4% | 7% | 12 %
+▪ - 3 enfants ou plus vivants ou représentés | Exempt | 3% | 6% | 10 %
+▪ c) Entre époux :
+▪ - pas d’enfant vivant ou représenté | Exempt | Exempt | Exempt | Exempt
+▪ - 1 enfant vivant ou représenté | Exempt | Exempt | Exempt | Exempt
+▪ - 2 enfants vivants ou représentés | Exempt | Exempt | Exempt | Exempt
+▪ - 3 enfants ou plus vivants ou représentés | Exempt | Exempt | Exempt | Exempt
+▪ d) En ligne directe ascendante :
+▪ - pas d’enfant vivant ou représenté | 8% | 14 % | 16 % | 20 %
+▪ - 1 enfant vivant ou représenté | 6% | 12 % | 14 % | 18 %
+▪ - 2 enfants vivants ou représentés | 4% | 9% | 12 % | 15 %
+▪ - 3 enfants ou plus vivants ou représentés | 3% | 7% | 10 % | 12 %
+▪ c) En ligne collatérale :
+▪ - entre frères et sœurs | 10 % | 18 % | 22 % | 25 %
+▪ - entre oncles et tantes, neveux et nièces | 13 % | 22 % | 25 % | 27 %
+▪ - entre grands-oncles ou grand-tantes et petits neveux ou petites nièces, entre cousins germains | 15 % | 24 % | 26 % | 30 %
+▪ f) Entre parents au-delà du 4e degré et entre personnes non parents | 18 % | 26 % | 28 % | 35 %
+@@ 227 ; Rémunération ; Perquisition
+▪ Nature des actes | Tarif | Rémunération des agents de poursuite
+▪ Commandement | 3 % avec un minimum de 3.000 FCFA | 500 FCFA
+▪ Saisie | 5 % avec un minimum de 8.000 FCFA | 5.000 FCFA
+▪ Saisie interrompue | 1 % avec un minimum de 5.000 FCFA | 2.000 FCFA
+▪ PV de carence | 1.000 FCFA | 500 FCFA
+▪ Récolement sur saisie | 2,5 % avec un minimum de 5.000 FCFA | 2.500 FCFA
+▪ Signification de vente | 1 % avec un minimum de 5.000 FCFA | 2.000 FCFA
+▪ Affiches | 1 % avec un minimum de 3.000 FCFA | 2.000 FCFA
+▪ Récolement avant vente | 1 % avec un minimum de 5.000 FCFA | 2.000 FCFA
+▪ PV de vente | 1 % avec un minimum de 8.000 FCFA | 5.000 FCFA
+▪ Tentative de saisie | 1 % avec un minimum de 5.000 FCFA | 2.000 FCFA
+▪ Perquisition | 1 % avec un minimum de 5.000 FCFA | 1.000 FCFA
+@@ 275 ; LBV, POG, Autres Dépar‐ ; - employant des moyens mécaniques 187.000 187.000 187.000
+▪ Activités | LBV, POG, FCV | Autres communes | Dépar‐ tements
+▪ Acheteur de cacao, sans établissement fixe (patente établie par commune ou par département). | 132.000 | 132.000 | 132.000
+▪ Acheteur de produits du cru, sans établissement fixe (patente établie par commune ou par département). | 132.000 | 132.000 | 132.000
+▪ Affaires (Agent d’)
+▪ - Employant plus d’une personne | 297.000 | 297.000 | 297.000
+▪ - Employant une personne | 231.000 | 231.000 | 231.000
+▪ - Travaillant seul | 203.500 | 203.500 | 176.000
+▪ Appareils à jeux (location de). | 231.000 | 231.000 | 231.000
+▪ Appareils électroniques et accessoires (vente de)
+▪ - importation | 500.000 | 250.000 | 165.000
+▪ - n’important pas | 250.000 | 150.000 | 100.000
+▪ ARTISAN (charpentier, couvreur, écailliste, voirier, maçon, menuisier, peintre en bâtiment, plombier, teinturier, etc.)
+▪ - employant 1 à 5 personnes | 137.500 | 137.500 | 126.500
+▪ - travaillant seul | 88.000 | 88.000 | 82.500
+▪ Celui qui emploie moins de 6 personnes est classés comme artisan. Au-dessus de cinq personnes, voir entrepreneur de travaux ou exploitant un atelier.
+▪ Atelier (exploitant un). | 203.500 | 203.500 | 176.000
+▪ Atelier mécanographique | 297.000 | 297.000 | 297.000
+▪ Bétail (marchand de) | 300.000 | 270.000 | 200.000
+▪ Bijoutier - horloger :
+▪ - vendant des objets importés par lui | 370.000 | 330.000 | 250.000
+▪ - vendant des objets non fabriqués par lui et n’important pas | 203.500 | 203.500 | 176.000
+▪ - vendant des objets fabriqués par lui et n’important pas | 137.500 | 137.500 | 126.500
+▪ Blanchisseur, pressing et laverie automatique | 250.000 | 180.000 | 100.000
+▪ Bois de chauffe ou de chauffage (marchand de)
+▪ - vendant à des clients autres que les bateaux de passage | 88.000 | 88.000 | 82.500
+▪ - ne vendant qu’à des bateaux de passage | 48 400 | 48 400 | 41 800
+▪ - vendant au petit détail | 38.500 | 38.500 | 35 200
+▪ Boissons locales (fabricant de) | 38.500 | 38.500 | 35 200
+▪ Boucher /charcutier
+▪ - importateur ayant boutique ou installation fixe dans un centre | 297.000 | 297.000 | 297.000
+▪ - ayant boutique ou installation fixe dans un centre et n’important pas | 203.500 | 203.500 | 176.000
+▪ - vendant dans un centre sans boutique ni installation fixe | 88.000 | 88.000 | 82.500
+▪ - vendant hors d’un centre sans boutique ni installation fixe | 38.500 | 38.500 | 35 200
+▪ Boulanger :
+▪ - employant des moyens mécaniques | 187.000 | 187.000 | 187.000
+@@ 276 ; LBV, POG, Autres Dépar‐ ; Ecailleur de poissons 44.000 38.500 38.500
+▪ Activités | LBV, POG, FCV | Autres communes | Dépar‐ tements
+▪ - sans moyens mécaniques employant 5 personnes | 137.500 | 137.500 | 126.500
+▪ - sans moyens mécaniques employant - de 5 personnes | 48 400 | 48 400 | 41 800
+▪ Briqueterie | 370.000 | 300.000 | 210.000
+▪ Brocanteur
+▪ - important | 370.000 | 330.000 | 250.000
+▪ - n’important | 300.000 | 270.000 | 210.000
+▪ Café, titulaire d’une licence de 1ère classe :
+▪ - faisant dancing | 781.000 | 473.000 | 324.500
+▪ - ne faisant pas dancing | 231.000 | 143.000 | 126.500
+▪ Café-restaurant, titulaire d’une licence de 1ère classe
+▪ - faisant dancing | 836.000 | 528.000 | 379.500
+▪ - ne faisant pas dancing | 330.000 | 231.000 | 203.500
+▪ Café-restaurant, non titulaire d’une licence de 1ère classe | 330.000 | 200.000 | 150.000
+▪ Café-restaurant, bar titulaire d’une licence de 3e classe
+▪ - faisant dancing | 588.000 | 380.000 | 300.000
+▪ - ne faisant pas dancing | 335 200 | 247.500 | 225.500
+▪ Cassettes pré-enregistrées (Location de) | 187.000 | 187.000 | 187.000
+▪ Charbon de bois au petit détail (marchand de) | 60.000 | 40.000 | 30.000
+▪ Coiffeur ambulant | 38.500 | 38.500 | 38.500
+▪ Coiffeur pour dame (avec importation et vente de produit et accessoire de beauté) | 370.000 | 330.000 | 250.000
+▪ Coiffeur pour hommes | 100.000 | 90.000 | 70.000
+▪ Colis familiaux (expéditeur de) | 137.500 | 137.500 | 126.500
+▪ Commerçant au détail
+▪ - en vrac et ambulant | 170.000 | 150.000 | 120.000
+▪ - épicerie | 181.500 | 154.000 | 148.500
+▪ - épicerie avec boucherie | 200.000 | 175.000 | 140.000
+▪ - épicerie avec boucherie et licence de 4e classe | 220.000 | 190.000 | 150.000
+▪ - prêt à porter (n’important pas) | 220.000 | 180.000 | 150.000
+▪ - prêt à porter (avec importation) | 350.000 | 270.000 | 210.000
+▪ - produit de beauté | 300.000 | 180.000 | 150.000
+▪ - produit de beauté (avec importation) | 350.000 | 270.000 | 210.000
+▪ - accessoires mobiles et électroniques | 350.000 | 270.000 | 210.000
+▪ Commerçant au détail de poissons | 137.500 | 137.500 | 126.500
+▪ Commerçant au petit détail (en vrac et ambulant)
+▪ - dont le stock est compris entre 100.000 et 500.000 F | 100.000 | 90.000 | 60.000
+▪ - dont le stock est inférieur à 100.000 F | 50.000 | 40.000 | 20.000
+▪ - vendant des boissons alcoolisées | 50.000 | 40.000 | 20.000
+▪ Commerçant regrattier | 50.000 | 40.000 | 20.000
+▪ Cordonnier, maroquinier :
+▪ - important tout ou partie des produits nécessaires à la fabrication | 200.000 | 170.000 | 140.000
+▪ - n’important pas | 75.000 | 60.000 | 50.000
+▪ - ambulant | 50.000 | 40.000 | 30.000
+▪ Couturière ayant un établissement de vente | 220.000 | 180.000 | 150.000
+▪ Couturière en chambre | 130.000 | 110.000 | 90.000
+▪ Couturier, tailleur ambulant | 60.000 | 50.000 | 40.000
+▪ Couvreur (voir Artisan)
+▪ Création de sites web | 200.000 | 185.000 | 160.000
+▪ Culture physique (salle de…) | 203.500 | 203.500 | 176.000
+▪ Cybercafé
+▪ - 1 à 3 appareils (par appareil) | 231.000 | 231.000 | 198.000
+▪ - plus de 3 appareils | 231.000 | 231.000 | 198.000
+▪ E-banking & produits assimilés | 185.000 | 170.000 | 165.000
+▪ Ecailleur de poissons | 44.000 | 38.500 | 38.500
+@@ 277 ; LBV, POG, Autres Dépar‐ ; - sur bateau, embarcation ou pinasse à vapeur à moteur à 60.500 60.500 60.500
+▪ Activités | LBV, POG, FCV | Autres communes | Dépar‐ tements
+▪ École de danse gymnastique culture physique (tenant une) | 137.500 | 137.500 | 126.500
+▪ Écrivain public | 38.500 | 38.500 | 35 200
+▪ Éditeur | 137.500 | 137.500 | 126.500
+▪ Électricité et climatisation automobile | 450.000 | 250.000 | 170.000
+▪ Esthéticienne (voir Coiffeur pour dames pour les T.V) | 121.000 | 121.000 | 110.000
+▪ Enseignement (établissement d’)
+▪ - primaire et pré-primaire avec cantine | 250.000 | 200.000 | 150.000
+▪ - primaire et pré-primaire sans cantine | 160.000 | 150.000 | 100.000
+▪ - secondaire | 250.000 | 200.000 | 150.000
+▪ - prépa (Examens) | 250.000 | 250.000 | 200.000
+▪ Exécution (Agent d’) | 137.500 | 137.500 | 126.500
+▪ Expertise automobile (tenant un cabinet) | 66.000 | 66.000 | 66.000
+▪ Exportateur (voir Importateur) | 297.000 | 297.000 | 297.000
+▪ Fabrique (exploitant une) (voir Atelier pour les T.V) | 203.500 | 203.500 | 176.000
+▪ Ferraille (marchand de) | 242.000 | 242.000 | 242.000
+▪ Fleur (vente de) Ambulant | 185.000 | 165.000 | 135.000
+▪ Fonds de commerce, installations industrielles ou commerciales (loueur de) | 203.500 | 203.500 | 176.000
+▪ Forestier (exploitant) réalisant par chantier un chiffre d’affaires annuel :
+▪ - compris entre 20 et 50 millions de F | 231.000 | 231.000 | 231.000
+▪ - compris entre 5 et 20 millions de F | 203.500 | 203.500 | 176.000
+▪ - inférieur à 5 millions de F | 137.500 | 137.500 | 126.500
+▪ Fripier | 88.000 | 88.000 | 82.500
+▪ Garagiste ou mécanicien :
+▪ - important uniquement les pièces détachées produits nécessaires aux réparations | 370.000 | 330.000 | 250.000
+▪ - n’important pas | 200.000 | 170.000 | 140.000
+▪ Garderie d’enfants (tenant une) | 137.500 | 137.500 | 126.500
+▪ Glacier (crème) | 180.000 | 160.000 | 135.000
+▪ Guide de chasse | 137.500 | 137.500 | 126.500
+▪ Horloger (voir Bijoutier)
+▪ Hôtel non titulaire d’une licence :
+▪ - disposant de plus de 10 chambres | 370.000 | 330.000 | 260.000
+▪ - disposant de moins de 10 chambres | 220.000 | 180.000 | 150.000
+▪ Hôtel titulaire d’une licence :
+▪ - disposant de plus de 10 chambres | 450.000 | 400.000 | 350.000
+▪ - disposant de moins de 10 chambres | 350.000 | 300.000 | 250.000
+▪ Institut de beauté | 350.000 | 300.000 | 200.000
+▪ Interprète - traducteur | 137.500 | 137.500 | 126.500
+▪ Ivoirier (voir Artisan) | - | - | -
+▪ Kiosque de journaux (tenant un) | 88.000 | 88.000 | 82.500
+▪ Libraire ou papetier :
+▪ - importateur | 370.000 | 330.000 | 250.000
+▪ - n’important pas | 300.000 | 250.000 | 200.000
+▪ Location de véhicules :
+▪ - de 1 à 10 véhicules | 300.000 | 250.000 | 200.000
+▪ - plus de 10 véhicules | 400.000 | 350.000 | 250.000
+▪ Maçon (voir Artisan) | - | - | -
+▪ Magasin général (exploitant un) | 297.000 | 297.000 | 297.000
+▪ Main d’œuvre (location de) | 231.000 | 231.000 | 231.000
+▪ Manucure voir coiffeur pour Dames pour les T. V) | 121.000 | 121.000 | 110.000
+▪ Manufacture (exploitant une) (voir Atelier pour les T.V) | 159.500 | 159.500 | 132.000
+▪ Marchand ambulant :
+▪ - sur bateau, embarcation ou pinasse à vapeur à moteur à | 60.500 | 60.500 | 60.500
+@@ 278 ; LBV, POG, Autres Dépar‐ ; Soins médicaux (exercice ambulant de) 137.500 99.000 396.000
+▪ Activités | LBV, POG, FCV | Autres communes | Dépar‐ tements
+▪ voile | 60.500 | 60.500 | 60.500
+▪ - avec camion automobile (a) | 55.500 | 55.000 | 47 300
+▪ - avec voiture automobile (a) | 47 300 | 47 300 | 47 300
+▪ - sur pirogue (a) | 47 300 | 47 300 | 47 300
+▪ - par chemin de fer (a) | 47 300 | 47 300 | 40 700
+▪ - à pied ou avec animaux porteurs (a) | 47 300 | 47 300 | 47 300
+▪ - vendant des objets de curiosité (a)
+▪ Manutention fluviale (voir Acconage) | 220.000 | 220.000 | 198.000
+▪ Marchands casseur (épaves de véhicules) | 176.000 | 176.000 | 176.000
+▪ Maroquinier (voir Cordonnier) | 55.000 | 55.000 | 55.000
+▪ Masseur, masseuse (voir Coiffeur pour dames pour les T.V) | 176.000 | 176.000 | 165.000
+▪ Matériel et mobilier d’occasion | 297.000 | 297.000 | 231.000
+▪ Mercerie | 450.000 | 330.000 | 200.000
+▪ Mercerie (vente d’accessoires de couture et tissus)
+▪ - n’important pas | 250.000 | 200.000 | 150.000
+▪ - importateur | 370.000 | 300.000 | 250.000
+▪ Messagerie express (entreprise de) | 203.500 | 203.500 | 176.000
+▪ Meubles :
+▪ - fabricant de | 370.000 | 330.000 | 250.000
+▪ - loueur de | 170.000 | 150.000 | 120.000
+▪ Moulin à écraser | 165.000 | 150.000 | 130.000
+▪ Orfèvre (voir Bijoutier)
+▪ Orthophoniste | 137.500 | 137.500 | 126.500
+▪ Papetier (voir Libraire)
+▪ Pâtissier | 297.000 | 297.000 | 297.000
+▪ Paysagiste, entrepreneur de jardins | 137.500 | 137.500 | 126.500
+▪ Pédicure | 121.000 | 121.000 | 110.000
+▪ Peintre en bâtiment (voir Artisan) | 66.000 | 66.000 | 66.000
+▪ Photographe
+▪ - importateur avec établissement fixe | 500.000 | 250.000 | 175.000
+▪ - n’important pas avec établissement fixe | 350.000 | 200.000 | 150.000
+▪ - sans établissement fixe | 250.000 | 150.000 | 100.000
+▪ Plats cuisines à emporter (vente sur la voie publique) | 192.500 | 192.500 | 170.500
+▪ Poisson (vente au petit détail) | 140.000 | 120.000 | 100.000
+▪ Plombier (voir Artisan)
+▪ Produit Du Cru (voir Acheteur - Vendeur)
+▪ Prospection (Entreprise) | 330.000 | 330.000 | 330.000
+▪ Ramassage de déchets domestiques | 250.000 | 185.000 | 130.000
+▪ Représentant de commerce | 137.500 | 137.500 | 126.500
+▪ Restaurant africain
+▪ - vente boissons non alcoolisées | 350.000 | 250.000 | 200.000
+▪ - sans boissons | 190.000 | 165.000 | 135.000
+▪ Restaurant ambulant (véhicule et licence 3e classe) | 401.500 | 313.500 | 302.500
+▪ Restaurant titulaire d’une licence de 3e classe | 335.500 | 247.500 | 225.500
+▪ Salon de coiffure vente de produits cosmétiques
+▪ - hommes | 120.000 | 100.000 | 85.000
+▪ - dames | 180.000 | 150.000 | 60.000
+▪ Scierie mécanique (voir Atelier)
+▪ Services en ligne (achat mobile et produits assimilés) | 185.000 | 165.000 | 135.000
+▪ Soins médicaux (exercice ambulant de) | 137.500 | 99.000 | 396.000
+@@ 279 ; LBV, POG, Autres Dépar‐ ; Vulcanisateur 100.000 100.000 65.000
+▪ Activités | LBV, POG, FCV | Autres communes | Dépar‐ tements
+▪ Soudure (Atelier de) | 500.000 | 350.000 | 200.000
+▪ Syndic de faillite | 137.500 | 137.500 | 126.500
+▪ Tailleur
+▪ - ayant boutique | 99.000 | 99.000 | 88.000
+▪ - sans boutique | 44.000 | 44.000 | 40 700
+▪ Tanneur (voir Artisan)
+▪ Taxi (exploitant individuel) | 200.000 | 150.000 | 100.000
+▪ Taxibus urbain (Exploitant individuel) | 350.000 | 250.000 | 200.000
+▪ Téléboutique | 110.000 | 110.000 | 110.000
+▪ Téléphones et accessoires (Vente de)
+▪ - important | 540.000 | 350.000 | 250.000
+▪ - n’important pas | 350.000 | 250.000 | 200.000
+▪ Tôlerie peinture automobile | 500.000 | 300.000 | 250.000
+▪ Tradipraticien :
+▪ - exploitant en clinique avec lit | 137.500 | 132.000 | 66.000
+▪ - exploitant en clinique sans lit | 93.500 | 88.000 | 44.000
+▪ Traiteur | 231.000 | 231.000 | 231.000
+▪ Transports terrestres (entrepreneur individuel de)
+▪ - par autobus | 220.000 | 220.000 | 220.000
+▪ - par camion | 330.000 | 330.000 | 330.000
+▪ - par camionnettes « TM » | 110.000 | 110.000 | 110.000
+▪ Travaux (entrepreneur de) | 242.000 | 242.000 | 242.000
+▪ Usine (exploitant une), (voir Atelier pour les T. V) | 407.000 | 407.000 | 407.000
+▪ Vannier | 71.500 | 71.500 | 66.000
+▪ Véhicules (laveurs de) | 66.000 | 66.000 | 66.000
+▪ Véhicules de remorquage/dépannage | 500.000 | 300.000 | 180.000
+▪ Ventes des fruits et légumes | 350.000 | 200.000 | 165.000
+▪ Vente en ligne (Achat mobile et produits assimilés) | 185.000 | 165.000 | 135.000
+▪ Vendeurs de produits du cru, y compris le cacao, sans établissement fixe, (en tant que vendeur de produit de cru) - Dans la commune ou le département (patente établie par commune ou département) | 66.000 | 66.000 | 44.000
+▪ Vente des boissons alcoolisées
+▪ - à emporter | 275.000 | 165.000 | 110.000
+▪ - à consommer surplace (bar) | 150.000 | 135.000 | 100.000
+▪ Vidange (entreprise de) | 187.000 | 187.000 | 187.000
+▪ Vulcanisateur | 100.000 | 100.000 | 65.000
+@@ 287 ; Palier de superficie ; ≤ 100
+▪ Palier de superficie (hectare) | Autorisation d’exploitation (FCFA) | Titre d’exploitation (FCFA)
+▪ ≤ 100 | 2.000.000 | 3.000.000
+@@ 288 ; > 100 ≤ 200 ; >1000
+▪ > 100 ≤ 200 | 2.500.000 | 3.500.000
+▪ > 200 ≤ 300 | 3.000.000 | 4.500.000
+▪ > 400 ≤ 500 | 4.000.000 | 5.500.000
+▪ > 500 ≤ 600 | 5.000.000 | 6.500.000
+▪ > 600 ≤ 700 | 6.000.000 | 7.500.000
+▪ > 700 ≤ 800 | 7.000.000 | 8.500.000
+▪ > 800 ≤ 900 | 8.000.000 | 10.000.000
+▪ > 900 ≤ 1000 | 9.000.000 | 12.500.00
+▪ > 1000 | 10.000.000 | 15.000.000
+@@ 288 ; Champ d’application et ; tentes
+▪ Nature de l’impôt | Champ d’application et exonérations | Liquidation | Recouvrement
+▪ Taxe sur la propreté (Taxe synthétique regroupant diverses taxes et redevances sur l’enlèvement des ordures ménagères et de voirie) | - Production de déchets et ordures ménagers - Production de déchets et ordures autres qu’industriels - Nettoyage, balayage et entretien des voies publiques Exonérations : - Administrations publiques, organismes internationaux - Usines, à l’exception des locaux affectés à l’habitation ou à une activité commerciale - Propriétés bénéficiant d’une exonération permanente à la Contribution Foncière sur les Propriétés Bâties et à la Contribution Foncières sur les Propriétés Non Bâties | - Personnes physiques : de 10.000 à 25.000 F/an - Personnes morales : de 25.000 à 50.000 F/an | Le recouvrement est assuré selon les modalités arrêtées par délibération des Conseils municipaux.
+▪ Redevance sur les opérations de pompes funèbres et de thanatopraxie | - Opérations d’inhumation, d’exhumation et de traitement chimique des corps - Prestations effectuées par toutes les sociétés de pompes funèbres agrées par la commune - Vente de cercueils, de couronnes de fleurs - Fourniture et pose de teinture ou décoration à caractère funéraire dans les endroits ouverts au public - Location de corbillards et de tentes | La base d’imposition est constituée par le prix payé par l’usager du service des pompes funèbres et de thanatopraxie Taux = 5 % du prix de la prestation | Le recouvrement est assuré selon les modalités arrêtées par délibération des Conseils municipaux.
+@@ 289 ; Transport ; des terrains.
+▪ Taxe sur le transport de passagers et de marchandises | Transport de passagers et de marchandises par voie terrestre, maritime, fluviale et ferroviaire à l’intérieur du Gabon ou à l’international. Cette taxe est perçue à l’embarquement des passagers et au chargement des marchandises | Transport routier national : - personnes : 250 à 500 F/personne - marchandises : 500 à 1.500 F/tonne Transport routier international : - personnes : 500 à 1.000 F/personne - marchandises : 1.000 à 2.000 F/tonne Transport fluvial national : - personnes : 100 à 150 F/personne - marchandises : 250 à 500 F/tonne Transport maritime national : - personnes : 200 à 250 F/personne - marchandises : 500 à 1.000 F/tonne Transport maritime international : - personnes : 1.500 à 2.500 F/personne - marchandises : 1.000 à 2.000 F/tonne Transport ferroviaire national : - personnes : 500 à 1.000 F/personne - marchandises : 1.000 à 1.500 F/tonne | Le recouvrement est assuré selon les modalités arrêtées par délibération des Conseils municipaux et départementaux. Versement spontané à l’embarquement des passagers ou des marchandises.
+▪ Droits d’occupation du domaine public | - occupation temporaire du domaine public - empiètements sur le domaine public des installations des riverains - exclusions : stands des commerçants ambulants | 15.000 à 25.000 F/m²/an | Le recouvrement est assuré selon les modalités arrêtées par délibération des Conseils municipaux et départementaux.
+▪ Taxe forfaitaire sur les pylônes de téléphonie | Imposition forfaitaire établie pour toute installation fixée au sol sur un immeuble et supportant des antennes et paraboles téléphoniques, ainsi que les lignes de transport pour la communication fixe. Sont également inclus les antennes de relais. Cette taxe est exclusive le cas échéant du loyer de la location des terrains. | Tarifs : - téléphonie mobile : 1.000.000 à 3.000.000 F/an et par installation - téléphonie fixe : 500.000 à 1.000.000 F/an et par installation | Le recouvrement est assuré selon les modalités arrêtées par délibération des Conseils municipaux et départementaux.
+@@ 290 ; - 50.000 à 100.000 ; 200.000 F
+▪ Taxe d’environnement (Taxe synthétique concernant l’assainissement, la pollution et les dégradations multiformes de l’environnement par l’exercice de certaines activités) | Exploitants de : - stations de lavage automobiles - garages et stations services - brasseries - menuiseries, scieries situées dans le périmètre urbain des agglomérations, parcs à bois - embarcations à moteur de type barges et remorqueurs - centrales hydrauliques | - 50.000 à 100.000 F/trimestre - 100.000 à 250.000 F/trimestre - 500.000 à 1.000.000 F/trimestre - 100.000 à 1.000.000 F/trimestre - 100.000 à 250.000 F/an - 10.000.000 à 50.000.000 F/an | Le recouvrement est assuré selon les modalités arrêtées par délibération des Conseils municipaux et départementaux.
+▪ Taxe sur les nuisances sonores | - établissements de nuit et vendeurs au détail des cassettes et CD audio vidéo - compagnies de trafic aérien - compagnies de trafic ferroviaire - centrales thermiques - menuiseries, scieries et briqueteries industrielles | - 100.000 à 200.000 F/an - 400.000 à 1.500.000 F/trimestre/par aéroport desservi - 250.000 à 1.000.000 F/trimestre/gare desservie - 5.000.000 à 10.000.000 F/an/centrale - 200.000 à 1.000.000 F/an/unité de production | Le recouvrement est assuré selon les modalités arrêtées par délibération des Conseils municipaux.
+▪ Taxe de séjour | Personnes séjournant dans un hôtel, un motel, une auberge ou une case de passage, une villa en meublé Personnes séjournant dans les terrains de camping et caravaning. | 250 à 1.000 F par jour | Le recouvrement est assuré selon les modalités arrêtées par délibération des Conseils municipaux et départementaux.
+▪ Taxe départementale sur les armes à feu | Détention d’une arme à feu Délivrance d’un permis de chasse | Selon le calibre - calibre 12 mm : 5.000 à 10.000 F - calibre 14 mm : 2.500 à 5.000 F - carabine : 15.000 à 25.000 F. | Le recouvrement est assuré selon les modalités arrêtées par délibération des Conseils départementaux.
+▪ Taxe sur les projections cinématographiques et vidéothèques | Projections cinématographiques et locations de films dans les vidéothèques situées sur le territoire de la collectivité locale | Projections cinématographiques : 5 % du prix du ticket d’entrée. Vidéothèque (prix en F par trimestre) : - 1 à 100 cassettes : 20.000 F - 101 à 200 cassettes : 40.000 F - 201 à 400 cassettes : 80.000 F - 401 à 600 cassettes : 100.000 F - 601 à 1.000 cassettes : 140.000 F - plus de 1.000 cassettes : 200.000 F | Le recouvrement est assuré selon les modalités arrêtées par délibération des Conseils municipaux.
+@@ 291 ; Base imposable : recette ; - les véhicules diplomatiques.
+▪ Taxe sur les spectacles, jeux et divertissements | Réunions sportives et culturelles organisées par les associations et les cercles Appareils automatiques et mécaniques installés dans un lieu public Exclusions : le produit des jeux de hasard | Base imposable : recette brut des jeux - les courses automobiles, motos, cyclistes, pirogues et assimilées : 15 % - les autres manifestations : 10 % - vignette journalière : de 500 à 2.000 F par appareil de jeux | Le recouvrement est assuré selon les modalités arrêtées par délibération des Conseils municipaux.
+▪ Taxe sur les transports urbains de personnes et de marchandises | Exploitant d’un ou de plusieurs véhicules de transport en commun de marchandises et de personnes : - taxis individuels ordinaires ou suburbains - sociétés de transport urbain - transport de marchandises (TM) | Taxis urbains ordinaires, forfait : - 4/5 places : 60.000 à 80.000 F/an - 5/6 places : 70.000 à 90.000 F/an - minibus 12/14 places : 100.000 à 120.000 F/an Taxis suburbains, forfait : - 4/5 places : 30.000 à 40.000 F/semestre - 5/6 places : 50.000 à 60.000 F/semestre - minibus 12/14 places : 90.000 à 120.000 F/semestre Sociétés de transport urbain, forfait : - 500.000 à 1.000.000 F/an Transport de marchandises (TM), forfait : - camionnettes : 140.000 à 160.000 F/an - camions : 160.000 à 200.000 F/an | Le recouvrement est assuré selon les modalités arrêtées par délibération des Conseils municipaux et départementaux.
+▪ Taxe additionnelle sur les visites techniques | Véhicules soumis à une visite technique Exclusions : - les véhicules administratifs de l’État et de ses démembrements - les véhicules diplomatiques. | Tarif : 2.000 F par visite technique | Le recouvrement est assuré selon les modalités arrêtées par délibération des Conseils municipaux.
+@@ 292 ; Emplacements fixes ; par tête
+▪ Taxe sur la publicité | Due sur toutes les opérations de publicité faites sur ou à partir d’emplacements fixes, de supports mobiles, d’affichage, de prospectus ou de banderole Exonération : publicité radio, TV et Internet | Emplacements fixes - panneau simple : 15.000 F/m²/an - panneau éclairé : 36.000 F/m²/an - peinture murale : 12.000 F/m²/an Emplacements mobiles - véhicule à moteur : 5.000 F/Cv/an - avion, ballon, montgolfière : 10.000 F/an Publicité événementielle - banderole : 7.500 F/jour/opération - affichage : 5.000 F/jour/mètre - prospectus : 10.000 F/jour/opération - affichage simple : 500 F/affiche/jour - publicité sonore : 15.000 F/jour/opération | Le recouvrement est assuré selon les modalités arrêtées par délibération des Conseils municipaux et départementaux.
+▪ Taxe d’abattage des animaux | Abattage des animaux destinés à la consommation dans les espaces aménagés ou terrains affectés par la commune | Tarif : - 0 à 50 kg : 2.000 à 4.000 F par tête - 51 à 100 kg : 5.000 à 10.000 F par tête - plus de 100 kg : 15.000 F par tête | Le recouvrement est assuré selon les modalités arrêtées par délibération des Conseils municipaux.

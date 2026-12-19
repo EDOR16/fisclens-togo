@@ -19,7 +19,7 @@ const complet = withGuard(
 );
 
 /**
- * Recherche dans le tarif de l'UEMOA, ou dans un tarif national (`tarif=CI|GN|TG`). Sans abonnement, les
+ * Recherche dans le tarif de l'UEMOA, ou dans un tarif national (`tarif=CI|GN|TG|SN`). Sans abonnement, les
  * premières lignes seulement ; avec `complet=1`, toutes (abonnés).
  */
 export async function GET(req: NextRequest) {

@@ -72,7 +72,6 @@ const T = {
       },
       douanes: {
         TG: "code national de 2018 (loi n° 2018-007), disponible seulement en image.",
-        KM: "la version 2024 est publiée par le ministère de la Justice, à reprendre.",
       },
       annexes: {},
     } as Record<Famille, Record<string, string>>,
@@ -114,7 +113,6 @@ const T = {
       },
       douanes: {
         TG: "2018 national code (law no. 2018-007), only available as images.",
-        KM: "the 2024 version is published by the Ministry of Justice and still to be added.",
       },
       annexes: {},
     } as Record<Famille, Record<string, string>>,

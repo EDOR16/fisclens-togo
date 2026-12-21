@@ -63,6 +63,7 @@ export const CODES_ARTICLES: ReadonlyArray<CodeArticles> = [
   { id: "gw-douane-uemoa", pays: "GW", titre: "Code des douanes de l'UEMOA, version portugaise publiée par la Guinée-Bissau", version: "règlement n° 09/2001/CM/UEMOA (l'article 56 manque dans le document)", url: "https://alfandegas.mef.gw/wp-content/uploads/2025/03/Codigo-Aduaneiro-Uemoa.pdf", langue: "pt", court: "Douanes UEMOA", douane: true },
   { id: "gn-douane", pays: "GN", titre: "Code des douanes de Guinée", version: "loi L/2015/007/AN du 25/05/2015", url: "https://dgd.gov.gn/wp-content/uploads/2024/02/CODE-DES-DOUANESDE-GUINEE.pdf", langue: "fr", court: "Douanes 2015", douane: true },
   { id: "cd-douane", pays: "CD", titre: "Code des douanes de la RDC", version: "ordonnance-loi n° 10/002 du 20/08/2010", url: "https://faolex.fao.org/docs/pdf/cng207527.pdf", langue: "fr", court: "Douanes 2010", douane: true },
+  { id: "km-douane", pays: "KM", titre: "Code des douanes de l'Union des Comores", version: "loi n° 15-016/AU du 28/12/2015, révisée par la loi n° 23-022/AU du 26/12/2023 (version 2024, sans les arrêtés d'application)", url: "https://justice.gouv.km/wp-content/uploads/2025/03/code_des_douanes_union_des_comores_2024.pdf", langue: "fr", court: "Douanes 2024", douane: true },
 ];
 
 export function codeArticles(id: string): CodeArticles | undefined {

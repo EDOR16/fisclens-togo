@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ABONNEMENT_BIBLIOTHEQUE } from "@/lib/bibliotheque/acces";
 import { PARAMETRES_HORS_ZONE } from "@/lib/bibliotheque/regles-hors-zone";
 import { controlerParametres } from "@/lib/pays/parametres";
 import { comparer } from "@/lib/bibliotheque/comparateur";
@@ -50,10 +51,11 @@ describe("synthèse des fiches pays", () => {
     expect(ci.chiffres.find((c) => c.theme === "IS")!.position).toBe("en dessous de la valeur la plus courante de l'UEMOA (30 %)");
   });
 
-  it("ne montre pas les chiffres réservés aux abonnés, les signale seulement", () => {
+  it("cite les chiffres principaux et signale les autres thèmes enregistrés", () => {
     const s = synthesePays("SN", "en", DATE)!;
     expect(s.chiffres.map((c) => c.theme)).toEqual(["TVA_NORMAL", "IS"]);
     expect(s.autresThemes).toContain("social contributions");
+    expect(s.paragraphes.join(" ").includes("subscribers")).toBe(ABONNEMENT_BIBLIOTHEQUE);
   });
 
   it("dit clairement quand aucune règle n'est enregistrée", () => {

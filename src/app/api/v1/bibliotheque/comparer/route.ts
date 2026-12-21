@@ -1,8 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
-import { withGuard } from "@/lib/server/with-guard";
-import { refusSansAbonnement } from "@/lib/server/bibliotheque-acces";
+import { reserveAuxAbonnes } from "@/lib/server/bibliotheque-acces";
 import { comparer, themeParCode, type CodeTheme } from "@/lib/bibliotheque/comparateur";
 
 function lireRequete(req: NextRequest) {
@@ -14,14 +13,11 @@ function lireRequete(req: NextRequest) {
   return { theme, pays, date };
 }
 
-const versionAbonnes = withGuard(
-  async (req, { userId, isSuperAdmin }) => {
-    const refus = await refusSansAbonnement(userId, isSuperAdmin);
-    if (refus) return refus;
+const versionAbonnes = reserveAuxAbonnes(
+  async (req) => {
     const { theme, pays, date } = lireRequete(req);
     return NextResponse.json(comparer(theme!.code as CodeTheme, date, pays));
-  },
-  { requireTenant: false }
+  }
 );
 
 /**

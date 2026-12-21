@@ -58,7 +58,7 @@ export const TEXTES: ReadonlyArray<TexteBibliotheque> = [
 
   // ─── Côte d'Ivoire ───
   { portee: "CI", nature: "CGI", titre: "Code général des impôts consolidé", version: "édition à jour au 03/01/2026", url: null, langue: "fr", officielle: true, statut: "INTEGRE" },
-  { portee: "CI", nature: "LOI_DE_FINANCES", titre: "Annexe fiscale 2026 (loi n° 2025-987 du 19/12/2025)", version: "2026", url: null, langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "CI", nature: "LOI_DE_FINANCES", titre: "Annexe fiscale 2026 (loi n° 2025-987 du 19/12/2025)", version: "2026", url: "https://www.dgbf.ci/wp-content/uploads/2025/12/Annexe-1-Annexe-Fiscale-2026.pdf", langue: "fr", officielle: true, statut: "INTEGRE" },
   { portee: "CI", nature: "SECURITE_SOCIALE", titre: "CNPS : recouvrement", version: "avril 2021", url: null, langue: "fr", officielle: true, statut: "INTEGRE" },
 
   // ─── Sénégal ───

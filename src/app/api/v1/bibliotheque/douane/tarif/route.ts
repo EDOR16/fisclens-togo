@@ -1,21 +1,17 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
-import { withGuard } from "@/lib/server/with-guard";
-import { refusSansAbonnement } from "@/lib/server/bibliotheque-acces";
+import { reserveAuxAbonnes } from "@/lib/server/bibliotheque-acces";
 import { codeTarif, rechercherTec } from "@/lib/bibliotheque/douane";
 
 /** Nombre de lignes montrées sans abonnement. */
 const APERCU_GRATUIT = 5;
 
-const complet = withGuard(
-  async (req, { userId, isSuperAdmin }) => {
-    const refus = await refusSansAbonnement(userId, isSuperAdmin);
-    if (refus) return refus;
+const complet = reserveAuxAbonnes(
+  async (req) => {
     const r = rechercherTec(req.nextUrl.searchParams.get("q") ?? "", 200, codeTarif(req.nextUrl.searchParams.get("tarif")));
     return NextResponse.json({ ...r, complet: true });
-  },
-  { requireTenant: false }
+  }
 );
 
 /**

@@ -23,7 +23,9 @@ export function RechercheTextesAbonnes({
   const qs = new URLSearchParams({ q, complet: "1" });
   if (codes.length) qs.set("codes", codes.join(","));
   const retour = new URLSearchParams({ q });
-  if (codes.length) retour.set("code", codes[0]);
+  if (codes.length === 1) retour.set("code", codes[0]);
+  else if (codes[0]?.includes("-douane")) retour.set("famille", "douanes");
+  else if (codes[0]?.includes("-annexe")) retour.set("famille", "annexes");
   return (
     <ContenuAbonnes<{ total: number; resultats: ResultatRecherche[] }>
       endpoint={`/bibliotheque/textes/recherche?${qs.toString()}`}

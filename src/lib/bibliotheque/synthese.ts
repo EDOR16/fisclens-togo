@@ -11,6 +11,7 @@ import { paysParCode, type ZoneCode } from "@/lib/pays/registre";
 import { THEMES, comparer, type CodeTheme, type LigneComparaison, type StatistiquesZone } from "@/lib/bibliotheque/comparateur";
 import { reglesDuPays } from "@/lib/pays/regles-pays";
 import { PARAMETRES_BIBLIOTHEQUE } from "@/lib/bibliotheque/regles-hors-zone";
+import { ABONNEMENT_BIBLIOTHEQUE } from "@/lib/bibliotheque/acces";
 import { TEXTES } from "@/lib/bibliotheque/sources";
 import { NOMS_ANGLAIS } from "@/lib/bibliotheque/noms-anglais";
 
@@ -203,8 +204,8 @@ export function synthesePays(code: string, langue: Langue, date: string): Synthe
           : `${regles.nombreValidees} reviewed by a local tax professional`;
     paragraphes.push(
       fr
-        ? `${regles.nombreRegles} règles datées et sourcées sont enregistrées ; ${valid}.${autresThemes.length ? ` Également enregistrés, pour les abonnés : ${autresThemes.join(", ")}.` : ""}`
-        : `${regles.nombreRegles} dated, sourced rules are recorded; ${valid}.${autresThemes.length ? ` Also recorded, for subscribers: ${autresThemes.join(", ")}.` : ""}`
+        ? `${regles.nombreRegles} règles datées et sourcées sont enregistrées ; ${valid}.${autresThemes.length ? ` Également enregistrés${ABONNEMENT_BIBLIOTHEQUE ? ", pour les abonnés" : ""} : ${autresThemes.join(", ")}.` : ""}`
+        : `${regles.nombreRegles} dated, sourced rules are recorded; ${valid}.${autresThemes.length ? ` Also recorded${ABONNEMENT_BIBLIOTHEQUE ? ", for subscribers" : ""}: ${autresThemes.join(", ")}.` : ""}`
     );
   }
 

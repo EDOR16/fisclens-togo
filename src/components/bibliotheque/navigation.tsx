@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import { usePathname, useRouter } from "next/navigation";
 import { BookOpen, ChevronRight, Menu, Search, X } from "lucide-react";
+import { ABONNEMENT_BIBLIOTHEQUE } from "@/lib/bibliotheque/acces";
 import { DrapeauPays } from "@/components/ui/selecteur-pays";
 import { cn } from "@/lib/utils";
 
@@ -236,9 +237,11 @@ export function EnTeteBibliotheque({ langue, etats }: { langue: Langue; etats: E
               {t.connexion}
             </Link>
           )}
-          <Link href="/register" className="rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground shadow-sm transition hover:brightness-110">
-            {t.abonnement}
-          </Link>
+          {ABONNEMENT_BIBLIOTHEQUE && (
+            <Link href="/register" className="rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground shadow-sm transition hover:brightness-110">
+              {t.abonnement}
+            </Link>
+          )}
         </div>
         <button
           type="button"
@@ -265,9 +268,11 @@ export function EnTeteBibliotheque({ langue, etats }: { langue: Langue; etats: E
                 {t.connexion}
               </Link>
             )}
-            <Link href="/register" className="ml-auto rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground">
-              {t.abonnement}
-            </Link>
+            {ABONNEMENT_BIBLIOTHEQUE && (
+              <Link href="/register" className="ml-auto rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground">
+                {t.abonnement}
+              </Link>
+            )}
           </div>
         </div>
       )}

@@ -145,7 +145,7 @@ export default function FichePaysPage({ params }: Props) {
         <h2 className="text-xl font-semibold">Textes de référence</h2>
         {codesDuPays(pays.code).map((c) => (
           <Link key={c.id} href={`/bibliotheque/textes/${c.id}` as Route} className="block text-sm underline">
-            Lire et chercher dans le {c.titre.charAt(0).toLowerCase() + c.titre.slice(1)}, article par article
+            Lire et chercher dans {c.annexe ? "l'" : "le "}{c.titre.charAt(0).toLowerCase() + c.titre.slice(1)}, article par article
           </Link>
         ))}
         <ListeTextes textes={textesPays} />

@@ -492,11 +492,11 @@ export const DOUANES_NATIONALES: ReadonlyArray<DouaneNationale> = [
   },
   {
     pays: "KM",
-    codeEnLigne: null,
+    codeEnLigne: "km-douane",
     tarifConsultable: null,
     texte: {
-      fr: "Tarif national SH 2022 lu : 1 410 codes sur 7 526 n'existent pas dans le Système harmonisé. Ses lignes ne sont pas reprises tant que la douane ne l'a pas corrigé ou confirmé.",
-      en: "National HS 2022 tariff read: 1,410 of its 7,526 codes do not exist in the Harmonized System. Its lines are not shown until customs corrects or confirms them.",
+      fr: "Code des douanes, version 2024 (loi n° 15-016/AU de 2015, révisée fin 2023, 538 articles). Tarif national SH 2022 lu : 1 410 codes sur 7 526 n'existent pas dans le Système harmonisé. Ses lignes ne sont pas reprises tant que la douane ne l'a pas corrigé ou confirmé.",
+      en: "Customs code, 2024 version (Law No. 15-016/AU of 2015, revised in late 2023, 538 articles). National HS 2022 tariff read: 1,410 of its 7,526 codes do not exist in the Harmonized System. Its lines are not shown until customs corrects or confirms them.",
     },
     url: "https://douane.gov.km/douane-comorienne/reglementation/",
   },

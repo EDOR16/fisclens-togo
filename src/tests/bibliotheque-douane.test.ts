@@ -81,6 +81,16 @@ describe("tarifs nationaux", () => {
     expect(TARIFS).toHaveLength(9);
   });
 
+  it("code des Comores : articles ajoutés en 2023, article 310 en double, tableau du droit de navigation", async () => {
+    const a = await articlesDuCode("km-douane");
+    expect(a).toHaveLength(538);
+    const texte = (n: string) => a.find((x) => x.numero === n)?.texte ?? "";
+    expect(texte("388 decies")).toContain("dépôt spécial");
+    expect(texte("310")).toContain("mobile money");
+    expect(texte("310")).toContain("[Le document imprime ensuite une seconde rédaction");
+    expect(texte("371").split("\n").filter((l) => l.includes(" | "))).toHaveLength(30);
+  });
+
   it("les 17 États ont une fiche douane et les six de la CEMAC partagent le même code", async () => {
     expect(new Set(DOUANES_NATIONALES.map((d) => d.pays)).size).toBe(17);
     for (const pays of ["CM", "CF", "CG", "GA", "GQ", "TD"]) {
@@ -95,7 +105,7 @@ describe("tarifs nationaux", () => {
   });
 
   it("chaque code des douanes annoncé est en ligne, articles complets et dans l'ordre", async () => {
-    const attendus: Record<string, number> = { "ci-douane": 478, "ml-douane": 462, "gn-douane": 466, "cd-douane": 403, "sn-douane": 429, "bf-douane": 474, "ne-douane": 382, "gw-douane": 313, "bj-douane": 489, "cemac-douane": 492 };
+    const attendus: Record<string, number> = { "ci-douane": 478, "ml-douane": 462, "gn-douane": 466, "cd-douane": 403, "sn-douane": 429, "bf-douane": 474, "ne-douane": 382, "gw-douane": 313, "bj-douane": 489, "cemac-douane": 492, "km-douane": 526 };
     const annonces = [...new Set(DOUANES_NATIONALES.flatMap((d) => (d.codeEnLigne ? [d.codeEnLigne] : [])))];
     expect(annonces.sort()).toEqual(Object.keys(attendus).sort());
     for (const id of annonces) {

@@ -233,6 +233,8 @@ def recoller(morceaux):
             continue
         if not texte:
             texte = s
+        elif re.search(r"\b(?:ci|celui|celle|ceux|celles|procès|sous|au|vice|avant|après|demi|non|quasi|peut|dit)-$", texte, re.I) and s[:1].islower():
+            texte += s  # « ci- » / « dessus » : trait d'union du mot, pas une césure
         elif texte.endswith("-") and s[:1].islower():
             texte = texte[:-1] + s
         elif re.search(r"\d-$", texte) and s[:1].isdigit():  # « n° 2025- » / « 44 »

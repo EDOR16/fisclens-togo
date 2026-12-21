@@ -1,0 +1,368 @@
+0302.11.00.00 | Truites (Salmo trutta, Oncorhynchus mykiss, Oncorhynchus clarki, Oncorhynchus aguabonita, Oncorhynchus gilae, Oncorhynchus apache et Oncorhynchus chrysogaster)
+0302.13.00.00 | Saumons du Pacifique (Oncorhynchus nerka, Oncorhynchus gorbuscha, Oncorhynchus keta, Oncorhynchus tschawytscha, Oncorhynchus kisutch, Oncorhynchus masou et Oncorhynchus rhodurus)
+0302.14.00.00 | Saumons de l'Atlantique (Salmo salar) et saumons du Danube (Hucho hucho)
+0302.19.00.00 | Autres salmonidés
+0302.21.00.00 | Flétans (Reinhardtius hippoglossoides, Hippoglossus hippoglossus, Hippoglossus stenolepis)
+0302.22.00.00 | Plies ou carrelets (Pleuronectes platessa)
+0302.23.00.00 | Soles (Solea spp.)
+0302.24.00.00 | Turbots (Psetta maxima)
+0302.29.00.00 | Autres poissons plats
+0302.31.00.00 | Thons blancs ou germons (Thunnus alalunga)
+0302.32.00.00 | Thons à nageoires jaunes (Thunnus albacares)
+0302.33.00.00 | Listaos (bonites à ventre rayé) (Katsuwonus pelamis)
+0302.34.00.00 | Thons obèses (Thunnus obesus)
+0302.35.00.00 | Thons rouges de l'Atlantique et du Pacifique (Thunnus thynnus, Thunnus orientalis)
+0302.36.00.00 | Thons rouges du sud (Thunnus maccoyii)
+0302.39.00.00 | Autres thons (du genre Thunnus), listaos (bonites à ventre rayé) (Katsuwonus pelamis)
+0302.41.00.00 | Harengs (Clupea harengus, Clupea pallasii)
+0302.42.00.00 | Anchois (Engraulis spp.)
+0302.43.00.00 | Sardines (Sardina pilchardus, Sardinops spp.), sardinelles (Sardinella spp.), sprats ou esprots (Sprattus sprattus)
+0302.44.00.00 | Maquereaux (Scomber scombrus, Scomber australasicus, Scomber japonicus)
+0302.45.00.00 | Chinchards (Trachurus spp.)
+0302.46.00.00 | Mafous (Rachycentron canadum)
+0302.47.00.00 | Espadons (Xiphias gladius)
+0302.49.00.00 | Autres harengs (Clupea harengus, Clupea pallasii), anchois (Engraulis spp.), sardines (Sardina pilchardus, Sardinops spp.), sardinelles …
+0302.51.00.00 | Morues (Gadus morhua, Gadus ogac, Gadus macrocephalus)
+0302.52.00.00 | Eglefins (Melanogrammus aeglefinus)
+0302.53.00.00 | Lieus noirs (Pollachius virens)
+0302.54.00.00 | Merlus (Merluccius spp., Urophycis spp.)
+0302.55.00.00 | Lieus d’Alaska (Theragra chalcogramma)
+0302.56.00.00 | Merlans bleus (Micromesistius poutassou, Micromesistius australis)
+0302.59.00.00 | Autres poissons des familles Bregmacerotidae, Euclichthyidae, Gadidae, Macrouridae, Melanonidae, Merlucciidae, Moridae et Muraenolepididae
+0302.71.00.00 | Tilapias (Oreochromis spp.)
+0302.72.00.00 | Siluridés (Pangasius spp., Silurus spp., Clarias spp., Ictalurus spp.)
+0302.73.00.00 | Carpes (Cyprinus spp., Carassius spp., Ctenopharyngodon idellus, Hypophthalmichthys spp., Cirrhinus spp., Mylopharyngodon piceus, Catla catla, Labeo spp., Osteochilus hasselti, Leptobarbus hoeveni, Megalobrama spp.)
+0302.74.00.00 | Anguilles (Anguilla spp.)
+0302.79.00.00 | Autres tilapias, siluridés, carpes, anguilles
+0302.81.00.00 | Squales
+0302.82.00.00 | Raies (Rajidae)
+0302.83.00.00 | Légines (Dissostichus spp.)
+0302.84.00.00 | Bars (Dicentrarchus spp.)
+0302.85.00.00 | Dorades (Sparidés) (Sparidae)
+0302.89.00.00 | Autres poissons, à l'exclusion des abats de poissons comestibles
+0302.91.00.00 | Foies, œufs et laitances
+0302.92.00.00 | Ailerons de requins
+0302.99.00.00 | Autres foies, oeufs, laitances, nageoires, têtes, queues, vessies natatoires et autres abats de poissons comestibles
+0303.11.00.00 | Saumons rouges (Oncorhynchus nerka)
+0303.12.00.00 | Autres saumons du Pacifique (Oncorhynchus gorbuscha, Oncorhynchus keta, Oncorhynchus tschawytscha, Oncorhynchus kisutch, Oncorhynchus masou et Oncorhynchus rhodurus)
+0303.13.00.00 | Saumons de l'Atlantique (Salmo salar) et saumons du Danube (Hucho hucho)
+0303.14.00.00 | Truites (Salmo trutta, Oncorhynchus mykiss, Oncorhynchus clarki, Oncorhynchus aguabonita, Oncorhynchus gilae, Oncorhynchus apache et Oncorhynchus chrysogaster)
+0303.19.00.00 | Autres salmonidés
+0303.23.00.00 | Tilapias (Oreochromis spp.)
+0303.24.00.00 | Siluridés (Pangasius spp., Silurus spp., Clarias spp., Ictalurus spp.)
+0303.25.00.00 | Carpes (Cyprinus spp., Carassius spp., Ctenopharyngodon idellus, Hypophthalmichthys spp., Cirrhinus spp., Mylopharyngodon piceus, Catla catla, Labeo spp., Osteochilus hasselti, Leptobarbus hoeveni, Megalobrama spp.)
+0303.26.00.00 | Anguilles (Anguilla spp.)
+0303.29.00.00 | Autres tilapias, siluridés, carpes, anguilles
+0303.31.00.00 | Flétans (Reinhardtius hippoglossoides, Hippoglossus hippoglossus, Hippoglossus stenolepis)
+0303.32.00.00 | Plies ou carrelets (Pleuronectes platessa)
+0303.33.00.00 | Soles (Solea spp.)
+0303.34.00.00 | Turbots (Psetta maxima)
+0303.39.00.00 | Autres poissons plats
+0303.41.00.00 | Thons blancs ou germons (Thunnus alalunga)
+0303.42.00.00 | Thons à nageoires jaunes (Thunnus albacares)
+0303.43.00.00 | Listaos (bonites à ventre rayé) (Katsuwonus pelamis)
+0303.44.00.00 | Thons obèses (Thunnus obesus)
+0303.45.00.00 | Thons rouges de l'Atlantique et du Pacifique (Thunnus thynnus, Thunnus orientalis)
+0303.46.00.00 | Thons rouges du sud (Thunnus maccoyii)
+0303.49.00.00 | Autres thons (du genre Thunnus), listaos (bonites à ventre rayé) (Katsuwonus pelamis)
+0303.51.00.00 | Harengs (Clupea harengus, Clupea pallasii)
+0303.53.00.00 | Sardines (Sardina pilchardus, Sardinops spp.), sardinelles (Sardinella spp.), sprats ou esprots (Sprattus sprattus)
+0303.54.00.00 | Maquereaux (Scomber scombrus, Scomber australasicus, Scomber japonicus)
+0303.55.00.00 | Chinchards (Trachurus spp.)
+0303.56.00.00 | Mafous (Rachycentron canadum)
+0303.57.00.00 | Espadons (Xiphias gladius)
+0303.59.00.00 | Autres harengs (Clupea harengus, Clupea pallasii), anchois (Engraulis spp.), sardines (Sardina pilchardus, Sardinops spp.), sardinelles …
+0303.63.00.00 | Morues (Gadus morhua, Gadus ogac, Gadus macrocephalus)
+0303.64.00.00 | Eglefins (Melanogrammus aeglefinus)
+0303.65.00.00 | Lieus noirs (Pollachius virens)
+0303.66.00.00 | Merlus (Merluccius spp., Urophycis spp.)
+0303.67.00.00 | Lieus d’Alaska (Theragra chalcogramma)
+0303.68.00.00 | Merlans bleus (Micromesistius poutassou, Micromesistius australis)
+0303.69.00.00 | Autres poissons des familles Bregmacerotidae, Euclichthyidae, Gadidae, Macrouridae, Melanonidae, Merlucciidae, Moridae et Muraenolepididae
+0303.81.00.00 | Squales
+0303.82.00.00 | Raies (Rajidae)
+0303.83.00.00 | Légines (Dissostichus spp.)
+0303.84.00.00 | Bars (Dicentrarchus spp.)
+0303.89.00.00 | Autres poissons, à l'exclusion des abats de poissons comestibles
+0303.91.00.00 | Foies, œufs et laitances
+0303.92.00.00 | Ailerons de requins
+0303.99.00.00 | Autres foies, oeufs, laitances, nageoires, têtes, queues, vessies natatoires et autres abats de poissons comestibles
+0305.20.00.00 | Foies, œufs et laitances de poissons, séchés, fumés, salés ou en saumure
+0305.31.00.00 | Tilapias (Oreochromis spp.), siluridés (Pangasius spp., Silurus spp., Clarias spp., Ictalurus spp.), carpes (Cyprinus spp., Carassius spp., Ctenopharyngodon idellus, Hypophthalmichthys spp., Cirrhinus spp., Mylopharyngodon piceus, Catla catla, Labeo spp., Osteochilus hasselti, Leptobarbus hoeveni, Megalobrama spp.), anguilles (Anguilla spp.), perches du Nil (Lates niloticus) et poissons tête de serpent (Channa spp.)
+0305.32.00.00 | Poissons des familles Bregmacerotidae, Euclichthyidae, Gadidae, Macrouridae, Melanonidae, Merlucciidae, Moridae et Muraenolepididae
+0305.39.00.00 | Autres filets de poissons, séchés, salés ou en saumure, mais non fumés
+0305.41.00.00 | Saumons du Pacifique (Oncorhynchus nerka, Oncorhynchus gorbuscha, Oncorhynchus keta, Oncorhynchus tschawytscha, Oncorhynchus kisutch, Oncorhynchus masou et Oncorhynchus rhodurus), saumons de l'Atlantique (Salmo salar) et saumons du Danube (Hucho hucho)
+0305.42.00.00 | Harengs (Clupea harengus, Clupea pallasii)
+0305.43.00.00 | Truites (Salmo trutta, Oncorhynchus mykiss, Oncorhynchus clarki, Oncorhynchus aguabonita, Oncorhynchus gilae, Oncorhynchus apache et Oncorhynchus chrysogaster)
+0305.44.00.00 | Tilapias (Oreochromis spp.), siluridés (Pangasius spp., Silurus spp., Clarias spp., Ictalurus spp.), carpes (Cyprinus spp., Carassius spp., Ctenopharyngodon idellus, Hypophthalmichthys spp., Cirrhinus spp., Mylopharyngodon piceus, Catla catla, Labeo spp., Osteochilus hasselti, Leptobarbus hoeveni, Megalobrama spp.), anguilles (Anguilla spp.), perches du Nil (Lates niloticus) et poissons tête de serpent (Channa spp.)
+0305.49.00.00 | Autres poissons fumés, y compris les filets, autres que les abats de poissons comestibles
+0305.51.00.00 | Morues (Gadus morhua, Gadus ogac, Gadus macrocephalus)
+0305.52.00.00 | Tilapias (Oreochromis spp.), siluridés (Pangasius spp., Silurus spp., Clarias spp., Ictalurus spp.), carpes (Cyprinus spp., Carassius spp., Ctenopharyngodon idellus, Hypophthalmichthys spp., Cirrhinus spp., Mylopharyngodon piceus, Catla catla, Labeo spp., Osteochilus hasselti, Leptobarbus hoeveni, Megalobrama spp.), anguilles (Anguilla spp.), perches du Nil (Lates niloticus) et poissons tête de serpent (Channa spp.)
+0305.53.00.00 | Poissons des familles Bregmacerotidae, Euclichthyidae, Gadidae, Macrouridae, Melanonidae, Merlucciidae, Moridae et Muraenolepididae, autres que morues (Gadusmorhua, Gadus ogac, Gadus macrocephalus)
+0305.54.00.00 | Harengs (Clupea harengus, Clupea pallasii), anchois (Engraulis spp.), sardines (Sardina pilchardus, Sardinops spp.), sardinelles (Sardinella spp.), sprats ou esprots (Sprattus sprattus), maquereaux (Scomber scombrus, Scomber australasicus, Scomber japonicus), maquereaux indo-pacifiques (Rastrelliger spp.), thazards (Scomberomorus spp.), chinchards (Trachurus spp.), carangues (Caranx spp.), mafous (Rachycentron canadum), castagnoles argentées (Pampus spp.), balaous du Pacifique (Cololabis saira), comètes (Decapterus spp.), capelans (Mallotus villosus), espadons (Xiphias gladius), thonines orientales (Euthynnus affinis), bonites (Sarda spp.), makaires, marlins, voiliers (Istiophoridae)
+0305.59.00.00 | Autres poissons séchés, autres que les abats de poissons comestibles, même salés mais non fumés
+0305.61.00.00 | Harengs (Clupea harengus, Clupea pallasii)
+0305.62.00.00 | Morues (Gadus morhua, Gadus ogac, Gadusmacrocephalus)
+0305.63.00.00 | Anchois (Engraulis spp.)
+0305.64.00.00 | Tilapias (Oreochromis spp.), siluridés (Pangasius spp., Silurus spp., Clarias spp., Ictalurus spp.), carpes (Cyprinus spp., Carassius spp., Ctenopharyngodon idellus, Hypophthalmichthys spp., Cirrhinus spp., Mylopharyngodon piceus, Catla catla, Labeo spp., Osteochilus hasselti, Leptobarbus hoeveni, Megalobrama spp.), anguilles (Anguilla spp.), perches du Nil (Lates niloticus) et poissons tête de serpent (Channa spp.)
+0305.69.00.00 | Autres poissons salés mais non séchés ni fumés et poissons en saumure, autres que les abats de poissons comestibles
+0305.71.00.00 | Ailerons de requins
+0305.72.10.00 | Têtes de morues
+0305.72.90.00 | Autres têtes, queues et vessies natatoires de poissons
+0305.79.00.00 | Autres nageoires, têtes, queues, vessies natatoires et autres abats de poissons comestibles
+0309.10.00.00 | Farines, poudres et agglomérés sous forme de pellets de poisson propres à l’alimentation humaine
+0309.90.10.00 | Farines, poudres et agglomérés sous forme de pellets de crustacés propres à l’alimentation humaine
+0309.90.90.00 | Autres farines, poudres et agglomérés sous forme de pellets de poisson, crustacés, mollusques et autres invertébrés aquatiques, propres à l’alimentation humaine
+0401.10.00.00 | Lait et crème de lait, non concentrés ni additionnés de sucre ou d’autres édulcorants d’une teneur en poids de matières grasses n’excédant pas 1 %
+0401.20.00.00 | Lait et crème de lait, non concentrés ni additionnés de sucre ou d’autres édulcorants d’une teneur en poids de matières grasses excédant 1 % mais n’excédant pas 6 %
+0401.40.00.00 | Lait et crème de lait, non concentrés ni additionnés de sucre ou d’autres édulcorants d’une teneur en poids de matières grasses excédant 6 % mais n’excédant pas 10 %
+0401.50.00.00 | Lait et crème de lait, non concentrés ni additionnés de sucre ou d’autres édulcorants d’une teneur en poids de matières grasses excédant 10 %
+0407.11.00.00 | Œufs de volailles de l'espèce Gallus domesticus fertilisés destinés à l’incubation
+0407.19.00.00 | Autres œufs fertilisés destinés à l’incubation
+0407.21.00.00 | Autres œufs frais de volailles de l'espèce Gallus domesticus
+0407.29.00.00 | Autres œufs frais des autres espèces
+0407.90.00.00 | Autres œufs d'oiseaux, en coquilles, frais, conservés ou cuits
+0701.10.00.00 | Pommes de terre de semence
+0701.90.00.00 | Autres pommes de terre
+0702.00.00.00 | Tomates à l'état frais ou réfrigéré
+0703.10.00.00 | Oignons et échalotes à l'état frais ou réfrigéré
+0709.30.00.00 | Aubergines
+0709.60.00.00 | Piments du genre Capsicum ou du genre Pimenta
+Ex0709.99.90.00 | Légumes autres que les légumes à l'état frais ou réfrigéré (gombo...)
+Ex0710.80.00.00 | Légumes autres que les légumes non cuits ou cuits à l'eau ou à la vapeur, congelés (gombo...)
+0712.20.00.00 | Oignons
+Ex0712.90.00.00 | Autres légumes secs (piment séché…)
+0713.31.10.00 | Haricots des espèces Vigna mungo (L.) Hepper ou Vigna radiata (L.) Wilczek de semence
+0713.31.90.00 | Haricots des espèces Vigna mungo (L.) Hepper ou Vigna radiata (L.) Wilczek autres que de semence
+0713.32.10.00 | Haricots «petits rouges» (haricots Adzuki) (Phaseolus ou Vigna angularis) de semence
+0713.32.90.00 | Haricots «petits rouges» (haricots Adzuki) (Phaseolus ou Vigna angularis) autres que de semence
+0713.33.10.00 | Haricots communs (Phaseolus vulgaris) de semence
+0713.33.90.00 | Haricots communs (Phaseolus vulgaris) autres que de semence
+0713.34.10.00 | Pois Bambara (Pois de terre) (Vigna subterranea ou Voandzeia subterranea) de semence
+0713.34.90.00 | Pois Bambara (Pois de terre) (Vigna subterranea ou Voandzeia subterranea) autres que de semence
+0713.35.10.00 | Dolique à œil noir (Pois du Brésil, Niébé) (Vigna unguiculata) de semence
+0713.35.90.00 | Dolique à œil noir (Pois du Brésil, Niébé) (Vigna unguiculata) autres que de semence
+0713.39.00.00 | Autres haricots
+Ex0713.90.00.00 | Autres légumes à cosse secs (petits pois…)
+0714.10.00.00 | Racines de manioc
+0714.20.00.00 | Patates douces
+0714.30.00.00 | Ignames
+0714.90.00.00 | Autres tubercules et racines
+1001.11.00.00 | Blé de semence
+1001.19.00.00 | blé autre que de semence
+1005.10.00.00 | Maïs de semence
+1005.90.00.00 | Autres maïs
+1006.10.10.00 | Riz de semence
+1006.10.90.00 | Riz à l’exception du riz de luxe
+1006.20.00.00 | Riz à l’exception du riz de luxe
+1006.30.10.00 | Riz à l’exception du riz de luxe
+1006.30.90.00 | Riz à l’exception du riz de luxe
+1006.40.00.00 | Riz à l’exception du riz de luxe
+1007.10.00.00 | Sorgho de semence
+1007.90.00.00 | Sorgho autre que de semence
+1008.21.00.00 | Millet de semence
+1008.29.00.00 | millet autre que de semence
+1008.40.00.00 | Fonio
+Ex1008.90.00.00 | Autres céréales (mil…)
+1201.10.00.00 | Fèves de soja, même concassées, de semence
+1201.90.00.00 | Fèves de soja, même concassées, autre que de semence
+1202.30.00.00 | Arachides non grillées ni autrement cuites, même décortiquées ou concassées de semence
+1202.41.10.00 | Arachides non grillées ni autrement cuites, en coque, destinées à la production d'huile
+1202.41.90.00 | Arachides non grillées ni autrement cuites, en coque, autres que destinées à la production d'huile
+1202.42.10.00 | Arachides non grillées ni autrement cuites, décortiquées, même concassées, destinées à la production d'huile
+1202.42.90.00 | Arachides non grillées ni autrement cuites, décortiquées, même concassées, autres que destinées à la production d'huile
+1207.40.00.00 | Graines de sésame
+1207.21.00.00 | Graines de coton de semence
+1207.29.00.00 | Graines de coton autres que de semence
+1207.99.10.00 | Graines de karité
+1209.91.00.00 | Graines de légumes à ensemencer
+2711.13.00.00 | Gaz butane à usage domestique
+2801.20.00.00 | Iode
+2918.22.00.00 | Acides O-acétylsalicylique, ses sels et ses esters
+2930.40.00.00 | Méthionine
+2932.20.00.00 | Lactone
+2936.21.00.00 | Vitamines A et leurs dérivés
+2936.22.00.00 | Vitamines B1 et leurs dérivés
+2936.23.00.00 | Vitamines B2 et leurs dérivés
+2936.24.00.00 | Acides D ou DL pantothénique (Vitamines B3 ou B5) et ses dérivés
+2936.25.00.00 | Vitamines B6 et leurs dérivés
+2936.26.00.00 | Vitamines B12 et leurs dérivés
+2936.27.00.00 | Vitamines C et leurs dérivés
+2936.28.00.00 | Vitamines E et leurs dérivés
+2936.29.00.00 | Autres Vitamines et leurs dérivés
+2936.90.00.00 | Autres, y compris les concentras naturels
+2937.11.00.00 | Somatotropine, ses dérivés et analogues structurels
+2937.19.00.00 | Autres Hormones polypeptidiques, hormones protéiques et hormones glycoprotéiques, leurs dérivés et analogues structurels
+2937.21.00.00 | Cortisone, hydrocortisone, prednisone (déhydrocortisone) et rednisolone (déhydrohy -drocortisone).
+2937.22.00.00 | Dérivés halogènes des hormones cortico surrénales
+2937.29.00.00 | Autres hormones et leurs dérivés ; autres stéroïdes utilisés principalement comme hormones :
+2937.12.00.00 | Insuline et ses sels
+2937.23.00.00 | Oestrogènes et progestogènes
+2938.10.00.00 | Rutoside (rutine) et ses dérivés
+2939.11.00.00 | Concentrés de paille de pavot; buprénorphine (DCI), codéine, dihydrocodéine (DCI), éthylmorphine, étorphine (DCI), héroïne, hydrocodone (DCI), hydromorphone (DCI), morphine, nicomorphine (DCI), oxycodone (DCI), oxymorphone (DCI), pholcodine (DCI), thébacone (DCI) et thébaïne; sels de ces produits
+2939.19.00.00 | Autres alcaloïdes de l'opium et leurs dérivés; sels de ces produits
+2939.20.00.00 | Alcaloïdes du quinquina et leurs dérivés ; sels de ces produits
+2939.30.00.00 | Caféine et ses sels
+2939.41.00.00 | Ephédrines et sels
+2939.40.00.00 | Pseudoéphédrine (DCI) et ses sels
+2939.51.00.00 | Fénétylline (DCI) et ses sels
+2939.59.00.00 | Autres théophylline et aminophylline (théophylline-éthylènediamine) et leurs dérivés ; sels de ces produits
+2939.61.00.00 | Ergométrine (DCI) et ses sels
+2939.62.00.00 | Ergotamine (DCI) et ses sels
+2939.63.00.00 | Acide lysergique et ses sels
+Ex2939.79.00.00 | Nicotine et ses sels
+2940.00.00.00 | Sucres chimiquement purs, à l’exception du saccharose, du lactose, du maltose, du glucose et du fructose (lévulose); éthers, acétals et esters de sucres et leurs sels, autres que les produits des n°s 29.37, 29.38 et 29.39.
+2941.10.00.00 | Pénicillines et leurs dérivés, à structure d’acide pénicillanique ; sels de ces produits
+2941.20.00.00 | Streptomicynes et leurs dérivés; sels de ces produits
+2941.30.00.00 | Tétracyclines et leurs dérivés ; sels de ces produits
+2941.40.00.00 | Chloramphénicol et ses dérivés; sels de ces produits
+2941.50.00.00 | Erhytromycine et ses dérivés; sels de ces produits
+2941.90.00.00 | autres antibiotiques
+2942.00.00.00 | Autres composés organiques
+3001.20.00.00 | Extraits de glandes ou d’autres organes ou de leurs sécrétions
+3001.90.00.00 | Autres glandes et autres organes à usages opothérapiques, à l'état desséché, même pulvérisés; extraits, à usages opothérapiques, de glandes ou d'autres organes ou de leurs sécrétions; héparine et ses sels; autres substances humaines ou animales prépa rées à des fins thérapeutiques ou prophylactiques non dénommées ni comprises ailleurs
+3002.12.00.00 | Antisérums et autres fractions du sang
+3002.13.00.00 | Produits immunologiques, non mélangés et ni présentés sous forme de doses, ni conditionnés pour la vente au détail
+3002.14.00.00 | Produits immunologiques, mélangés et non présentés sous forme de doses, ni conditionnés pour la vente au détail
+3002.15.00.00 | Produits immunologiques, présentés sous forme de doses, ou conditionnés pour la vente au détail
+3002.41.00.00 | Vaccins pour la médecine humaine
+3002.42.00.00 | Vaccins pour la médecine vétérinaire
+3002.90.10.00 | Ferments
+3002.90.90.00 | Autres cultures de cellules, même modifiées autres que ferments
+3003.10.00.00 | Médicaments contenant des pénicillines ou des streptomycines ou des dérivés de ces produits, à structure d’acide pénicillanique, ou des streptomycides ou des dérivés de ces produits.
+3003.20.00.00 | Autres médicaments, contenant des antibiotiques
+3003.31.00.00 | Médicaments contenant de l’insuline
+3003.39.00.00 | Autres médicaments contenant des hormones autres que l'insuline
+3003.41.00.00 | Médicaments contenant de l’éphédrine ou ses sels
+3003.42.00.00 | Médicaments contenant de la pseudoéphédrine (DCI) ou ses sels
+3003.43.00.00 | Médicaments contenant de la noréphédrine ou ses sels
+3003.49.00.00 | Autres médicaments contenant les autres alcaloïdes ou leurs dérivés
+3003.60.00.00 | Autres médicaments contenant des principes actifs contre le paludisme décrits dans la Note 2 de sous-positions du présent Chapitre
+3003.90.00.00 | Autres médicaments (à l'exclusion des produits des n°s 30.02, 30.05 ou 30.06) constitués par des produits mélangés entre eux, préparés à des fins thérapeutiques ou prophylactiques, mais ni présentés sous forme de doses, ni conditionnés pour la vente au détail.
+3004.10.00.00 | Médicaments contenant des pénicillines ou des dérivés de ces produits, à structure d’acide pénicillanique, ou des streptomycines ou des dérivés de ces produits.
+3004.20.00.00 | Autres médicaments contenant des antibiotiques
+3004.31.00.00 | Médicaments contenant de l’insuline
+3004.32.00.00 | Médicaments contenant des hormones corticostéroïdes, leurs dérivés ou analogues structurels
+3004.39.00.00 | Autres médicaments contenant les autres hormones
+3004.41.00.00 | Médicaments contenant de l’éphédrine ou ses sels
+3004.42.00.00 | Médicaments contenant de la pseudoéphédrine (DCI) ou ses sels
+3004.43.00.00 | Médicaments contenant de la noréphédrine ou ses sels
+3004.49.00.00 | Autres médicaments contenant les autres alcaloïdes ou leurs dérivés
+3004.50.00.00 | Autres médicaments contenant des vitamines ou d’autres produits du n°29.36
+3004.60.00.00 | contenant des principes actifs contre le paludisme décrits dans la Note 2 de sous- positions du présent Chapitre
+3004.90.20.00 | Sel de réhydratation orale (ORASEL)
+3004.90.90.00 | Autres médicaments conditionnés pour la vente au détail
+3005.10.00.00 | Pansements adhésifs et autres articles ayant une couche adhésive
+3005.90.00.00 | Autres (ouates, gazes, bandes et articles analogues, imprégnés ou recouverts de substances pharmaceutiques ou conditionnés pour la vente au détail à des fins médicales, chirurgicales, dentaires ou vétérinaires)
+3006.10.00.00 | Catguts stériles, ligatures stériles similaires pour sutures chirurgicales (y compris les fils résorbables stériles pour la chirurgie ou l'art dentaire) et adhésifs stériles pour tissus organiques utilisés en chirurgie pour refermer les plaies; laminaires stériles; hémostatiques résorbables stériles pour la chirurgie ou l'art dentaire; barrières anti- adhérence stériles pour la chirurgie ou l'art dentaire, résorbables ou non
+3006.30.00.00 | Préparations opacifiantes pour examens radiographiques ; réactifs de diagnostic conçus pour être employés sur le patient.
+3006.40.00.00 | Ciments et autres produits d’obturation dentaire, ciments pour la réfection osseuse
+3006.50.00.00 | Trousses et boîtes de pharmacie garnies, pour soins de première urgence
+3006.60.00.00 | Préparations chimiques contraceptives à base d’hormones, d’autres produits du n° 29.37 ou de spermicides
+3101.00.00.00 | Engrais d’origine animale ou végétale, même mélangés entre eux ou traités chimiquement ; engrais résultant du mélange ou du traitement chimique des produits d’origine animale ou végétale
+3102.10.00.00 | Urée, même en solution aqueuse
+3102.21.00.00 | Sulfate d'ammonium
+3102.29.00.00 | Autres engrais minéraux ou chimiques azotés contenant des sels doubles et mélanges de sulfate d'ammonium et de nitrate d'ammonium
+3102.30.00.00 | Nitrate d'ammonium, même en solution aqueuse
+3102.40.00.00 | Mélanges de nitrate d'ammonium et de carbonate de calcium ou d'autres matières inorganiques dépourvues de pouvoir fertilisant
+3102.50.00.00 | Nitrate de sodium
+3102.60.00.00 | Sels doubles et mélanges de nitrate de calcium et de nitrate d'ammonium
+3102.80.00.00 | Mélanges d'urée et de nitrate d'ammonium en solutions aqueuses ou ammoniacales
+3102.90.00.00 | Autres engrais minéraux ou chimiques azotés, y compris les mélanges non visés dans les sous-positions précédentes
+3103.11.00.00 | Superphosphates contenant en poids 35% ou plus de pentaoxyde de diphosphore (P2O5)
+3103.19.00.00 | Superphosphates autres que superphosphates contenant en poids 35% ou plus de pentaoxyde de diphosphore (P2O5)
+3103.90.00.00 | Autres engrais minéraux ou chimiques phosphatés
+3104.20.00.00 | Chlorure de potassium
+3104.30.00.00 | Sulfate de potassium
+3104.90.00.00 | Engrais minéraux ou chimiques potassiques autres que chlorure de potassium et sulfate de potassium
+3105.10.00.00 | Produits du présent Chapitre présentés soit en tablettes ou formes similaires, soit en emballages d'un poids brut n'excédant pas 10 kg
+3105.20.00.00 | Engrais minéraux ou chimiques contenant les trois éléments fertilisants : azote, phosphore et potassium
+3105.30.00.00 | Hydrogénoorthophosphate de diammonium (phosphate diammonique)
+3105.40.00.00 | Dihydrogénoorthophosphate d'ammonium (phosphate monoammonique), même en mélange avec l'hydrogénoorthophosphate de diammonium (phosphate diammonique)
+3105.51.00.00 | Autres engrais minéraux ou chimiques contenant des nitrates et des phosphates
+3105.59.00.00 | Autres engrais minéraux ou chimiques contenant les deux éléments fertilisants (azote et phosphore)
+3105.60.00.00 | Engrais minéraux ou chimiques contenant les deux éléments fertilisants : phosphore et potassium
+3105.90.00.00 | Autres engrais; produits du présent chapitre présentés soit en tablettes ou formes similaires, soit en emballages d'un poids brut n'excédant pas 10 kg.
+3215.11.00.00 | Encre d'imprimerie noires
+3215.19.00.00 | Autres encres d'imprimerie
+3701.10.00.00 | Films pour rayons X
+3702.10.00.00 | Pellicules pour rayons X
+3821.00.00.00 | Milieux de culture préparés pour le développement des micro-organismes
+3822.11.00.00 | Réactifs de diagnostic ou de laboratoire sur tout support et réactifs de diagnostic ou de laboratoire préparés, même sur un support, même présentés sous forme de trousses pour le paludisme
+3822.12.00.00 | Réactifs de diagnostic ou de laboratoire sur tout support et réactifs de diagnostic ou de laboratoire préparés, même sur un support, même présentés sous forme de trousses pour le Zika et d’autres maladies transmises par les moustiques du genre Aedes
+3822.13.00.00 | Réactifs de diagnostic ou de laboratoire sur tout support et réactifs de diagnostic ou de laboratoire préparés, même sur un support, même présentés sous forme de trousses pour la détermination des groupes ou des facteurs sanguins
+3822.19.00.00 | Réactifs de diagnostic ou de laboratoire sur tout support et réactifs de diagnostic ou de laboratoire préparés, même sur un support, même présentés sous forme de trousses autres que ceux des n°3822.11.00.00 ; n°3822.12.00.00 et n°3822.13.00.00
+3822.90.00.00 | Autres réactifs de diagnostic ou de laboratoire sur tout support et réactifs de diagnostic ou de laboratoire préparés, même sur un support, même présentés sous forme de trousses, autres que ceux du n°30.06; matériaux de référence certifiés
+Ex3923.90.00.00 | Autres articles de transport ou d'emballage, en matières plastiques (poche d’urine)
+Ex3924.90.90.00 | Bassin de lit en matière plastique
+4014.10.00.00 | Préservatifs
+4014.90.20.00 | Poires à injections, poires compte-gouttes et articles similaires
+4015.12.00.00 | Gants des types utilisés pour la médecine, la chirurgie, la dentaire ou l'art véterinaire
+4801.00.00.00 | Papier journal, en rouleaux ou en feuilles
+4802.54.00.00 | Autres papiers et cartons, sans fibres d'un poids au m² inférieur à 40 g
+4802.55.10.00 | Autres papiers et cartons, sans fibres d'un poids au m² de 40 g ou plus mais n'excédant pas 150 g, en rouleaux d’une largeur n'excédant pas 150mm
+4802.55.90.00 | Autres papiers et cartons, sans fibres d'un poids au m² de 40 g ou plus mais n'excédant pas 150 g, en rouleaux d’une largeur excédant 150mm
+4802.56.10.00 | Papiers supports pour carbone d'un poids au m² de 40g ou plus mais n'excédant pas 150 g, en feuilles dont un côté n’excède pas 435 mm et l’autre n’excède pas 297 mm à l’état non plié.
+4802.56.90.00 | Autres papiers d'un poids au m² de 40g ou plus mais n'excédant pas 150 g, en feuilles dont un côté n’excède pas 435 mm et l’autre n’excède pas 297 mm à l’état non plié
+4802.57.00.00 | Autres papiers et cartons, sans fibres, d'un poids au m² de 40 g ou plus mais n'excédant pas 150 g
+4804.11.00.00 | Papiers et cartons pour couverture, dits «Kraftliner» : ecrus
+4804.19.00.00 | Autres papiers et cartons pour couverture, dits «Kraftliner»
+4810.92.10 | Autres papiers et cartons couchés au kaolin ou à d'autres substances inorganiques sur une ou sur les deux faces, multicouches, en rouleau avec une largeur n'excédant pas 150 mm ou en feuilles de forme carrée ou rectangulaire dont un côté n’excède pas 435 mm et les autres côtés n’excédant pas 297 mm à l’état non plié
+4810.92.90 | Autres papiers et cartons, multicouche, couchés au kaolin ou à d'autres substances inorganiques sur une ou sur les deux faces
+4810.99.10 | Autres papiers et cartons couchés au kaolin ou à d'autres substances inorganiques sur une ou sur les deux faces en rouleau avec une largeur n'excédant pas 150 mm ou en feuilles de forme carrée ou rectangulaire dont un côté n’excède pas 435 mm et les autres côtés n’excédant pas 297 mm à l’état non plié
+4810.99.90 | Autres papiers et cartons couchés au kaolin ou à d'autres substances inorganiques sur une ou sur les deux faces
+4811.59.10.00 | Autres papiers et cartons enduits, imprégnés ou recouverts de matière plastique (à l'exclusion des adhésifs) en rouleau avec une largeur n'excédant pas 150 mm ou en feuilles de forme carrée ou rectangulaire dont un côté n’excède pas 435 mm et les autres côtés n’excédant pas 297 mm à l’état non plié
+4811.59.90.00 | Autres papiers et cartons enduits, imprégnés ou recouverts de matière plastique (à l'exclusion des adhésifs)
+4820.20.00.00 | Cahiers
+4901.99.10.00 | Livres, brochures et imprimés similaires scolaires ou scientifiques
+Ex5607.49.00.00 | Bobines de fils à brocher
+6304.20.00.00 | Moustiquaires pour lits mentionnées dans la Note 1 de sous-positions du présent Chapitre
+7015.10.00.00 | Verres de lunetterie médicale non travaillés optiquement
+7017.10.00.00 | Verrerie de laboratoire, d'hygiène ou de pharmacie, même graduée ou jaugée en quartz ou en autre silice fondus
+7017.20.00.00 | Verrerie de laboratoire, d'hygiène ou de pharmacie, même graduée ou jaugée en autre verre d'un coefficient de dilatation linéaire n'excédant pas 5 x 10-6 par Kelvin entre 0 °C et 300 °C
+7017.90.00.00 | Autres verrerie de laboratoire, d'hygiène ou de pharmacie, même graduée ou jaugée
+Ex7213.99.00.00 | Bobines de fil d'agrafage
+8419.20.00.00 | Stérilisateurs médico-chirurgicaux ou de laboratoire
+8443.90.00.00 | Manchons et cylindres divers
+8713.10.00.00 | Fauteuils roulants et autres véhicules pour invalides sans mécanisme de propulsion
+8713.90.00.00 | Autres fauteuils roulants et autres véhicules pour invalides
+8714.20.00.00 | Parties accessoires de fauteuils roulants ou d’autres véhicules pour invalides
+9001.30.00.00 | Verres de contact
+9001.40.10.00 | Verres de lunetterie en verre, médicaux
+9001.50.10.00 | Verres de lunetterie en autres matières médicaux
+9004.90.10.00 | Lunettes correctrices
+9011.10.00.00 | Microscopes stéréoscopiques
+9011.20.00.00 | Autres microscopes, pour la photomicrographie, la cinéphoto-micrographie ou la microprojection
+9011.80.00.00 | Autres microscopes
+9011.90.00.00 | Parties et accessoires
+9012.10.00.00 | Microscopes autres qu'optiques et diffractographes
+9012.90.00.00 | Parties et accessoires
+9018.11.00.00 | Electrocardiographes
+9018.12.00.00 | Appareils de diagnostic par balayage ultrasonique (scanners)
+9018.13.00.00 | Appareils de diagnostic par visualisation à résonance magnétique
+9018.14.00.00 | Appareils de scintigraphie
+9018.19.00.00 | Autres appareils d'électrodiagnostic
+9018.20.00.00 | Appareils à rayons ultraviolets ou infrarouges
+9018.31.00.00 | Seringues, avec ou sans aiguilles
+9018.32.00.00 | Aiguilles tubulaires en métal et aiguilles à sutures
+9018.39.00.00 | Autres seringues, aiguilles, cathéters, canules et instruments similaire
+9018.41.00.00 | Tours dentaires, même combinés sur une base commune avec d'autres équipements dentaires
+9018.49.00.00 | Autres instruments et appareils, pour l'art dentaire
+9018.50.00.00 | Autres instruments et appareils d'ophtalmologie
+9018.90.00.00 | Autres instruments et appareils pour la médecine, la chirurgie ou l'art vétérinaire, non visés dans les sous positions précédentes
+9021.10.00.00 | Articles et appareils d’orthopédie ou pour fractures
+9021.21.00.00 | Dents artificielles
+9021.29.00.00 | Autres articles et appareils de prothèse dentaire
+9021.31.00.00 | Prothèses articulaires
+9021.39.00.00 | Autres articles et appareils de prothèse non visés dans les sous positions précédentes
+9021.40.00.00 | Appareils pour faciliter l'audition aux sourds, à l'exclusion des parties et accessoires
+9021.50.00.00 | Stimulateurs cardiaques, à l'exclusion des parties et accessoires
+9021.90.00.00 | Autres articles et appareils d'orthopédie non visés dans les sous positions précédentes
+9022.12.00.00 | Appareils de tomographie pilotés par une machine automatique de traitement de l'information
+9022.13.00.00 | Autres appareils à rayon X pour l’art dentaire
+9022.14.00.00 | Autres appareils à rayon X pour usages médicaux, chirurgicaux ou vétérinaires
+9022.21.00.00 | Appareils utilisant les radiations alpha, bêta ou, gamma ou d’autres radiations ionisantes, même à usage médical, chirurgical, dentaire ou vétérinaire, y compris les appareils de radiophotographie ou de radiothérapie à usage médical, chirurgical, dentaire ou vétérinaire
+9022.30.00.00 | Tubes à rayons X
+9022.90.00.00 | Autres appareils à rayon X et appareils utilisant les radiations alpha, bêta ou, gamma ou d’autres radiations ionisantes, même à usage médical, y compris leurs parties et accessoires.
+Ex9025.11.00.00 | Thermomètres, à liquide, à lecture directe
+Ex9025.19.00.00 | Autres thermomètres

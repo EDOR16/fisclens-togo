@@ -745,3 +745,12 @@ Page `/bibliotheque/douane` et module `src/lib/bibliotheque/douane.ts`.
 - `tva-ml.json` : listes de l'article 195 et de l'annexe D du CGI, et de l'ordonnance n° 2020-012 (énergies renouvelables), ramenées à la nomenclature 2022. `conversions` garde chaque équivalence, `sansEquivalent` les codes laissés de côté.
 - `coutImportationMali` : ISCP sur valeur + tous les droits ; TVA sur le tout ; précompte de 5 % à part.
 - Non trouvés : produits et taux de la TAI et de la TCI, montants de la TIPP, annexe fiscale 2026.
+
+## Fichiers déposés le 21/12/2026 : Togo 2025 et douane du Bénin
+
+- `tg-cgi` passe de la mise à jour 2023 à l'édition OTR d'avril 2025 (652 articles) ; `tg-lpf` ajoute le livre des procédures fiscales (548). `scripts/textes/preparer_togo_benin.py` retire les notes de bas de page et sépare les deux livres. Le fichier n'a pas d'adresse publique connue (`url: null`).
+- Écarts trouvés avec les taux de 2023 : taux réduit de TVA de 10 % abrogé (art. 195) ; jeux de hasard 7 % au lieu de 5 % (art. 233, déjà 7 % dans `togo-rules.ts`) ; patente de la vente de véhicules d'occasion (art. 254). L'édition ne cite pas la loi : date à confirmer.
+- Annexe TVA (368 codes) : `scripts/textes/annexe_tva_togo.py` → `exonerations-tva-togo.ts`, appliquée à l'estimation d'importation. 19 codes ne sont exonérés qu'en partie (« Ex », riz sauf riz de luxe, butane domestique, manchons) : TVA comptée et signalée.
+- `bj-douane` (505 articles, édition de décembre 2020) et `bj-douane-cedeao` (313 articles, seule version française du code de la CEDEAO en ligne ici).
+- À contrôler : `sanctions-lpf.ts` et `calculatePenalitesRetard` face au LPF 2025 (l'art. 116 interdit le cumul avec l'art. 115 et fixe 10 %, l'art. 117 fixe 20 %, 40 % pour la TVA).
+- Déjà en ligne, rien à changer : RDC 2023, Guinée 2022, LF 2026 du Togo, CGI 2026 du Bénin et du Cameroun. L'extrait du Burkina Faso est un recueil privé de 12 pages, non repris.

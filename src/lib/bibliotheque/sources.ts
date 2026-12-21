@@ -50,7 +50,7 @@ export type TexteBibliotheque = {
 
 export const TEXTES: ReadonlyArray<TexteBibliotheque> = [
   // ─── Togo ───
-  { portee: "TG", nature: "CGI", titre: "Code général des impôts du Togo", version: "LF 2026 intégrée", url: null, langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "TG", nature: "CGI", titre: "Code général des impôts et livre des procédures fiscales du Togo", version: "édition 2025 (OTR)", url: null, langue: "fr", officielle: true, statut: "INTEGRE" },
 
   // ─── Bénin ───
   { portee: "BJ", nature: "CGI", titre: "Code général des impôts (loi n° 2021-15)", version: "à jour de la loi n° 2025-22 (LF 2026)", url: null, langue: "fr", officielle: true, statut: "INTEGRE" },
@@ -175,6 +175,7 @@ export const TEXTES: ReadonlyArray<TexteBibliotheque> = [
   { portee: "TG", nature: "DOUANE", titre: "Droits, taxes et redevances à l'importation et à l'exportation du Togo", version: "tableau en ligne au 08/12/2026", url: "https://togotrade.gouv.tg/menu/6", langue: "fr", officielle: true, statut: "INTEGRE", note: "Certaines assiettes ne sont pas précisées." },
   { portee: "TG", nature: "DOUANE", titre: "Code des douanes national du Togo (loi n° 2018-007)", version: "25/06/2018", url: "https://togotrade.gouv.tg/media/CODE_DES_DOUANES_NATIONAL_2017_3.pdf", langue: "fr", officielle: true, statut: "PARTIEL", note: "Document numérisé sans texte, deux pages manquantes : articles 1 à 20 lus." },
   { portee: "TG", nature: "DOUANE", titre: "Arrêté interministériel n° 005 (exportation de la noix de cajou)", version: "20/02/2026", url: "https://otr.tg/wp-content/uploads/2026/10/arrete-interministeriel-005-2026.pdf", langue: "fr", officielle: true, statut: "INTEGRE" },
+  { portee: "BJ", nature: "DOUANE", titre: "Code des douanes du Bénin (loi n° 2014-20), avec le code des douanes de la CEDEAO", version: "2e édition, décembre 2020", url: null, langue: "fr", officielle: true, statut: "INTEGRE", note: "Lois de finances postérieures à 2021 non intégrées." },
   { portee: "BJ", nature: "DOUANE", titre: "Tarif douanier du Bénin (TEC CEDEAO SH 2022)", version: "SH 2022", url: "https://douanes.gouv.bj/wp-content/uploads/2025/06/BJ-Tarif-Douanier-SH2022-a-jour_2.0.pdf", langue: "fr", officielle: true, statut: "INTEGRE", note: "Comparé au tarif de l'UEMOA : un seul droit diffère." },
   { portee: "CI", nature: "DOUANE", titre: "Tarif douanier de la Côte d'Ivoire avec les taxes nationales", version: "27/03/2026", url: "https://www.douanes.ci/info/tec", langue: "fr", officielle: true, statut: "INTEGRE", note: "Le document ne donne ni légende ni unité pour les taxes spécifiques." },
   { portee: "CI", nature: "DOUANE", titre: "Code des douanes de la Côte d'Ivoire, partie législative (loi n° 2022-975)", version: "2022", url: "https://www.douanes.ci/sites/default/files/code_de_douanes/Code_des_Douanes_Partie_Partie_Legis.pdf", langue: "fr", officielle: true, statut: "INTEGRE" },

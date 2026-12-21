@@ -57,7 +57,7 @@ PLURIEL_UNIQUE = re.compile(r"^(droits?\s+(d['’]accises|d['’]enregistrement|
 
 def nomme_un_impot(intitule):
     t = ARTICLE_DEFINI.sub("", libelle(intitule))
-    if not t or len(t) > 140 or not NOM.search(t) or HORS.match(t) or REGROUPEMENT.match(t) or not DEBUT.match(t):
+    if not t or len(t) > 220 or not NOM.search(t) or HORS.match(t) or REGROUPEMENT.match(t) or not DEBUT.match(t):
         return False
     # « Droits d'accises » est un impôt ; « Droits d'enregistrement et de timbre » en regroupe deux.
     return not (PLURIEL.match(t) and re.search(r",| et (de |d['’]|du |des )", t))

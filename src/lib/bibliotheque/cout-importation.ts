@@ -13,6 +13,7 @@ import { carburantGuineeBissau, iecCodeSeul, iecGuineeBissau, regimeIvaGuineeBis
 import { regimeTvaMali, taxeMali } from "@/lib/bibliotheque/accises-mali";
 import { alimentPeutEtreExonere, taxeSpecifiqueSenegal, tvaSenegal } from "@/lib/bibliotheque/accises-senegal";
 import { acciseTogo } from "@/lib/bibliotheque/accises-togo";
+import { exonerationTvaTogo } from "@/lib/bibliotheque/exonerations-tva-togo";
 import { ligneTec } from "@/lib/bibliotheque/douane";
 
 type Bi = { fr: string; en: string };
@@ -34,7 +35,7 @@ export type DemandeCout = {
   etat?: EtatVehicule;
   /** Véhicule de tourisme de 13 chevaux ou plus (accise). */
   treizeChevaux?: boolean;
-  /** Produit exonéré de TVA : choix de l'utilisateur, l'annexe TVA du CGI n'étant pas reprise ici. */
+  /** Produit exonéré de TVA : choix de l'utilisateur. Au Togo, l'annexe TVA du CGI s'applique aussi d'elle-même. */
   exonereTva?: boolean;
   /** Date de l'importation (AAAA-MM-JJ) ; aujourd'hui par défaut. */
   date?: string;
@@ -146,7 +147,8 @@ export function coutImportationTogo(d: DemandeCout): ResultatCout | null {
     });
   }
 
-  const sansTva = agricole || vehiculeAide || d.exonereTva === true;
+  const annexe = exonerationTvaTogo(code);
+  const sansTva = agricole || vehiculeAide || d.exonereTva === true || annexe?.etendue === "TOTALE";
   const horsTva = base + somme();
   if (!sansTva) ajouter("TVA", { fr: "Taxe sur la valeur ajoutée", en: "Value added tax" }, 0.18, horsTva, "CGI, art. 186 et 195");
   const totalTaxes = somme();
@@ -210,10 +212,15 @@ export function coutImportationTogo(d: DemandeCout): ResultatCout | null {
       en: `The June 2022 ECOWAS tariff published on Togo's trade portal gives a ${p}% customs duty. The more recent WAEMU tariff is used here: confirm with customs.`,
     });
   }
-  if (!sansTva) {
+  if (annexe?.etendue === "TOTALE") {
     notes.push({
-      fr: "Certains produits sont exonérés de TVA par l'annexe du code général des impôts, qui n'est pas reprise ici : cochez la case si c'est le cas.",
-      en: "Some products are VAT-exempt under an annex to the tax code that is not included here: tick the box if that applies.",
+      fr: "Produit exonéré de TVA : son code figure à l'annexe TVA du code général des impôts, édition 2025 (art. 180-V).",
+      en: "VAT-exempt product: its code is listed in the VAT annex to the 2025 tax code (art. 180-V).",
+    });
+  } else if (annexe && !sansTva) {
+    notes.push({
+      fr: `L'annexe TVA du code général des impôts n'exonère qu'une partie de ce code : « ${annexe.produit} ». La TVA est comptée ici ; cochez la case si votre produit est exonéré.`,
+      en: `The VAT annex to the tax code exempts only part of this code: “${annexe.produit}”. VAT is included here; tick the box if your product is exempt.`,
     });
   }
   return { code, designation: [tarif.libellePosition, tarif.contexte, tarif.designation].map((x) => x.replace(/^[-·/° ]+/, "")).filter(Boolean).join(" · "), valeur: d.valeur, valeurRetenue: base, lignes, totalTaxes, acompte, aPayer: totalTaxes + (acompte?.montant ?? 0), aConfirmer, notes, texteAConfirmer: TEXTE_TOGO };

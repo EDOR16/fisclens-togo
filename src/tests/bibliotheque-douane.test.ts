@@ -112,6 +112,22 @@ describe("coût d'une importation au Togo", () => {
     expect(r.lignes.map((l) => l.sigle)).toEqual(["DD", "RS", "PCS", "PC", "PNS"]);
   });
 
+  it("applique l'annexe TVA du CGI 2025, et signale les exonérations partielles", async () => {
+    const { coutImportationTogo } = await import("@/lib/bibliotheque/cout-importation");
+    const { ligneTec } = await import("@/lib/bibliotheque/douane");
+    const { CODES_ANNEXE_TVA_TOGO } = await import("@/lib/bibliotheque/exonerations-tva-togo");
+    expect(CODES_ANNEXE_TVA_TOGO).toHaveLength(368);
+    const tva = (code: string) => {
+      const r = coutImportationTogo({ code, valeur: 1_000_000, origine: "HORS_AFRIQUE", date: JOUR })!;
+      return [r.lignes.some((l) => l.sigle === "TVA"), r.notes.some((n) => n.fr.includes("annexe TVA"))];
+    };
+    expect(tva("3102.10.00.00")).toEqual([false, true]); // urée
+    expect(tva("1006.30.90.00")).toEqual([true, true]); // riz : sauf riz de luxe
+    expect(tva("2523.29.00.00")).toEqual([true, false]);
+    // Deux codes de l'annexe n'existent plus dans le tarif SH 2022.
+    expect(CODES_ANNEXE_TVA_TOGO.filter((c) => c.length === 13 && !ligneTec(c))).toEqual(["2939.40.00.00", "8443.90.00.00"]);
+  });
+
   it("applique les abattements de véhicules jusqu'au 31 décembre 2026 seulement", async () => {
     const { coutImportationTogo } = await import("@/lib/bibliotheque/cout-importation");
     const { ligneTec, rechercherTec } = await import("@/lib/bibliotheque/douane");

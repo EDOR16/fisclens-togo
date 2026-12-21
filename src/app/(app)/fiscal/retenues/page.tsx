@@ -69,7 +69,7 @@ export default function RetenuesPage() {
                   type="number"
                   value={montantRSR}
                   onChange={(e) => setMontantRSR(Math.max(0, Number(e.target.value)))}
-                  className="w-full mt-1 p-2 rounded-md border text-sm font-mono"
+                  className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-sm font-mono"
                 />
               </div>
               <div>
@@ -77,7 +77,7 @@ export default function RetenuesPage() {
                 <select
                   value={statutRSR}
                   onChange={(e) => setStatutRSR(e.target.value as any)}
-                  className="w-full mt-1 p-2 rounded-md border text-xs"
+                  className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs"
                 >
                   <option value="AVEC_ATTESTATION">Avec Attestation de régularité (3%)</option>
                   <option value="AVEC_NIF_SANS_ATTESTATION">Avec NIF sans attestation (5%)</option>
@@ -124,7 +124,7 @@ export default function RetenuesPage() {
                 type="number"
                 value={montantLoyer}
                 onChange={(e) => setMontantLoyer(Math.max(0, Number(e.target.value)))}
-                className="w-full mt-1 p-2 rounded-md border text-sm font-mono"
+                className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-sm font-mono"
               />
             </div>
 
@@ -150,13 +150,13 @@ export default function RetenuesPage() {
         </Card>
 
         {/* 3. RSNR Non-Résidents */}
-        <Card className="border-purple-200">
-          <CardHeader className="bg-purple-50/50 pb-3">
+        <Card className="border-purple-200 dark:border-purple-500/40">
+          <CardHeader className="bg-purple-50/50 dark:bg-purple-500/10 pb-3">
             <div className="flex items-center justify-between">
-              <Badge variant="outline" className="text-purple-700 border-purple-300">LPF art. 98</Badge>
+              <Badge variant="outline" className="text-purple-700 dark:text-purple-300 border-purple-300 dark:border-purple-500/40">LPF art. 98</Badge>
               <span className="text-xs text-muted-foreground">Taux fixe : 20%</span>
             </div>
-            <CardTitle className="text-base text-purple-900">
+            <CardTitle className="text-base text-purple-900 dark:text-purple-300">
               RSNR — Retenue sur Prestations des Non-Résidents
             </CardTitle>
             <CardDescription className="text-xs">
@@ -170,7 +170,7 @@ export default function RetenuesPage() {
                 type="number"
                 value={montantRSNR}
                 onChange={(e) => setMontantRSNR(Math.max(0, Number(e.target.value)))}
-                className="w-full mt-1 p-2 rounded-md border text-sm font-mono"
+                className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-sm font-mono"
               />
             </div>
 
@@ -179,7 +179,7 @@ export default function RetenuesPage() {
                 <span>Taux légal RSNR :</span>
                 <strong>20% sur le montant brut</strong>
               </div>
-              <div className="flex justify-between text-purple-900 font-bold text-sm pt-1 border-t">
+              <div className="flex justify-between text-purple-900 dark:text-purple-300 font-bold text-sm pt-1 border-t">
                 <span>Retenue RSNR due :</span>
                 <span className="font-mono text-base">{formatAmount(resRSNR.retenueRSNR)} FCFA</span>
               </div>
@@ -212,7 +212,7 @@ export default function RetenuesPage() {
                   type="number"
                   value={montantBIC}
                   onChange={(e) => setMontantBIC(Math.max(0, Number(e.target.value)))}
-                  className="w-full mt-1 p-2 rounded-md border text-sm font-mono"
+                  className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-sm font-mono"
                 />
               </div>
               <div>
@@ -220,7 +220,7 @@ export default function RetenuesPage() {
                 <select
                   value={statutBIC}
                   onChange={(e) => setStatutBIC(e.target.value as any)}
-                  className="w-full mt-1 p-2 rounded-md border text-xs"
+                  className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs"
                 >
                   <option value="CARTE_IMMATRICULATION">Carte d&apos;immatriculation valide (1%)</option>
                   <option value="NIF_SEUL">NIF sans carte d&apos;immatriculation (5%)</option>

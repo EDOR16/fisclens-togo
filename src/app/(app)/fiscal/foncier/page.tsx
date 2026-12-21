@@ -73,7 +73,7 @@ export default function FoncierPage() {
                 type="number"
                 value={vlcBati}
                 onChange={(e) => setVlcBati(Math.max(0, Number(e.target.value)))}
-                className="w-full mt-1 p-2 rounded-md border text-sm font-mono"
+                className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-sm font-mono"
               />
             </div>
 
@@ -98,7 +98,7 @@ export default function FoncierPage() {
                   max={10}
                   value={anneesConstruction}
                   onChange={(e) => setAnneesConstruction(Number(e.target.value))}
-                  className="w-16 p-1 border rounded text-xs text-center"
+                  className="w-16 p-1 border border-input bg-card text-foreground rounded text-xs text-center"
                 />
               </div>
             </div>
@@ -142,7 +142,7 @@ export default function FoncierPage() {
                 type="number"
                 value={valeurVenale}
                 onChange={(e) => setValeurVenale(Math.max(0, Number(e.target.value)))}
-                className="w-full mt-1 p-2 rounded-md border text-sm font-mono"
+                className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-sm font-mono"
               />
             </div>
 
@@ -182,7 +182,7 @@ export default function FoncierPage() {
               <select
                 value={typeLogement}
                 onChange={(e) => setTypeLogement(e.target.value)}
-                className="w-full mt-1 p-2 rounded-md border text-xs"
+                className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs"
               >
                 {TARIFS_TAXE_HABITATION.map((t) => (
                   <option key={t.type} value={t.type}>{t.label} — {formatAmount(t.montant)} FCFA</option>

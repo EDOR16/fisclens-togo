@@ -13,6 +13,7 @@
  * `dateEffet` (AAAA-MM-JJ, défaut : aujourd'hui).
  */
 
+import { calculerPenaliteRetard } from "@/lib/fiscal/sanctions-lpf";
 import { parametreBareme, parametreNombre, valeurTranche, type CleParametre, type Tranche } from "@/lib/pays/parametres";
 
 /** Date du jour au format AAAA-MM-JJ. */
@@ -754,23 +755,20 @@ export function calculatePrelevementBIC(valeurCafOuAchatGros: number, statut: "C
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 6. SANCTIONS & DÉFAILLANTS (LIVRE V & XIV LPF)
+// 6. SANCTIONS DU RETARD DE PAIEMENT (LPF TITRE III)
 // ═════════════════════════════════════════════════════════════════════════════
-export function calculatePenalitesRetard(montantDu: number, moisDeRetard = 1, apresMiseEnDemeure = false) {
-  // LPF art. 115 : 10% pour le 1er mois + 1% par mois suivant (minimum 1 000 FCFA)
-  // LPF art. 116 : Majoration 10% si dans les 15j de mise en demeure, 20% au-delà
-  const majorationMois1 = Math.round(montantDu * 0.10);
-  const majorationMoisSuivants = Math.max(1_000, Math.round(montantDu * 0.01 * Math.max(0, moisDeRetard - 1)));
-  const penaliteMiseEnDemeure = apresMiseEnDemeure ? Math.round(montantDu * 0.20) : 0;
-
-  const totalPenalites = majorationMois1 + majorationMoisSuivants + penaliteMiseEnDemeure;
+export function calculatePenalitesRetard(montantDu: number, moisDeRetard = 1, titreNonRegle = false) {
+  // LPF art. 115 : 10 % le premier mois, + 1 % par mois suivant, 1 000 FCFA au moins au total
+  // LPF art. 116 : 10 % si le titre reste impayé 15 jours après son exigibilité, sans cumul avec l'art. 115
+  const p = calculerPenaliteRetard(montantDu, moisDeRetard, titreNonRegle);
   return {
     montantPrincipal: montantDu,
-    majoration10Pct: majorationMois1,
-    interet1PctParMois: majorationMoisSuivants,
-    penaliteMiseEnDemeure,
-    totalPenalites,
-    totalExigible: montantDu + totalPenalites,
-    article: "LPF art. 115, 116",
+    majoration10Pct: p.premierMois,
+    interet1PctParMois: p.moisSuivants,
+    penaliteArt115: p.penaliteArt115,
+    majorationArt116: p.majorationArt116,
+    totalPenalites: p.total,
+    totalExigible: montantDu + p.total,
+    article: p.article,
   };
 }

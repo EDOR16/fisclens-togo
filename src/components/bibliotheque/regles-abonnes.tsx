@@ -2,6 +2,7 @@
 
 import type { ReglesPays } from "@/lib/pays/regles-pays";
 import { ContenuAbonnes } from "@/components/bibliotheque/acces-abonnes";
+import { REPLI, TITRE_REPLI } from "@/components/bibliotheque/elements";
 
 const dateFr = (iso: string) => iso.split("-").reverse().join("/");
 
@@ -13,29 +14,30 @@ export function ReglesAbonnes({ code }: { code: string }) {
       retour={`/bibliotheque/${code.toLowerCase()}`}
     >
       {(data) => (
-        <div className="space-y-4">
+        <div className="space-y-2">
           {data.categories.map((c) => (
-            <div key={c.code} className="overflow-x-auto rounded-lg border">
-              <p className="bg-muted/40 p-3 font-medium">{c.libelle}</p>
-              <table className="w-full text-sm">
-                <tbody>
-                  {c.lignes.map((l) => (
-                    <tr key={`${l.cle}-${l.debut}`} className="border-t align-top">
-                      <td className="p-3 font-medium">{l.libelle}</td>
-                      <td className="p-3">{l.valeur}</td>
-                      <td className="whitespace-nowrap p-3 text-xs">
+            <details key={c.code} className={REPLI}>
+              <summary className={TITRE_REPLI}>
+                <span className="min-w-0 flex-1">{c.libelle}</span>
+                <span className="text-sm font-normal tabular-nums text-muted-foreground">{c.lignes.length}</span>
+              </summary>
+              <ul className="divide-y border-t">
+                {c.lignes.map((l) => (
+                  <li key={`${l.cle}-${l.debut}`} className="grid gap-1 p-3 text-sm sm:grid-cols-[1fr_1.3fr_1fr] sm:gap-4">
+                    <p className="text-muted-foreground sm:text-foreground">{l.libelle}</p>
+                    <p className="font-semibold">{l.valeur}</p>
+                    <div className="text-xs text-muted-foreground">
+                      {l.reference}
+                      <span className="block">
                         {l.aVenir ? "à partir du " : "depuis le "}
                         {dateFr(l.debut)}
-                      </td>
-                      <td className="p-3 text-xs text-muted-foreground">
-                        {l.reference}
-                        {!l.validePar && <span className="block">À valider</span>}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                      </span>
+                      {!l.validePar && <span className="block">À valider</span>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </details>
           ))}
         </div>
       )}

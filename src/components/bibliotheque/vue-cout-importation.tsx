@@ -1,7 +1,9 @@
 import { coutImportation, estVehicule, estVehiculeSenegal, lireDemande, PAYS_COUT, type LigneCout, type PaysCout } from "@/lib/bibliotheque/cout-importation";
+import { ChoixFiche } from "@/components/bibliotheque/choix";
 
 type Langue = "fr" | "en";
-const CHAMP = "w-full rounded-md border bg-background px-3 py-2 text-sm";
+const BASE = { fr: "/bibliotheque/douane", en: "/library/customs" } as const;
+const CHAMP = "min-h-11 w-full rounded-lg border bg-background px-3 py-2 text-base";
 
 const PAYS: Array<{ code: PaysCout; fr: string; en: string }> = [
   { code: "BF", fr: "Burkina Faso", en: "Burkina Faso" },
@@ -31,44 +33,93 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
   const r = demande && coutImportation(demande);
 
   const ligne = (l: LigneCout) => (
-    <tr key={l.sigle} className="border-t align-top">
-      <td className="p-3">
-        <span className="font-medium">{l.sigle}</span> <span className="text-muted-foreground">{l.libelle[langue]}</span>
-        <span className="block text-xs text-muted-foreground" lang="fr">
+    <li key={l.sigle} className="flex items-start gap-3 p-3">
+      <div className="min-w-0 flex-1">
+        <p>
+          <span className="font-semibold">{l.sigle}</span> {l.libelle[langue]}
+        </p>
+        <p className="text-xs text-muted-foreground" lang="fr">
           {l.source}
-        </span>
-      </td>
-      <td className="whitespace-nowrap p-3 text-right">{l.taux === null ? "—" : pct(l.taux)}</td>
-      <td className="whitespace-nowrap p-3 text-right">{montant(l.montant)}</td>
-    </tr>
-  );
-  const total = (libelle: string, n: number) => (
-    <tr className="border-t bg-muted/40 font-semibold">
-      <td className="p-3" colSpan={2}>
-        {libelle}
-      </td>
-      <td className="whitespace-nowrap p-3 text-right">{montant(n)}</td>
-    </tr>
-  );
-
-  return (
-    <section id="cout" className="scroll-mt-20 space-y-4">
-      <div className="space-y-1">
-        <h2 className="text-xl font-semibold">{en ? `Estimate import duties and taxes: ${nom}` : `Estimer les droits et taxes d'une importation : ${nom}`}</h2>
-        <p className="max-w-3xl text-sm text-muted-foreground">
-          {en
-            ? `Rates ${aes ? "mostly " : ""}read in official texts, still to be validated by a local customs professional. Goods released for home use and originating outside ${aes ? "WAEMU and the AES" : "ECOWAS"}.`
-            : `Taux lus ${aes ? "surtout " : ""}dans les textes officiels, encore à valider par un professionnel local de la douane. Marchandises mises à la consommation et originaires d'un pays hors ${aes ? "UEMOA et hors AES" : "CEDEAO"}.`}
         </p>
       </div>
-      <nav aria-label={en ? "Country" : "Pays"} className="flex flex-wrap gap-2 text-sm">
-        {PAYS.map((p) => (
-          <a key={p.code} href={`?pays=${p.code}#cout`} aria-current={p.code === pays ? "true" : undefined} className={`rounded-full border px-3 py-1 ${p.code === pays ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}>
-            {p[langue]}
-          </a>
-        ))}
-      </nav>
-      <form method="get" action="#cout" className="grid max-w-3xl gap-3 sm:grid-cols-2">
+      <div className="shrink-0 whitespace-nowrap text-right tabular-nums">
+        <p className="font-medium">{montant(l.montant)}</p>
+        <p className="text-xs text-muted-foreground">{l.taux === null ? "—" : pct(l.taux)}</p>
+      </div>
+    </li>
+  );
+  const total = (libelle: string, n: number) => (
+    <li className="flex items-center justify-between gap-3 bg-secondary p-3 font-semibold">
+      <span>{libelle}</span>
+      <span className="whitespace-nowrap tabular-nums">{montant(n)}</span>
+    </li>
+  );
+  /** Un autre pays garde le produit et la valeur déjà saisis. */
+  const autrePays = (code: string) => {
+    const p = new URLSearchParams({ vue: "cout", pays: code });
+    for (const cle of ["code", "valeur"]) if (lire(cle)) p.set(cle, lire(cle));
+    return `${BASE[langue]}?${p.toString()}`;
+  };
+
+  return (
+    <section className="max-w-3xl space-y-4">
+      <ChoixFiche
+        langue={langue}
+        titre={en ? "Country of import" : "Pays d'importation"}
+        filtrer={en ? "Name of the State" : "Nom de l'État"}
+        pays={pays}
+        choisi={pays}
+        nom={nom}
+        detail={en ? "Import duties and taxes" : "Droits et taxes à l'importation"}
+        groupes={[{ options: PAYS.map((p) => ({ id: p.code, href: autrePays(p.code), label: p[langue], pays: p.code })) }]}
+      />
+      {soumis && !r && (
+        <p className="text-sm" role="alert">
+          {en
+            ? "No estimate: check that the code has 10 digits and is in the tariff, and that the value is a positive amount."
+            : "Pas d'estimation : vérifiez que le code a 10 chiffres et figure au tarif, et que la valeur est un montant positif."}
+        </p>
+      )}
+      {r && (
+        <div className="space-y-4">
+          <div className="space-y-1 rounded-xl border bg-card p-4">
+            <p className="text-sm text-muted-foreground">{en ? "Estimated amount payable to customs" : "Estimation à payer à la douane"}</p>
+            <p className="text-3xl font-semibold tabular-nums">{montant(r.acompte ? r.aPayer : r.totalTaxes)}</p>
+            <p className="text-sm">
+              <span className="font-medium tabular-nums">{r.code}</span> <span lang="fr">{r.designation}</span>
+            </p>
+          </div>
+          {!simple && (sn ? estVehiculeSenegal(r.code) && !r.lignes.some((l) => l.sigle === "DE") : estVehicule(r.code) && !demande?.etat) && (
+            <p className="text-sm text-warning" role="alert">
+              {en ? "This code is a vehicle: choose its condition, as the amount depends on it." : "Ce code est un véhicule : choisissez son état, car le montant en dépend."}
+            </p>
+          )}
+          <ul className="divide-y overflow-hidden rounded-xl border bg-card text-sm">
+            <li className="flex items-center justify-between gap-3 p-3">
+              <span>
+                {r.valeurRetenue === r.valeur ? (en ? "Customs value" : "Valeur en douane") : en ? "Customs value after reduction" : "Valeur en douane après abattement"}
+              </span>
+              <span className="whitespace-nowrap font-medium tabular-nums">{montant(r.valeurRetenue)}</span>
+            </li>
+            {r.lignes.map(ligne)}
+            {total(en ? "Duties and taxes" : "Droits et taxes", r.totalTaxes)}
+            {r.acompte && ligne(r.acompte)}
+            {r.acompte && total(en ? "Payable to customs, with the tax advance" : "À payer à la douane, acompte compris", r.aPayer)}
+          </ul>
+          <div className="space-y-2">
+            <h2 className="text-lg font-semibold">{en ? "Not included in the total" : "Non compris dans le total"}</h2>
+            <p className="text-sm text-muted-foreground">{r.texteAConfirmer[langue]}</p>
+            <ul className="divide-y overflow-hidden rounded-xl border bg-card text-sm">{r.aConfirmer.map(ligne)}</ul>
+          </div>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+            {r.notes.map((n) => (
+              <li key={n.fr}>{n[langue]}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <form method="get" action={BASE[langue]} className="grid gap-4 rounded-xl border bg-card p-4 sm:grid-cols-2">
+        <input type="hidden" name="vue" value="cout" />
         <input type="hidden" name="pays" value={pays} />
         <label className="space-y-1 text-sm">
           <span>{en ? "Product code (10 digits)" : "Code du produit (10 chiffres)"}</span>
@@ -125,81 +176,27 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
         )}
         <div className="space-y-2 self-end text-sm">
           {!sn && !ml && pays !== "NE" && pays !== "GW" && (
-            <label className="flex items-center gap-2">
-              <input type="checkbox" name="cv" value="1" defaultChecked={lire("cv") === "1"} />
+            <label className="flex min-h-10 items-center gap-3">
+              <input type="checkbox" className="h-5 w-5 accent-primary" name="cv" value="1" defaultChecked={lire("cv") === "1"} />
               {en ? "Passenger car of 13 fiscal horsepower or more" : "Véhicule de tourisme de 13 chevaux ou plus"}
             </label>
           )}
-          <label className="flex items-center gap-2">
-            <input type="checkbox" name="exo" value="1" defaultChecked={lire("exo") === "1"} />
+          <label className="flex min-h-10 items-center gap-3">
+            <input type="checkbox" className="h-5 w-5 accent-primary" name="exo" value="1" defaultChecked={lire("exo") === "1"} />
             {en ? "VAT-exempt product" : "Produit exonéré de TVA"}
           </label>
         </div>
         <div className="sm:col-span-2">
-          <button type="submit" className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground">
+          <button type="submit" className="min-h-11 w-full rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground sm:w-auto">
             {en ? "Estimate" : "Estimer"}
           </button>
         </div>
       </form>
-
-      {soumis && !r && (
-        <p className="text-sm" role="alert">
-          {en
-            ? "No estimate: check that the code has 10 digits and is in the tariff, and that the value is a positive amount."
-            : "Pas d'estimation : vérifiez que le code a 10 chiffres et figure au tarif, et que la valeur est un montant positif."}
-        </p>
-      )}
-      {r && (
-        <div className="max-w-3xl space-y-4">
-          <p className="text-sm">
-            <span className="font-mono text-xs">{r.code}</span> · <span lang="fr">{r.designation}</span>
-          </p>
-          {!simple && (sn ? estVehiculeSenegal(r.code) && !r.lignes.some((l) => l.sigle === "DE") : estVehicule(r.code) && !demande?.etat) && (
-            <p className="text-sm" role="alert">
-              {en ? "This code is a vehicle: choose its condition, as the amount depends on it." : "Ce code est un véhicule : choisissez son état, car le montant en dépend."}
-            </p>
-          )}
-          <div className="overflow-x-auto rounded-lg border">
-            <table className="w-full text-sm">
-              <thead className="bg-muted/40">
-                <tr className="text-left">
-                  <th className="p-3 font-medium">{en ? "Duty or tax" : "Droit ou taxe"}</th>
-                  <th className="p-3 text-right font-medium">{en ? "Rate" : "Taux"}</th>
-                  <th className="p-3 text-right font-medium">{en ? "Amount" : "Montant"}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="border-t">
-                  <td className="p-3" colSpan={2}>
-                    {r.valeurRetenue === r.valeur ? (en ? "Customs value" : "Valeur en douane") : en ? "Customs value after reduction" : "Valeur en douane après abattement"}
-                  </td>
-                  <td className="whitespace-nowrap p-3 text-right">{montant(r.valeurRetenue)}</td>
-                </tr>
-                {r.lignes.map(ligne)}
-                {total(en ? "Duties and taxes" : "Droits et taxes", r.totalTaxes)}
-                {r.acompte && ligne(r.acompte)}
-                {r.acompte && total(en ? "Payable to customs, with the tax advance" : "À payer à la douane, acompte compris", r.aPayer)}
-              </tbody>
-            </table>
-          </div>
-          <div className="space-y-2">
-            <h3 className="font-semibold">{en ? "Not included in the total" : "Non compris dans le total"}</h3>
-            <p className="text-sm text-muted-foreground">
-              {r.texteAConfirmer[langue]}
-            </p>
-            <div className="overflow-x-auto rounded-lg border">
-              <table className="w-full text-sm">
-                <tbody>{r.aConfirmer.map(ligne)}</tbody>
-              </table>
-            </div>
-          </div>
-          <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-            {r.notes.map((n) => (
-              <li key={n.fr}>{n[langue]}</li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <p className="text-sm text-muted-foreground">
+        {en
+          ? `Rates ${aes ? "mostly " : ""}read in official texts, still to be validated by a local customs professional. Goods released for home use and originating outside ${aes ? "WAEMU and the AES" : "ECOWAS"}.`
+          : `Taux lus ${aes ? "surtout " : ""}dans les textes officiels, encore à valider par un professionnel local de la douane. Marchandises mises à la consommation et originaires d'un pays hors ${aes ? "UEMOA et hors AES" : "CEDEAO"}.`}
+      </p>
     </section>
   );
 }

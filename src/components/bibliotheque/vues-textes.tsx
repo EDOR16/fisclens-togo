@@ -6,7 +6,8 @@ import { PAYS_OHADA, paysParCode } from "@/lib/pays/registre";
 import { NOMS_ANGLAIS } from "@/lib/bibliotheque/noms-anglais";
 import { CODES_ARTICLES, articlesDuCode, codeArticles, rechercherArticles, sommaire, type CodeArticles } from "@/lib/bibliotheque/textes-articles";
 import { ABONNEMENT_BIBLIOTHEQUE } from "@/lib/bibliotheque/acces";
-import { BASE_TEXTES, PAGE_AVEC_BARRE, ResultatsTextes, intitule, libelleArticle } from "@/components/bibliotheque/resultats-textes";
+import { BASE_TEXTES, ResultatsTextes, intitule, libelleArticle } from "@/components/bibliotheque/resultats-textes";
+import { ONGLET, PAGE_AVEC_BARRE, PAGE_RUBRIQUE, RANGEE_ONGLETS, TITRE_PAGE } from "@/components/bibliotheque/elements";
 import { RechercheTextes, type GroupeTextes } from "@/components/bibliotheque/recherche-textes";
 import { BarreTextes } from "@/components/bibliotheque/barre-textes";
 import { LectureArticle } from "@/components/bibliotheque/lecture-article";
@@ -222,15 +223,15 @@ export async function VueAccueilTextes({ langue, q, code, famille: demandee }: {
   const cemac = famille === "douanes" ? manquants.filter((p) => CEMAC.includes(p)) : [];
   const total = meta ? (await articlesDuCode(code)).length : nombres.reduce((a, b) => a + b, 0);
   return (
-    <div className={`${PAGE_AVEC_BARRE} space-y-5 sm:space-y-6`}>
-      <h1 className="text-2xl font-semibold sm:text-3xl">{t.titre}</h1>
-      <nav className="-mx-4 flex gap-1 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0" aria-label={t.titre}>
+    <div className={PAGE_RUBRIQUE}>
+      <h1 className={TITRE_PAGE}>{t.titre}</h1>
+      <nav className={RANGEE_ONGLETS} aria-label={t.titre}>
         {FAMILLES.map((f) => (
           <Link
             key={f}
             href={adresse(langue, f)}
             aria-current={f === famille ? "page" : undefined}
-            className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium ${f === famille ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+            className={ONGLET(f === famille)}
           >
             <span className="sm:hidden">{t.onglets[f]}</span>
             <span className="hidden sm:inline">{t[f]}</span> ({CODES_PAR_FAMILLE[f].length})
@@ -255,7 +256,7 @@ export async function VueAccueilTextes({ langue, q, code, famille: demandee }: {
         <h2 className="text-xl font-semibold">{t[famille]}</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {codes.map((c, i) => (
-            <Link key={c.id} href={`${BASE_TEXTES[langue]}/${c.id}` as Route} className="rounded-lg border p-4 transition hover:border-primary">
+            <Link key={c.id} href={`${BASE_TEXTES[langue]}/${c.id}` as Route} className="rounded-xl border bg-card p-4 transition-colors hover:border-primary">
               <p className="flex items-center gap-2 font-semibold">
                 <DrapeauPays code={c.pays} className="h-4 w-6 rounded-sm" /> {nomPays(c.pays, langue)}
               </p>

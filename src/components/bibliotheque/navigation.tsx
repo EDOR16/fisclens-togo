@@ -4,9 +4,10 @@ import * as React from "react";
 import Link from "next/link";
 import type { Route } from "next";
 import { usePathname, useRouter } from "next/navigation";
-import { BookOpen, ChevronRight, Menu, Search, X } from "lucide-react";
+import { BookOpen, Menu, Search, X } from "lucide-react";
 import { ABONNEMENT_BIBLIOTHEQUE } from "@/lib/bibliotheque/acces";
 import { DrapeauPays } from "@/components/ui/selecteur-pays";
+import { ONGLET } from "@/components/bibliotheque/elements";
 import { cn } from "@/lib/utils";
 
 export type Langue = "fr" | "en";
@@ -42,7 +43,6 @@ const TEXTES = {
     connexion: "Se connecter",
     abonnement: "S'abonner",
     menu: "Menu",
-    accueil: "Bibliothèque",
   },
   en: {
     titre: "Tax Library",
@@ -53,7 +53,6 @@ const TEXTES = {
     connexion: "Sign in",
     abonnement: "Subscribe",
     menu: "Menu",
-    accueil: "Library",
   },
 } as const;
 
@@ -280,29 +279,6 @@ export function EnTeteBibliotheque({ langue, etats }: { langue: Langue; etats: E
   );
 }
 
-/** Fil d'Ariane : Bibliothèque › UEMOA › Bénin. */
-export function FilAriane({ langue, etapes }: { langue: Langue; etapes: Array<{ label: string; href?: string }> }) {
-  return (
-    <nav aria-label="Fil d'Ariane" className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
-      <Link href={RACINE[langue] as Route} className="hover:text-foreground">
-        {TEXTES[langue].accueil}
-      </Link>
-      {etapes.map((e) => (
-        <React.Fragment key={e.label}>
-          <ChevronRight className="h-3.5 w-3.5 opacity-60" />
-          {e.href ? (
-            <Link href={e.href as Route} className="hover:text-foreground">
-              {e.label}
-            </Link>
-          ) : (
-            <span className="text-foreground">{e.label}</span>
-          )}
-        </React.Fragment>
-      ))}
-    </nav>
-  );
-}
-
 /** Sommaire collant d'une fiche : suit la section lue à l'écran. */
 export function SommaireFiche({ sections }: { sections: Array<{ id: string; label: string }> }) {
   const [actif, setActif] = React.useState(sections[0]?.id);
@@ -321,17 +297,11 @@ export function SommaireFiche({ sections }: { sections: Array<{ id: string; labe
     return () => obs.disconnect();
   }, [sections]);
   return (
-    <nav className="sticky top-[57px] z-30 -mx-4 overflow-x-auto border-b border-foreground/10 bg-background/85 px-4 backdrop-blur">
-      <ul className="flex gap-1 py-2">
+    <nav className="sticky top-[3.3rem] z-30 -mx-4 overflow-x-auto border-b bg-background px-4 [scrollbar-width:none]">
+      <ul className="flex gap-1">
         {sections.map((s) => (
           <li key={s.id}>
-            <a
-              href={`#${s.id}`}
-              className={cn(
-                "block whitespace-nowrap rounded-full px-3 py-1 text-sm transition-colors",
-                actif === s.id ? "bg-foreground text-background" : "text-foreground/70 hover:bg-foreground/5 hover:text-foreground",
-              )}
-            >
+            <a href={`#${s.id}`} aria-current={actif === s.id ? "true" : undefined} className={cn("block", ONGLET(actif === s.id))}>
               {s.label}
             </a>
           </li>

@@ -4,61 +4,54 @@ import { SIGLES_BF, SIGLES_CI, SIGLES_GW, SIGLES_ML, SIGLES_NE, SIGLES_SN, SIGLE
 const pct = (t: number, langue: "fr" | "en") =>
   langue === "fr" ? `${(Math.round(t * 1e4) / 100).toLocaleString("fr-FR")} %` : `${(Math.round(t * 1e4) / 100).toLocaleString("en-GB")}%`;
 
+const libelleSigle = (sigle: string) =>
+  SIGLES_CI[sigle] ?? SIGLES_TG[sigle] ?? SIGLES_SN[sigle] ?? SIGLES_BF[sigle] ?? SIGLES_ML[sigle] ?? SIGLES_NE[sigle] ?? SIGLES_GW[sigle];
+
+/** Lignes d'un tarif : le produit, son droit de douane, puis les autres taxes quand le tarif national les donne. */
 export function TableauTarif({ lignes, langue = "fr" }: { lignes: LigneTarif[]; langue?: "fr" | "en" }) {
   const en = langue === "en";
-  const national = lignes.some((l) => l.autres !== undefined);
   return (
-    <div className="overflow-x-auto rounded-lg border">
-      <table className="w-full text-sm">
-        <thead className="bg-muted/40">
-          <tr className="text-left">
-            <th className="p-3 font-medium">Code</th>
-            <th className="p-3 font-medium">{en ? "Description (official French text)" : "Désignation"}</th>
-            <th className="p-3 font-medium">{en ? "Customs duty" : "Droit de douane"}</th>
-            {national && <th className="p-3 font-medium">{en ? "VAT" : "TVA"}</th>}
-            {national && <th className="p-3 font-medium">{en ? "Other taxes" : "Autres taxes"}</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {lignes.map((l) => (
-            <tr key={l.code} className="border-t align-top">
-              <td className="whitespace-nowrap p-3 font-mono text-xs">{l.code}</td>
-              <td className="p-3" lang="fr">
-                <span className="block text-xs text-muted-foreground">
-                  {l.position} · {l.libellePosition}
-                  {l.contexte && ` · ${l.contexte}`}
-                </span>
-                {l.designation || <span className="text-muted-foreground" lang={langue}>{en ? "see the official tariff" : "voir le tarif officiel"}</span>}
-              </td>
-              <td className="p-3 font-medium">
-                {l.droit === null ? <span className="text-xs font-normal text-muted-foreground">{en ? "not read: see the official tariff" : "non lu : voir le tarif officiel"}</span> : pct(l.droit, langue)}
-                {l.droitPortail !== undefined && (
-                  <span className="block text-xs font-normal text-muted-foreground">
-                    {en ? `2022 ECOWAS tariff: ${pct(l.droitPortail, langue)}` : `tarif CEDEAO de 2022 : ${pct(l.droitPortail, langue)}`}
-                  </span>
-                )}
-                {l.droitCommun !== undefined && (
-                  <span className="block text-xs font-normal text-muted-foreground">
-                    {en ? `WAEMU tariff: ${pct(l.droitCommun, langue)}` : `tarif UEMOA : ${pct(l.droitCommun, langue)}`}
-                  </span>
-                )}
-              </td>
-              {national && <td className="whitespace-nowrap p-3">{l.tva === undefined || l.tva === null ? "—" : pct(l.tva, langue)}</td>}
-              {national && (
-                <td className="p-3 text-xs">
-                  {l.autres?.length
-                    ? l.autres.map((a) => (
-                        <span key={a.sigle} className="block whitespace-nowrap" title={(SIGLES_CI[a.sigle] ?? SIGLES_TG[a.sigle] ?? SIGLES_SN[a.sigle] ?? SIGLES_BF[a.sigle] ?? SIGLES_ML[a.sigle] ?? SIGLES_NE[a.sigle] ?? SIGLES_GW[a.sigle])?.[langue]}>
-                          <span className="font-medium">{a.sigle}</span> {a.valeur}
-                        </span>
-                      ))
-                    : "—"}
-                </td>
+    <ul className="space-y-2">
+      {lignes.map((l) => (
+        <li key={l.code} className="space-y-2 rounded-xl border bg-card p-3 text-sm">
+          <div className="flex items-start gap-3">
+            <div className="min-w-0 flex-1 space-y-1">
+              <p className="font-semibold tabular-nums">{l.code}</p>
+              <p lang="fr">{l.designation || <span className="text-muted-foreground" lang={langue}>{en ? "see the official tariff" : "voir le tarif officiel"}</span>}</p>
+              <p className="text-xs text-muted-foreground" lang="fr">
+                {l.position}, {l.libellePosition}
+                {l.contexte && ` · ${l.contexte}`}
+              </p>
+            </div>
+            <div className="max-w-[8rem] shrink-0 rounded-lg bg-secondary px-3 py-1.5 text-center">
+              <p className="text-[11px] leading-tight text-muted-foreground">{en ? "Customs duty" : "Droit de douane"}</p>
+              {l.droit === null ? (
+                <p className="text-xs">{en ? "not read: see the official tariff" : "non lu : voir le tarif officiel"}</p>
+              ) : (
+                <p className="text-lg font-semibold tabular-nums">{pct(l.droit, langue)}</p>
               )}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+            </div>
+          </div>
+          {(l.droitPortail !== undefined || l.droitCommun !== undefined) && (
+            <p className="text-xs text-muted-foreground">
+              {l.droitPortail !== undefined && <span className="block">{en ? `2022 ECOWAS tariff: ${pct(l.droitPortail, langue)}` : `Tarif CEDEAO de 2022 : ${pct(l.droitPortail, langue)}`}</span>}
+              {l.droitCommun !== undefined && <span className="block">{en ? `WAEMU tariff: ${pct(l.droitCommun, langue)}` : `Tarif UEMOA : ${pct(l.droitCommun, langue)}`}</span>}
+            </p>
+          )}
+          {l.autres !== undefined && (
+            <ul className="flex flex-wrap gap-1.5 text-xs">
+              <li className="rounded-lg border px-2 py-1">
+                <span className="font-semibold">{en ? "VAT" : "TVA"}</span> {l.tva === undefined || l.tva === null ? "—" : pct(l.tva, langue)}
+              </li>
+              {l.autres.map((a) => (
+                <li key={a.sigle} className="rounded-lg border px-2 py-1" title={libelleSigle(a.sigle)?.[langue]}>
+                  <span className="font-semibold">{a.sigle}</span> {a.valeur}
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }

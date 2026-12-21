@@ -15,6 +15,7 @@ import { MONNAIES, synthesePays } from "@/lib/bibliotheque/synthese";
 import { codesDuPays } from "@/lib/bibliotheque/textes-articles";
 import { InventaireImpotsPays } from "@/components/bibliotheque/vues-impots";
 import { inventaireDuPays } from "@/lib/bibliotheque/inventaire-impots";
+import { BOUTON_SECONDAIRE, LIEN_TEXTE } from "@/components/bibliotheque/elements";
 import { EnTeteFiche, EtatsVoisins } from "@/components/bibliotheque/fiche-entete";
 
 export const revalidate = 86400;
@@ -35,7 +36,7 @@ const STATUT: Record<TexteBibliotheque["statut"], string> = {
 
 function ListeTextes({ textes }: { textes: TexteBibliotheque[] }) {
   return (
-    <ul className="divide-y rounded-lg border">
+    <ul className="divide-y rounded-xl border bg-card">
       {textes.map((t) => (
         <li key={`${t.portee}-${t.titre}`} className="flex flex-wrap items-start justify-between gap-2 p-3 text-sm">
           <div>
@@ -80,7 +81,7 @@ export default function FichePaysPage({ params }: Props) {
   const textesZone = TEXTES.filter((t) => t.portee === pays.zone);
 
   return (
-    <div className="space-y-8">
+    <div className="flex min-h-[calc(100dvh-5.6rem)] flex-col space-y-8">
       <EnTeteFiche
         pays={pays}
         langue="fr"
@@ -105,9 +106,9 @@ export default function FichePaysPage({ params }: Props) {
 
       <section id="en-bref" className="space-y-3">
         <h2 className="text-xl font-semibold">En bref</h2>
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-2 md:grid-cols-2">
           {gratuits.map(({ theme, ligne, zone }) => (
-            <div key={theme.code} className="rounded-lg border p-4">
+            <div key={theme.code} className="rounded-xl border bg-card p-4">
               <p className="text-sm text-muted-foreground">{theme.libelle}</p>
               <p className="text-2xl font-semibold">{ligne?.affichage ?? "—"}</p>
               {ligne?.note && <p className="text-xs text-muted-foreground">{ligne.note}</p>}
@@ -122,7 +123,7 @@ export default function FichePaysPage({ params }: Props) {
           ))}
         </div>
         {regles.impots.length > 0 && (
-          <div className="rounded-lg border p-4">
+          <div className="rounded-xl border bg-card p-4">
             <p className="mb-2 text-sm font-medium">Principaux impôts suivis</p>
             <ul className="grid gap-1 text-sm md:grid-cols-2">
               {regles.impots.map((i) => (
@@ -134,7 +135,7 @@ export default function FichePaysPage({ params }: Props) {
             </ul>
           </div>
         )}
-        <Link href={`/bibliotheque/comparer?pays=${pays.code}` as Route} className="inline-block text-sm underline">
+        <Link href={`/bibliotheque/comparer?pays=${pays.code}` as Route} className={BOUTON_SECONDAIRE}>
           Comparer {pays.nom} aux autres États
         </Link>
       </section>
@@ -144,7 +145,7 @@ export default function FichePaysPage({ params }: Props) {
       <section id="textes" className="space-y-3">
         <h2 className="text-xl font-semibold">Textes de référence</h2>
         {codesDuPays(pays.code).map((c) => (
-          <Link key={c.id} href={`/bibliotheque/textes/${c.id}` as Route} className="block text-sm underline">
+          <Link key={c.id} href={`/bibliotheque/textes/${c.id}` as Route} className={LIEN_TEXTE}>
             Lire et chercher dans {c.annexe ? "l'" : "le "}{c.titre.charAt(0).toLowerCase() + c.titre.slice(1)}, article par article
           </Link>
         ))}

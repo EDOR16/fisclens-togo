@@ -9,9 +9,6 @@ import { DrapeauPays } from "@/components/ui/selecteur-pays";
 
 export const BASE_TEXTES = { fr: "/bibliotheque/textes", en: "/library/texts" } as const;
 
-/** Hauteur minimale de la page, pour que la barre reste en bas même quand il y a peu à lire. */
-export const PAGE_AVEC_BARRE = "flex min-h-[calc(100dvh-5.6rem)] flex-col md:block md:min-h-0";
-
 export const libelleArticle = (numero: string) => (numero.startsWith("Annexe") ? numero : `Article ${numero}`);
 /** Dernier niveau de l'intitulé : ce dont parle l'article. */
 export const intitule = (chemin: string) => chemin.split(" › ").at(-1) ?? "";

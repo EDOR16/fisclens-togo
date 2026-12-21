@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DOUANES_NATIONALES, REGIMES_DOUANIERS, TARIFS, codeTarif, rechercherTec, regimeDe, NOMBRE_LIGNES_TEC_UEMOA } from "@/lib/bibliotheque/douane";
-import { articlesDuCode } from "@/lib/bibliotheque/textes-articles";
+import { articlesDuCode, codeArticles, codesDuPays } from "@/lib/bibliotheque/textes-articles";
 
 describe("régimes douaniers communautaires", () => {
   it("UEMOA : cinq bandes du TEC 2022 et trois prélèvements lus dans le tarif", () => {
@@ -81,9 +81,22 @@ describe("tarifs nationaux", () => {
     expect(TARIFS).toHaveLength(9);
   });
 
+  it("les 17 États ont une fiche douane et les six de la CEMAC partagent le même code", async () => {
+    expect(new Set(DOUANES_NATIONALES.map((d) => d.pays)).size).toBe(17);
+    for (const pays of ["CM", "CF", "CG", "GA", "GQ", "TD"]) {
+      expect(codesDuPays(pays).filter((c) => c.douane).map((c) => c.id), pays).toEqual(["cemac-douane"]);
+      expect(DOUANES_NATIONALES.find((d) => d.pays === pays)?.codeEnLigne, pays).toBe("cemac-douane");
+    }
+    for (const d of DOUANES_NATIONALES) if (d.codeImpots) expect(codeArticles(d.codeImpots)?.pays, d.pays).toBe(d.pays);
+    const a = await articlesDuCode("cemac-douane");
+    expect(a[1].texte).toContain("République du Tchad");
+    // Le document imprime deux fois « Article 24 » ; le second est le 25.
+    expect(a[24].texte).toContain("les droits de douane sont perçus suivant l’origine des marchandises");
+  });
+
   it("chaque code des douanes annoncé est en ligne, articles complets et dans l'ordre", async () => {
-    const attendus: Record<string, number> = { "ci-douane": 478, "ml-douane": 462, "gn-douane": 466, "cd-douane": 403, "sn-douane": 429, "bf-douane": 474, "ne-douane": 382, "gw-douane": 313 };
-    const annonces = DOUANES_NATIONALES.flatMap((d) => (d.codeEnLigne ? [d.codeEnLigne] : []));
+    const attendus: Record<string, number> = { "ci-douane": 478, "ml-douane": 462, "gn-douane": 466, "cd-douane": 403, "sn-douane": 429, "bf-douane": 474, "ne-douane": 382, "gw-douane": 313, "bj-douane": 489, "cemac-douane": 492 };
+    const annonces = [...new Set(DOUANES_NATIONALES.flatMap((d) => (d.codeEnLigne ? [d.codeEnLigne] : [])))];
     expect(annonces.sort()).toEqual(Object.keys(attendus).sort());
     for (const id of annonces) {
       const n = (await articlesDuCode(id)).map((a) => parseInt(a.numero, 10)).filter((x, i, t) => x !== t[i - 1]);

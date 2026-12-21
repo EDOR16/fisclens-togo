@@ -26,15 +26,25 @@ const CODES_PAR_FAMILLE = {
 type Famille = keyof typeof CODES_PAR_FAMILLE;
 const FAMILLES: Famille[] = ["impots", "douanes", "annexes"];
 const familleDe = (c: CodeArticles): Famille => (c.annexe ? "annexes" : c.douane ? "douanes" : "impots");
-/** États de la CEMAC : un seul code des douanes pour les six. */
-const CEMAC = ["CM", "CF", "CG", "GA", "GQ", "TD"];
-
 const adresse = (langue: Langue, famille: Famille) => (famille === "impots" ? BASE_TEXTES[langue] : `${BASE_TEXTES[langue]}?famille=${famille}`) as Route;
 
 const APERCU = 5;
 /** Résultats affichés d'un coup quand la bibliothèque est ouverte à tous. */
 const MAX_RESULTATS = 100;
 const nomPays = (code: string, l: Langue) => (l === "en" ? (NOMS_ANGLAIS[code] ?? code) : (paysParCode(code)?.nom ?? code));
+const nomsEtats = (c: CodeArticles, l: Langue) => (c.etats ?? []).map((p) => nomPays(p, l)).sort((a, b) => a.localeCompare(b, l)).join(", ");
+
+/** Drapeau de l'État ; pour un texte commun, ceux de tous ses États. */
+function Drapeaux({ code, className }: { code: CodeArticles; className: string }) {
+  if (!code.etats) return <DrapeauPays code={code.pays} className={className} />;
+  return (
+    <span className="flex shrink-0 flex-wrap gap-1" aria-hidden="true">
+      {code.etats.map((p) => (
+        <DrapeauPays key={p} code={p} className="h-4 w-6 rounded-sm" />
+      ))}
+    </span>
+  );
+}
 
 const T = {
   fr: {
@@ -62,14 +72,13 @@ const T = {
       },
       douanes: {
         TG: "code national de 2018 (loi n° 2018-007), disponible seulement en image.",
-        KM: "la version 2024 est sur un serveur de la douane dont le certificat de sécurité est invalide.",
-        CEMAC: "code des douanes de la CEMAC révisé en 2019, à reprendre ; le code harmonisé CEEAC-CEMAC, prévu au 1er janvier 2026, n'a été trouvé qu'en vente chez un éditeur privé.",
+        KM: "la version 2024 est publiée par le ministère de la Justice, à reprendre.",
       },
       annexes: {},
     } as Record<Famille, Record<string, string>>,
     note: {
       impots: "Guinée-Bissau : pas de code général unique, les impôts sont répartis en plusieurs lois en portugais.",
-      douanes: "",
+      douanes: "CEMAC : le code harmonisé CEEAC-CEMAC, adopté le 18 octobre 2024, n'a été trouvé qu'en vente chez un éditeur privé. Demandez à la douane s'il remplace déjà le code de 2019 dans votre pays.",
       annexes: "Bénin, Burkina Faso, Niger, Cameroun et Tchad : les changements des lois de finances 2026 sont déjà intégrés dans le code des impôts. Les annexes des autres États ne sont pas encore reprises. Une annexe modifie le code : elle ne le remplace pas.",
     } as Record<Famille, string>,
     officiel: "Document officiel",
@@ -105,14 +114,13 @@ const T = {
       },
       douanes: {
         TG: "2018 national code (law no. 2018-007), only available as images.",
-        KM: "the 2024 version is on a customs server whose security certificate is invalid.",
-        CEMAC: "CEMAC customs code revised in 2019, still to be added; the harmonised ECCAS-CEMAC code, due on 1 January 2026, was only found on sale from a private publisher.",
+        KM: "the 2024 version is published by the Ministry of Justice and still to be added.",
       },
       annexes: {},
     } as Record<Famille, Record<string, string>>,
     note: {
       impots: "Guinea-Bissau: no single general code, taxes are spread over several laws in Portuguese.",
-      douanes: "",
+      douanes: "CEMAC: the harmonised ECCAS-CEMAC code, adopted on 18 October 2024, was only found on sale from a private publisher. Ask customs whether it already replaces the 2019 code in your country.",
       annexes: "Benin, Burkina Faso, Niger, Cameroon and Chad: the changes made by the 2026 finance laws are already included in the tax code. The annexes of the other States are not included yet. An annex amends the code; it does not replace it.",
     } as Record<Famille, string>,
     officiel: "Official document",
@@ -132,7 +140,7 @@ function Recherche({ langue, famille, q, code, articles }: { langue: Langue; fam
     titre: t[f],
     tous: t.tous[f],
     textes: CODES_PAR_FAMILLE[f]
-      .map((c) => ({ id: c.id, pays: c.pays, nomPays: nomPays(c.pays, langue), court: c.court }))
+      .map((c) => ({ id: c.id, pays: c.etats ? "" : c.pays, nomPays: nomPays(c.pays, langue), court: c.etats ? `${c.court} (${nomsEtats(c, langue)})` : c.court }))
       .sort((a, b) => a.nomPays.localeCompare(b.nomPays, langue)),
   }));
   return (
@@ -220,8 +228,7 @@ export async function VueAccueilTextes({ langue, q, code, famille: demandee }: {
   const codes = CODES_PAR_FAMILLE[famille];
   const nombres = await Promise.all(codes.map(async (c) => (await articlesDuCode(c.id)).length));
   // Pour les annexes, la note dit où en est chaque État : pas de liste pays par pays.
-  const manquants = famille === "annexes" ? [] : PAYS_OHADA.filter((p) => !codes.some((c) => c.pays === p.code)).map((p) => p.code);
-  const cemac = famille === "douanes" ? manquants.filter((p) => CEMAC.includes(p)) : [];
+  const manquants = famille === "annexes" ? [] : PAYS_OHADA.filter((p) => !codes.some((c) => c.pays === p.code || c.etats?.includes(p.code))).map((p) => p.code);
   const total = meta ? (await articlesDuCode(code)).length : nombres.reduce((a, b) => a + b, 0);
   return (
     <div className={PAGE_RUBRIQUE}>
@@ -259,8 +266,9 @@ export async function VueAccueilTextes({ langue, q, code, famille: demandee }: {
           {codes.map((c, i) => (
             <Link key={c.id} href={`${BASE_TEXTES[langue]}/${c.id}` as Route} className="rounded-xl border bg-card p-4 transition-colors hover:border-primary">
               <p className="flex items-center gap-2 font-semibold">
-                <DrapeauPays code={c.pays} className="h-4 w-6 rounded-sm" /> {nomPays(c.pays, langue)}
+                <Drapeaux code={c} className="h-4 w-6 rounded-sm" /> {nomPays(c.pays, langue)}
               </p>
+              {c.etats && <p className="mt-1 text-sm text-muted-foreground">{nomsEtats(c, langue)}</p>}
               <p className="mt-1 text-sm" lang={c.langue}>
                 {c.titre}
               </p>
@@ -274,18 +282,11 @@ export async function VueAccueilTextes({ langue, q, code, famille: demandee }: {
       <section className="space-y-2 text-sm text-muted-foreground">
         <h2 className="text-base font-semibold text-foreground">{famille === "annexes" ? t.autresEtats : t.manquants}</h2>
         <ul className="list-disc space-y-1 pl-5">
-          {manquants
-            .filter((p) => !cemac.includes(p))
-            .map((p) => (
-              <li key={p}>
-                {nomPays(p, langue)}{langue === "fr" ? " : " : ": "}{t.raisons[famille][p]}
-              </li>
-            ))}
-          {cemac.length > 0 && (
-            <li>
-              {cemac.map((p) => nomPays(p, langue)).join(", ")}{langue === "fr" ? " : " : ": "}{t.raisons.douanes.CEMAC}
+          {manquants.map((p) => (
+            <li key={p}>
+              {nomPays(p, langue)}{langue === "fr" ? " : " : ": "}{t.raisons[famille][p]}
             </li>
-          )}
+          ))}
         </ul>
         {t.note[famille] && <p>{t.note[famille]}</p>}
       </section>
@@ -310,8 +311,8 @@ export async function VueCode({ langue, id }: { langue: Langue; id: string }) {
         <Link href={adresse(langue, famille)} className="text-sm text-muted-foreground hover:underline">
           {t.retourCodes[famille]}
         </Link>
-        <h1 className="flex items-center gap-3 text-3xl font-semibold" lang={c.langue}>
-          <DrapeauPays code={c.pays} className="h-6 w-9 rounded-sm" /> {c.titre}
+        <h1 className={c.etats ? "flex flex-col items-start gap-3 text-3xl font-semibold" : "flex items-center gap-3 text-3xl font-semibold"} lang={c.langue}>
+          <Drapeaux code={c} className="h-6 w-9 rounded-sm" /> {c.titre}
         </h1>
         <p className="text-muted-foreground">
           <span lang={c.langue}>{c.version}</span>
@@ -386,7 +387,7 @@ export async function VueArticle({ langue, id, index }: { langue: Langue; id: st
       >
         <header className="space-y-2">
           <h1 className="flex items-center gap-3 text-3xl font-semibold">
-            <DrapeauPays code={c.pays} className="h-6 w-9 shrink-0 rounded-sm" /> {libelleArticle(article.numero)}
+            {!c.etats && <DrapeauPays code={c.pays} className="h-6 w-9 shrink-0 rounded-sm" />} {libelleArticle(article.numero)}
           </h1>
           {sujet && (
             <p className="text-lg leading-snug" lang={c.langue}>

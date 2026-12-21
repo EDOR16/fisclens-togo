@@ -111,7 +111,7 @@ export const REGIMES_DOUANIERS: ReadonlyArray<RegimeDouanier> = [
         "Titre XIII : contentieux",
       ],
       nombreArticles: 492,
-      url: null,
+      url: "https://www.sgg.cg/txts-droit-reg/CEMAC-Reglement-2019-05-revision-code-douanes.pdf",
       lu: true,
     },
     tarif: {
@@ -317,6 +317,8 @@ export type DouaneNationale = {
   pays: string;
   /** Code des douanes lisible article par article dans la bibliothèque. */
   codeEnLigne: string | null;
+  /** Code des impôts en ligne d'où viennent les taxes à l'importation citées. */
+  codeImpots?: string | null;
   tarifConsultable: CodeTarif | null;
   texte: { fr: string; en: string };
   url: string | null;
@@ -324,7 +326,7 @@ export type DouaneNationale = {
 export const DOUANES_NATIONALES: ReadonlyArray<DouaneNationale> = [
   {
     pays: "BJ",
-    codeEnLigne: null,
+    codeEnLigne: "bj-douane",
     tarifConsultable: "UEMOA",
     texte: {
       fr: "Tarif national SH 2022 comparé au tarif commun, ligne à ligne : 6 381 lignes, mêmes droits, sauf 0403.90.99.00 (20 % au lieu de 35 %).",
@@ -413,12 +415,68 @@ export const DOUANES_NATIONALES: ReadonlyArray<DouaneNationale> = [
     url: "https://dgd.gov.gn/tec/",
   },
   {
-    pays: "GA",
-    codeEnLigne: null,
+    pays: "CM",
+    codeEnLigne: "cemac-douane",
+    codeImpots: "cm-cgi",
     tarifConsultable: null,
     texte: {
-      fr: "Note de la douane gabonaise, antérieure au tarif CEEAC-CEMAC : TCI 1 %, CCI 0,4 %, prélèvement OHADA 0,05 %, contribution Union africaine 0,2 %. Droits de sortie : manganèse et or 3 %, bois 7,5 %, 3 % ou 0 % selon la transformation. À confirmer pour 2026.",
-      en: "Note by Gabon's customs, older than the ECCAS-CEMAC tariff: TCI 1%, CCI 0.4%, OHADA levy 0.05%, African Union contribution 0.2%. Export duties: manganese and gold 3%, timber 7.5%, 3% or 0% depending on processing. To be confirmed for 2026.",
+      fr: "TVA de 17,5 % (19,25 % avec les centimes communaux) et droit d'accises de 2 à 50 % sur les biens importés (CGI 2026, art. 142). Précompte d'impôt sur la valeur en douane : 2 % au régime du réel, 5 % au régime simplifié ou à l'impôt synthétique, 10 % hors fichier des impôts (art. 21). Nouveau tarif CEEAC-CEMAC appliqué depuis le 1er janvier 2026 selon la douane, texte à collecter.",
+      en: "VAT of 17.5% (19.25% with the municipal surcharge) and excise duty from 2 to 50% on imported goods (2026 tax code, art. 142). Income tax advance on the customs value: 2% under the actual regime, 5% under the simplified regime or synthetic tax, 10% for importers unknown to the tax office (art. 21). New ECCAS-CEMAC tariff applied since 1 January 2026 according to customs; text to be collected.",
+    },
+    url: null,
+  },
+  {
+    pays: "CF",
+    codeEnLigne: "cemac-douane",
+    codeImpots: "cf-cgi",
+    tarifConsultable: null,
+    texte: {
+      fr: "TVA de 19 %, 5 % sur une liste de produits (CGI mis à jour en 2023, art. 257). Droit d'accises : boissons alcoolisées 25 %, boissons sans alcool 10 %, tabacs 30 %, parfums et cosmétiques 25 % (art. 294). Précompte d'impôt de 3 % sur les importations, calculé sur la valeur en douane plus les droits et taxes hors TVA (art. 166 bis 1).",
+      en: "VAT of 19%, 5% on a list of products (tax code updated in 2023, art. 257). Excise duty: alcoholic drinks 25%, soft drinks 10%, tobacco 30%, perfumes and cosmetics 25% (art. 294). Income tax advance of 3% on imports, based on customs value plus duties and taxes other than VAT (art. 166 bis 1).",
+    },
+    url: null,
+  },
+  {
+    pays: "CG",
+    codeEnLigne: "cemac-douane",
+    codeImpots: "cg-cgi-1",
+    tarifConsultable: null,
+    texte: {
+      fr: "TVA de 18 % sur la valeur en douane, le droit de douane et le droit d'accises (CGI 2021, textes sur la TVA, art. 13 et 17). Prélèvement de 5 % sur les importations à but commercial, à valoir sur l'impôt (CGI 2021, tome 1).",
+      en: "VAT of 18% on the customs value, customs duty and excise duty (2021 tax code, VAT texts, art. 13 and 17). 5% levy on commercial imports, credited against income tax (2021 tax code, volume 1).",
+    },
+    url: null,
+  },
+  {
+    pays: "GQ",
+    codeEnLigne: "cemac-douane",
+    codeImpots: null,
+    tarifConsultable: null,
+    texte: {
+      fr: "Le code des douanes de la CEMAC s'applique. Aucun texte douanier national ni taux à l'importation n'a encore été lu.",
+      en: "The CEMAC customs code applies. No national customs text or import rate has been read yet.",
+    },
+    url: null,
+  },
+  {
+    pays: "TD",
+    codeEnLigne: "cemac-douane",
+    codeImpots: "td-cgi",
+    tarifConsultable: null,
+    texte: {
+      fr: "TVA de 17,5 %, 9 % sur certains produits, calculée sur la valeur en douane plus les droits (CGI 2026, art. 235 et 238). Droit d'accises de 10 à 30 % sur les boissons, tabacs, parfums, cosmétiques et bijoux (loi de finances 2026, art. 44). Précompte d'impôt de 4 %, porté à 15 % pour un importateur non immatriculé (art. 120).",
+      en: "VAT of 17.5%, 9% on some products, based on customs value plus duties (2026 tax code, art. 235 and 238). Excise duty from 10 to 30% on drinks, tobacco, perfumes, cosmetics and jewellery (2026 finance law, art. 44). Income tax advance of 4%, raised to 15% for unregistered importers (art. 120).",
+    },
+    url: null,
+  },
+  {
+    pays: "GA",
+    codeEnLigne: "cemac-douane",
+    codeImpots: "ga-cgi",
+    tarifConsultable: null,
+    texte: {
+      fr: "TVA de 18 %, 10 % sur certains produits (CGI 2025, art. 216 et 221) ; précompte de 5 % pour les importateurs non assujettis à la TVA (art. 179). Note de la douane gabonaise, antérieure au tarif CEEAC-CEMAC : TCI 1 %, CCI 0,4 %, prélèvement OHADA 0,05 %, contribution Union africaine 0,2 %. Droits de sortie : manganèse et or 3 %, bois 7,5 %, 3 % ou 0 % selon la transformation. À confirmer pour 2026.",
+      en: "VAT of 18%, 10% on some products (2025 tax code, art. 216 and 221); 5% advance for importers not subject to VAT (art. 179). Note by Gabon's customs, older than the ECCAS-CEMAC tariff: TCI 1%, CCI 0.4%, OHADA levy 0.05%, African Union contribution 0.2%. Export duties: manganese and gold 3%, timber 7.5%, 3% or 0% depending on processing. To be confirmed for 2026.",
     },
     url: "https://douanes.ga/medias/documents/15/la-fiscalite-douaniere",
   },

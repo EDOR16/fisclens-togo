@@ -13,7 +13,10 @@ import path from "path";
 
 export type CodeArticles = {
   id: string;
+  /** Code ISO de l'État, ou « CEMAC » pour un texte commun (voir `etats`). */
   pays: string;
+  /** États où un texte commun s'applique. */
+  etats?: ReadonlyArray<string>;
   titre: string;
   version: string;
   /** Document ou page officielle d'où le texte a été extrait. */
@@ -48,6 +51,7 @@ export const CODES_ARTICLES: ReadonlyArray<CodeArticles> = [
   { id: "gw-iva", pays: "GW", titre: "Código do IVA de la Guinée-Bissau", version: "loi n° 4/2022, appliquée depuis le 01/01/2025", url: "https://alfandegas.mef.gw/wp-content/uploads/2025/03/IVA-E-LEI-GERAL-TRIBUTARIA.pdf", langue: "pt", court: "IVA 2022", unImpot: true },
   { id: "gw-iec", pays: "GW", titre: "Código do Imposto Especial de Consumo de la Guinée-Bissau (accises)", version: "loi n° 6/2022, publiée en mars 2022", url: "https://alfandegas.mef.gw/wp-content/uploads/2025/03/RGIT-e-IEC-1.pdf", langue: "pt", court: "IEC 2022", unImpot: true },
   { id: "ci-annexe-2026", pays: "CI", titre: "Annexe fiscale 2026 de la Côte d'Ivoire", version: "loi n° 2025-987 du 19/12/2025, exposé des motifs et texte de chaque article", url: "https://www.dgbf.ci/wp-content/uploads/2025/12/Annexe-1-Annexe-Fiscale-2026.pdf", langue: "fr", court: "Annexe fiscale 2026", unImpot: true, annexe: true },
+  { id: "cemac-douane", pays: "CEMAC", etats: ["CM", "CF", "CG", "GA", "GQ", "TD"], titre: "Code des douanes de la CEMAC", version: "règlement n° 05/19-UEAC-010 A-CM-33 du 08/04/2019 ; le second « article 24 » du document est ici le 25", url: "https://www.sgg.cg/txts-droit-reg/CEMAC-Reglement-2019-05-revision-code-douanes.pdf", langue: "fr", court: "Code des douanes 2019", douane: true },
   { id: "ci-douane", pays: "CI", titre: "Code des douanes de la Côte d'Ivoire, partie législative", version: "loi n° 2022-975, signée le 20/12/2022, Journal officiel du 21/07/2023", url: "https://www.douanes.ci/sites/default/files/code_de_douanes/Code_des_Douanes_Partie_Partie_Legis.pdf", langue: "fr", court: "Douanes 2022", douane: true },
   { id: "bf-douane", pays: "BF", titre: "Code des douanes du Burkina Faso", version: "loi n° 003-2025/ALT du 24/03/2025 (texte de la commission parlementaire, comparé à la loi signée)", url: "https://www.assembleenationale.bf/storage/Loi/fnyLrzREfP6c8tk0Ef3cz1yaR1cwT05CmcT56Mw2.pdf", langue: "fr", court: "Douanes 2025", douane: true },
   { id: "bj-douane", pays: "BJ", titre: "Code des douanes du Bénin", version: "loi n° 2014-20 du 12/09/2014, édition de décembre 2020 (articles modifiés par les lois de finances 2016 à 2021)", url: null, langue: "fr", court: "Douanes 2020", douane: true },
@@ -66,7 +70,7 @@ export function codeArticles(id: string): CodeArticles | undefined {
 }
 
 export function codesDuPays(pays: string): CodeArticles[] {
-  return CODES_ARTICLES.filter((c) => c.pays === pays);
+  return CODES_ARTICLES.filter((c) => c.pays === pays || c.etats?.includes(pays));
 }
 
 export type Article = { index: number; numero: string; chemin: string; texte: string };

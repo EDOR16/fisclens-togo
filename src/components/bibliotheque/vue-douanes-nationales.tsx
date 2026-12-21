@@ -25,8 +25,8 @@ export function VueDouanesNationales({ langue }: { langue: Langue }) {
       <h2 className="text-xl font-semibold">{en ? "Country by country" : "État par État"}</h2>
       <p className="max-w-3xl text-sm text-muted-foreground">
         {en
-          ? "National codes and tariffs found on official websites, on top of the common texts. A State missing from this list has no national text collected yet."
-          : "Codes et tarifs nationaux trouvés sur des sites officiels, en plus des textes communs. Un État absent de cette liste n'a pas encore de texte national collecté."}
+          ? "National codes and tariffs found on official websites, on top of the common texts."
+          : "Codes et tarifs nationaux trouvés sur des sites officiels, en plus des textes communs."}
       </p>
       <div className="grid gap-2 md:grid-cols-2">
         {DOUANES_NATIONALES.map((d) => (
@@ -39,6 +39,11 @@ export function VueDouanesNationales({ langue }: { langue: Langue }) {
               {d.codeEnLigne && (
                 <Link href={`${en ? "/library/texts" : "/bibliotheque/textes"}/${d.codeEnLigne}` as Route} className={BOUTON_SECONDAIRE}>
                   {en ? "Read the customs code" : "Lire le code des douanes"}
+                </Link>
+              )}
+              {d.codeImpots && (
+                <Link href={`${en ? "/library/texts" : "/bibliotheque/textes"}/${d.codeImpots}` as Route} className={BOUTON_SECONDAIRE}>
+                  {en ? "Read the tax code" : "Lire le code des impôts"}
                 </Link>
               )}
               {d.tarifConsultable && d.tarifConsultable !== "UEMOA" && (

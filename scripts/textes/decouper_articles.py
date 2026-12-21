@@ -8,6 +8,7 @@ articles (voir `ranger`).
 à points de conduite du code (« Taux général …… 17,5 % ») sont alors gardées.
 --annexes=N : à partir de la page N, des lois, décrets et circulaires sont reproduits à
 la suite du code ; leurs articles sont rangés sous l'intitulé de leur texte.
+--paragraphe-texte : « Paragraphe 3 » en début de ligne fait partie de l'article, pas du plan.
 --reperes=fichier : lignes « page ; début de ligne ; nom » ; à cet endroit commence
 un texte sans numéro d'article, gardé comme un article portant ce nom.
 « @@SUITE@@ » (voir extraire_colonnes.py) : intitulé d'un texte d'application inséré
@@ -71,11 +72,16 @@ NIVEAUX = [
     (0, re.compile(r"^\s*(LIVRE|Livre\s+(?:\d+|[IVX]+|premier|Premier)\s*(?:[:\-–]|$))")),
     (1, re.compile(r"^\s*(PARTIE|(?:PREMI[EÈ]RE|DEUXI[EÈ]ME|TROISI[EÈ]ME|QUATRI[EÈ]ME|CINQUI[EÈ]ME) PARTIE)\b")),
     (2, re.compile(r"^\s*(TITRE|Titre)\s+" + RANG)),
-    (3, re.compile(r"^\s*(DIVISION|Division)\s+" + RANG)),
+    (3, re.compile(r"^\s*(DIVISION|Division|SOUS-TITRE)\s+" + RANG)),
     (4, re.compile(r"^\s*(CHAPITRE|Chapitre)\s+" + RANG)),
     (5, re.compile(r"^\s*(SECTION|Section)\s+" + RANG)),
     (6, re.compile(r"^\s*(SOUS-SECTION|Sous-section|SOUS SECTION|Paragraphe|PARAGRAPHE)\s+" + RANG)),
+    (6, re.compile(r"^\s*§\s?\d{1,2}(?:\s+-|\.)\s")),
+    (7, re.compile(r"^\s*¤ ")),  # intitulé sans rang, marqué par le script de préparation
 ]
+if "--paragraphe-texte" in sys.argv[4:]:  # « Paragraphe 3 » fait partie des articles
+    NIVEAUX = [n for n in NIVEAUX if "Paragraphe" not in n[1].pattern]
+
 
 FIN_ARTICLES = re.compile(r"^(ANNEXES?\b|CIRCULAIRE\b|TABLE DES MATI|TABLE ANALYTIQUE|SOMMAIRE\b|INDEX\b|LISTE DES TEXTES)")
 
@@ -89,7 +95,7 @@ lignes = [l for l in lignes if _rangs.get(l.strip(), 0) < 25]
 
 # Les parties ne sont un niveau sous le livre que si le code a des livres.
 AVEC_LIVRES = any(NIVEAUX[0][1].match(l.strip()) for l in lignes)
-chemin = [""] * len(NIVEAUX)
+chemin = [""] * 8
 articles = []
 courant = None
 loi_courante = ""
@@ -121,7 +127,7 @@ while i < len(lignes):
                 break
             titre.append(suiv)
             i += 1
-        chemin = [re.sub(r"\s+", " ", " ".join(titre)).strip(" .")] + [""] * (len(NIVEAUX) - 1)
+        chemin = [re.sub(r"\s+", " ", " ".join(titre)).strip(" .")] + [""] * 7
         loi_courante, courant = "", None
         i += 1
         continue
@@ -131,7 +137,7 @@ while i < len(lignes):
         i += 1
         continue
     if AVEC_SUITE and s == "Dispositions finales":
-        chemin, courant = [s] + [""] * (len(NIVEAUX) - 1), None
+        chemin, courant = [s] + [""] * 7, None
         i += 1
         continue
     if not DEBUT and re.search(r"\.{5,}|…{3,}", s):  # sommaire
@@ -141,7 +147,7 @@ while i < len(lignes):
     loi_annexe = re.fullmatch(r"LOI DES? FINANCES (20\d\d)", s)
     if loi_annexe:
         loi_courante = f"LF {loi_annexe.group(1)}"
-        chemin = [s] + [""] * (len(NIVEAUX) - 1)
+        chemin = [s] + [""] * 7
         courant = None
         loi_explicite = False
         i += 1
@@ -184,7 +190,7 @@ while i < len(lignes):
         if AVEC_SUITE and i + 1 < len(lignes) and re.fullmatch(r"\(Loi n°[^()]+\)", lignes[i + 1].strip()):
             titre += " " + lignes[i + 1].strip()  # loi qui a créé le chapitre
             i += 1
-        chemin[niveau] = re.sub(r":\s*:", ":", re.sub(r"\s+", " ", titre))
+        chemin[niveau] = re.sub(r":\s*:", ":", re.sub(r"\s+", " ", titre)).removeprefix("¤ ")
         # Césures et tirets de mise en page restés dans l'intitulé (« RELA-TIVES », « ET DE - REPARTITION »).
         chemin[niveau] = re.sub(r"\b(RELA|INDUS|ADMINIS)-\s?(?=TIVE|TRIE|TRATI)", r"\1", chemin[niveau])
         chemin[niveau] = re.sub(r"\s+-$", "", re.sub(r"(?<=\b(?:DE|ES)) - (?=[A-ZÀ-Ý]{3})", " ", chemin[niveau]))

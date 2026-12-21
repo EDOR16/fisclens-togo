@@ -28,7 +28,7 @@ export function LigneArticle({ article: a, langue = "fr", extrait }: { article: 
           {a.titre || libelleArticle(a.numero)}
         </Link>
         <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-          <DrapeauPays code={a.pays} className="mt-0.5 h-3 w-[1.125rem] shrink-0 rounded-sm" />
+          {a.pays.length === 2 && <DrapeauPays code={a.pays} className="mt-0.5 h-3 w-[1.125rem] shrink-0 rounded-sm" />}
           <span className="min-w-0">
             {pays}, {a.court}
           </span>

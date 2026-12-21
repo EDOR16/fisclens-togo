@@ -6,6 +6,7 @@ import { ExternalLink } from "lucide-react";
 import { paysParCode } from "@/lib/pays/registre";
 import { TEXTES, type TexteBibliotheque } from "@/lib/bibliotheque/sources";
 import { NOMS_ANGLAIS, synthesePays } from "@/lib/bibliotheque/synthese";
+import { ABONNEMENT_BIBLIOTHEQUE } from "@/lib/bibliotheque/acces";
 import { codesDuPays } from "@/lib/bibliotheque/textes-articles";
 import { inventaireDuPays } from "@/lib/bibliotheque/inventaire-impots";
 import { EnTeteFiche, EtatsVoisins } from "@/components/bibliotheque/fiche-entete";
@@ -120,7 +121,7 @@ export default function CountrySummaryPage({ params }: Props) {
         <Link href={`/library/compare?pays=${pays.code}` as Route} className="inline-block text-sm underline">
           Compare {s.nom} with the other States
         </Link>
-        {s.autresThemes.length > 0 && (
+        {ABONNEMENT_BIBLIOTHEQUE && s.autresThemes.length > 0 && (
           <p className="text-sm text-muted-foreground">
             Subscribers also see the {s.autresThemes.join(", ")}, with every rule&apos;s legal reference and dates of
             application.{" "}

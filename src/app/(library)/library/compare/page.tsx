@@ -6,6 +6,7 @@ import { THEMES, comparer, paysComparables, themeParCode } from "@/lib/bibliothe
 import { DESCRIPTIONS_THEMES_EN, LIBELLES_THEMES_EN } from "@/lib/bibliotheque/synthese";
 import { NOMS_ANGLAIS } from "@/lib/bibliotheque/noms-anglais";
 import { TableauComparaison } from "@/components/bibliotheque/tableau-comparaison";
+import { ABONNEMENT_BIBLIOTHEQUE } from "@/lib/bibliotheque/acces";
 import { ComparaisonAbonnes } from "@/components/bibliotheque/comparaison-abonnes";
 
 export const metadata: Metadata = { title: "Compare taxes across the OHADA States · FiscLens" };
@@ -43,7 +44,7 @@ export default function ComparePage({ searchParams }: Props) {
             href={lien(t.code) as Route}
             className={`flex items-center gap-1 rounded-full border px-3 py-1 text-sm ${t.code === theme.code ? "border-primary bg-primary text-primary-foreground" : "hover:border-primary"}`}
           >
-            {!t.gratuit && <Lock className="h-3 w-3" />}
+            {ABONNEMENT_BIBLIOTHEQUE && !t.gratuit && <Lock className="h-3 w-3" />}
             {LIBELLES_THEMES_EN[t.code]}
           </Link>
         ))}
@@ -70,7 +71,7 @@ export default function ComparePage({ searchParams }: Props) {
           <h2 className="text-xl font-semibold">{libelle}</h2>
           <p className="text-sm text-muted-foreground">{DESCRIPTIONS_THEMES_EN[theme.code]}</p>
         </div>
-        {theme.gratuit ? (
+        {theme.gratuit || !ABONNEMENT_BIBLIOTHEQUE ? (
           <TableauComparaison data={comparer(theme.code, date, choisis)} langue="en" />
         ) : (
           <ComparaisonAbonnes theme={theme.code} pays={choisis} titre={libelle} langue="en" />

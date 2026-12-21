@@ -25,6 +25,8 @@ export type CodeArticles = {
   douane?: true;
   /** Loi d'un seul impôt, ou livre de procédures : absent de l'inventaire des impôts. */
   unImpot?: true;
+  /** Annexe fiscale d'une loi de finances : modifie le code, ne le remplace pas ; absente de l'inventaire. */
+  annexe?: true;
 };
 
 export const CODES_ARTICLES: ReadonlyArray<CodeArticles> = [
@@ -45,6 +47,7 @@ export const CODES_ARTICLES: ReadonlyArray<CodeArticles> = [
   { id: "cd-code", pays: "CD", titre: "Code des impôts de la RDC", version: "édition 2023", url: "https://dgi.gouv.cd/wp-content/uploads/2025/10/CODE-DES-IMPOTS-2023.pdf", langue: "fr", court: "Code des impôts 2023" },
   { id: "gw-iva", pays: "GW", titre: "Código do IVA de la Guinée-Bissau", version: "loi n° 4/2022, appliquée depuis le 01/01/2025", url: "https://alfandegas.mef.gw/wp-content/uploads/2025/03/IVA-E-LEI-GERAL-TRIBUTARIA.pdf", langue: "pt", court: "IVA 2022", unImpot: true },
   { id: "gw-iec", pays: "GW", titre: "Código do Imposto Especial de Consumo de la Guinée-Bissau (accises)", version: "loi n° 6/2022, publiée en mars 2022", url: "https://alfandegas.mef.gw/wp-content/uploads/2025/03/RGIT-e-IEC-1.pdf", langue: "pt", court: "IEC 2022", unImpot: true },
+  { id: "ci-annexe-2026", pays: "CI", titre: "Annexe fiscale 2026 de la Côte d'Ivoire", version: "loi n° 2025-987 du 19/12/2025, exposé des motifs et texte de chaque article", url: "https://www.dgbf.ci/wp-content/uploads/2025/12/Annexe-1-Annexe-Fiscale-2026.pdf", langue: "fr", court: "Annexe fiscale 2026", unImpot: true, annexe: true },
   { id: "ci-douane", pays: "CI", titre: "Code des douanes de la Côte d'Ivoire, partie législative", version: "loi n° 2022-975, signée le 20/12/2022, Journal officiel du 21/07/2023", url: "https://www.douanes.ci/sites/default/files/code_de_douanes/Code_des_Douanes_Partie_Partie_Legis.pdf", langue: "fr", court: "Douanes 2022", douane: true },
   { id: "bf-douane", pays: "BF", titre: "Code des douanes du Burkina Faso", version: "loi n° 003-2025/ALT du 24/03/2025 (texte de la commission parlementaire, comparé à la loi signée)", url: "https://www.assembleenationale.bf/storage/Loi/fnyLrzREfP6c8tk0Ef3cz1yaR1cwT05CmcT56Mw2.pdf", langue: "fr", court: "Douanes 2025", douane: true },
   { id: "bj-douane", pays: "BJ", titre: "Code des douanes du Bénin", version: "loi n° 2014-20 du 12/09/2014, édition de décembre 2020 (articles modifiés par les lois de finances 2016 à 2021)", url: null, langue: "fr", court: "Douanes 2020", douane: true },

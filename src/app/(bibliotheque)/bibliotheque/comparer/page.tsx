@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { Lock } from "lucide-react";
 import { THEMES, comparer, paysComparables, themeParCode } from "@/lib/bibliotheque/comparateur";
 import { TableauComparaison } from "@/components/bibliotheque/tableau-comparaison";
+import { ABONNEMENT_BIBLIOTHEQUE } from "@/lib/bibliotheque/acces";
 import { ComparaisonAbonnes } from "@/components/bibliotheque/comparaison-abonnes";
 
 export const metadata: Metadata = { title: "Comparer la fiscalité des États OHADA · FiscLens" };
@@ -43,7 +44,7 @@ export default function ComparerPage({ searchParams }: Props) {
             href={lien(t.code) as Route}
             className={`flex items-center gap-1 rounded-full border px-3 py-1 text-sm ${t.code === theme.code ? "border-primary bg-primary text-primary-foreground" : "hover:border-primary"}`}
           >
-            {!t.gratuit && <Lock className="h-3 w-3" />}
+            {ABONNEMENT_BIBLIOTHEQUE && !t.gratuit && <Lock className="h-3 w-3" />}
             {t.libelle}
           </Link>
         ))}
@@ -70,7 +71,7 @@ export default function ComparerPage({ searchParams }: Props) {
           <h2 className="text-xl font-semibold">{theme.libelle}</h2>
           <p className="text-sm text-muted-foreground">{theme.description}</p>
         </div>
-        {theme.gratuit ? (
+        {theme.gratuit || !ABONNEMENT_BIBLIOTHEQUE ? (
           <TableauComparaison data={comparer(theme.code, date, choisis)} />
         ) : (
           <ComparaisonAbonnes theme={theme.code} pays={choisis} titre={theme.libelle} />

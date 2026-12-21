@@ -3,13 +3,23 @@ import { CODES_ARTICLES, articleDuCode, articlesDuCode, rechercherArticles, somm
 
 describe("codes article par article", () => {
   it("chaque code annoncé a ses articles, avec un texte", async () => {
-    const courts: Record<string, number> = { "gw-iva": 57, "gw-iec": 31, "gw-douane-uemoa": 188 };
+    const courts: Record<string, number> = { "gw-iva": 57, "gw-iec": 31, "gw-douane-uemoa": 188, "ci-annexe-2026": 41 };
     for (const c of CODES_ARTICLES) {
       const a = await articlesDuCode(c.id);
       if (courts[c.id]) expect(a, c.id).toHaveLength(courts[c.id]);
       else expect(a.length, c.id).toBeGreaterThan(300);
       expect(a.every((x) => x.texte.length >= 3), c.id).toBe(true);
     }
+  });
+
+  it("annexe fiscale 2026 de la Côte d'Ivoire : motifs, texte et tableaux repris", async () => {
+    const a = await articlesDuCode("ci-annexe-2026");
+    expect(a.map((x) => x.numero)).toEqual(["1er", ...Array.from({ length: 40 }, (_, i) => String(i + 2))]);
+    expect(a.every((x) => x.chemin && /A\s?[-–]\s?EXPOSE/.test(x.texte) && /\nB\s?[-–]\s?TEXTE/.test(x.texte))).toBe(true);
+    expect(a.some((x) => x.texte.includes("Annexe fiscale à la loi de Finances pour la gestion"))).toBe(false);
+    expect(a[14].texte).toContain("supérieure à 20 000 habitants et inférieure à 50 000 habitants : 20 %");
+    const r = await rechercherArticles("mobile money", { codes: ["ci-annexe-2026"] });
+    expect(r.resultats[0].numero).toBe("7");
   });
 
   it("retrouve un article par son numéro", async () => {

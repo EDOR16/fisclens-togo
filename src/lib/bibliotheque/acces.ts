@@ -1,10 +1,15 @@
 /**
- * Accès à la bibliothèque : une partie ouverte à tous, le reste aux abonnés.
+ * Accès à la bibliothèque. Pour le moment, tout est ouvert à tous, sans compte ni
+ * abonnement : ABONNEMENT_BIBLIOTHEQUE est à false. Le remettre à true rétablit
+ * la partie réservée aux abonnés décrite ci-dessous (serveur et affichage).
  *
  * Ouvert : liste des États, fiche « en bref » (administration, impôts, TVA et IS,
  * textes de référence) et comparateur sur les thèmes gratuits.
  * Abonnés : tous les thèmes du comparateur et le détail des règles de chaque pays.
  */
+
+/** Interrupteur de l'abonnement dans la bibliothèque (décision du 21/12/2026 : suspendu). */
+export const ABONNEMENT_BIBLIOTHEQUE: boolean = false;
 
 /** Un abonnement est actif tant que sa date de fin payée n'est pas passée. */
 export function abonnementActif(abonnementFin: Date | string | null | undefined, maintenant: Date = new Date()): boolean {

@@ -3,9 +3,11 @@ import { CODES_ARTICLES, articleDuCode, articlesDuCode, rechercherArticles, somm
 
 describe("codes article par article", () => {
   it("chaque code annoncé a ses articles, avec un texte", async () => {
+    const courts: Record<string, number> = { "gw-iva": 57, "gw-iec": 31, "gw-douane-uemoa": 188 };
     for (const c of CODES_ARTICLES) {
       const a = await articlesDuCode(c.id);
-      expect(a.length, c.id).toBeGreaterThan(300);
+      if (courts[c.id]) expect(a, c.id).toHaveLength(courts[c.id]);
+      else expect(a.length, c.id).toBeGreaterThan(300);
       expect(a.every((x) => x.texte.length >= 3), c.id).toBe(true);
     }
   });
@@ -400,14 +402,26 @@ describe("taux relevés dans les textes", () => {
     expect(necessite.map((t) => [t.valeur, t.jusquau ?? null])).toEqual([["8 %", "2025-12-31"], ["1 %", "2026-08-06"], ["8 %", null]]);
   });
 
-  it("chaque article cité du CGI 2023 existe dans le code découpé", async () => {
+  it("chaque article cité du CGI 2025 existe dans le code découpé", async () => {
     const { tauxDuPays } = await import("@/lib/bibliotheque/taux-impots");
     const numeros = new Set((await articlesDuCode("tg-cgi")).map((a) => a.numero));
-    // Les articles créés par une loi de finances postérieure (ex. 171 ter) ne sont pas dans l'édition 2023.
-    for (const t of tauxDuPays("TG").filter((x) => x.source === "tg-cgi-2023")) {
+    // Les articles créés par une loi de finances postérieure ne sont pas dans l'édition 2025.
+    for (const t of tauxDuPays("TG").filter((x) => x.source === "tg-cgi-2025")) {
       for (const n of t.article.split(/ et /)) {
         expect(numeros.has(n.trim()), `art. ${n} (${t.objet})`).toBe(true);
       }
     }
+  });
+
+  it("sépare le CGI du Togo de ses procédures, et le code béninois de celui de la CEDEAO", async () => {
+    const texte = async (code: string, n: string) => (await articlesDuCode(code)).find((a) => a.numero === n)?.texte ?? "";
+    expect(await articlesDuCode("tg-cgi")).toHaveLength(652);
+    expect(await articlesDuCode("tg-lpf")).toHaveLength(548);
+    expect(await texte("tg-cgi", "233")).toContain("7% de la marge brute");
+    expect(await texte("tg-cgi", "253")).toMatch(/^La patente est annuelle/);
+    expect(await texte("tg-cgi", "212")).toContain("▪ 0407.11.00.00 | Œufs de volailles");
+    expect(await texte("tg-lpf", "103")).toContain("au cordon douanier, 1%");
+    expect(await texte("bj-douane", "471")).toMatch(/^\(?nouveau\)/);
+    expect(await texte("bj-douane-cedeao", "286")).toContain("envois postaux");
   });
 });

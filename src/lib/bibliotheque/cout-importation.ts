@@ -1,5 +1,5 @@
 /**
- * Coût d'une importation au Togo, au Sénégal, au Burkina Faso, au Mali ou au Niger : droits et taxes perçus par la douane.
+ * Coût d'une importation au Togo, au Sénégal, au Burkina Faso, au Mali, au Niger ou en Guinée-Bissau : droits et taxes perçus par la douane.
  *
  * Chaque taux vient d'un texte lu (voir `source`). Ce que les textes ne
  * disent pas n'est pas deviné : les prélèvements dont l'assiette n'est écrite
@@ -9,15 +9,17 @@
 
 import { exonerationTvaBurkina, taxeBurkina } from "@/lib/bibliotheque/accises-burkina";
 import { acciseNiger, emballagePlastique, estTransportNeuf, materielAgricole, prelevementFssp, regimeTvaNiger, tippNiger } from "@/lib/bibliotheque/accises-niger";
+import { carburantGuineeBissau, iecCodeSeul, iecGuineeBissau, regimeIvaGuineeBissau, tdusGuineeBissau, valeurReference } from "@/lib/bibliotheque/accises-guinee-bissau";
 import { regimeTvaMali, taxeMali } from "@/lib/bibliotheque/accises-mali";
 import { alimentPeutEtreExonere, taxeSpecifiqueSenegal, tvaSenegal } from "@/lib/bibliotheque/accises-senegal";
 import { acciseTogo } from "@/lib/bibliotheque/accises-togo";
+import { exonerationTvaTogo } from "@/lib/bibliotheque/exonerations-tva-togo";
 import { ligneTec } from "@/lib/bibliotheque/douane";
 
 type Bi = { fr: string; en: string };
 
-export type PaysCout = "TG" | "SN" | "BF" | "ML" | "NE";
-export const PAYS_COUT: PaysCout[] = ["BF", "ML", "NE", "SN", "TG"];
+export type PaysCout = "TG" | "SN" | "BF" | "ML" | "NE" | "GW";
+export const PAYS_COUT: PaysCout[] = ["BF", "GW", "ML", "NE", "SN", "TG"];
 export type Origine = "HORS_AFRIQUE" | "AFRIQUE_HORS_CEDEAO";
 /** Véhicules de cinq ans au plus : abattements de l'article 8 de la loi de finances 2026. */
 export type EtatVehicule = "ELECTRIQUE_NEUF" | "NEUF" | "1_2_ANS" | "3_5_ANS" | "PLUS_5_ANS" | "USAGE";
@@ -33,7 +35,7 @@ export type DemandeCout = {
   etat?: EtatVehicule;
   /** Véhicule de tourisme de 13 chevaux ou plus (accise). */
   treizeChevaux?: boolean;
-  /** Produit exonéré de TVA : choix de l'utilisateur, l'annexe TVA du CGI n'étant pas reprise ici. */
+  /** Produit exonéré de TVA : choix de l'utilisateur. Au Togo, l'annexe TVA du CGI s'applique aussi d'elle-même. */
   exonereTva?: boolean;
   /** Date de l'importation (AAAA-MM-JJ) ; aujourd'hui par défaut. */
   date?: string;
@@ -145,7 +147,8 @@ export function coutImportationTogo(d: DemandeCout): ResultatCout | null {
     });
   }
 
-  const sansTva = agricole || vehiculeAide || d.exonereTva === true;
+  const annexe = exonerationTvaTogo(code);
+  const sansTva = agricole || vehiculeAide || d.exonereTva === true || annexe?.etendue === "TOTALE";
   const horsTva = base + somme();
   if (!sansTva) ajouter("TVA", { fr: "Taxe sur la valeur ajoutée", en: "Value added tax" }, 0.18, horsTva, "CGI, art. 186 et 195");
   const totalTaxes = somme();
@@ -209,10 +212,15 @@ export function coutImportationTogo(d: DemandeCout): ResultatCout | null {
       en: `The June 2022 ECOWAS tariff published on Togo's trade portal gives a ${p}% customs duty. The more recent WAEMU tariff is used here: confirm with customs.`,
     });
   }
-  if (!sansTva) {
+  if (annexe?.etendue === "TOTALE") {
     notes.push({
-      fr: "Certains produits sont exonérés de TVA par l'annexe du code général des impôts, qui n'est pas reprise ici : cochez la case si c'est le cas.",
-      en: "Some products are VAT-exempt under an annex to the tax code that is not included here: tick the box if that applies.",
+      fr: "Produit exonéré de TVA : son code figure à l'annexe TVA du code général des impôts, édition 2025 (art. 180-V).",
+      en: "VAT-exempt product: its code is listed in the VAT annex to the 2025 tax code (art. 180-V).",
+    });
+  } else if (annexe && !sansTva) {
+    notes.push({
+      fr: `L'annexe TVA du code général des impôts n'exonère qu'une partie de ce code : « ${annexe.produit} ». La TVA est comptée ici ; cochez la case si votre produit est exonéré.`,
+      en: `The VAT annex to the tax code exempts only part of this code: “${annexe.produit}”. VAT is included here; tick the box if your product is exempt.`,
     });
   }
   return { code, designation: [tarif.libellePosition, tarif.contexte, tarif.designation].map((x) => x.replace(/^[-·/° ]+/, "")).filter(Boolean).join(" · "), valeur: d.valeur, valeurRetenue: base, lignes, totalTaxes, acompte, aPayer: totalTaxes + (acompte?.montant ?? 0), aConfirmer, notes, texteAConfirmer: TEXTE_TOGO };
@@ -706,7 +714,167 @@ export function coutImportationNiger(d: DemandeCout): ResultatCout | null {
   return { code, designation, valeur: base, valeurRetenue: base, lignes, totalTaxes, acompte, aPayer: totalTaxes + acompte.montant, aConfirmer, texteAConfirmer: TEXTE_NIGER, notes };
 }
 
-export const coutImportation = (d: DemandeCout) => (d.pays === "NE" ? coutImportationNiger(d) : d.pays === "ML" ? coutImportationMali(d) : d.pays === "BF" ? coutImportationBurkina(d) : d.pays === "SN" ? coutImportationSenegal(d) : coutImportationTogo(d));
+const TEXTE_GUINEE_BISSAU: Bi = {
+  fr: "Ces montants dépendent de l'importateur, ou bien deux textes se contredisent. Ils ne s'appliquent pas à tous.",
+  en: "These charges depend on the importer, or two texts contradict each other. They do not apply to everyone.",
+};
+const TABLE_GW = "Tableau résumé des droits et taxes, douane de Guinée-Bissau";
+const ORDRE_GW = (n: string) => `Ordre de service GDGA ${n}`;
+
+/** Base de l'IEC : valeur + DD + RS + PC + PCS ; base de l'IVA : la même, plus l'IEC (tableau de la douane) et la TDUS (code de l'IVA, art. 17). */
+export function coutImportationGuineeBissau(d: DemandeCout): ResultatCout | null {
+  const tarif = ligneTec(d.code);
+  if (!tarif || tarif.droit === null || !Number.isFinite(d.valeur) || d.valeur <= 0) return null;
+  const code = tarif.code;
+  const base = d.valeur;
+  const notes: Bi[] = [];
+  const lignes: LigneCout[] = [];
+  const aConfirmer: LigneCout[] = [];
+  const ajouter = (sigle: string, libelle: Bi, taux: number, assiette: number, source: string) => {
+    const l = { sigle, libelle, taux, base: assiette, montant: Math.round(assiette * taux), source };
+    lignes.push(l);
+    return l.montant;
+  };
+  const carburant = carburantGuineeBissau(code);
+
+  let total = base;
+  total += ajouter("DD", { fr: "Droit de douane", en: "Customs duty" }, tarif.droit, base, carburant ? ORDRE_GW("12/25") : "TEC UEMOA 2022, version 4");
+  if (!carburant) {
+    total += ajouter("RS", { fr: "Redevance statistique", en: "Statistical fee" }, 0.01, base, TABLE_GW);
+    total += ajouter("PCS", { fr: "Prélèvement communautaire de solidarité (UEMOA)", en: "WAEMU community solidarity levy" }, 0.01, base, TABLE_GW);
+    notes.push({
+      fr: "PCS : la douane bissau-guinéenne publie 1 %, alors que le tarif de l'UEMOA indique 0,8 %. Le taux national est retenu, à confirmer.",
+      en: "PCS: Bissau-Guinean customs publishes 1%, whereas the WAEMU tariff gives 0.8%. The national rate is used, to be confirmed.",
+    });
+  }
+  total += ajouter("PC", { fr: "Prélèvement communautaire (CEDEAO)", en: "ECOWAS community levy" }, 0.005, base, carburant ? ORDRE_GW("12/25") : TABLE_GW);
+
+  const iec = iecGuineeBissau(code);
+  const seul = iecCodeSeul(code);
+  if (carburant) {
+    if (carburant.iec > 0) total += ajouter("IEC", { fr: "Accise sur les carburants", en: "Excise on fuel" }, carburant.iec, total, ORDRE_GW("12/25"));
+    if (carburant.fonds > 0) aConfirmer.push({ sigle: "FR", libelle: { fr: "Fonds routier, calculé ici sur la valeur en douane", en: "Road fund, worked out here on the customs value" }, taux: carburant.fonds, base, montant: Math.round(base * carburant.fonds), source: `${ORDRE_GW("12/25")}, qui ne dit pas la base` });
+    notes.push({
+      fr: `Carburant : la douane ne taxe pas le prix réel, mais une base fixée à ${carburant.base.toLocaleString("fr-FR")} FCFA par litre depuis septembre 2025. Saisissez comme valeur le nombre de litres multiplié par ce montant. L'arrêté fixe aussi la RS et le PCS à zéro.`,
+      en: `Fuel: customs does not tax the actual price but a base set at ${carburant.base} FCFA per litre since September 2025. Enter the number of litres multiplied by this amount as the value. The order also sets RS and PCS at zero.`,
+    });
+    if (code.startsWith("2710.19.21")) {
+      notes.push({
+        fr: "Le gasoil des centrales électriques de l'intérieur a un régime à part : base de 20,02 FCFA par litre, sans accise ni fonds routier.",
+        en: "Diesel for inland power plants has its own regime: a base of 20.02 FCFA per litre, with no excise or road fund.",
+      });
+    }
+  } else if (iec) {
+    const assiette = total;
+    total += ajouter("IEC", { fr: `Accise : ${iec.produit.fr}`, en: `Excise duty: ${iec.produit.en}` }, iec.taux, assiette, `${ORDRE_GW("7/22")} ; loi n° 1/2022, art. 22`);
+    if (iec.note) notes.push(iec.note);
+    if (iec.code2022) {
+      const c = iec.code2022;
+      const p = Math.round(c.taux * 100);
+      if (c.taux !== iec.taux) aConfirmer.push({ sigle: "IEC, loi 6/2022", libelle: { fr: "Accise au taux du code de l'IEC, à la place de la ligne IEC ci-dessus", en: "Excise at the excise code rate, instead of the IEC line above" }, taux: c.taux, base: assiette, montant: Math.round(assiette * c.taux), source: "Loi n° 6/2022, tableau annexe" });
+      notes.push({
+        fr: `La loi n° 6/2022, publiée en mars 2022, fixe l'accise à ${p} %${c.minimum ? `, avec un minimum de ${c.minimum.fr}` : ""}. L'ordre de service de la douane, daté d'avril 2022, garde les taux de la loi n° 1/2022 : ce sont eux qui sont comptés. À confirmer avec la douane.`,
+        en: `Law No. 6/2022, published in March 2022, sets excise at ${p}%${c.minimum ? `, with a minimum of ${c.minimum.en}` : ""}. The customs service order of April 2022 keeps the rates of Law No. 1/2022, which are used here. Confirm with customs.`,
+      });
+    }
+  } else if (seul) {
+    aConfirmer.push({ sigle: "IEC", libelle: { fr: `Accise : ${seul.produit.fr}`, en: `Excise duty: ${seul.produit.en}` }, taux: seul.taux, base: total, montant: Math.round(total * seul.taux), source: "Loi n° 6/2022, tableau annexe ; absent de l'ordre de service GDGA 7/22" });
+  } else if (code.startsWith("2710")) {
+    notes.push({
+      fr: "La loi n° 1/2022 prévoit une accise de 100 FCFA par litre sur les produits pétroliers. La douane ne l'applique pas à l'essence et au gasoil ; pour ce produit, demandez-lui. Elle n'est pas comptée ici.",
+      en: "Law No. 1/2022 sets an excise of 100 FCFA per litre on petroleum products. Customs does not apply it to petrol and diesel; for this product, ask customs. It is not included here.",
+    });
+  }
+
+  const tdus = tdusGuineeBissau(code);
+  if (tdus === "oui") {
+    total += ajouter("TDUS", { fr: "Taxe de développement urbain durable, matériaux de construction", en: "Sustainable urban development tax, building materials" }, 0.02, base, `Loi n° 1/2022, art. 21 ; codes : ${ORDRE_GW("11/21")}`);
+    if (code.startsWith("2523")) {
+      notes.push({
+        fr: "Ciment : en 2021, la taxe de développement urbain comptait aussi 5 FCFA par kg. La loi n° 1/2022 ne garde que les 2 %.",
+        en: "Cement: in 2021 the urban development tax also included 5 FCFA per kg. Law No. 1/2022 keeps only the 2%.",
+      });
+    }
+  } else if (tdus === "peut-etre") {
+    notes.push({
+      fr: "Certains câbles de ce code paient peut-être la taxe de développement urbain durable (2 %) : la douane cite d'anciens codes (8544.41 et 8544.59). Elle n'est pas comptée.",
+      en: "Some cables under this code may bear the sustainable urban development tax (2%): customs quotes old codes (8544.41 and 8544.59). It is not included.",
+    });
+  }
+
+  const regime = regimeIvaGuineeBissau(code);
+  if (!d.exonereTva && regime !== "exonere") {
+    total += ajouter("IVA", { fr: "Taxe sur la valeur ajoutée", en: "Value added tax" }, regime === "reduit" ? 0.1 : 0.19, total, carburant ? ORDRE_GW("12/25") : "Loi n° 4/2022, code de l'IVA, art. 17 et 18");
+    if (regime === "reduit") {
+      notes.push({
+        fr: "TVA réduite à 10 % : la loi nomme le produit sans donner son code (code de l'IVA, annexe I). Le rattachement suit la liste de la douane de 2018 quand elle existe ; à confirmer.",
+        en: "VAT reduced to 10%: the law names the product without giving its code (VAT code, Annex I). The match follows the 2018 customs list where there is one; to be confirmed.",
+      });
+    } else if (regime === "reduit-peut-etre") {
+      notes.push({
+        fr: "Ce produit relève peut-être de la TVA à 10 % (farine, pain, matériel agricole, solaire ou informatique, publications) : demandez à la douane. Le taux de 19 % est compté ici.",
+        en: "This product may qualify for 10% VAT (flour, bread, farm, solar or computer equipment, publications): ask customs. 19% is used here.",
+      });
+    } else if (regime === "exonere-peut-etre") {
+      notes.push({
+        fr: "Ce produit est peut-être exonéré de TVA, comme article médical ou gaz domestique. La liste imprimée dans la loi a des trous et suit d'anciens codes : demandez à la douane, et cochez la case si c'est le cas.",
+        en: "This product may be VAT-exempt, as a medical item or household gas. The list printed in the law has gaps and follows old codes: ask customs, and tick the box if it is.",
+      });
+    }
+  } else if (regime === "exonere") {
+    notes.push({
+      fr: "Produit exonéré de TVA : médicament, produit médical ou gaz domestique (code de l'IVA, art. 13 et 14, annexe II). Codes ramenés à la nomenclature 2022, à confirmer.",
+      en: "VAT-exempt product: medicine, medical product or household gas (VAT code, art. 13 and 14, Annex II). Codes converted to the 2022 nomenclature, to be confirmed.",
+    });
+  }
+
+  aConfirmer.push(
+    { sigle: "ACI 7 %", libelle: { fr: "Importateur sans comptabilité organisée : remplace l'acompte de 3 %", en: "Importer without organised accounts: replaces the 3% advance" }, taux: 0.07, base, montant: Math.round(base * 0.07), source: TABLE_GW },
+    { sigle: "Taxe additionnelle", libelle: { fr: "Importateur inscrit sur la liste des non-déclarants de TVA", en: "Importer on the list of VAT non-filers" }, taux: 0.3, base, montant: Math.round(base * 0.3), source: "Loi n° 4/2022, art. 6" }
+  );
+
+  const reference = valeurReference(code);
+  if (reference) {
+    notes.push({
+      fr: `La douane retient pour ce produit une valeur de référence de ${reference.parKg} FCFA par kg (ordre de service ${reference.source}). Saisissez une valeur calculée sur cette base.`,
+      en: `Customs uses a reference value of ${reference.parKg} FCFA per kg for this product (service order ${reference.source}). Enter a value worked out on that basis.`,
+    });
+  }
+  if (/^870[1-4]|^8716/.test(code)) {
+    notes.push({
+      fr: "Véhicule d'occasion : la douane applique une table de valeurs selon l'âge (ordre de service GDGA 38/18, de 2018). La valeur en douane peut donc différer du prix payé.",
+      en: "Used vehicle: customs applies a table of values by age (service order GDGA 38/18, from 2018). The customs value may therefore differ from the price paid.",
+    });
+  }
+  notes.push(
+    {
+      fr: "L'acompte (ACI) se déduit de la contribution industrielle de l'année. Les bagages, les régimes exonérés et les personnes déclarées non imposables par les impôts ne le paient pas.",
+      en: "The advance (ACI) is deducted from the year's industrial contribution. Baggage, exempt regimes and persons certified as non-taxable by the tax office do not pay it.",
+    },
+    {
+      fr: "L'assurance des marchandises importées est obligatoire et doit être prise auprès d'un assureur du pays (arrêté n° 90/GMF/2024). Son coût n'est pas compté.",
+      en: "Insurance of imported goods is compulsory and must be taken out with a local insurer (Order No. 90/GMF/2024). Its cost is not included.",
+    },
+    {
+      fr: "Selon l'OMC (2017), le personnel des douanes percevait aussi des émoluments, jusqu'à 1,5 % de la valeur CAF. Ce taux est ancien et n'est pas compté.",
+      en: "According to the WTO (2017), customs staff also collected fees of up to 1.5% of the CIF value. This rate is old and not included.",
+    }
+  );
+
+  const totalTaxes = lignes.reduce((s, l) => s + l.montant, 0);
+  const acompte: LigneCout = {
+    sigle: "ACI",
+    libelle: { fr: "Acompte sur la contribution industrielle, importateur avec comptabilité organisée", en: "Advance on the industrial contribution, importer with organised accounts" },
+    taux: 0.03,
+    base,
+    montant: Math.round(base * 0.03),
+    source: TABLE_GW,
+  };
+  const designation = [tarif.libellePosition, tarif.contexte, tarif.designation].map((x) => x.replace(/^[-·/° ]+/, "")).filter(Boolean).join(" · ");
+  return { code, designation, valeur: base, valeurRetenue: base, lignes, totalTaxes, acompte, aPayer: totalTaxes + acompte.montant, aConfirmer, texteAConfirmer: TEXTE_GUINEE_BISSAU, notes };
+}
+
+export const coutImportation = (d: DemandeCout) => (d.pays === "GW" ? coutImportationGuineeBissau(d) : d.pays === "NE" ? coutImportationNiger(d) : d.pays === "ML" ? coutImportationMali(d) : d.pays === "BF" ? coutImportationBurkina(d) : d.pays === "SN" ? coutImportationSenegal(d) : coutImportationTogo(d));
 
 /** Lit une demande dans des paramètres d'adresse. */
 export function lireDemande(p: { get(cle: string): string | null }): DemandeCout | null {

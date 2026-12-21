@@ -5516,14 +5516,14 @@
 [
 0,
 80,
-"1er",
+"1",
 "81"
 ]
 ],
 "articles": 81
 },
 {
-"libelle": "Taxe sur les plus-values de cession a titre onereux de biens immeubles, d’actions ou de parts sociales et de titres miniers ou",
+"libelle": "Taxe sur les plus-values de cession a titre onereux de biens immeubles, d’actions ou de parts sociales et de titres miniers ou licences d’exploitation delivrees par l’etat",
 "famille": "plus-values",
 "groupe": "Impôts au profit du budget de l’etat › Impôts directs et taxes assimilees › Impôts directs",
 "plages": [
@@ -5587,10 +5587,24 @@
 155,
 172,
 "154",
-"171"
+"170 bis"
 ]
 ],
 "articles": 18
+},
+{
+"libelle": "Taxe sur les entreprises de télécommunications et des technologies de l’information et de la communication (TETTIC)",
+"famille": "telecom",
+"groupe": "Impôts au profit du budget de l’etat › Impôts directs et taxes assimilees › Impôts directs",
+"plages": [
+[
+173,
+177,
+"171",
+"171 quinquies"
+]
+],
+"articles": 5
 },
 {
 "libelle": "Taxe sur la valeur ajoutee (TVA)",
@@ -5598,8 +5612,8 @@
 "groupe": "Impôts au profit du budget de l’etat › Impôts indirects et taxes assimilees › Impôts indirects",
 "plages": [
 [
-173,
-214,
+178,
+219,
 "172",
 "212"
 ]
@@ -5612,8 +5626,8 @@
 "groupe": "Impôts au profit du budget de l’etat › Impôts indirects et taxes assimilees › Impôts indirects",
 "plages": [
 [
-215,
-223,
+220,
+228,
 "213",
 "221"
 ]
@@ -5626,8 +5640,8 @@
 "groupe": "Impôts au profit du budget de l’etat › Impôts indirects et taxes assimilees › Impôts indirects",
 "plages": [
 [
-224,
-231,
+229,
+236,
 "222",
 "229"
 ]
@@ -5640,8 +5654,8 @@
 "groupe": "Impôts au profit du budget de l’etat › Impôts indirects et taxes assimilees › Impôts indirects",
 "plages": [
 [
-232,
-236,
+237,
+241,
 "230",
 "234"
 ]
@@ -5654,8 +5668,8 @@
 "groupe": "Impôts au profit du budget de l’etat › Impôts indirects et taxes assimilees › Impôts indirects",
 "plages": [
 [
-237,
-241,
+242,
+246,
 "235",
 "239"
 ]
@@ -5668,8 +5682,8 @@
 "groupe": "Impôts au profit du budget de l’etat › Impôts indirects et taxes assimilees › Impôts indirects",
 "plages": [
 [
-242,
-251,
+247,
+256,
 "240",
 "249"
 ]
@@ -5682,8 +5696,8 @@
 "groupe": "Fiscalite locale › Fiscalite partagee",
 "plages": [
 [
-252,
-258,
+257,
+263,
 "250",
 "256"
 ]
@@ -5696,8 +5710,8 @@
 "groupe": "Fiscalite locale › Fiscalite partagee",
 "plages": [
 [
-259,
-289,
+264,
+294,
 "257",
 "287"
 ]
@@ -5710,8 +5724,8 @@
 "groupe": "Fiscalite locale › Taxes affectees",
 "plages": [
 [
-290,
-299,
+295,
+304,
 "288",
 "297"
 ]
@@ -5724,8 +5738,8 @@
 "groupe": "Fiscalite locale › Taxes affectees",
 "plages": [
 [
-300,
-301,
+305,
+306,
 "298",
 "299"
 ]
@@ -5735,11 +5749,11 @@
 {
 "libelle": "Droits d'enregistrement",
 "famille": "enregistrement",
-"groupe": "Droits : d’enregistrement, de timbre et de conservation fonciere › Droits : d'enregistrement et de timbre",
+"groupe": "Droits d’enregistrement, de timbre et de conservation fonciere › Droits d'enregistrement et de timbre",
 "plages": [
 [
-302,
-557,
+307,
+562,
 "300",
 "555"
 ]
@@ -5749,11 +5763,11 @@
 {
 "libelle": "Droits de timbre",
 "famille": "timbre",
-"groupe": "Droits : d’enregistrement, de timbre et de conservation fonciere › Droits : d'enregistrement et de timbre",
+"groupe": "Droits d’enregistrement, de timbre et de conservation fonciere › Droits d'enregistrement et de timbre",
 "plages": [
 [
-558,
-642,
+563,
+647,
 "556",
 "640"
 ]
@@ -5763,11 +5777,11 @@
 {
 "libelle": "Droits de conservation de la propriété foncière",
 "famille": "foncier-publicite",
-"groupe": "Droits : d’enregistrement, de timbre et de conservation fonciere",
+"groupe": "Droits d’enregistrement, de timbre et de conservation fonciere",
 "plages": [
 [
-643,
-646,
+648,
+651,
 "641",
 "644"
 ]

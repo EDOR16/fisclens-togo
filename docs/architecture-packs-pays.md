@@ -724,6 +724,13 @@ Page `/bibliotheque/douane` et module `src/lib/bibliotheque/douane.ts`.
 - `coutImportationBurkina` : taxes du CGI sur valeur + tous les droits ; TVA sur le tout ; acompte (1 % ou 5 %) à part.
 - À confirmer : PCS (1 % dans un texte de 2015 ; l'acte additionnel n° 03/2017/CCEG/UEMOA l'a réduit, 0,8 % ailleurs dans l'UEMOA), cumul du PC-AES et de l'ancien PC, contributions lues dans le rapport OMC de 2017.
 
+### Douane de la Guinée-Bissau (21/12/2026)
+
+- `scripts/textes/decouper_pt.py` : quatre textes portugais (`gw-douane`, `gw-douane-uemoa`, `gw-iva`, `gw-iec`). Page 48 et annexe II du code de l'IVA, et tableau du code de l'IEC : images recopiées à la main (`page-48-iva-gw.txt`, `anexo-2-iva-gw.txt`, `anexo-iec-gw.txt`).
+- `accises-guinee-bissau.ts` : accise de l'ordre de service GDGA 7/22 (loi n° 1/2022), comptée ; taux du code de l'IEC (loi n° 6/2022), montrés hors total. Carburants : GDGA 12/25. TDUS : GDGA 11/21.
+- TVA à 10 % : l'annexe I ne donne pas de codes ; rattachement d'après l'ordre de service GDGA 37/18 (2018) pour les seuls produits que l'annexe garde. L'annexe II imprimée a des trous (30.04.10 à 30.04.39, 70.17 à 90.12.10).
+- À confirmer : taux du PCS (1 % ou 0,8 %), accise réellement appliquée, base du fonds routier, lois de finances postérieures à 2022 (non trouvées).
+
 ### Douane et impôts du Niger (19/12/2026)
 
 - `ne-cgi.json` : articles modifiés ou créés par l'ordonnance n° 2026-45 du 21/08/2026 recopiés à la main depuis le scan (mention sous chaque article). Tableaux des articles 863 et 864 non recopiés.
@@ -738,3 +745,12 @@ Page `/bibliotheque/douane` et module `src/lib/bibliotheque/douane.ts`.
 - `tva-ml.json` : listes de l'article 195 et de l'annexe D du CGI, et de l'ordonnance n° 2020-012 (énergies renouvelables), ramenées à la nomenclature 2022. `conversions` garde chaque équivalence, `sansEquivalent` les codes laissés de côté.
 - `coutImportationMali` : ISCP sur valeur + tous les droits ; TVA sur le tout ; précompte de 5 % à part.
 - Non trouvés : produits et taux de la TAI et de la TCI, montants de la TIPP, annexe fiscale 2026.
+
+## Fichiers déposés le 21/12/2026 : Togo 2025 et douane du Bénin
+
+- `tg-cgi` passe de la mise à jour 2023 à l'édition OTR d'avril 2025 (652 articles) ; `tg-lpf` ajoute le livre des procédures fiscales (548). `scripts/textes/preparer_togo_benin.py` retire les notes de bas de page et sépare les deux livres. Le fichier n'a pas d'adresse publique connue (`url: null`).
+- Écarts trouvés avec les taux de 2023 : taux réduit de TVA de 10 % abrogé (art. 195) ; jeux de hasard 7 % au lieu de 5 % (art. 233, déjà 7 % dans `togo-rules.ts`) ; patente de la vente de véhicules d'occasion (art. 254). L'édition ne cite pas la loi : date à confirmer.
+- Annexe TVA (368 codes) : `scripts/textes/annexe_tva_togo.py` → `exonerations-tva-togo.ts`, appliquée à l'estimation d'importation. 19 codes ne sont exonérés qu'en partie (« Ex », riz sauf riz de luxe, butane domestique, manchons) : TVA comptée et signalée.
+- `bj-douane` (505 articles, édition de décembre 2020) et `bj-douane-cedeao` (313 articles, seule version française du code de la CEDEAO en ligne ici).
+- À contrôler : `sanctions-lpf.ts` et `calculatePenalitesRetard` face au LPF 2025 (l'art. 116 interdit le cumul avec l'art. 115 et fixe 10 %, l'art. 117 fixe 20 %, 40 % pour la TVA).
+- Déjà en ligne, rien à changer : RDC 2023, Guinée 2022, LF 2026 du Togo, CGI 2026 du Bénin et du Cameroun. L'extrait du Burkina Faso est un recueil privé de 12 pages, non repris.

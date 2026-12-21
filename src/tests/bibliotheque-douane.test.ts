@@ -78,16 +78,17 @@ describe("tarifs nationaux", () => {
   it("un tarif inconnu retombe sur celui de l'UEMOA", () => {
     expect(codeTarif("XX")).toBe("UEMOA");
     expect(codeTarif("GN")).toBe("GN");
-    expect(TARIFS).toHaveLength(8);
+    expect(TARIFS).toHaveLength(9);
   });
 
   it("chaque code des douanes annoncé est en ligne, articles complets et dans l'ordre", async () => {
-    const attendus: Record<string, number> = { "ci-douane": 478, "ml-douane": 462, "gn-douane": 466, "cd-douane": 403, "sn-douane": 429, "bf-douane": 474, "ne-douane": 382 };
+    const attendus: Record<string, number> = { "ci-douane": 478, "ml-douane": 462, "gn-douane": 466, "cd-douane": 403, "sn-douane": 429, "bf-douane": 474, "ne-douane": 382, "gw-douane": 313 };
     const annonces = DOUANES_NATIONALES.flatMap((d) => (d.codeEnLigne ? [d.codeEnLigne] : []));
     expect(annonces.sort()).toEqual(Object.keys(attendus).sort());
     for (const id of annonces) {
       const n = (await articlesDuCode(id)).map((a) => parseInt(a.numero, 10)).filter((x, i, t) => x !== t[i - 1]);
-      expect(n, id).toEqual(Array.from({ length: attendus[id] }, (_, i) => i + 1));
+      // L'article 85 manque dans la version portugaise du code de la CEDEAO.
+      expect(n, id).toEqual(Array.from({ length: attendus[id] }, (_, i) => i + 1).filter((x) => id !== "gw-douane" || x !== 85));
     }
   });
 });
@@ -109,6 +110,22 @@ describe("coût d'une importation au Togo", () => {
     const { coutImportationTogo } = await import("@/lib/bibliotheque/cout-importation");
     const r = coutImportationTogo({ code: "1006309000", valeur: 1_000_000, origine: "AFRIQUE_HORS_CEDEAO", exonereTva: true, date: JOUR })!;
     expect(r.lignes.map((l) => l.sigle)).toEqual(["DD", "RS", "PCS", "PC", "PNS"]);
+  });
+
+  it("applique l'annexe TVA du CGI 2025, et signale les exonérations partielles", async () => {
+    const { coutImportationTogo } = await import("@/lib/bibliotheque/cout-importation");
+    const { ligneTec } = await import("@/lib/bibliotheque/douane");
+    const { CODES_ANNEXE_TVA_TOGO } = await import("@/lib/bibliotheque/exonerations-tva-togo");
+    expect(CODES_ANNEXE_TVA_TOGO).toHaveLength(368);
+    const tva = (code: string) => {
+      const r = coutImportationTogo({ code, valeur: 1_000_000, origine: "HORS_AFRIQUE", date: JOUR })!;
+      return [r.lignes.some((l) => l.sigle === "TVA"), r.notes.some((n) => n.fr.includes("annexe TVA"))];
+    };
+    expect(tva("3102.10.00.00")).toEqual([false, true]); // urée
+    expect(tva("1006.30.90.00")).toEqual([true, true]); // riz : sauf riz de luxe
+    expect(tva("2523.29.00.00")).toEqual([true, false]);
+    // Deux codes de l'annexe n'existent plus dans le tarif SH 2022.
+    expect(CODES_ANNEXE_TVA_TOGO.filter((c) => c.length === 13 && !ligneTec(c))).toEqual(["2939.40.00.00", "8443.90.00.00"]);
   });
 
   it("applique les abattements de véhicules jusqu'au 31 décembre 2026 seulement", async () => {
@@ -354,5 +371,66 @@ describe("coût d'une importation au Niger", () => {
     const tec = (await import("@/data/douane/tec-uemoa-2022.json")).default.lignes as unknown as [string][];
     const tous = Object.values(P).flatMap((v) => (v as unknown[]).flatMap((x) => (typeof x === "string" ? [x] : (x as { prefixes: string[] }).prefixes)));
     for (const p of tous) expect(tec.some((l) => l[0].startsWith(p)), p).toBe(true);
+  });
+});
+
+describe("coût d'une importation en Guinée-Bissau", () => {
+  const calcul = async (d: Record<string, unknown>) => {
+    const { coutImportation } = await import("@/lib/bibliotheque/cout-importation");
+    return coutImportation({ pays: "GW", valeur: 1_000_000, origine: "HORS_AFRIQUE", ...d } as never)!;
+  };
+  const sigles = (r: { lignes: { sigle: string }[] }) => r.lignes.map((l) => l.sigle);
+  const taux = (r: { lignes: { sigle: string; taux: number | null }[] }, s: string) => r.lignes.find((l) => l.sigle === s)?.taux;
+
+  it("enchaîne droits, accise puis TVA, avec l'acompte sur la valeur en douane", async () => {
+    const r = await calcul({ code: "2208.30.00.00" });
+    // 225 000 ; 45 % de 1 225 000 = 551 250 ; 19 % de 1 776 250 = 337 488
+    expect(r.lignes.map((l) => l.montant)).toEqual([200_000, 10_000, 10_000, 5_000, 551_250, 337_488]);
+    expect(r.totalTaxes).toBe(1_113_738);
+    expect(r.acompte!.montant).toBe(30_000);
+    expect(r.aPayer).toBe(1_143_738);
+    expect(Object.fromEntries(r.aConfirmer.map((l) => [l.sigle, l.montant]))).toEqual({ "IEC, loi 6/2022": 612_500, "ACI 7 %": 70_000, "Taxe additionnelle": 300_000 });
+    expect(taux(await calcul({ code: "2208.40.00.00" }), "IEC")).toBe(0.4);
+  });
+
+  it("applique la TVA réduite, l'exonération et la taxe sur les matériaux", async () => {
+    const riz = await calcul({ code: "1006.30.90.00" });
+    expect(taux(riz, "IVA")).toBe(0.1);
+    expect(riz.notes.some((n) => n.fr.includes("100 FCFA par kg"))).toBe(true);
+    expect(sigles(await calcul({ code: "3004.20.00.00" }))).toEqual(["DD", "RS", "PCS", "PC"]);
+    // Ciment : 350 000 + 25 000 + 20 000 ; 19 % de 1 395 000
+    const ciment = await calcul({ code: "2523.29.00.00" });
+    expect(ciment.lignes.slice(-2).map((l) => [l.sigle, l.montant])).toEqual([["TDUS", 20_000], ["IVA", 265_050]]);
+    // Le lait était à 10 % avant l'IVA : l'annexe I ne le cite plus.
+    expect(taux(await calcul({ code: "0402.10.21.00" }), "IVA") ?? 0.19).toBe(0.19);
+  });
+
+  it("carburants : sans RS ni PCS, accise propre et base par litre", async () => {
+    const r = await calcul({ code: "2710.12.50.00" });
+    expect(sigles(r)).toEqual(["DD", "PC", "IEC", "IVA"]);
+    expect(taux(r, "IEC")).toBe(0.15);
+    expect(r.notes.some((n) => n.fr.includes("420,85 FCFA par litre"))).toBe(true);
+    expect(taux(await calcul({ code: "2710.19.21.00" }), "IEC")).toBe(0.1);
+  });
+
+  it("contient déjà les hausses de droits d'avril 2024 (ordre de service GDGA 04/24)", async () => {
+    const { ligneTec } = await import("@/lib/bibliotheque/douane");
+    for (const c of ["1902.11.00.00", "2103.90.91.00", "2104.10.10.00", "2202.10.00.00", "2523.29.00.00", "3208.20.20.00", "3210.00.10.00"]) expect(ligneTec(c)!.droit, c).toBe(0.35);
+  });
+
+  it("n'utilise que des préfixes qui existent dans le tarif", async () => {
+    const { PREFIXES_GUINEE_BISSAU: P } = await import("@/lib/bibliotheque/accises-guinee-bissau");
+    const tec = (await import("@/data/douane/tec-uemoa-2022.json")).default.lignes as unknown as [string][];
+    const tous = Object.values(P).flatMap((v) => (v as unknown[]).flatMap((x) => (typeof x === "string" ? [x] : (x as { prefixes: string[] }).prefixes)));
+    for (const p of tous) expect(tec.some((l) => l[0].startsWith(p)), p).toBe(true);
+  });
+
+  it("lit les codes portugais article par article", async () => {
+    const article = async (id: string, n: string) => (await articlesDuCode(id)).find((a) => a.numero === n)?.texte ?? "";
+    expect(await article("gw-iva", "18")).toContain("a taxa de 19%");
+    expect(await article("gw-iva", "37")).toContain("FCFA 40.000.000");
+    expect(await article("gw-iva", "Lei 4/2022, 6")).toContain("taxa forfetária adicional de 30%");
+    expect(await article("gw-iec", "Anexo")).toContain("FCFA 650/20 unid.");
+    expect(await articlesDuCode("gw-douane-uemoa")).toHaveLength(188);
   });
 });

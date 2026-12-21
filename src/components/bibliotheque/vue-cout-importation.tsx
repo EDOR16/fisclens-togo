@@ -5,6 +5,7 @@ const CHAMP = "w-full rounded-md border bg-background px-3 py-2 text-sm";
 
 const PAYS: Array<{ code: PaysCout; fr: string; en: string }> = [
   { code: "BF", fr: "Burkina Faso", en: "Burkina Faso" },
+  { code: "GW", fr: "Guinée-Bissau", en: "Guinea-Bissau" },
   { code: "ML", fr: "Mali", en: "Mali" },
   { code: "NE", fr: "Niger", en: "Niger" },
   { code: "SN", fr: "Sénégal", en: "Senegal" },
@@ -20,8 +21,9 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
   const lire = (cle: string) => (typeof params[cle] === "string" ? (params[cle] as string).slice(0, 40) : "");
   const pays: PaysCout = PAYS_COUT.find((p) => p === params.pays) ?? "TG";
   const ml = pays === "ML";
-  /** Pays de l'AES : ni origine, ni transport, ni état du véhicule dans le calcul. */
   const aes = pays === "BF" || ml || pays === "NE";
+  /** Ni origine, ni transport, ni état du véhicule dans le calcul. */
+  const simple = aes || pays === "GW";
   const sn = pays === "SN";
   const nom = PAYS.find((p) => p.code === pays)![langue];
   const soumis = params.code !== undefined;
@@ -76,7 +78,7 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
           <span>{en ? "Customs value, in FCFA" : "Valeur en douane, en FCFA"}</span>
           <input name="valeur" required inputMode="numeric" defaultValue={lire("valeur")} placeholder="1 000 000" className={CHAMP} />
         </label>
-        {aes ? null : sn ? (
+        {simple ? null : sn ? (
           <label className="space-y-1 text-sm">
             <span>Transport</span>
             <select name="transport" defaultValue={lire("transport") || "MER"} className={CHAMP}>
@@ -99,7 +101,7 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
             </label>
           </>
         )}
-        {!aes && (
+        {!simple && (
           <label className="space-y-1 text-sm">
             <span>{en ? "Vehicles only: condition" : "Véhicules seulement : état"}</span>
             <select name="etat" defaultValue={lire("etat")} className={CHAMP}>
@@ -122,7 +124,7 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
           </label>
         )}
         <div className="space-y-2 self-end text-sm">
-          {!sn && !ml && pays !== "NE" && (
+          {!sn && !ml && pays !== "NE" && pays !== "GW" && (
             <label className="flex items-center gap-2">
               <input type="checkbox" name="cv" value="1" defaultChecked={lire("cv") === "1"} />
               {en ? "Passenger car of 13 fiscal horsepower or more" : "Véhicule de tourisme de 13 chevaux ou plus"}
@@ -152,7 +154,7 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
           <p className="text-sm">
             <span className="font-mono text-xs">{r.code}</span> · <span lang="fr">{r.designation}</span>
           </p>
-          {!aes && (sn ? estVehiculeSenegal(r.code) && !r.lignes.some((l) => l.sigle === "DE") : estVehicule(r.code) && !demande?.etat) && (
+          {!simple && (sn ? estVehiculeSenegal(r.code) && !r.lignes.some((l) => l.sigle === "DE") : estVehicule(r.code) && !demande?.etat) && (
             <p className="text-sm" role="alert">
               {en ? "This code is a vehicle: choose its condition, as the amount depends on it." : "Ce code est un véhicule : choisissez son état, car le montant en dépend."}
             </p>

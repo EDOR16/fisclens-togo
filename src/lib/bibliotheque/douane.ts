@@ -396,11 +396,11 @@ export const DOUANES_NATIONALES: ReadonlyArray<DouaneNationale> = [
   },
   {
     pays: "TG",
-    codeEnLigne: null,
+    codeEnLigne: "tg-douane",
     tarifConsultable: "TG",
     texte: {
-      fr: "Droits et taxes à l'importation lus dans la loi de finances 2026 et le tableau du portail du commerce. Export de noix de cajou : 100 FCFA par kg depuis l'arrêté n° 005 du 20/02/2026. Le code des douanes (loi n° 2018-007, 401 articles) n'est publié qu'en image.",
-      en: "Import duties and taxes read in the 2026 finance law and the trade portal's table. Cashew nut exports: 100 FCFA per kg since Order No. 005 of 20 February 2026. The customs code (Law No. 2018-007, 401 articles) is only published as images.",
+      fr: "Droits et taxes à l'importation lus dans la loi de finances 2026 et le tableau du portail du commerce. Export de noix de cajou : 100 FCFA par kg depuis l'arrêté n° 005 du 20/02/2026. Le code des douanes (loi n° 2018-007, 401 articles) a été lu sur les images du document officiel : deux pages y manquent, donc les articles 372, 373 et 389 à 392.",
+      en: "Import duties and taxes read in the 2026 finance law and the trade portal's table. Cashew nut exports: 100 FCFA per kg since Order No. 005 of 20 February 2026. The customs code (Law No. 2018-007, 401 articles) was read from the images of the official document: two pages are missing, hence articles 372, 373 and 389 to 392.",
     },
     url: "https://togotrade.gouv.tg/menu/6",
   },

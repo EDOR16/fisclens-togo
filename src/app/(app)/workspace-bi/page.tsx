@@ -551,7 +551,7 @@ export default function WorkspaceBIPage() {
                 <CardTitle className="text-xs font-medium text-muted-foreground uppercase">
                   Clients Actifs
                 </CardTitle>
-                <Users className="h-4 w-4 text-purple-600" />
+                <Users className="h-4 w-4 text-purple-600 dark:text-purple-300" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold font-mono text-foreground">
@@ -595,7 +595,7 @@ export default function WorkspaceBIPage() {
                 <select
                   value={caPeriod}
                   onChange={(e) => setCaPeriod(e.target.value)}
-                  className="p-2 rounded-md border text-xs"
+                  className="p-2 rounded-md border border-input bg-card text-foreground text-xs"
                 >
                   <option value="7d">7 derniers jours</option>
                   <option value="28d">28 derniers jours</option>
@@ -616,14 +616,14 @@ export default function WorkspaceBIPage() {
                       type="date"
                       value={customFrom}
                       onChange={(e) => setCustomFrom(e.target.value)}
-                      className="p-2 rounded-md border text-xs"
+                      className="p-2 rounded-md border border-input bg-card text-foreground text-xs"
                     />
                     <span className="text-xs text-muted-foreground">→</span>
                     <input
                       type="date"
                       value={customTo}
                       onChange={(e) => setCustomTo(e.target.value)}
-                      className="p-2 rounded-md border text-xs"
+                      className="p-2 rounded-md border border-input bg-card text-foreground text-xs"
                     />
                   </div>
                 )}

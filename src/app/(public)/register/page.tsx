@@ -157,12 +157,12 @@ export default function RegisterPage() {
       <section className="mx-auto grid max-w-6xl gap-12 px-6 py-12 lg:grid-cols-12 items-start">
         {/* Colonne pitch institutionnel */}
         <div className="lg:col-span-5 space-y-6">
-          <h1 className="font-hand text-5xl leading-[0.95] md:text-6xl text-[#0B3D2E]">
+          <h1 className="font-hand text-5xl leading-[0.95] md:text-6xl text-[color:var(--ink)]">
             {t("h1_register")}
           </h1>
-          <p className="text-base leading-relaxed text-[#33604C]">
+          <p className="text-base leading-relaxed text-[color:var(--inkSoft)]">
             Un dossier d&apos;entreprise{" "}
-            <Highlight>100% conforme CFE &amp; OTR</Highlight>&nbsp;:
+            <Highlight>préparé pour vos démarches CFE &amp; OTR</Highlight>&nbsp;:
             Plan SYSCOHADA, 6 journaux réels et paramétrage direct selon votre centre fiscal de rattachement.
           </p>
 

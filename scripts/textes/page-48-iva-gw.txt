@@ -1,0 +1,32 @@
+2. O representante a que se refere o número anterior deve cumprir todas as obrigações decorrentes da aplicação do presente código, incluindo a do registo, e é devedor do imposto que se mostre devido pelas operações realizadas em território nacional pelo representado.
+3. A nomeação do representante deve ser comunicada à parte contratante antes de ser efetuada a operação.
+4. O representado é solidariamente responsável com o representante pelo pagamento do imposto.
+5. Na falta da designação de representante, a obrigação de pagamento do imposto impende sobre o adquirente dos bens ou serviços, nos termos e condições do artigo 7.º.
+ARTIGO 34.º
+Repercussão do imposto
+1. A importância do imposto liquidado deve ser adicionada ao valor da fatura, para efeitos da sua exigência aos adquirentes dos bens ou destinatários dos serviços, sem prejuízo do disposto no artigo seguinte.
+2. A repercussão do imposto não é obrigatória nas operações referidas na alínea e) do n.º 3 do artigo 3º e nas alíneas a) e b) do n.º 2 do artigo 4.º.
+ARTIGO 35.º
+Faturação com imposto incluído
+1. Nas faturas emitidas por retalhistas e prestadores de serviços, é permitida a indicação do preço com inclusão do imposto, caso em que a fatura deve mencionar “IVA incluído”.
+2. Nos casos em que a faturação ou o seu registo sejam processados por valores, com imposto incluído, nos termos dos artigos anteriores, o apuramento da base tributável correspondente é obtido através da divisão daqueles valores por 100 mais a taxa de imposto, multiplicando o quociente por 100 e arredondando o resultado, por defeito ou por excesso, para a unidade mais próxima.
+ARTIGO 36.º
+Retificação do imposto
+1. As disposições dos artigos 29.º e seguintes devem ser observadas sempre que, emitida a fatura, o respetivo imposto venha a sofrer retificação por qualquer motivo.
+2. Quando, depois de emitida fatura e registada a operação, haja anulação da operação, redução do valor tributável ou se apure inexatidão na fatura, de que resulte imposto liquidado a mais, o fornecedor do bem ou serviço pode retificar o imposto através da emissão de nota de crédito e dedução na declaração periódica, no prazo de um ano a contar do termo do período declarativo a que a fatura respeita.
+3. Quando, depois de emitida fatura e registada a operação, haja alteração do valor tributável ou se apure inexatidão na fatura, de que resulte imposto liquidado a menos, o fornecedor do bem ou prestador do serviço deve retificar o imposto até ao termo do período declarativo seguinte àquele a que a factura respeita.
+4. A retificação do imposto liquidado a mais, nos termos do n.º 2, só pode ser efetuada quando o sujeito passivo esteja na posse de prova de que o adquirente tomou conhecimento da retificação ou de que foi reembolsado do imposto, sem o que se considera indevida a dedução do imposto em excesso na declaração periódica.
+5. O adquirente do bem ou destinatário do serviço que seja um sujeito passivo do imposto, se tiver efetuado já o registo de uma operação relativamente à qual o seu fornecedor procedeu a retificação para menos do imposto liquidado, deve corrigir, até ao fim do período declarativo seguinte ao da receção da nota de crédito, a dedução por si efetuada.
+6. Os sujeitos passivos podem ainda deduzir o imposto faturado em créditos considerados incobráveis em resultado de processos de execução, falência ou insolvência, decretadas judicialmente, sem prejuízo da obrigação de entrega do imposto correspondente aos créditos recuperados, total ou parcialmente, no período de imposto em que se verifique o seu recebimento, sem observância, neste caso, do prazo fixado no artigo 22.º.
+TÍTULO VII
+REGIMES DE TRIBUTAÇÃO
+ARTIGO 37.º
+Regime normal de tributação
+1. As pessoas referidas na alínea a) do n.º 1 do artigo 6.º estão sujeitas ao regime normal do Imposto sobre o Valor Acrescentado sempre que, no ano civil anterior, apresentem volume de negócios igual ou superior a FCFA 40.000.000.
+2. As pessoas referidas na alínea b) do n.º 1 do artigo 6.º estão sujeitas ao regime normal do Imposto sobre o Valor Acrescentado sempre que realizem operação isolada com valor igual ou superior a FCFA 40.000.000.
+3. No caso de sujeitos passivos que iniciem a sua atividade, o volume de negócios a tomar em consideração para efeito do n.º 1 é estabelecido de acordo com a previsão efetuada relativa ao ano civil corrente, após confirmação pela Administração Tributária.
+4. Quando o período em referência, para efeitos do n.º 1, for inferior ao ano civil, deve converter-se o volume de negócios relativo a esse período num volume de negócios anual correspondente.
+5. Para efeitos do n.º 1, o volume de negócios é constituído pelo valor, com exclusão do imposto, das transmissões de bens e prestações de serviços efetuadas pelo sujeito passivo, com exceção das seguintes operações:
+a) Operações referidas na alínea g) do n.º 1 do artigo 13.º, quando constituam operações acessórias;
+b) Operações referidas nas alíneas h) do n.º 1 do artigo 13.º, quando constituam operações acessórias;
+c) Operações sobre bens de investimento corpóreos ou incorpóreos.

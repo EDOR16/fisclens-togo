@@ -118,7 +118,7 @@ export function VueMatriceImpots({ langue }: { langue: Langue }) {
   const t = T[langue];
   const pays = paysInventories();
   const matrice = matriceFamilles().filter((l) => Object.values(l.parPays).some((x) => x.length > 0));
-  const codesRecenses = new Set(CODES_ARTICLES.filter((c) => !c.douane).map((c) => c.pays));
+  const codesRecenses = new Set(CODES_ARTICLES.filter((c) => !c.douane && !c.unImpot).map((c) => c.pays));
   const absents = ["BJ", "BF", "CI", "GW", "ML", "NE", "SN", "TG", "CM", "CF", "CG", "GA", "GQ", "TD", "GN", "CD", "KM"].filter((p) => !codesRecenses.has(p));
   return (
     <div className="space-y-6">
@@ -170,7 +170,7 @@ export function VueMatriceImpots({ langue }: { langue: Langue }) {
       <div className="space-y-1 text-sm">
         <p className="font-medium">{t.sources}</p>
         <ul className="list-disc pl-5 text-muted-foreground">
-          {CODES_ARTICLES.filter((c) => !c.douane).map((c) => (
+          {CODES_ARTICLES.filter((c) => !c.douane && !c.unImpot).map((c) => (
             <li key={c.id}>
               {nomPays(c.pays, langue)} · <span lang="fr">{c.titre}</span>, {c.version}
             </li>

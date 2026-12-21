@@ -3,9 +3,11 @@ import { CODES_ARTICLES, articleDuCode, articlesDuCode, rechercherArticles, somm
 
 describe("codes article par article", () => {
   it("chaque code annoncé a ses articles, avec un texte", async () => {
+    const courts: Record<string, number> = { "gw-iva": 57, "gw-iec": 31, "gw-douane-uemoa": 188 };
     for (const c of CODES_ARTICLES) {
       const a = await articlesDuCode(c.id);
-      expect(a.length, c.id).toBeGreaterThan(300);
+      if (courts[c.id]) expect(a, c.id).toHaveLength(courts[c.id]);
+      else expect(a.length, c.id).toBeGreaterThan(300);
       expect(a.every((x) => x.texte.length >= 3), c.id).toBe(true);
     }
   });

@@ -24,6 +24,6 @@ export function fichesEtats(langue: "fr" | "en", date: string): FicheEtat[] {
     is: taux(p.code, "IS_TAUX", date, langue),
     impots: inventaireDuPays(p.code).length,
     taux: tauxDuPays(p.code).length,
-    code_en_ligne: codesDuPays(p.code).some((c) => !c.douane),
+    code_en_ligne: codesDuPays(p.code).some((c) => !c.douane && !c.unImpot),
   }));
 }

@@ -1,0 +1,40 @@
+Tabela do Imposto Especial de Consumo
+▪ Produtos | Código pautal | Taxa ad valorem (%) | Taxa específica
+▪ 1. Viaturas : Automóveis para transporte de pessoas até 2000 cm³ de cilindrada | 8703210000 ; 8703221100/1900 ; 8703222110/2990 ; 8703231100/1900 ; 8703232110/2990 ; 8703311100/1900 ; 8703312110/2990 ; 8703321100/1900 ; 8703322110/2990 ; 8703900010/0090 | 10 | FCFA 750.000/viatura
+▪ Automóveis para transporte de pessoas superior a 2000 cm³ de cilindrada | 8703231100/1900 ; 8703232110/2990 ; 8703241100/1900 ; 8703242110/2990 ; 8703321100/1900 ; 8703322110/2990 ; 8703331100/1900 ; 8703332110/2190 ; 8703900010/0090 | 10 | FCFA 1.500.000/viatura
+▪ 10. Automoveis ligeiros | 870321 ; 870322 ; 870323 ; 870324 ; 870331 ; 870332 ; 870333 ; 870390 | 10 ; 0 (sic) | FCFA 150.000/viatura
+▪ 3. Refrigerantes e bebidas alcoólicas : Água mineral gasosa | 2201100090 | 15 | FCFA 275/l
+▪ Limonadas | 2202100000 | 15 | FCFA 275/l
+▪ Água gasosa aromatizada | 2202900000 | 15 | FCFA 275/l
+▪ Bebidas açucaradas | 2202900000 | 15 | FCFA 275/l
+▪ Bebidas à base de leite e chocolate | 2202900000 | 15 | FCFA 275/l
+▪ Refrigerantes e águas gasosas não especificadas | 2202900000 | 15 | FCFA 275/l
+▪ Cervejas | 2203001000 ; 2203009000 ; 2206001000 ; 2206009000 | 30 | FCFA 500/l
+▪ Champanhe | 2204100000 | 35 | FCFA 1500/l
+▪ Espumantes e espumosos | 2204100000 | 35 | FCFA 1500/l
+▪ Vinho Comum | 2204210000 a 2204290000 | 35 | FCFA 500/l
+▪ Vinhos Licorosos | 220421/29.0000 | 50 | FCFA 3000/l
+▪ Vermutes | 220510/90.0000 | 50 | FCFA 3000/l
+▪ Outros Vinhos | 220510/90.000 | 50 | FCFA 3000/l
+▪ Whisky | 2208300000 | 50 | FCFA 5000/l
+▪ Brandy | 2208200000 | 50 | FCFA 5000/l
+▪ Outras aguardentes vinculas | 2208200000 | 50 | FCFA 5000/l
+▪ Rum | 2208400000 | 50 | FCFA 5000/l
+▪ Aguardente de melaço e cana sacarina | 2208400000 | 50 | FCFA 5000/l
+▪ Gin | 2208500000 | 50 | FCFA 5000/l
+▪ Genebra | 2208500000 | 50 | FCFA 5000/l
+▪ Vodka | 2208600000 | 50 | FCFA 5000/l
+▪ Outras aguardentes | 2208900000 | 50 | FCFA 5000/l
+▪ Licor de hortelã pimenta | 2208700000 | 50 | FCFA 5000/l
+▪ Outros licores e bebidas espirituosas | 2208700000 | 50 | FCFA 5000/l
+▪ Bebidas alcoólicas não especificadas | 2208900000 | 50 | FCFA 5000/l
+▪ 4. Tabacos : Charutos e cigarrilhas | 240210/900000 | 65 | FCFA 3000/20 unid.
+▪ Cigarros | 2402200000 e 2402900000 | 65 | FCFA 650/20 unid.
+▪ Café | 0901 | 5 | 0
+▪ Chá | 0902 | 5 | 0
+▪ Perfumarias e produtos cosméticos | | 15 | 0
+▪ Armas e munições | 9302 ; 9303 ; 9304 ; 9305 ; 930621 ; 930629 ; 930630 | 40 | FCFA 10.000/unid
+▪ Sacos Plásticos | 392321/29 | 10 | 0
+▪ Pólvoras, explosivos e artigos de pirotecnia | | 25 | 0
+▪ Lingotes de Ouro | | 10 |
+▪ Pedras preciosas | | 10 |

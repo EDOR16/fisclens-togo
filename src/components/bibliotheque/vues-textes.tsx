@@ -1,11 +1,15 @@
 import Link from "next/link";
 import type { Route } from "next";
-import { notFound } from "next/navigation";
-import { ExternalLink } from "lucide-react";
+import { notFound, redirect } from "next/navigation";
+import { ChevronLeft, ChevronRight, ExternalLink, Heart, History } from "lucide-react";
 import { PAYS_OHADA, paysParCode } from "@/lib/pays/registre";
 import { NOMS_ANGLAIS } from "@/lib/bibliotheque/noms-anglais";
-import { CODES_ARTICLES, articleDuCode, articlesDuCode, codeArticles, rechercherArticles, sommaire, type CodeArticles } from "@/lib/bibliotheque/textes-articles";
-import { BASE_TEXTES, ResultatsTextes } from "@/components/bibliotheque/resultats-textes";
+import { CODES_ARTICLES, articlesDuCode, codeArticles, rechercherArticles, sommaire, type CodeArticles } from "@/lib/bibliotheque/textes-articles";
+import { ABONNEMENT_BIBLIOTHEQUE } from "@/lib/bibliotheque/acces";
+import { BASE_TEXTES, PAGE_AVEC_BARRE, ResultatsTextes, intitule, libelleArticle } from "@/components/bibliotheque/resultats-textes";
+import { RechercheTextes, type GroupeTextes } from "@/components/bibliotheque/recherche-textes";
+import { BarreTextes } from "@/components/bibliotheque/barre-textes";
+import { LectureArticle } from "@/components/bibliotheque/lecture-article";
 import { RechercheTextesAbonnes } from "@/components/bibliotheque/recherche-textes-abonnes";
 import { DrapeauPays } from "@/components/ui/selecteur-pays";
 
@@ -26,22 +30,25 @@ const CEMAC = ["CM", "CF", "CG", "GA", "GQ", "TD"];
 const adresse = (langue: Langue, famille: Famille) => (famille === "impots" ? BASE_TEXTES[langue] : `${BASE_TEXTES[langue]}?famille=${famille}`) as Route;
 
 const APERCU = 5;
-const NOMS_PAYS: Record<string, string> = Object.fromEntries(PAYS_OHADA.map((p) => [p.code, p.nom]));
+/** Résultats affichés d'un coup quand la bibliothèque est ouverte à tous. */
+const MAX_RESULTATS = 100;
 const nomPays = (code: string, l: Langue) => (l === "en" ? (NOMS_ANGLAIS[code] ?? code) : (paysParCode(code)?.nom ?? code));
 
 const T = {
   fr: {
-    titre: "Les codes des impôts et des douanes, article par article",
+    titre: "Textes article par article",
     intro:
-      "Lisez les codes officiels article par article et cherchez un mot ou un numéro d'article dans un code ou dans tous à la fois. Le texte est repris du document officiel cité ; le découpage en articles est automatique : en cas de doute, seul le document officiel fait foi.",
-    chercher: "Chercher",
-    placeholder: "Mots (ex. : impôt minimum) ou « article 229 »",
+      "Le texte est repris du document officiel cité ; le découpage en articles est automatique. En cas de doute, seul le document officiel fait foi.",
     tous: { impots: "Tous les codes des impôts", douanes: "Tous les codes des douanes", annexes: "Toutes les annexes fiscales" },
-    aucun: "Aucun article trouvé.",
+    aucun: "Aucun article trouvé. Essayez un seul mot, ou cherchez dans tous les textes avec « Changer ».",
+    limite: (n: number) => `Les ${n} premiers sont affichés : ajoutez un mot pour préciser.`,
+    favoris: "Favoris",
+    historique: "Historique",
     trouves: (n: number) => (n === 1 ? "1 article trouvé." : `${n.toLocaleString("fr-FR")} articles trouvés.`),
     impots: "Codes des impôts",
     douanes: "Codes des douanes",
     annexes: "Annexes fiscales",
+    onglets: { impots: "Impôts", douanes: "Douanes", annexes: "Annexes" },
     articles: "articles",
     manquants: "Codes pas encore repris",
     autresEtats: "Autres États",
@@ -67,23 +74,24 @@ const T = {
     sommaire: "Sommaire",
     sansIntitule: "Dispositions",
     retourCodes: { impots: "← Tous les codes des impôts", douanes: "← Tous les codes des douanes", annexes: "← Toutes les annexes fiscales" },
-    precedent: "← Article précédent",
-    suivant: "Article suivant →",
+    precedent: "Article précédent",
+    suivant: "Article suivant",
     avertissement: "Texte repris du document officiel, découpé automatiquement. Vérifiez-le dans le document officiel avant toute décision.",
-    chercherDans: "Chercher dans ce texte",
   },
   en: {
-    titre: "Tax and customs codes, article by article",
+    titre: "Texts, article by article",
     intro:
-      "Read the official codes article by article and search for a word or an article number in one code or in all of them. Texts are in their official language (mostly French), taken from the official document cited; the split into articles is automatic: if in doubt, only the official document is authoritative.",
-    chercher: "Search",
-    placeholder: "French words (e.g. impôt minimum) or “article 229”",
+      "Texts are in their official language (mostly French), taken from the official document cited; the split into articles is automatic. If in doubt, only the official document is authoritative.",
     tous: { impots: "All tax codes", douanes: "All customs codes", annexes: "All fiscal annexes" },
-    aucun: "No article found.",
+    aucun: "No article found. Try a single French word, or search all texts with “Change”.",
+    limite: (n: number) => `The first ${n} are shown: add a word to narrow the search.`,
+    favoris: "Favourites",
+    historique: "History",
     trouves: (n: number) => (n === 1 ? "1 matching article." : `${n.toLocaleString("en-GB")} matching articles.`),
     impots: "Tax codes",
     douanes: "Customs codes",
     annexes: "Fiscal annexes",
+    onglets: { impots: "Taxes", douanes: "Customs", annexes: "Annexes" },
     articles: "articles",
     manquants: "Codes not yet included",
     autresEtats: "Other States",
@@ -109,53 +117,96 @@ const T = {
     sommaire: "Contents",
     sansIntitule: "Provisions",
     retourCodes: { impots: "← All tax codes", douanes: "← All customs codes", annexes: "← All fiscal annexes" },
-    precedent: "← Previous article",
-    suivant: "Next article →",
+    precedent: "Previous article",
+    suivant: "Next article",
     avertissement: "Text taken from the official document and split automatically. Check it against the official document before any decision.",
-    chercherDans: "Search this text",
   },
 };
 
-function Recherche({ langue, famille, q, code, codeFixe }: { langue: Langue; famille: Famille; q: string; code: string; codeFixe?: boolean }) {
+function Recherche({ langue, famille, q, code, articles }: { langue: Langue; famille: Famille; q: string; code: string; articles: number }) {
   const t = T[langue];
+  const groupes: GroupeTextes[] = FAMILLES.map((f) => ({
+    famille: f,
+    titre: t[f],
+    tous: t.tous[f],
+    textes: CODES_PAR_FAMILLE[f]
+      .map((c) => ({ id: c.id, pays: c.pays, nomPays: nomPays(c.pays, langue), court: c.court }))
+      .sort((a, b) => a.nomPays.localeCompare(b.nomPays, langue)),
+  }));
   return (
-    <form method="get" action={BASE_TEXTES[langue]} className="flex max-w-3xl flex-wrap gap-2">
-      {famille !== "impots" && <input type="hidden" name="famille" value={famille} />}
-      <input name="q" defaultValue={q} placeholder={t.placeholder} className="min-w-[16rem] flex-1 rounded-md border bg-background px-3 py-2 text-sm" />
-      {codeFixe ? (
-        <input type="hidden" name="code" value={code} />
-      ) : (
-        <select name="code" defaultValue={code} className="rounded-md border bg-background px-2 py-2 text-sm">
-          <option value="">{t.tous[famille]}</option>
-          {CODES_PAR_FAMILLE[famille].map((c) => (
-            <option key={c.id} value={c.id}>
-              {nomPays(c.pays, langue)} · {c.court}
-            </option>
-          ))}
-        </select>
-      )}
-      <button type="submit" className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground">
-        {t.chercher}
-      </button>
-    </form>
+    <RechercheTextes
+      langue={langue}
+      base={BASE_TEXTES[langue]}
+      famille={famille}
+      code={code}
+      q={q}
+      groupes={groupes}
+      detail={`${articles.toLocaleString(langue === "fr" ? "fr-FR" : "en-GB")} ${t.articles}`}
+    />
   );
 }
 
 async function Resultats({ langue, famille, q, code }: { langue: Langue; famille: Famille; q: string; code: string }) {
-  if (!q) return null;
   const t = T[langue];
   const codes = code ? [code] : CODES_PAR_FAMILLE[famille].map((c) => c.id);
-  const r = await rechercherArticles(q, { codes, limite: APERCU });
+  const limite = ABONNEMENT_BIBLIOTHEQUE ? APERCU : MAX_RESULTATS;
+  const r = await rechercherArticles(q, { codes, limite });
+  // Un numéro qui n'existe qu'une fois dans le texte choisi : l'article s'ouvre tout de suite.
+  if (code && r.parNumero && r.total === 1) redirect(`${BASE_TEXTES[langue]}/${code}/${r.resultats[0].index}`);
   if (r.total === 0) return <p className="text-sm text-muted-foreground">{t.aucun}</p>;
   return (
-    <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">{t.trouves(r.total)}</p>
-      {r.total <= APERCU ? (
-        <ResultatsTextes resultats={r.resultats} langue={langue} nomsPays={NOMS_PAYS} />
+    <div className="max-w-3xl space-y-3">
+      <p className="text-sm text-muted-foreground">
+        {t.trouves(r.total)} {!ABONNEMENT_BIBLIOTHEQUE && r.total > limite && t.limite(limite)}
+      </p>
+      {ABONNEMENT_BIBLIOTHEQUE && r.total > limite ? (
+        <RechercheTextesAbonnes q={q} codes={codes} total={r.total} apercu={r.resultats} langue={langue} />
       ) : (
-        <RechercheTextesAbonnes q={q} codes={codes} total={r.total} apercu={r.resultats} nomsPays={NOMS_PAYS} langue={langue} />
+        <ResultatsTextes resultats={r.resultats} langue={langue} />
       )}
     </div>
+  );
+}
+
+/** Paragraphes d'un article ; les lignes « a | b | c » qui se suivent forment un tableau. */
+function CorpsArticle({ texte }: { texte: string }) {
+  const blocs: Array<string | string[][]> = [];
+  for (const l of texte.split("\n")) {
+    if (!l.trim()) continue;
+    if (!l.includes(" | ")) blocs.push(l);
+    else {
+      const dernier = blocs.at(-1);
+      const cellules = l.split(" | ");
+      if (Array.isArray(dernier)) dernier.push(cellules);
+      else blocs.push([cellules]);
+    }
+  }
+  return (
+    <>
+      {blocs.map((b, i) =>
+        typeof b === "string" ? (
+          <p key={i} className={/^[AB]\s?[-–]\s?(EXPOSE DES MOTIFS|TEXTE)$/.test(b.trim()) ? "!mt-6 font-semibold first:!mt-0" : undefined}>
+            {b}
+          </p>
+        ) : (
+          <div key={i} className="overflow-x-auto">
+            <table className="w-full text-[0.9em]">
+              <tbody>
+                {b.map((ligne, j) => (
+                  <tr key={j} className="border-t align-top first:border-t-0">
+                    {ligne.map((c, k) => (
+                      <td key={k} className="py-1.5 pr-4">
+                        {c}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )
+      )}
+    </>
   );
 }
 
@@ -169,28 +220,37 @@ export async function VueAccueilTextes({ langue, q, code, famille: demandee }: {
   // Pour les annexes, la note dit où en est chaque État : pas de liste pays par pays.
   const manquants = famille === "annexes" ? [] : PAYS_OHADA.filter((p) => !codes.some((c) => c.pays === p.code)).map((p) => p.code);
   const cemac = famille === "douanes" ? manquants.filter((p) => CEMAC.includes(p)) : [];
+  const total = meta ? (await articlesDuCode(code)).length : nombres.reduce((a, b) => a + b, 0);
   return (
-    <div className="space-y-8">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-semibold">{t.titre}</h1>
-        <p className="max-w-3xl text-muted-foreground">{t.intro}</p>
-      </div>
-      <nav className="flex flex-wrap gap-2 border-b" aria-label={t.titre}>
+    <div className={`${PAGE_AVEC_BARRE} space-y-5 sm:space-y-6`}>
+      <h1 className="text-2xl font-semibold sm:text-3xl">{t.titre}</h1>
+      <nav className="-mx-4 flex gap-1 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0" aria-label={t.titre}>
         {FAMILLES.map((f) => (
           <Link
             key={f}
             href={adresse(langue, f)}
             aria-current={f === famille ? "page" : undefined}
-            className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium ${f === famille ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+            className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium ${f === famille ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
           >
-            {t[f]} ({CODES_PAR_FAMILLE[f].length})
+            <span className="sm:hidden">{t.onglets[f]}</span>
+            <span className="hidden sm:inline">{t[f]}</span> ({CODES_PAR_FAMILLE[f].length})
           </Link>
         ))}
+        <span className="ml-auto hidden items-center gap-4 text-sm md:flex">
+          <Link href={`${BASE_TEXTES[langue]}/favoris` as Route} className="flex items-center gap-1.5 text-muted-foreground hover:text-primary">
+            <Heart className="h-4 w-4" /> {t.favoris}
+          </Link>
+          <Link href={`${BASE_TEXTES[langue]}/historique` as Route} className="flex items-center gap-1.5 text-muted-foreground hover:text-primary">
+            <History className="h-4 w-4" /> {t.historique}
+          </Link>
+        </span>
       </nav>
       <section className="space-y-3">
-        <Recherche key={famille} langue={langue} famille={famille} q={q} code={choisi} />
-        <Resultats langue={langue} famille={famille} q={q} code={choisi} />
+        <Recherche langue={langue} famille={famille} q={q} code={choisi} articles={total} />
+        {q && <Resultats langue={langue} famille={famille} q={q} code={choisi} />}
       </section>
+      {!q && (
+      <>
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">{t[famille]}</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -227,6 +287,10 @@ export async function VueAccueilTextes({ langue, q, code, famille: demandee }: {
         </ul>
         {t.note[famille] && <p>{t.note[famille]}</p>}
       </section>
+      </>
+      )}
+      <p className="max-w-3xl text-sm text-muted-foreground">{t.intro}</p>
+      <BarreTextes langue={langue} />
     </div>
   );
 }
@@ -239,7 +303,7 @@ export async function VueCode({ langue, id }: { langue: Langue; id: string }) {
   const famille = familleDe(c);
   const groupes = await sommaire(id);
   return (
-    <div className="space-y-8">
+    <div className={`${PAGE_AVEC_BARRE} space-y-8`}>
       <div className="space-y-2">
         <Link href={adresse(langue, famille)} className="text-sm text-muted-foreground hover:underline">
           {t.retourCodes[famille]}
@@ -259,13 +323,10 @@ export async function VueCode({ langue, id }: { langue: Langue; id: string }) {
           )}
         </p>
       </div>
-      <section className="space-y-3">
-        <h2 className="text-xl font-semibold">{t.chercherDans}</h2>
-        <Recherche langue={langue} famille={famille} q="" code={id} codeFixe />
-      </section>
+      <Recherche langue={langue} famille={famille} q="" code={id} articles={groupes.reduce((n, g) => n + g.articles.length, 0)} />
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">{t.sommaire}</h2>
-        <div className="rounded-lg border p-3 text-sm" lang={c.langue}>
+        <div className="rounded-xl border bg-card p-4 text-sm [&_a:hover]:border-primary [&_a]:mb-1.5 [&_a]:mr-1.5 [&_a]:inline-block [&_a]:min-w-10 [&_a]:rounded-lg [&_a]:border [&_a]:px-2.5 [&_a]:py-2 [&_a]:text-center [&_a]:tabular-nums" lang={c.langue}>
           {groupes.map((g, gi) => {
             // N'affiche que les niveaux d'intitulé qui changent par rapport au groupe précédent.
             const niveaux = g.chemin ? g.chemin.split(" › ") : [t.sansIntitule];
@@ -281,8 +342,8 @@ export async function VueCode({ langue, id }: { langue: Langue; id: string }) {
                 ))}
                 <p style={{ paddingLeft: `${niveaux.length * 0.75}rem` }}>
                   {g.articles.map((a) => (
-                    <a key={a.index} href={`${BASE_TEXTES[langue]}/${id}/${a.index}`} className="mr-3 inline-block text-primary hover:underline">
-                      {a.numero.startsWith("Annexe") ? a.numero : `Art. ${a.numero}`}
+                    <a key={a.index} href={`${BASE_TEXTES[langue]}/${id}/${a.index}`} aria-label={libelleArticle(a.numero)}>
+                      {a.numero}
                     </a>
                   ))}
                 </p>
@@ -291,6 +352,7 @@ export async function VueCode({ langue, id }: { langue: Langue; id: string }) {
           })}
         </div>
       </section>
+      <BarreTextes langue={langue} />
     </div>
   );
 }
@@ -299,54 +361,74 @@ export async function VueArticle({ langue, id, index }: { langue: Langue; id: st
   const c = codeArticles(id);
   const n = Number(index);
   if (!c || !Number.isInteger(n) || n < 0) notFound();
-  const r = await articleDuCode(id, n);
-  if (!r) notFound();
+  const articles = await articlesDuCode(id);
+  const article = articles[n];
+  if (!article) notFound();
   const t = T[langue];
-  const { article, total } = r;
   const base = `${BASE_TEXTES[langue]}/${id}`;
+  const sujet = intitule(article.chemin);
+  const parents = article.chemin.split(" › ").slice(0, -1);
+  const voisins = [
+    { a: articles[n - 1], libelle: t.precedent, avant: true },
+    { a: articles[n + 1], libelle: t.suivant, avant: false },
+  ];
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        <Link href={base as Route} className="text-sm text-muted-foreground hover:underline" lang={c.langue}>
-          ← {c.titre}
-        </Link>
-        <h1 className="flex items-center gap-3 text-3xl font-semibold">
-          <DrapeauPays code={c.pays} className="h-6 w-9 rounded-sm" /> {article.numero.startsWith("Annexe") ? article.numero : `Article ${article.numero}`}
-        </h1>
-        {article.chemin && (
-          <p className="text-sm text-muted-foreground" lang={c.langue}>
-            {article.chemin}
-          </p>
-        )}
-      </div>
-      <article className="max-w-3xl whitespace-pre-line rounded-lg border p-5 text-sm leading-relaxed" lang={c.langue}>
-        {article.texte}
-      </article>
-      <p className="max-w-3xl text-xs text-muted-foreground">
-        {t.avertissement}
-        {c.url && (
-          <>
-            {" "}
-            <a href={c.url} target="_blank" rel="noopener noreferrer" className="underline">
-              {t.officiel}
+    <div className="mx-auto -mt-8 max-w-3xl">
+      <LectureArticle
+        article={{ code: id, index: n, numero: article.numero, titre: sujet, pays: c.pays, court: c.court }}
+        titre={`${libelleArticle(article.numero)}, ${c.titre}`}
+        texte={article.texte}
+        retour={base}
+        libelleRetour={`${nomPays(c.pays, langue)}, ${c.court}`}
+        langue={langue}
+      >
+        <header className="space-y-2">
+          <h1 className="flex items-center gap-3 text-3xl font-semibold">
+            <DrapeauPays code={c.pays} className="h-6 w-9 shrink-0 rounded-sm" /> {libelleArticle(article.numero)}
+          </h1>
+          {sujet && (
+            <p className="text-lg leading-snug" lang={c.langue}>
+              {sujet}
+            </p>
+          )}
+          {parents.length > 0 && (
+            <p className="text-sm text-muted-foreground" lang={c.langue}>
+              {parents.join(" › ")}
+            </p>
+          )}
+        </header>
+        <article className="space-y-[0.7em] break-words rounded-xl border bg-card p-4 leading-relaxed sm:p-7" style={{ fontSize: "var(--lecture)" }} lang={c.langue}>
+          <CorpsArticle texte={article.texte} />
+        </article>
+        <div className="space-y-3 pb-6 text-sm text-muted-foreground">
+          <p>{t.avertissement}</p>
+          {c.url && (
+            <a href={c.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-lg border bg-card px-3 font-medium text-foreground hover:border-primary">
+              {t.officiel} <ExternalLink className="h-4 w-4" />
             </a>
-          </>
-        )}
-      </p>
-      <div className="flex max-w-3xl justify-between text-sm">
-        {n > 0 ? (
-          <Link href={`${base}/${n - 1}` as Route} className="underline">
-            {t.precedent}
-          </Link>
-        ) : (
-          <span />
-        )}
-        {n + 1 < total && (
-          <Link href={`${base}/${n + 1}` as Route} className="underline">
-            {t.suivant}
-          </Link>
-        )}
-      </div>
+          )}
+        </div>
+        <nav aria-label={`${t.precedent}, ${t.suivant}`} className="sticky bottom-0 z-20 -mx-4 !mb-[-2rem] !mt-auto grid grid-cols-2 gap-2 border-t bg-background px-4 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2">
+          {voisins.map(({ a, libelle, avant }) =>
+            a ? (
+              <Link
+                key={libelle}
+                href={`${base}/${a.index}` as Route}
+                aria-label={`${libelle} : ${a.numero}`}
+                className={`flex min-h-12 min-w-0 items-center gap-2 rounded-lg bg-secondary px-3 py-1.5 text-sm hover:bg-accent ${avant ? "" : "col-start-2 flex-row-reverse text-right"}`}
+              >
+                {avant ? <ChevronLeft className="h-4 w-4 shrink-0" /> : <ChevronRight className="h-4 w-4 shrink-0" />}
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold tabular-nums">{a.numero}</span>
+                  <span className="block truncate text-xs text-muted-foreground" lang={c.langue}>
+                    {intitule(a.chemin)}
+                  </span>
+                </span>
+              </Link>
+            ) : null
+          )}
+        </nav>
+      </LectureArticle>
     </div>
   );
 }

@@ -29,6 +29,18 @@ describe("codes article par article", () => {
     expect(a!.article.texte).toContain("dix-huit pourcent (18%)");
   });
 
+  it("un numéro seul suffit, « 1 » vaut « 1er », et un nombre sans article cherche les mots", async () => {
+    const r = await rechercherArticles("229", { codes: ["bj-cgi"] });
+    expect(r).toMatchObject({ total: 1, parNumero: true });
+    expect(r.resultats[0]).toMatchObject({ numero: "229", court: "CGI 2026" });
+    expect((await rechercherArticles("1", { codes: ["bj-cgi"] })).resultats[0].numero).toBe("1er");
+    expect((await rechercherArticles("159 SEXIES", { codes: ["gn-cgi"] })).parNumero).toBe(true);
+    const mots = await rechercherArticles("8 000 000 000", { codes: ["ci-annexe-2026"] });
+    expect(mots.parNumero).toBeUndefined();
+    expect(mots.total).toBeGreaterThan(0);
+    expect((await rechercherArticles("article 9999")).total).toBe(0);
+  });
+
   it("cherche des mots sans tenir compte des accents, dans tous les codes", async () => {
     const r = await rechercherArticles("impot minimum forfaitaire", { limite: 50 });
     expect(r.total).toBeGreaterThan(5);

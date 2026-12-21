@@ -7,26 +7,32 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AlertTriangle, Scale, Gavel, ShieldAlert } from "lucide-react";
 import { formatAmount } from "@/lib/utils";
-import { simulerControleOTR } from "@/lib/fiscal/sanctions-lpf";
+import { simulerControleOTR, type QualificationInsuffisance } from "@/lib/fiscal/sanctions-lpf";
 
 export function SanctionsPanel() {
   const [droitsRappeles, setDroitsRappeles] = useState(1_000_000);
   const [moisRetard, setMoisRetard] = useState(3);
-  const [mauvaiseFoi, setMauvaiseFoi] = useState(false);
-  const [apresMED, setApresMED] = useState(false);
+  const [qualification, setQualification] = useState<QualificationInsuffisance | "">("BONNE_FOI");
+  const [tva, setTva] = useState(false);
+  const [titreNonRegle, setTitreNonRegle] = useState(false);
+  const [refusApresMED, setRefusApresMED] = useState(false);
   const [refusCommunication, setRefusCommunication] = useState(false);
-  const [preteNom, setPreteNom] = useState(false);
+  const [sommesPreteNom, setSommesPreteNom] = useState(0);
   const [retenuesNonEffectuees, setRetenuesNonEffectuees] = useState(0);
+  const [defautBeneficiaires, setDefautBeneficiaires] = useState(false);
   const [dividendesVerses, setDividendesVerses] = useState(0);
 
   const result = simulerControleOTR({
     droitsRappeles,
     moisDeRetard: moisRetard,
-    mauvaiseFoi,
-    apresMiseEnDemeure: apresMED,
+    qualification: qualification || undefined,
+    tva,
+    titreNonRegle,
     refusCommunication,
-    preteNom,
+    refusApresMiseEnDemeure: refusApresMED,
+    sommesPreteNom: sommesPreteNom || undefined,
     montantRetenuesNonEffectuees: retenuesNonEffectuees || undefined,
+    defautBeneficiairesEffectifs: defautBeneficiaires,
     dividendesVerses: dividendesVerses || undefined,
   });
 
@@ -44,7 +50,7 @@ export function SanctionsPanel() {
             </CardTitle>
           </div>
           <CardDescription className="text-xs">
-            Estimation préventive selon les sanctions du Livre des Procédures Fiscales togolais (Titre IV).
+            Estimation préventive selon les sanctions du Livre des Procédures Fiscales togolais (Titre III, édition 2025).
             Ce simulateur NE déclenche aucun redressement.
           </CardDescription>
         </CardHeader>
@@ -109,6 +115,20 @@ export function SanctionsPanel() {
               />
             </div>
             <div>
+              <Label className="text-xs" htmlFor="qualification-insuffisance">Nature du manquement</Label>
+              <select
+                id="qualification-insuffisance"
+                value={qualification}
+                onChange={(e) => setQualification(e.target.value as QualificationInsuffisance | "")}
+                className="w-full h-9 rounded-md border bg-background px-2 text-sm"
+              >
+                <option value="">Paiement en retard, déclaration exacte</option>
+                <option value="BONNE_FOI">Déclaration insuffisante : 20 %, TVA 40 % (art. 117)</option>
+                <option value="MAUVAISE_FOI">Mauvaise foi établie : 40 %, TVA 60 % (art. 118)</option>
+                <option value="MANOEUVRES_FRAUDULEUSES">Manœuvres frauduleuses : 80 % (art. 118)</option>
+              </select>
+            </div>
+            <div>
               <Label className="text-xs">Mois de retard (min. 1)</Label>
               <Input
                 type="number"
@@ -119,7 +139,7 @@ export function SanctionsPanel() {
               />
             </div>
             <div>
-              <Label className="text-xs">Retenues non reversées (FCFA)</Label>
+              <Label className="text-xs">Retenues à la source non effectuées (FCFA)</Label>
               <Input
                 type="number"
                 value={retenuesNonEffectuees}
@@ -131,7 +151,19 @@ export function SanctionsPanel() {
               </p>
             </div>
             <div>
-              <Label className="text-xs">Dividendes versés (FCFA)</Label>
+              <Label className="text-xs">Sommes versées ou reçues sous prête-nom (FCFA)</Label>
+              <Input
+                type="number"
+                value={sommesPreteNom}
+                onChange={(e) => setSommesPreteNom(Math.max(0, Number(e.target.value)))}
+                className="font-mono"
+              />
+              <p className="text-[10px] text-muted-foreground mt-1">
+                Amende 50% des sommes : identité travestie, fictive ou prête-nom (LPF art. 125-1)
+              </p>
+            </div>
+            <div>
+              <Label className="text-xs">Dividendes versés dans l&apos;année (FCFA)</Label>
               <Input
                 type="number"
                 value={dividendesVerses}
@@ -139,39 +171,37 @@ export function SanctionsPanel() {
                 className="font-mono"
               />
               <p className="text-[10px] text-muted-foreground mt-1">
-                Amende 2M à 20M FCFA si défaut de déclaration des bénéficiaires effectifs
+                Base de l&apos;amende pour défaut de déclaration des bénéficiaires effectifs (LPF art. 123)
               </p>
             </div>
           </div>
 
           <div className="space-y-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Circonstances aggravantes
+              Circonstances
             </p>
             <label className="flex items-start gap-3 p-3 rounded-lg border hover:bg-muted/40 cursor-pointer">
               <input
                 type="checkbox"
-                checked={mauvaiseFoi}
-                onChange={(e) => setMauvaiseFoi(e.target.checked)}
+                checked={tva}
+                onChange={(e) => setTva(e.target.checked)}
                 className="mt-1"
               />
               <div>
-                <span className="text-sm font-medium">Mauvaise foi établie</span>
-                <p className="text-xs text-muted-foreground">Majoration 40% (LPF art. 117)</p>
+                <span className="text-sm font-medium">Droits de TVA</span>
+                <p className="text-xs text-muted-foreground">Majorations de 40 % ou 60 % au lieu de 20 % ou 40 % (LPF art. 117 et 118)</p>
               </div>
             </label>
             <label className="flex items-start gap-3 p-3 rounded-lg border hover:bg-muted/40 cursor-pointer">
               <input
                 type="checkbox"
-                checked={apresMED}
-                onChange={(e) => setApresMED(e.target.checked)}
+                checked={titreNonRegle}
+                onChange={(e) => setTitreNonRegle(e.target.checked)}
                 className="mt-1"
               />
               <div>
-                <span className="text-sm font-medium">Après mise en demeure</span>
-                <p className="text-xs text-muted-foreground">
-                  Amende renforcée + intérêt majoré
-                </p>
+                <span className="text-sm font-medium">Titre non réglé 15 jours après son exigibilité</span>
+                <p className="text-xs text-muted-foreground">Majoration de 10 %, sans cumul avec la pénalité de retard (LPF art. 116)</p>
               </div>
             </label>
             <label className="flex items-start gap-3 p-3 rounded-lg border hover:bg-muted/40 cursor-pointer">
@@ -183,23 +213,32 @@ export function SanctionsPanel() {
               />
               <div>
                 <span className="text-sm font-medium">Refus de communication</span>
-                <p className="text-xs text-muted-foreground">
-                  Amende 2M / 4M FCFA (LPF art. 123)
-                </p>
+                <p className="text-xs text-muted-foreground">Amende de 2 000 000 FCFA (LPF art. 123)</p>
               </div>
             </label>
             <label className="flex items-start gap-3 p-3 rounded-lg border hover:bg-muted/40 cursor-pointer">
               <input
                 type="checkbox"
-                checked={preteNom}
-                onChange={(e) => setPreteNom(e.target.checked)}
+                checked={refusCommunication && refusApresMED}
+                disabled={!refusCommunication}
+                onChange={(e) => setRefusApresMED(e.target.checked)}
                 className="mt-1"
               />
               <div>
-                <span className="text-sm font-medium">Prête-nom / travestissement</span>
-                <p className="text-xs text-muted-foreground">
-                  Amende 50% des sommes (LPF art. 125-1)
-                </p>
+                <span className="text-sm font-medium">Refus maintenu après mise en demeure de 7 jours</span>
+                <p className="text-xs text-muted-foreground">Amende portée à 4 000 000 FCFA (LPF art. 123)</p>
+              </div>
+            </label>
+            <label className="flex items-start gap-3 p-3 rounded-lg border hover:bg-muted/40 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={defautBeneficiaires}
+                onChange={(e) => setDefautBeneficiaires(e.target.checked)}
+                className="mt-1"
+              />
+              <div>
+                <span className="text-sm font-medium">Bénéficiaires effectifs non déclarés</span>
+                <p className="text-xs text-muted-foreground">Amende égale aux dividendes de l&apos;année, de 2 à 20 millions FCFA (LPF art. 123)</p>
               </div>
             </label>
           </div>
@@ -292,7 +331,9 @@ export function SanctionsPanel() {
           <div>
             <p className="font-bold">Simulation informative uniquement</p>
             <p className="mt-0.5 leading-relaxed">
-              Cette estimation est basée sur les barèmes officiels du LPF togolais. Toute décision de
+              Cette estimation suit le texte du LPF togolais (édition 2025) ; elle reste à valider par un
+              professionnel, notamment le cumul de la pénalité de retard et de la majoration pour
+              insuffisance. Toute décision de
               redressement relève exclusivement de l'OTR. Les montants réels peuvent varier selon les
               circonstances, les négociations et les spécificités du dossier.
             </p>

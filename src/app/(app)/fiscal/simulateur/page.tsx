@@ -101,8 +101,8 @@ export default function SimulateurPage() {
   // 8. Pénalités de retard
   const [impotRetard, setImpotRetard] = useState(1_000_000);
   const [nbMoisRetard, setNbMoisRetard] = useState(2);
-  const [miseEnDemeure, setMiseEnDemeure] = useState(false);
-  const penalitesRes = calculatePenalitesRetard(impotRetard, nbMoisRetard, miseEnDemeure);
+  const [titreNonRegle, setTitreNonRegle] = useState(false);
+  const penalitesRes = calculatePenalitesRetard(impotRetard, nbMoisRetard, titreNonRegle);
 
   return (
     <div className="space-y-6">
@@ -799,7 +799,7 @@ export default function SimulateurPage() {
                 <Badge variant="outline" className="w-fit text-destructive border-destructive/30 text-xs">LPF art. 115 &amp; 116</Badge>
                 <CardTitle className="text-sm font-bold text-destructive">Calculateur de Pénalités</CardTitle>
                 <CardDescription className="text-xs">
-                  10% 1er mois + 1%/mois supplémentaire + 20% AMED
+                  10 % le 1er mois + 1 % par mois suivant (1 000 FCFA au moins). La majoration de 10 % de l&apos;art. 116 ne s&apos;y ajoute pas : le montant le plus élevé est retenu. Règles à valider par un professionnel.
                 </CardDescription>
               </CardHeader>
               <CardContent className="pt-3 space-y-3">
@@ -827,18 +827,28 @@ export default function SimulateurPage() {
                 <div className="flex items-center gap-2">
                   <input
                     type="checkbox"
-                    id="chk-amed"
-                    checked={miseEnDemeure}
-                    onChange={(e) => setMiseEnDemeure(e.target.checked)}
+                    id="chk-titre-non-regle"
+                    checked={titreNonRegle}
+                    onChange={(e) => setTitreNonRegle(e.target.checked)}
                     className="rounded"
                   />
-                  <label htmlFor="chk-amed" className="text-xs text-muted-foreground cursor-pointer">
-                    Mise en demeure notifiée (+20%)
+                  <label htmlFor="chk-titre-non-regle" className="text-xs text-muted-foreground cursor-pointer">
+                    Titre non réglé 15 jours après son exigibilité (art. 116)
                   </label>
                 </div>
                 <div className="bg-muted/30 p-2.5 rounded text-xs space-y-1">
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Retard (art. 115) :</span>
+                    <span>{formatAmount(penalitesRes.penaliteArt115)} FCFA</span>
+                  </div>
+                  {titreNonRegle && (
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>Titre impayé (art. 116) :</span>
+                      <span>{formatAmount(penalitesRes.majorationArt116)} FCFA</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-destructive">
-                    <span>Pénalités &amp; Intérêts :</span>
+                    <span>Retenu ({penalitesRes.article}) :</span>
                     <span>+{formatAmount(penalitesRes.totalPenalites)} FCFA</span>
                   </div>
                   <div className="flex justify-between font-bold text-destructive pt-1 border-t">

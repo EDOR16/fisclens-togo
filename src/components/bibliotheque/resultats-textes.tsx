@@ -9,7 +9,7 @@ import { DrapeauPays } from "@/components/ui/selecteur-pays";
 
 export const BASE_TEXTES = { fr: "/bibliotheque/textes", en: "/library/texts" } as const;
 
-export const libelleArticle = (numero: string) => (numero.startsWith("Annexe") ? numero : `Article ${numero}`);
+export const libelleArticle = (numero: string) => (/^(Annexe|Lexique)/.test(numero) ? numero : `Article ${numero}`);
 /** Dernier niveau de l'intitulé : ce dont parle l'article. */
 export const intitule = (chemin: string) => chemin.split(" › ").at(-1) ?? "";
 

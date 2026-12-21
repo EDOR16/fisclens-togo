@@ -91,6 +91,18 @@ describe("tarifs nationaux", () => {
     expect(texte("371").split("\n").filter((l) => l.includes(" | "))).toHaveLength(30);
   });
 
+  it("code du Togo : lexique, pages remises dans l'ordre, articles des deux pages absentes signalés", async () => {
+    const a = await articlesDuCode("tg-douane");
+    expect(a).toHaveLength(402);
+    const texte = (n: string) => a.find((x) => x.numero === n)?.texte ?? "";
+    expect(texte("Lexique").split("\n").filter((l) => l.startsWith("▪ "))).toHaveLength(78);
+    // Les pages 43 et 44 du document sont scannées dans le mauvais ordre.
+    expect(texte("94")).toMatch(/à l’importation, avant que [^]*à l'exportation, avant que [^]*invalide une déclaration/);
+    expect(texte("107")).toContain("0,35 % du montant");
+    expect(texte("358")).toContain("cent mille (100.000) à cinq cent mille (500.000) francs CFA");
+    expect(a.filter((x) => x.texte.includes("manque dans le document publié par l’administration")).map((x) => x.numero)).toEqual(["371", "372", "373", "388", "389", "390", "391", "392"]);
+  });
+
   it("les 17 États ont une fiche douane et les six de la CEMAC partagent le même code", async () => {
     expect(new Set(DOUANES_NATIONALES.map((d) => d.pays)).size).toBe(17);
     for (const pays of ["CM", "CF", "CG", "GA", "GQ", "TD"]) {
@@ -105,11 +117,11 @@ describe("tarifs nationaux", () => {
   });
 
   it("chaque code des douanes annoncé est en ligne, articles complets et dans l'ordre", async () => {
-    const attendus: Record<string, number> = { "ci-douane": 478, "ml-douane": 462, "gn-douane": 466, "cd-douane": 403, "sn-douane": 429, "bf-douane": 474, "ne-douane": 382, "gw-douane": 313, "bj-douane": 489, "cemac-douane": 492, "km-douane": 526 };
+    const attendus: Record<string, number> = { "ci-douane": 478, "ml-douane": 462, "gn-douane": 466, "cd-douane": 403, "sn-douane": 429, "bf-douane": 474, "ne-douane": 382, "gw-douane": 313, "bj-douane": 489, "cemac-douane": 492, "km-douane": 526, "tg-douane": 401 };
     const annonces = [...new Set(DOUANES_NATIONALES.flatMap((d) => (d.codeEnLigne ? [d.codeEnLigne] : [])))];
     expect(annonces.sort()).toEqual(Object.keys(attendus).sort());
     for (const id of annonces) {
-      const n = (await articlesDuCode(id)).map((a) => parseInt(a.numero, 10)).filter((x, i, t) => x !== t[i - 1]);
+      const n = (await articlesDuCode(id)).map((a) => parseInt(a.numero, 10)).filter((x) => !Number.isNaN(x)).filter((x, i, t) => x !== t[i - 1]);
       // L'article 85 manque dans la version portugaise du code de la CEDEAO.
       expect(n, id).toEqual(Array.from({ length: attendus[id] }, (_, i) => i + 1).filter((x) => id !== "gw-douane" || x !== 85));
     }

@@ -617,3 +617,20 @@ model PaiementAbonnement {
   @@index([statut, createdAt])
   @@map("paiements_abonnement")
 }
+
+/// Faute signalée par un lecteur dans un texte de la bibliothèque. Aucune donnée personnelle.
+model SignalementTexte {
+  id           String    @id @default(cuid())
+  code         String // identifiant du texte, voir src/lib/bibliotheque/textes-articles.ts
+  articleIndex Int
+  numero       String
+  passage      String    @default("") // mot ou phrase désignés par le lecteur
+  message      String
+  statut       String    @default("A_TRAITER") // A_TRAITER, CORRIGE, ECARTE
+  traiteParId  String?
+  traiteLe     DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([statut, createdAt])
+  @@map("signalements_texte")
+}

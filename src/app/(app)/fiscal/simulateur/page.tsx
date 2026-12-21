@@ -111,14 +111,14 @@ export default function SimulateurPage() {
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-xl font-bold flex items-center gap-2 text-foreground">
-              <Calculator className="h-6 w-6 text-primary" /> Simulateur Exhaustif des Impôts &amp; Taxes du Togo
+              <Calculator className="h-6 w-6 text-primary" /> Simulateur des Impôts &amp; Taxes du Togo
             </h2>
             <Badge className="bg-success text-success-foreground font-mono text-xs">
               OTR 2026 · CGI &amp; LPF
             </Badge>
           </div>
           <p className="text-sm text-muted-foreground mt-1">
-            Moteur de calcul complet couvrant l&apos;intégralité des 10+ impôts, droits, taxes, retenues et prélèvements en vigueur en République Togolaise.
+            Estimez les principaux impôts, droits, taxes, retenues et prélèvements du Togo.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -164,7 +164,7 @@ export default function SimulateurPage() {
                       type="number"
                       value={salaireBrut}
                       onChange={(e) => setSalaireBrut(Math.max(0, Number(e.target.value)))}
-                      className="w-full mt-1 p-2 rounded-md border text-sm font-mono"
+                      className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-sm font-mono"
                     />
                   </div>
                   <div>
@@ -175,7 +175,7 @@ export default function SimulateurPage() {
                       max={6}
                       value={chargesFamille}
                       onChange={(e) => setChargesFamille(Math.min(6, Math.max(0, Number(e.target.value))))}
-                      className="w-full mt-1 p-2 rounded-md border text-sm font-mono"
+                      className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-sm font-mono"
                     />
                   </div>
                 </div>
@@ -210,14 +210,14 @@ export default function SimulateurPage() {
             </Card>
 
             {/* IS / IMF */}
-            <Card className="border-purple-200">
-              <CardHeader className="bg-purple-50/50 pb-3">
+            <Card className="border-purple-200 dark:border-purple-500/40">
+              <CardHeader className="bg-purple-50/50 dark:bg-purple-500/10 pb-3">
                 <div className="flex items-center justify-between">
-                  <Badge variant="outline" className="text-purple-700 border-purple-300">CGI art. 113 &amp; 120</Badge>
+                  <Badge variant="outline" className="text-purple-700 dark:text-purple-300 border-purple-300 dark:border-purple-500/40">CGI art. 113 &amp; 120</Badge>
                   <span className="text-xs text-muted-foreground">IS 27% vs IMF 1% (min 20 000 F)</span>
                 </div>
-                <CardTitle className="text-base text-purple-900 flex items-center gap-2">
-                  <Building className="h-5 w-5 text-purple-600" /> Impôt sur les Sociétés (IS) &amp; Acomptes
+                <CardTitle className="text-base text-purple-900 dark:text-purple-300 flex items-center gap-2">
+                  <Building className="h-5 w-5 text-purple-600 dark:text-purple-300" /> Impôt sur les Sociétés (IS) &amp; Acomptes
                 </CardTitle>
                 <CardDescription className="text-xs">
                   Comparaison automatique IS (27% du bénéfice fiscal) et IMF (1% du Chiffre d&apos;Affaires).
@@ -231,7 +231,7 @@ export default function SimulateurPage() {
                       type="number"
                       value={caIS}
                       onChange={(e) => setCaIS(Math.max(0, Number(e.target.value)))}
-                      className="w-full mt-1 p-2 rounded-md border text-xs font-mono"
+                      className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs font-mono"
                     />
                   </div>
                   <div>
@@ -240,7 +240,7 @@ export default function SimulateurPage() {
                       type="number"
                       value={produitsIS}
                       onChange={(e) => setProduitsIS(Math.max(0, Number(e.target.value)))}
-                      className="w-full mt-1 p-2 rounded-md border text-xs font-mono"
+                      className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs font-mono"
                     />
                   </div>
                   <div>
@@ -249,7 +249,7 @@ export default function SimulateurPage() {
                       type="number"
                       value={chargesIS}
                       onChange={(e) => setChargesIS(Math.max(0, Number(e.target.value)))}
-                      className="w-full mt-1 p-2 rounded-md border text-xs font-mono"
+                      className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs font-mono"
                     />
                   </div>
                 </div>
@@ -267,7 +267,7 @@ export default function SimulateurPage() {
                     <span>IMF Minimum (1% du CA, min 20k) :</span>
                     <span className="font-mono">{formatAmount(isRes.mfpTheorique)} FCFA</span>
                   </div>
-                  <div className="pt-2 border-t flex justify-between text-sm font-bold text-purple-800">
+                  <div className="pt-2 border-t flex justify-between text-sm font-bold text-purple-800 dark:text-purple-300">
                     <span>Impôt exigible ({isRes.impotRetenu}) :</span>
                     <span className="font-mono text-base">{formatAmount(isRes.impotExigible)} FCFA</span>
                   </div>
@@ -305,7 +305,7 @@ export default function SimulateurPage() {
                       type="number"
                       value={caTva}
                       onChange={(e) => setCaTva(Math.max(0, Number(e.target.value)))}
-                      className="w-full mt-1 p-2 rounded-md border text-sm font-mono"
+                      className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-sm font-mono"
                     />
                   </div>
                   <div>
@@ -314,7 +314,7 @@ export default function SimulateurPage() {
                       type="number"
                       value={achatsTvaBiens}
                       onChange={(e) => setAchatsTvaBiens(Math.max(0, Number(e.target.value)))}
-                      className="w-full mt-1 p-2 rounded-md border text-sm font-mono"
+                      className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-sm font-mono"
                     />
                   </div>
                   <div>
@@ -323,7 +323,7 @@ export default function SimulateurPage() {
                       type="number"
                       value={achatsTvaImmo}
                       onChange={(e) => setAchatsTvaImmo(Math.max(0, Number(e.target.value)))}
-                      className="w-full mt-1 p-2 rounded-md border text-sm font-mono"
+                      className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-sm font-mono"
                     />
                   </div>
                   <div>
@@ -332,7 +332,7 @@ export default function SimulateurPage() {
                       type="number"
                       value={precompteMarches}
                       onChange={(e) => setPrecompteMarches(Math.max(0, Number(e.target.value)))}
-                      className="w-full mt-1 p-2 rounded-md border text-sm font-mono"
+                      className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-sm font-mono"
                     />
                   </div>
                 </div>
@@ -383,7 +383,7 @@ export default function SimulateurPage() {
                     type="number"
                     defaultValue={10_000_000}
                     id="input-taf"
-                    className="w-full mt-1 p-2 rounded-md border text-sm font-mono"
+                    className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-sm font-mono"
                     onChange={(e) => {
                       const val = Number(e.target.value);
                       const taf = calculateTogoTAF(val);
@@ -437,7 +437,7 @@ export default function SimulateurPage() {
                       type="number"
                       value={caPatente}
                       onChange={(e) => setCaPatente(Math.max(0, Number(e.target.value)))}
-                      className="w-full mt-1 p-2 rounded-md border text-sm font-mono"
+                      className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-sm font-mono"
                     />
                   </div>
                   <div>
@@ -445,7 +445,7 @@ export default function SimulateurPage() {
                     <select
                       value={secteurPatente}
                       onChange={(e) => setSecteurPatente(e.target.value as any)}
-                      className="w-full mt-1 p-2 rounded-md border text-xs"
+                      className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs"
                     >
                       <option value="COMMERCE">Commerce général</option>
                       <option value="SERVICES">Prestations de services</option>
@@ -535,7 +535,7 @@ export default function SimulateurPage() {
                     type="number"
                     value={vlcBati}
                     onChange={(e) => setVlcBati(Math.max(0, Number(e.target.value)))}
-                    className="w-full mt-1 p-2 rounded-md border text-xs font-mono"
+                    className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs font-mono"
                   />
                 </div>
                 <div className="bg-muted/30 p-2.5 rounded text-xs space-y-1">
@@ -561,7 +561,7 @@ export default function SimulateurPage() {
                     type="number"
                     value={valeurNonBati}
                     onChange={(e) => setValeurNonBati(Math.max(0, Number(e.target.value)))}
-                    className="w-full mt-1 p-2 rounded-md border text-xs font-mono"
+                    className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs font-mono"
                   />
                 </div>
                 <div className="bg-muted/30 p-2.5 rounded text-xs space-y-1">
@@ -586,7 +586,7 @@ export default function SimulateurPage() {
                   <select
                     value={typeLogement}
                     onChange={(e) => setTypeLogement(e.target.value)}
-                    className="w-full mt-1 p-2 rounded-md border text-xs"
+                    className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs"
                   >
                     {TARIFS_TAXE_HABITATION.map((t) => (
                       <option key={t.type} value={t.type}>{t.label}</option>
@@ -620,7 +620,7 @@ export default function SimulateurPage() {
                     type="number"
                     value={prestationRSR}
                     onChange={(e) => setPrestationRSR(Math.max(0, Number(e.target.value)))}
-                    className="w-full mt-1 p-2 rounded-md border text-xs font-mono"
+                    className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs font-mono"
                   />
                 </div>
                 <div>
@@ -628,7 +628,7 @@ export default function SimulateurPage() {
                   <select
                     value={statutRSR}
                     onChange={(e) => setStatutRSR(e.target.value as any)}
-                    className="w-full mt-1 p-2 rounded-md border text-xs"
+                    className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs"
                   >
                     <option value="AVEC_ATTESTATION">Avec Attestation Fiscale (3%)</option>
                     <option value="AVEC_NIF_SANS_ATTESTATION">Avec NIF sans attestation (5%)</option>
@@ -660,7 +660,7 @@ export default function SimulateurPage() {
                     type="number"
                     value={loyerBrut}
                     onChange={(e) => setLoyerBrut(Math.max(0, Number(e.target.value)))}
-                    className="w-full mt-1 p-2 rounded-md border text-xs font-mono"
+                    className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs font-mono"
                   />
                 </div>
                 <div className="bg-muted/30 p-2.5 rounded text-xs space-y-1">
@@ -675,10 +675,10 @@ export default function SimulateurPage() {
             </Card>
 
             {/* Prélèvement BIC */}
-            <Card className="border-violet-200">
-              <CardHeader className="bg-violet-50/50 pb-3">
-                <Badge variant="outline" className="w-fit text-violet-700 border-violet-300 text-xs">LPF art. 102 &amp; 103</Badge>
-                <CardTitle className="text-sm font-bold text-violet-900">Prélèvement BIC (Achats / Import)</CardTitle>
+            <Card className="border-violet-200 dark:border-violet-500/40">
+              <CardHeader className="bg-violet-50/50 dark:bg-violet-500/10 pb-3">
+                <Badge variant="outline" className="w-fit text-violet-700 dark:text-violet-300 border-violet-300 dark:border-violet-500/40 text-xs">LPF art. 102 &amp; 103</Badge>
+                <CardTitle className="text-sm font-bold text-violet-900 dark:text-violet-300">Prélèvement BIC (Achats / Import)</CardTitle>
                 <CardDescription className="text-xs">
                   1% (carte), 5% (NIF sans carte), 20% (sans NIF)
                 </CardDescription>
@@ -690,7 +690,7 @@ export default function SimulateurPage() {
                     type="number"
                     value={importCaf}
                     onChange={(e) => setImportCaf(Math.max(0, Number(e.target.value)))}
-                    className="w-full mt-1 p-2 rounded-md border text-xs font-mono"
+                    className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs font-mono"
                   />
                 </div>
                 <div>
@@ -698,7 +698,7 @@ export default function SimulateurPage() {
                   <select
                     value={statutBic}
                     onChange={(e) => setStatutBic(e.target.value as any)}
-                    className="w-full mt-1 p-2 rounded-md border text-xs"
+                    className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs"
                   >
                     <option value="CARTE_IMMATRICULATION">Carte d&apos;immatriculation valide (1%)</option>
                     <option value="NIF_SEUL">NIF sans carte (5%)</option>
@@ -706,7 +706,7 @@ export default function SimulateurPage() {
                   </select>
                 </div>
                 <div className="bg-muted/30 p-2.5 rounded text-xs space-y-1">
-                  <div className="flex justify-between font-bold text-violet-900">
+                  <div className="flex justify-between font-bold text-violet-900 dark:text-violet-300">
                     <span>Prélèvement ({bicRes.tauxPct}%) :</span>
                     <span>{formatAmount(bicRes.montantPrelevement)} FCFA</span>
                   </div>
@@ -734,7 +734,7 @@ export default function SimulateurPage() {
                   <select
                     value={typeTVM}
                     onChange={(e) => setTypeTVM(e.target.value)}
-                    className="w-full mt-1 p-2 rounded-md border text-xs"
+                    className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs"
                   >
                     {TARIFS_TVM_TOGO.map((v) => (
                       <option key={v.type} value={v.type}>{v.label}</option>
@@ -768,7 +768,7 @@ export default function SimulateurPage() {
                   <select
                     value={brancheTCA}
                     onChange={(e) => setBrancheTCA(e.target.value as any)}
-                    className="w-full mt-1 p-2 rounded-md border text-xs"
+                    className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs"
                   >
                     {Object.entries(TAUX_TCA_TOGO).map(([k, v]) => (
                       <option key={k} value={k}>{v.label}</option>
@@ -781,7 +781,7 @@ export default function SimulateurPage() {
                     type="number"
                     value={primesTCA}
                     onChange={(e) => setPrimesTCA(Math.max(0, Number(e.target.value)))}
-                    className="w-full mt-1 p-2 rounded-md border text-xs font-mono"
+                    className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs font-mono"
                   />
                 </div>
                 <div className="bg-muted/30 p-2.5 rounded text-xs space-y-1">
@@ -810,7 +810,7 @@ export default function SimulateurPage() {
                       type="number"
                       value={impotRetard}
                       onChange={(e) => setImpotRetard(Math.max(0, Number(e.target.value)))}
-                      className="w-full mt-1 p-2 rounded-md border text-xs font-mono"
+                      className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs font-mono"
                     />
                   </div>
                   <div>
@@ -820,7 +820,7 @@ export default function SimulateurPage() {
                       min={1}
                       value={nbMoisRetard}
                       onChange={(e) => setNbMoisRetard(Math.max(1, Number(e.target.value)))}
-                      className="w-full mt-1 p-2 rounded-md border text-xs font-mono"
+                      className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs font-mono"
                     />
                   </div>
                 </div>
@@ -871,13 +871,13 @@ export default function SimulateurPage() {
         </TabsContent>
       </Tabs>
 
-      {/* Note de conformité OTR 2026 */}
+      {/* Portée des calculs */}
       <div className="rounded-lg bg-success/10 border border-success/30 p-4 text-xs text-success flex items-start gap-3">
         <CheckCircle2 className="h-5 w-5 text-success shrink-0 mt-0.5" />
         <div>
-          <p className="font-semibold text-success">Conformité intégrale au Livre Pratique du CGI et du LPF — Édition 2026 (OTR Togo)</p>
+          <p className="font-semibold text-success">Calculs établis d&apos;après le CGI et le LPF du Togo, à valider par un professionnel</p>
           <p className="mt-0.5 text-success">
-            Tous les modules ci-dessus calculent exactement selon les formules légales officielles édictées par le Commissariat des Impôts de l&apos;Office Togolais des Recettes.
+            Ces résultats sont des estimations tirées des textes officiels. Ils n&apos;engagent pas l&apos;Office Togolais des Recettes : faites-les vérifier avant toute déclaration.
           </p>
         </div>
       </div>

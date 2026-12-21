@@ -127,7 +127,7 @@ export function LoiFinances2026Panel() {
               <select
                 value={precompteStatut}
                 onChange={(e) => setPrecompteStatut(e.target.value as PrecompteTvaStatut)}
-                className="w-full mt-1 p-2 rounded-md border text-xs"
+                className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs"
               >
                 <option value="FOURNISSEUR_NIF_VALIDE">NIF valide — précompte appliqué</option>
                 <option value="FOURNISSEUR_SANS_NIF">Sans NIF — précompte non applicable</option>
@@ -175,7 +175,7 @@ export function LoiFinances2026Panel() {
             <select
               value={tvmUsage}
               onChange={(e) => setTvmUsage(e.target.value as UsageVehicule)}
-              className="w-full mt-1 p-2 rounded-md border text-xs"
+              className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs"
             >
               <option value="COMMERCIAL_TRANSPORT">Commercial — transport marchandises/personnes</option>
               <option value="PRIVE">Privé</option>
@@ -228,7 +228,7 @@ export function LoiFinances2026Panel() {
               <select
                 value={elevageCategorie}
                 onChange={(e) => setElevageCategorie(e.target.value as CategorieElevagePeche)}
-                className="w-full mt-1 p-2 rounded-md border text-xs"
+                className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs"
               >
                 <option value="PROVENDE">Provende</option>
                 <option value="ALIMENT_COMPOSE">Aliment composé</option>
@@ -279,7 +279,7 @@ export function LoiFinances2026Panel() {
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
-            <Accessibility className="h-4 w-4 text-purple-600" />
+            <Accessibility className="h-4 w-4 text-purple-600 dark:text-purple-300" />
             <CardTitle className="text-base">Art. 20 — Crédit d'impôt handicap</CardTitle>
             <Badge variant="outline" className="text-[10px]">120 000 FCFA/salarié/an</Badge>
           </div>
@@ -310,7 +310,7 @@ export function LoiFinances2026Panel() {
               />
             </div>
           </div>
-          <div className="bg-purple-50 border-2 border-purple-200 p-3 rounded-lg space-y-2 text-xs">
+          <div className="bg-purple-50 dark:bg-purple-500/10 border-2 border-purple-200 dark:border-purple-500/40 p-3 rounded-lg space-y-2 text-xs">
             <div className="flex justify-between">
               <span>Salariés éligibles :</span>
               <span className="font-mono font-bold">{rHandicap.nombreSalariesEligibles}</span>
@@ -319,12 +319,12 @@ export function LoiFinances2026Panel() {
               <span>Montant unitaire :</span>
               <span className="font-mono">{formatAmount(rHandicap.montantUnitaire)} FCFA</span>
             </div>
-            <div className="flex justify-between font-bold text-sm border-t pt-2 text-purple-900">
+            <div className="flex justify-between font-bold text-sm border-t pt-2 text-purple-900 dark:text-purple-300">
               <span>Crédit d'impôt total :</span>
               <span className="font-mono">{formatAmount(rHandicap.creditTotal)} FCFA</span>
             </div>
             {rHandicap.reportable && (
-              <p className="text-[10px] text-purple-700">
+              <p className="text-[10px] text-purple-700 dark:text-purple-300">
                 Reportable sur {rHandicap.dureeReportAnnees} ans si maintien du salarié
               </p>
             )}
@@ -350,7 +350,7 @@ export function LoiFinances2026Panel() {
               <select
                 value={factureType}
                 onChange={(e) => setFactureType(e.target.value as TypeFacture)}
-                className="w-full mt-1 p-2 rounded-md border text-xs"
+                className="w-full mt-1 p-2 rounded-md border border-input bg-card text-foreground text-xs"
               >
                 <option value="ELECTRONIQUE_CERTIFIEE">Électronique certifiée</option>
                 <option value="NORMALISEE_PAPIER">Normalisée papier</option>

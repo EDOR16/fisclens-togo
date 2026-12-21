@@ -9,14 +9,12 @@ export function RechercheTextesAbonnes({
   codes,
   total,
   apercu,
-  nomsPays,
   langue = "fr",
 }: {
   q: string;
   codes: string[];
   total: number;
   apercu: ResultatRecherche[];
-  nomsPays: Record<string, string>;
   langue?: "fr" | "en";
 }) {
   const en = langue === "en";
@@ -31,7 +29,7 @@ export function RechercheTextesAbonnes({
       endpoint={`/bibliotheque/textes/recherche?${qs.toString()}`}
       titre={en ? `All ${total.toLocaleString("en-GB")} matching articles` : `Les ${total.toLocaleString("fr-FR")} articles trouvés`}
       retour={`${BASE_TEXTES[langue]}?${retour.toString()}`}
-      apercu={<ResultatsTextes resultats={apercu} langue={langue} nomsPays={nomsPays} />}
+      apercu={<ResultatsTextes resultats={apercu} langue={langue} />}
       langue={langue}
     >
       {(data) => (
@@ -41,7 +39,7 @@ export function RechercheTextesAbonnes({
               {en ? `${data.resultats.length} best matches shown: narrow the search.` : `Les ${data.resultats.length} meilleurs résultats sont affichés : précisez la recherche.`}
             </p>
           )}
-          <ResultatsTextes resultats={data.resultats} langue={langue} nomsPays={nomsPays} />
+          <ResultatsTextes resultats={data.resultats} langue={langue} />
         </div>
       )}
     </ContenuAbonnes>

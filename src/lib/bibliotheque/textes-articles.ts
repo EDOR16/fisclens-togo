@@ -76,6 +76,9 @@ const cache = new Map<string, Promise<Charge>>();
 
 const normaliser = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
+/** « 1er » et « 1 », « 97 A » et « 97 a » désignent le même article. */
+const cleNumero = (s: string) => normaliser(s).trim().replace(/\s+/g, " ").replace(/^1\s?er$/, "1");
+
 async function charger(id: string): Promise<Charge> {
   if (!codeArticles(id)) throw new Error(`Code inconnu : ${id}`);
   let p = cache.get(id);
@@ -114,6 +117,8 @@ export async function sommaire(id: string): Promise<Array<{ chemin: string; arti
 export type ResultatRecherche = {
   code: string;
   pays: string;
+  /** Intitulé court du texte d'où vient l'article. */
+  court: string;
   index: number;
   numero: string;
   chemin: string;
@@ -130,34 +135,38 @@ function extrait(texte: string, mots: string[]): string {
 }
 
 /**
- * Recherche dans un code, dans ceux d'un pays ou dans tous. « article 229 » ou
- * « art. 229 » cherche le numéro ; sinon tous les mots (2 lettres ou plus) doivent
+ * Recherche dans un code, dans ceux d'un pays ou dans tous. « 229 », « article 229 »
+ * ou « art. 229 » cherche le numéro (parNumero) ; sinon tous les mots (2 lettres ou plus) doivent
  * figurer dans l'article. Les articles où les mots reviennent le plus, ou qui
  * figurent dans l'intitulé, viennent en premier.
  */
 export async function rechercherArticles(
   requete: string,
   options: { codes?: string[]; limite?: number } = {}
-): Promise<{ total: number; resultats: ResultatRecherche[] }> {
+): Promise<{ total: number; resultats: ResultatRecherche[]; parNumero?: boolean }> {
   const q = normaliser(requete.trim()).slice(0, 120);
   const ids = options.codes?.length ? options.codes.filter((c) => codeArticles(c)) : CODES_ARTICLES.map((c) => c.id);
   const limite = options.limite ?? 20;
-  if (q.length < 2) return { total: 0, resultats: [] };
+  if (q.length < 2 && !/\d/.test(q)) return { total: 0, resultats: [] };
 
-  const numero = q.match(/^(?:article|art)\.?\s*([lp]?\s*[\d]+(?:\s*(?:bis|ter|quater))?)$/);
   const trouves: ResultatRecherche[] = [];
+  // Un numéro seul, avec ou sans « article » : les articles qui portent exactement ce numéro.
+  const cible = cleNumero(q.replace(/^(?:article|art)\b\.?\s*/, ""));
+  if (/\d/.test(cible) && cible.length <= 20) {
+    for (const id of ids) {
+      const { pays, court } = codeArticles(id)!;
+      for (const a of (await charger(id)).articles) {
+        if (cleNumero(a.numero) === cible) {
+          trouves.push({ code: id, pays, court, index: a.index, numero: a.numero, chemin: a.chemin, extrait: a.texte.slice(0, 300), score: 100 });
+        }
+      }
+    }
+    if (trouves.length) return { total: trouves.length, resultats: trouves.slice(0, limite), parNumero: true };
+    if (/^(?:article|art)\b\.?\s*[lp]?\s*\d+(?:\s*(?:bis|ter|quater))?$/.test(q)) return { total: 0, resultats: [], parNumero: true };
+  }
   for (const id of ids) {
     const meta = codeArticles(id)!;
     const { articles, normalises } = await charger(id);
-    if (numero) {
-      const cible = numero[1].replace(/\s+/g, " ");
-      for (const a of articles) {
-        if (normaliser(a.numero) === cible) {
-          trouves.push({ code: id, pays: meta.pays, index: a.index, numero: a.numero, chemin: a.chemin, extrait: a.texte.slice(0, 300), score: 100 });
-        }
-      }
-      continue;
-    }
     const mots = q.split(/[^a-z0-9%]+/).filter((m) => m.length >= 2);
     if (!mots.length) continue;
     normalises.forEach((t, i) => {
@@ -170,7 +179,7 @@ export async function rechercherArticles(
         if (chemin.includes(m)) score += 5;
       }
       if (t.includes(q)) score += 10;
-      trouves.push({ code: id, pays: meta.pays, index: i, numero: a.numero, chemin: a.chemin, extrait: extrait(a.texte, mots), score });
+      trouves.push({ code: id, pays: meta.pays, court: meta.court, index: i, numero: a.numero, chemin: a.chemin, extrait: extrait(a.texte, mots), score });
     });
   }
   trouves.sort((a, b) => b.score - a.score || a.code.localeCompare(b.code) || a.index - b.index);

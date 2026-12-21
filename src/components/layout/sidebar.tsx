@@ -7,7 +7,7 @@ import {
   LayoutDashboard, BookOpen, Receipt, AlertTriangle,
   BarChart3, CalendarDays, Settings, LogOut, ChevronsUpDown,
   Users, ChevronRight, Building2, Sun, Moon, Calculator,
-  Menu, X, ShieldCheck, CreditCard, Activity, Sparkles, ChevronDown,
+  Menu, X, ShieldCheck, CreditCard, Flag, Activity, Sparkles, ChevronDown,
   Briefcase, ExternalLink, Wallet,
 } from "lucide-react";
 import { useAuth, useHasRole, type Role } from "@/lib/auth-context";
@@ -371,20 +371,28 @@ const ADMIN_NAV: Array<{ label: string; href: string; icon: React.ComponentType<
   { label: "Utilisateurs",         href: "/admin/utilisateurs",  icon: Users },
   { label: "Audit Logs",           href: "/admin/audit-logs",    icon: Activity },
   { label: "Abonnements & Plans",  href: "/admin/abonnements",   icon: CreditCard },
+  { label: "Fautes signalées",     href: "/admin/signalements",  icon: Flag },
 ];
 
 function AdminNavSection({ onClose }: { onClose: () => void }) {
   const pathname = usePathname();
   // Paiements T-Money déclarés par les clients et pas encore vérifiés.
   const [paiementsEnAttente, setPaiementsEnAttente] = useState(0);
+  // Fautes signalées dans les textes de la bibliothèque et pas encore relues.
+  const [fautes, setFautes] = useState(0);
 
   useEffect(() => {
     let actif = true;
-    const lire = () =>
+    const lire = () => {
       api
         .get<{ enAttente: number }>("/admin/paiements?statut=EN_ATTENTE")
         .then((r) => actif && setPaiementsEnAttente(r.enAttente || 0))
         .catch(() => undefined);
+      api
+        .get<{ aTraiter: number }>("/admin/signalements?statut=A_TRAITER")
+        .then((r) => actif && setFautes(r.aTraiter || 0))
+        .catch(() => undefined);
+    };
     lire();
     const minuterie = window.setInterval(lire, 60_000);
     return () => {
@@ -424,6 +432,11 @@ function AdminNavSection({ onClose }: { onClose: () => void }) {
                 title="Paiements T-Money à vérifier"
               >
                 {paiementsEnAttente}
+              </span>
+            )}
+            {item.href === "/admin/signalements" && fautes > 0 && (
+              <span className="ml-auto rounded-full bg-amber-500 px-1.5 text-[10px] font-bold leading-4 text-white" title="Fautes à vérifier">
+                {fautes}
               </span>
             )}
           </Link>

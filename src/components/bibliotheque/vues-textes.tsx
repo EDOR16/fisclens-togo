@@ -10,6 +10,7 @@ import { BASE_TEXTES, ResultatsTextes, intitule, libelleArticle } from "@/compon
 import { ONGLET, PAGE_AVEC_BARRE, PAGE_RUBRIQUE, RANGEE_ONGLETS, TITRE_PAGE } from "@/components/bibliotheque/elements";
 import { RechercheTextes, type GroupeTextes } from "@/components/bibliotheque/recherche-textes";
 import { BarreTextes } from "@/components/bibliotheque/barre-textes";
+import { SignalerFaute } from "@/components/bibliotheque/signaler-faute";
 import { LectureArticle } from "@/components/bibliotheque/lecture-article";
 import { RechercheTextesAbonnes } from "@/components/bibliotheque/recherche-textes-abonnes";
 import { DrapeauPays } from "@/components/ui/selecteur-pays";
@@ -398,16 +399,19 @@ export async function VueArticle({ langue, id, index }: { langue: Langue; id: st
             </p>
           )}
         </header>
-        <article className="space-y-[0.7em] break-words rounded-xl border bg-card p-4 leading-relaxed sm:p-7" style={{ fontSize: "var(--lecture)" }} lang={c.langue}>
+        <article id="texte-article" className="space-y-[0.7em] break-words rounded-xl border bg-card p-4 leading-relaxed sm:p-7" style={{ fontSize: "var(--lecture)" }} lang={c.langue}>
           <CorpsArticle texte={article.texte} />
         </article>
         <div className="space-y-3 pb-6 text-sm text-muted-foreground">
           <p>{t.avertissement}</p>
-          {c.url && (
-            <a href={c.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-lg border bg-card px-3 font-medium text-foreground hover:border-primary">
-              {t.officiel} <ExternalLink className="h-4 w-4" />
-            </a>
-          )}
+          <div className="flex flex-wrap gap-2">
+            <SignalerFaute key={`${id}-${n}`} langue={langue} code={id} index={n} cible="texte-article" />
+            {c.url && (
+              <a href={c.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-lg border bg-card px-3 font-medium text-foreground hover:border-primary">
+                {t.officiel} <ExternalLink className="h-4 w-4" />
+              </a>
+            )}
+          </div>
         </div>
         <nav aria-label={`${t.precedent}, ${t.suivant}`} className="sticky bottom-0 z-20 -mx-4 !mb-[-2rem] !mt-auto grid grid-cols-2 gap-2 border-t bg-background px-4 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2">
           {voisins.map(({ a, libelle, avant }) =>

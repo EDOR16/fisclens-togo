@@ -37,6 +37,7 @@ import {
   Trash2,
   FileText,
   Database,
+  Landmark,
 } from "lucide-react";
 
 // Charts
@@ -48,6 +49,7 @@ import { CategoryPieChart } from "@/components/bi/charts/category-pie-chart";
 import { formatFcfaSmart } from "@/lib/format-money";
 import { RapportIntegreView } from "@/components/bi/rapport-integre-view";
 import { ClientsAnalyseView } from "@/components/bi/clients-analyse-view";
+import { DossierBancaireView } from "@/components/bi/dossier-bancaire-view";
 
 // ─── Utilitaires ──────────────────────────────────────────────────────────────
 
@@ -443,9 +445,12 @@ export default function WorkspaceBIPage() {
 
       {/* ─── Onglets ─── */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-6">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-8 h-auto p-1 bg-muted/60 rounded-xl">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 h-auto p-1 bg-muted/60 rounded-xl">
           <TabsTrigger value="rapport-integre" className="flex items-center gap-2 py-2.5 text-xs font-semibold text-success dark:text-emerald-400">
             <FileText className="h-4 w-4" /><span>Rapport 360°</span>
+          </TabsTrigger>
+          <TabsTrigger value="dossier-bancaire" className="flex items-center gap-2 py-2.5 text-xs font-medium">
+            <Landmark className="h-4 w-4" /><span>Dossier bancaire</span>
           </TabsTrigger>
           <TabsTrigger value="overview" className="flex items-center gap-2 py-2.5 text-xs font-medium">
             <BarChart3 className="h-4 w-4" /><span>Vue d&apos;ensemble</span>
@@ -1224,6 +1229,10 @@ export default function WorkspaceBIPage() {
         </TabsContent>
 
         {/* ─── 7. RAPPORT 360° DIRIGEANT & CONFORMITÉ ─── */}
+        <TabsContent value="dossier-bancaire" className="space-y-6">
+          <DossierBancaireView />
+        </TabsContent>
+
         <TabsContent value="rapport-integre" className="space-y-6">
           <RapportIntegreView />
         </TabsContent>

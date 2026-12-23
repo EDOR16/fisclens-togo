@@ -1,6 +1,8 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { formatAmount as formatAmountUi, formatDate } from "@/lib/utils";
+import { RATIOS, type DossierBancaire } from "@/lib/comptabilite/dossier-bancaire";
+import { formatRatio, LIGNES_DOSSIER } from "@/lib/comptabilite/dossier-bancaire-lignes";
 import type { TvaCalculationResult, PayrollCalculationResult, IsCalculationResult } from "@/lib/fiscal/togo-rules";
 
 /**
@@ -533,4 +535,97 @@ export function exportPatentePdf(
 
   addFooters(doc);
   doc.save(fichier("Estimation_patente", exercice, companyName));
+}
+// ---------------------------------------------------------------------------
+// Dossier bancaire : trois exercices et ratios
+// ---------------------------------------------------------------------------
+
+export type DossierBancaireExport = DossierBancaire & {
+  exercice: number;
+  entreprise: {
+    nom: string | null;
+    nif: string | null;
+    rccm: string | null;
+    formeJuridique: string | null;
+    regime: string | null;
+    secteurActivite: string | null;
+    ville: string | null;
+  };
+};
+
+/** Les polices standard de jsPDF n'ont pas le signe moins typographique. */
+const texteStandard = (t: string) => t.replace(/\u2212/g, "-");
+
+export function exportDossierBancairePdf(d: DossierBancaireExport) {
+  const doc = new jsPDF();
+  const nom = d.entreprise.nom || "Entreprise";
+  const exercices = d.exercices;
+  const annees = exercices.map((e) => String(e.exercice));
+  const identite = [
+    d.entreprise.formeJuridique,
+    d.entreprise.nif && `NIF ${d.entreprise.nif}`,
+    d.entreprise.rccm && `RCCM ${d.entreprise.rccm}`,
+    d.entreprise.secteurActivite,
+    d.entreprise.ville,
+  ].filter(Boolean).join(" | ");
+  addOfficialHeader(doc, "DOSSIER FINANCIER POUR LA BANQUE", `${nom}${identite ? ` | ${identite}` : ""}`);
+
+  const montant = (v: number, ok: boolean) => (ok ? formatAmount(Math.round(v)) : "—");
+  const pourcent = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${(v * 100).toFixed(1).replace(".", ",")} %`);
+  const entete = [{ content: "En francs CFA", styles: { halign: "left" as const } }, ...annees.map((a) => ({ content: a, styles: { halign: "right" as const } }))];
+
+  autoTable(doc, {
+    startY: 44,
+    head: [entete],
+    body: [
+      ...LIGNES_DOSSIER.map((l) => [
+        { content: texteStandard(l.libelle), styles: l.total ? { fontStyle: "bold" as const } : {} },
+        ...exercices.map((e) => ({ content: montant(e[l.cle], e.disponible), styles: l.total ? { fontStyle: "bold" as const } : {} })),
+      ]),
+      ["Évolution du chiffre d'affaires", ...d.evolutionChiffreAffaires.map(pourcent)],
+      ["Évolution du résultat net", ...d.evolutionResultat.map(pourcent)],
+    ],
+    headStyles: { fillColor: [22, 163, 74], textColor: 255 },
+    columnStyles: { 1: { halign: "right" }, 2: { halign: "right" }, 3: { halign: "right" } },
+    styles: { fontSize: 8.5, cellPadding: 1.4 },
+  });
+
+  autoTable(doc, {
+    startY: ((doc as any).lastAutoTable?.finalY ?? 150) + 8,
+    head: [[{ content: "Ratios", styles: { halign: "left" as const } }, ...annees.map((a) => ({ content: a, styles: { halign: "right" as const } }))]],
+    body: RATIOS.map((r) => [
+      { content: `${r.libelle}\n${texteStandard(r.formule)}\n${r.explication}`, styles: {} },
+      ...exercices.map((e) => formatRatio(e.ratios[r.cle], r.unite)),
+    ]),
+    headStyles: { fillColor: [22, 163, 74], textColor: 255 },
+    columnStyles: { 0: { cellWidth: 100 }, 1: { halign: "right" }, 2: { halign: "right" }, 3: { halign: "right" } },
+    styles: { fontSize: 8, cellPadding: 1.6 },
+    rowPageBreak: "avoid",
+    didParseCell: (c) => {
+      if (c.section === "body" && c.column.index === 0) c.cell.styles.textColor = [60, 60, 60];
+    },
+  });
+
+  let y = ((doc as any).lastAutoTable?.finalY ?? 230) + 8;
+  const notes = [
+    "Chiffres calculés à partir des écritures validées dans FiscLens. Ils ne remplacent pas les états financiers déposés à l'administration fiscale.",
+    "Les ratios sont des indicateurs usuels : aucun texte n'en fixe les seuils, chaque banque applique ses propres critères.",
+    ...d.avertissements,
+  ];
+  doc.setFontSize(8);
+  doc.setFont("helvetica", "normal");
+  doc.setTextColor(90, 90, 90);
+  const h = doc.internal.pageSize.getHeight();
+  for (const n of notes) {
+    const ls = doc.splitTextToSize(texteStandard(n), 182);
+    if (y + ls.length * 4 > h - 22) {
+      doc.addPage();
+      y = 20;
+    }
+    doc.text(ls, 14, y);
+    y += ls.length * 4 + 2;
+  }
+
+  addFooters(doc);
+  doc.save(fichier("Dossier_bancaire", nom, annees[0] ?? ""));
 }

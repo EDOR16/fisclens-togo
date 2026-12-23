@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { calculerEtats, type LigneEcritureEtat } from "@/lib/comptabilite/etats-financiers";
 import { capaciteEmprunt, chiffresExercice, dossierBancaire, evolution, HYPOTHESES_PAR_DEFAUT, ratios } from "@/lib/comptabilite/dossier-bancaire";
+import { couleurBarre, COULEURS, grapheDossier, legendeGraphe } from "@/lib/comptabilite/dossier-bancaire-lignes";
 import { termesEtats } from "@/lib/systeme-comptable";
 
 const termes = termesEtats("NORMAL");
@@ -123,5 +124,34 @@ describe("EBE et capacité d'emprunt", () => {
     expect(capaciteEmprunt(-5_000_000, HYPOTHESES_PAR_DEFAUT)).toEqual({ mensualiteMax: 0, pretMax: 0 });
     expect(capaciteEmprunt(1_000_000, { ...HYPOTHESES_PAR_DEFAUT, couverture: 0 })).toBeNull();
     expect(capaciteEmprunt(1_200_000, { couverture: 1, tauxAnnuel: 0, dureeMois: 10 })).toEqual({ mensualiteMax: 100_000, pretMax: 1_000_000 });
+  });
+});
+
+describe("Couleurs des graphiques", () => {
+  const serie = { cle: "capitauxPropres", couleur: COULEURS.vert };
+  const mensualite = { cle: "mensualiteMax", couleur: COULEURS.jaune };
+
+  it("rouge pour une valeur négative, couleur de la série sinon", () => {
+    expect(couleurBarre(serie, -1)).toBe(COULEURS.rouge);
+    expect(couleurBarre(serie, 10)).toBe(COULEURS.vert);
+    expect(couleurBarre(mensualite, 10)).toBe(COULEURS.jaune);
+  });
+
+  it("mensualité : vert si elle couvre la mensualité recherchée, rouge sinon", () => {
+    expect(couleurBarre(mensualite, 3_000_000, 3_000_000)).toBe(COULEURS.vert);
+    expect(couleurBarre(mensualite, 2_999_999, 3_000_000)).toBe(COULEURS.rouge);
+  });
+
+  it("la légende explique le rouge", () => {
+    const [cp, , mens] = grapheDossier(
+      [
+        { ...chiffresExercice(2026, etats(2026)), capitauxPropres: -5 },
+        chiffresExercice(2025, etats(2025)),
+      ],
+      HYPOTHESES_PAR_DEFAUT
+    );
+    expect(legendeGraphe(cp).map((e) => e.libelle)).toContain("Valeur négative");
+    const l = legendeGraphe(mens, 100_000).map((e) => e.libelle);
+    expect(l).toEqual(["Couvre la mensualité recherchée", "Ne la couvre pas", "Mensualité recherchée : 100 000 F"]);
   });
 });

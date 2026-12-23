@@ -2,7 +2,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { formatAmount as formatAmountUi, formatDate } from "@/lib/utils";
 import { capaciteEmprunt, RATIOS, type DossierBancaire, type HypothesesEmprunt } from "@/lib/comptabilite/dossier-bancaire";
-import { formatRatio, grapheDossier, LIGNES_DOSSIER, type Graphe } from "@/lib/comptabilite/dossier-bancaire-lignes";
+import { couleurBarre, COULEURS, formatRatio, grapheDossier, legendeGraphe, LIGNES_DOSSIER, type Graphe } from "@/lib/comptabilite/dossier-bancaire-lignes";
 import type { TvaCalculationResult, PayrollCalculationResult, IsCalculationResult } from "@/lib/fiscal/togo-rules";
 
 /**
@@ -556,7 +556,7 @@ export type DossierBancaireExport = DossierBancaire & {
   };
 };
 
-const COULEURS_RVB: Record<string, [number, number, number]> = { "#15803d": [21, 128, 61], "#4ade80": [74, 222, 128] };
+const rvb = (hex: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
 
 /** Montant court pour un axe : 12 M, 1,5 Md. */
 function axeCourt(v: number): string {
@@ -610,7 +610,7 @@ function dessinerGraphe(doc: jsPDF, g: Graphe, x: number, y: number, w: number, 
     g.series.forEach((s, j) => {
       const v = p[s.cle];
       if (typeof v !== "number") return;
-      const [r, gg, b] = COULEURS_RVB[s.couleur] ?? [22, 163, 74];
+      const [r, gg, b] = rvb(couleurBarre(s, v, reference?.valeur));
       doc.setFillColor(r, gg, b);
       const y1 = yDe(Math.max(v, 0)), y2 = yDe(Math.min(v, 0));
       doc.rect(debut + j * barre, y1, barre - 0.8, Math.max(y2 - y1, 0.3), "F");
@@ -627,7 +627,7 @@ function dessinerGraphe(doc: jsPDF, g: Graphe, x: number, y: number, w: number, 
 
   if (reference) {
     const yy = yDe(reference.valeur);
-    doc.setDrawColor(180, 83, 9);
+    doc.setDrawColor(...rvb(COULEURS.rouge));
     doc.setLineDashPattern([1.5, 1.2], 0);
     doc.line(axeG, yy, axeG + larg, yy);
     doc.setLineDashPattern([], 0);
@@ -635,22 +635,23 @@ function dessinerGraphe(doc: jsPDF, g: Graphe, x: number, y: number, w: number, 
 
   // Légende
   let lx = axeG;
+  const ly = top + haut + 7;
   doc.setFontSize(7.5);
-  for (const s of g.series) {
-    const [r, gg, b] = COULEURS_RVB[s.couleur] ?? [22, 163, 74];
-    doc.setFillColor(r, gg, b);
-    doc.rect(lx, top + haut + 7, 3, 3, "F");
+  for (const e of legendeGraphe(g, reference?.valeur)) {
+    const [r, gg, b] = rvb(e.couleur);
+    if (e.ligne) {
+      doc.setDrawColor(r, gg, b);
+      doc.setLineDashPattern([1.5, 1.2], 0);
+      doc.line(lx, ly + 1.5, lx + 6, ly + 1.5);
+      doc.setLineDashPattern([], 0);
+    } else {
+      doc.setFillColor(r, gg, b);
+      doc.rect(lx, ly, 3, 3, "F");
+    }
     doc.setTextColor(51, 65, 85);
-    doc.text(s.libelle, lx + 4.5, top + haut + 9.6);
-    lx += doc.getTextWidth(s.libelle) + 12;
-  }
-  if (reference) {
-    doc.setDrawColor(180, 83, 9);
-    doc.setLineDashPattern([1.5, 1.2], 0);
-    doc.line(lx, top + haut + 8.5, lx + 6, top + haut + 8.5);
-    doc.setLineDashPattern([], 0);
-    doc.setTextColor(180, 83, 9);
-    doc.text(reference.libelle, lx + 8, top + haut + 9.6);
+    const tx = lx + (e.ligne ? 8 : 4.5);
+    doc.text(e.libelle, tx, ly + 2.6);
+    lx = tx + doc.getTextWidth(e.libelle) + 8;
   }
 }
 

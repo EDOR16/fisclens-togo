@@ -6,7 +6,8 @@
  * roulement ; chiffre d'affaires et EBE ; mensualité supportable).
  */
 
-import { Bar, BarChart, CartesianGrid, Legend, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { couleurBarre, COULEURS, legendeGraphe } from "@/lib/comptabilite/dossier-bancaire-lignes";
+import { Bar, BarChart, CartesianGrid, Cell, Legend, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 export type SerieGraphe = { cle: string; libelle: string; couleur: string };
 export type PointGraphe = { exercice: string } & Record<string, number | string | null>;
@@ -61,21 +62,28 @@ export function GrapheColonnes({
         <Legend
           wrapperStyle={{ fontSize: 11 }}
           formatter={(v: string) => <span className="text-foreground">{v}</span>}
-          payload={[
-            ...series.map((s) => ({ value: s.libelle, type: "square" as const, color: s.couleur, id: s.cle })),
-            ...(reference ? [{ value: reference.libelle, type: "plainline" as const, color: "#b45309", id: "reference", payload: { strokeDasharray: "5 4" } }] : []),
-          ]}
+          payload={legendeGraphe({ titre: "", explication: "", series, points: data }, reference?.valeur).map((e, k) => ({
+            value: e.libelle,
+            type: e.ligne ? ("plainline" as const) : ("square" as const),
+            color: e.couleur,
+            id: String(k),
+            ...(e.ligne ? { payload: { strokeDasharray: "5 4" } } : {}),
+          }))}
         />
         <ReferenceLine y={0} stroke="hsl(var(--muted-foreground))" />
         {reference && (
           <ReferenceLine
             y={reference.valeur}
-            stroke="#b45309"
+            stroke={COULEURS.rouge}
             strokeDasharray="5 4"
           />
         )}
         {series.map((s) => (
-          <Bar key={s.cle} dataKey={s.cle} name={s.libelle} fill={s.couleur} radius={[3, 3, 0, 0]} maxBarSize={56} />
+          <Bar key={s.cle} dataKey={s.cle} name={s.libelle} fill={s.couleur} radius={[3, 3, 0, 0]} maxBarSize={56}>
+            {data.map((p) => (
+              <Cell key={p.exercice} fill={couleurBarre(s, Number(p[s.cle] ?? 0), reference?.valeur)} />
+            ))}
+          </Bar>
         ))}
       </BarChart>
     </ResponsiveContainer>

@@ -1,5 +1,5 @@
 /**
- * Coût d'une importation au Togo, au Sénégal, au Burkina Faso, au Mali, au Niger ou en Guinée-Bissau : droits et taxes perçus par la douane.
+ * Coût d'une importation au Togo, au Bénin, au Sénégal, au Burkina Faso, au Mali, au Niger ou en Guinée-Bissau : droits et taxes perçus par la douane.
  *
  * Chaque taux vient d'un texte lu (voir `source`). Ce que les textes ne
  * disent pas n'est pas deviné : les prélèvements dont l'assiette n'est écrite
@@ -7,6 +7,8 @@
  * Aucune valeur n'a encore été validée par un professionnel du pays.
  */
 
+import { SIGLES_CI } from "@/lib/bibliotheque/sigles-douane";
+import { produitSpecifiqueBenin, regimeTvaBenin } from "@/lib/bibliotheque/accises-benin";
 import { exonerationTvaBurkina, taxeBurkina } from "@/lib/bibliotheque/accises-burkina";
 import { acciseNiger, emballagePlastique, estTransportNeuf, materielAgricole, prelevementFssp, regimeTvaNiger, tippNiger } from "@/lib/bibliotheque/accises-niger";
 import { carburantGuineeBissau, iecCodeSeul, iecGuineeBissau, regimeIvaGuineeBissau, tdusGuineeBissau, valeurReference } from "@/lib/bibliotheque/accises-guinee-bissau";
@@ -14,12 +16,12 @@ import { regimeTvaMali, taxeMali } from "@/lib/bibliotheque/accises-mali";
 import { alimentPeutEtreExonere, taxeSpecifiqueSenegal, tvaSenegal } from "@/lib/bibliotheque/accises-senegal";
 import { acciseTogo } from "@/lib/bibliotheque/accises-togo";
 import { exonerationTvaTogo } from "@/lib/bibliotheque/exonerations-tva-togo";
-import { ligneTec } from "@/lib/bibliotheque/douane";
+import { ligneTarif, ligneTec } from "@/lib/bibliotheque/douane";
 
 type Bi = { fr: string; en: string };
 
-export type PaysCout = "TG" | "SN" | "BF" | "ML" | "NE" | "GW";
-export const PAYS_COUT: PaysCout[] = ["BF", "GW", "ML", "NE", "SN", "TG"];
+export type PaysCout = "TG" | "BJ" | "CI" | "GN" | "SN" | "BF" | "ML" | "NE" | "GW";
+export const PAYS_COUT: PaysCout[] = ["BJ", "BF", "CI", "GN", "GW", "ML", "NE", "SN", "TG"];
 export type Origine = "HORS_AFRIQUE" | "AFRIQUE_HORS_CEDEAO";
 /** Véhicules de cinq ans au plus : abattements de l'article 8 de la loi de finances 2026. */
 export type EtatVehicule = "ELECTRIQUE_NEUF" | "NEUF" | "1_2_ANS" | "3_5_ANS" | "PLUS_5_ANS" | "USAGE";
@@ -874,7 +876,263 @@ export function coutImportationGuineeBissau(d: DemandeCout): ResultatCout | null
   return { code, designation, valeur: base, valeurRetenue: base, lignes, totalTaxes, acompte, aPayer: totalTaxes + acompte.montant, aConfirmer, texteAConfirmer: TEXTE_GUINEE_BISSAU, notes };
 }
 
-export const coutImportation = (d: DemandeCout) => (d.pays === "GW" ? coutImportationGuineeBissau(d) : d.pays === "NE" ? coutImportationNiger(d) : d.pays === "ML" ? coutImportationMali(d) : d.pays === "BF" ? coutImportationBurkina(d) : d.pays === "SN" ? coutImportationSenegal(d) : coutImportationTogo(d));
+const TEXTE_BENIN: Bi = {
+  fr: "Ces montants dépendent de l'importateur ou se paient par déclaration. Ils ne s'appliquent pas à tous.",
+  en: "These charges depend on the importer or are paid per declaration. They do not apply to everyone.",
+};
+const BROCHURE_BJ = "Douane du Bénin, brochure « droits et taxes » (2020), p. 27";
+const CGI_BJ = (a: string) => `CGI du Bénin 2025, art. ${a}`;
+
+/**
+ * Bénin. Prélèvements sur la valeur en douane (brochure de la douane) ; taxe sur les produits
+ * spécifiques et taxe sur les véhicules sur la valeur augmentée des droits, hors TVA (CGI, art. 276
+ * et 288) ; TVA sur la valeur augmentée de tous les droits, accises comprises (CGI, art. 237).
+ */
+export function coutImportationBenin(d: DemandeCout): ResultatCout | null {
+  const tarif = ligneTec(d.code);
+  if (!tarif || tarif.droit === null || !Number.isFinite(d.valeur) || d.valeur <= 0) return null;
+  const code = tarif.code;
+  const base = d.valeur;
+  const notes: Bi[] = [];
+  const lignes: LigneCout[] = [];
+  const ajouter = (sigle: string, libelle: Bi, taux: number, assiette: number, source: string) => {
+    const l = { sigle, libelle, taux, base: assiette, montant: Math.round(assiette * taux), source };
+    lignes.push(l);
+    return l.montant;
+  };
+
+  let total = base;
+  total += ajouter("DD", { fr: "Droit de douane", en: "Customs duty" }, tarif.droit, base, "TEC UEMOA 2022, version 4");
+  total += ajouter("RS", { fr: "Redevance statistique", en: "Statistical fee" }, 0.01, base, BROCHURE_BJ);
+  total += ajouter("PCS", { fr: "Prélèvement communautaire de solidarité (UEMOA)", en: "WAEMU community solidarity levy" }, 0.008, base, BROCHURE_BJ);
+  total += ajouter("PC", { fr: "Prélèvement communautaire (CEDEAO)", en: "ECOWAS community levy" }, 0.005, base, BROCHURE_BJ);
+  if (d.origine === "HORS_AFRIQUE") total += ajouter("PS", { fr: "Prélèvement de solidarité (Union africaine)", en: "African Union solidarity levy" }, 0.002, base, BROCHURE_BJ);
+  total += ajouter("RAU", { fr: "Redevance d'aménagement urbain", en: "Urban development fee" }, 0.005, base, BROCHURE_BJ);
+
+  const horsAccise = total;
+  const specifique = produitSpecifiqueBenin(code);
+  if (specifique) {
+    total += ajouter("TPS", { fr: `Taxe sur les produits spécifiques : ${specifique.produit.fr}`, en: `Specific products tax: ${specifique.produit.en}` }, specifique.taux, horsAccise, CGI_BJ("276 et 277"));
+    notes.push({
+      fr: "La loi nomme les produits soumis à la taxe sur les produits spécifiques, pas leurs codes : le rattachement de ce code est à confirmer.",
+      en: "The law names the products liable to the specific products tax, not their codes: the match for this code needs confirming.",
+    });
+    if (code.startsWith("2202")) {
+      notes.push({
+        fr: "Les boissons énergisantes paient 20 % au lieu de 7 % (CGI, art. 277). Le code ne les distingue pas : le taux de 7 % est compté.",
+        en: "Energy drinks pay 20% instead of 7% (tax code, art. 277). The code does not single them out: 7% is used.",
+      });
+    }
+  }
+  if (code.startsWith("8703") && d.treizeChevaux) {
+    total += ajouter("TVT", { fr: "Taxe sur les véhicules de tourisme de 13 chevaux ou plus", en: "Tax on passenger cars of 13 fiscal horsepower or more" }, 0.1, horsAccise, CGI_BJ("285 à 289"));
+  }
+  if (/^27(10|11)/.test(code)) {
+    notes.push({
+      fr: "Produit pétrolier : la taxe spécifique unique se paie au litre ou au kilogramme (par exemple 65 FCFA par litre de super, 20 FCFA par litre de gasoil ; CGI, art. 283). Elle n'est pas comptée ici.",
+      en: "Petroleum product: the single specific tax is paid per litre or kilogram (for example 65 FCFA per litre of premium petrol, 20 FCFA per litre of diesel; tax code, art. 283). It is not included here.",
+    });
+  }
+
+  const tva = regimeTvaBenin(code);
+  if (tva?.regime === "exonere") {
+    notes.push({
+      fr: `Produit exonéré de TVA : ${tva.produit.fr} (CGI, art. 229). Rattachement du code à confirmer, la liste du code suivant une ancienne nomenclature ou nommant le produit sans code.`,
+      en: `VAT-exempt product: ${tva.produit.en} (tax code, art. 229). Code match to be confirmed, as the list follows an older nomenclature or names the product without a code.`,
+    });
+  } else if (!d.exonereTva) {
+    total += ajouter("TVA", { fr: "Taxe sur la valeur ajoutée", en: "Value added tax" }, 0.18, total, CGI_BJ("237 et 241"));
+    if (tva?.regime === "peut-etre") {
+      notes.push({
+        fr: `Ce produit est peut-être exonéré de TVA : ${tva.produit.fr} (CGI, art. 229). Vérifiez, et cochez la case si c'est le cas.`,
+        en: `This product may be VAT-exempt: ${tva.produit.en} (tax code, art. 229). Check, and tick the box if it is.`,
+      });
+    }
+    if (code.startsWith("1006")) {
+      notes.push({
+        fr: "Le riz n'est exonéré de TVA que s'il est produit au Bénin (CGI, art. 229) : le riz importé la paie.",
+        en: "Rice is VAT-exempt only if produced in Benin (tax code, art. 229): imported rice pays it.",
+      });
+    }
+  }
+
+  const totalTaxes = lignes.reduce((s, l) => s + l.montant, 0);
+  const tva_ = lignes.find((l) => l.sigle === "TVA")?.montant ?? 0;
+  const baseAib = base + totalTaxes - tva_;
+  const acompte: LigneCout = {
+    sigle: "AIB",
+    libelle: { fr: "Acompte sur l'impôt assis sur les bénéfices, importateur avec identifiant fiscal unique (IFU)", en: "Advance on profit tax, importer with a single tax identifier (IFU)" },
+    taux: 0.01,
+    base: baseAib,
+    montant: Math.round(baseAib * 0.01),
+    source: CGI_BJ("132"),
+  };
+  const aConfirmer: LigneCout[] = [
+    { sigle: "AIB 10 %", libelle: { fr: "Importateur inconnu au fichier des impôts : remplace l'acompte de 1 %", en: "Importer not on the tax register: replaces the 1% advance" }, taux: 0.1, base: baseAib, montant: Math.round(baseAib * 0.1), source: CGI_BJ("137") },
+    { sigle: "RI", libelle: { fr: "Redevance informatique, par déclaration", en: "IT fee, per declaration" }, taux: null, base: null, montant: 10000, source: BROCHURE_BJ },
+  ];
+  notes.push(
+    {
+      fr: "Le PCS, le PC et le PS ne s'appliquent qu'aux produits originaires d'un pays hors UEMOA, hors CEDEAO et hors Union africaine, respectivement (brochure de la douane).",
+      en: "PCS, PC and PS apply only to goods originating outside WAEMU, ECOWAS and the African Union respectively (customs brochure).",
+    },
+    {
+      fr: "Les taux des prélèvements viennent de la brochure de la douane béninoise de 2020 ; le code des impôts suivi est l'édition 2025. La loi de finances 2026 du Bénin n'est pas encore reprise ici.",
+      en: "The levy rates come from the Benin customs brochure of 2020; the tax code used is the 2025 edition. Benin's 2026 finance law is not included here yet.",
+    }
+  );
+  if (code.startsWith("4011")) {
+    notes.push({
+      fr: "Pour les pneus neufs, la brochure de la douane ajoute une ligne « ECT » de 0,5 % sans en donner le nom ni le texte. Elle n'est pas comptée.",
+      en: "For new tyres, the customs brochure adds an \"ECT\" line of 0.5% without giving its name or legal basis. It is not included.",
+    });
+  }
+
+  const designation = [tarif.libellePosition, tarif.contexte, tarif.designation].map((x) => x.replace(/^[-·/° ]+/, "")).filter(Boolean).join(" · ");
+  return { code, designation, valeur: base, valeurRetenue: base, lignes, totalTaxes, acompte, aPayer: totalTaxes + acompte.montant, aConfirmer, texteAConfirmer: TEXTE_BENIN, notes };
+}
+
+const TARIF_CI = "Tarif de la douane ivoirienne, mis à jour le 27/03/2026";
+const TEXTE_CI: Bi = {
+  fr: "Ces taxes figurent au tarif de la douane pour ce produit, mais le document ne donne ni leur base ni leur unité (pourcentage ou montant en francs). Elles ne sont pas comptées.",
+  en: "These taxes appear in the customs tariff for this product, but the document gives neither their base nor their unit (percentage or amount in francs). They are not included.",
+};
+
+/**
+ * Côte d'Ivoire. Droit de douane, prélèvements et taux de TVA lus ligne par ligne dans le tarif de la
+ * douane. La base de la TVA (valeur augmentée des droits) est celle des autres États de l'UEMOA :
+ * le code des impôts ivoirien n'est pas en base, elle reste à confirmer.
+ */
+export function coutImportationCoteDIvoire(d: DemandeCout): ResultatCout | null {
+  const tarif = ligneTarif(d.code, "CI");
+  if (!tarif || tarif.droit === null || !Number.isFinite(d.valeur) || d.valeur <= 0) return null;
+  const code = tarif.code;
+  const base = d.valeur;
+  const lignes: LigneCout[] = [];
+  const ajouter = (sigle: string, libelle: Bi, taux: number, assiette: number, source: string) => {
+    const l = { sigle, libelle, taux, base: assiette, montant: Math.round(assiette * taux), source };
+    lignes.push(l);
+    return l.montant;
+  };
+  let total = base;
+  total += ajouter("DD", { fr: "Droit de douane", en: "Customs duty" }, tarif.droit, base, TARIF_CI);
+  total += ajouter("RST", { fr: "Redevance statistique", en: "Statistical fee" }, 0.01, base, TARIF_CI);
+  total += ajouter("PCS", { fr: "Prélèvement communautaire de solidarité (UEMOA)", en: "WAEMU community solidarity levy" }, 0.008, base, TARIF_CI);
+  total += ajouter("PCC", { fr: "Prélèvement communautaire (CEDEAO)", en: "ECOWAS community levy" }, 0.005, base, TARIF_CI);
+  if (d.origine === "HORS_AFRIQUE") total += ajouter("PUA", { fr: "Prélèvement de l'Union africaine", en: "African Union levy" }, 0.002, base, TARIF_CI);
+
+  const notes: Bi[] = [];
+  if (tarif.tva === null || tarif.tva === undefined) {
+    notes.push({ fr: "Le tarif ne donne pas de taux de TVA pour ce code : la TVA n'est pas comptée.", en: "The tariff gives no VAT rate for this code: VAT is not included." });
+  } else if (tarif.tva > 0 && !d.exonereTva) {
+    ajouter("TVA", { fr: "Taxe sur la valeur ajoutée", en: "Value added tax" }, tarif.tva, total, `${TARIF_CI} (taux) ; base à confirmer`);
+  } else if (tarif.tva === 0) {
+    notes.push({ fr: "Le tarif de la douane donne une TVA de 0 % pour ce code.", en: "The customs tariff gives 0% VAT for this code." });
+  }
+
+  const aConfirmer: LigneCout[] = [];
+  const autres = (tarif.autres ?? []).filter((a) => a.valeur !== "0");
+  if (autres.length > 0) {
+    notes.push({
+      fr: `Taxes nationales inscrites au tarif pour ce code, non comptées : ${autres.map((a) => `${a.sigle} ${a.valeur}${SIGLES_CI[a.sigle] ? ` (${SIGLES_CI[a.sigle].fr})` : ""}`).join(", ")}. Le document n'en donne ni la base ni l'unité, ni le sens de tous les sigles.`,
+      en: `National taxes listed in the tariff for this code, not included: ${autres.map((a) => `${a.sigle} ${a.valeur}${SIGLES_CI[a.sigle] ? ` (${SIGLES_CI[a.sigle].en})` : ""}`).join(", ")}. The document gives neither their base nor their unit, nor the meaning of every abbreviation.`,
+    });
+  }
+  notes.push(
+    {
+      fr: "La base de la TVA retenue ici, valeur en douane augmentée des droits et prélèvements, est celle des autres États de l'UEMOA : le code des impôts ivoirien n'a pas pu être lu, elle est à confirmer. Si une taxe nationale s'applique, elle entre aussi dans cette base.",
+      en: "The VAT base used here, customs value plus duties and levies, is the one used in the other WAEMU States: the Ivorian tax code could not be read, so it needs confirming. Any national tax that applies also enters this base.",
+    },
+    {
+      fr: "Un acompte d'impôt (AIRSI) est aussi perçu à l'importation ; son taux n'a pas été lu dans un texte officiel : il n'est pas compté.",
+      en: "An income tax advance (AIRSI) is also collected on import; its rate was not read in an official text: it is not included.",
+    },
+    {
+      fr: "Le PCS, le PCC et le PUA ne s'appliquent qu'aux produits originaires d'un pays hors UEMOA, hors CEDEAO et hors Union africaine, respectivement.",
+      en: "PCS, PCC and PUA apply only to goods originating outside WAEMU, ECOWAS and the African Union respectively.",
+    }
+  );
+  if (tarif.droitCommun !== undefined) {
+    notes.push({
+      fr: `Le tarif ivoirien donne un droit de ${Math.round(tarif.droit * 100)} % pour ce code, contre ${Math.round(tarif.droitCommun * 100)} % au tarif commun : le taux ivoirien est compté.`,
+      en: `The Ivorian tariff gives a ${Math.round(tarif.droit * 100)}% duty for this code, against ${Math.round(tarif.droitCommun * 100)}% in the common tariff: the Ivorian rate is used.`,
+    });
+  }
+  const totalTaxes = lignes.reduce((s, l) => s + l.montant, 0);
+  const designation = [tarif.libellePosition, tarif.contexte, tarif.designation].map((x) => x.replace(/^[-·/° ]+/, "")).filter(Boolean).join(" · ");
+  return { code, designation, valeur: base, valeurRetenue: base, lignes, totalTaxes, acompte: null, aPayer: totalTaxes, aConfirmer, texteAConfirmer: TEXTE_CI, notes };
+}
+
+const TARIF_GN = "Tarif de la douane guinéenne, SH 2022 (février 2024)";
+const CGI_GN = (a: string) => `CGI de la Guinée 2022, art. ${a}`;
+const TEXTE_GUINEE: Bi = {
+  fr: "Ce prélèvement ne frappe que les importateurs non immatriculés à la TVA. Il ne s'applique pas à tous.",
+  en: "This levy applies only to importers not registered for VAT. It does not apply to everyone.",
+};
+
+/**
+ * Guinée. Droit, accise (colonne AC), TVA, RTL, PC et centime additionnel lus dans le tarif de la douane ;
+ * accise sur la valeur augmentée des droits hors TVA (CGI, art. 436), TVA sur la valeur augmentée de tous
+ * les droits (art. 367), RTL sur la valeur CAF (art. 697).
+ */
+export function coutImportationGuinee(d: DemandeCout): ResultatCout | null {
+  const tarif = ligneTarif(d.code, "GN");
+  if (!tarif || tarif.droit === null || !Number.isFinite(d.valeur) || d.valeur <= 0) return null;
+  const code = tarif.code;
+  const base = d.valeur;
+  const lignes: LigneCout[] = [];
+  const notes: Bi[] = [];
+  const ajouter = (sigle: string, libelle: Bi, taux: number, assiette: number, source: string) => {
+    const l = { sigle, libelle, taux, base: assiette, montant: Math.round(assiette * taux), source };
+    lignes.push(l);
+    return l.montant;
+  };
+  let total = base;
+  total += ajouter("DD", { fr: "Droit de douane", en: "Customs duty" }, tarif.droit, base, TARIF_GN);
+  total += ajouter("RTL", { fr: "Redevance de traitement et de liquidation", en: "Processing and assessment fee" }, 0.02, base, `${TARIF_GN} ; ${CGI_GN("697")}`);
+  total += ajouter("PC", { fr: "Prélèvement communautaire (CEDEAO)", en: "ECOWAS community levy" }, 0.005, base, TARIF_GN);
+  total += ajouter("CA", { fr: "Centime additionnel", en: "Additional centime" }, 0.0025, base, TARIF_GN);
+
+  const ac = tarif.autres?.find((a) => a.sigle === "AC")?.valeur;
+  if (ac && ac.includes("%")) {
+    const taux = Number(ac.replace(/[^\d,.]/g, "").replace(",", ".")) / 100;
+    total += ajouter("AC", { fr: "Droit d'accise", en: "Excise duty" }, taux, total, `${TARIF_GN} (taux, ${CGI_GN("435-II")}) ; ${CGI_GN("436")} (base)`);
+  } else if (ac) {
+    notes.push({
+      fr: `Le tarif donne pour ce produit une accise de ${ac}, sans unité : c'est un montant par quantité (CGI, art. 437), qui n'est pas compté ici.`,
+      en: `The tariff gives this product an excise duty of ${ac}, without a unit: it is an amount per quantity (tax code, art. 437), not included here.`,
+    });
+  }
+  if (tarif.tva && !d.exonereTva) {
+    ajouter("TVA", { fr: "Taxe sur la valeur ajoutée", en: "Value added tax" }, tarif.tva, total, `${TARIF_GN} (taux) ; ${CGI_GN("367")} (base)`);
+  } else if (tarif.tva === 0) {
+    notes.push({ fr: "Le tarif de la douane exonère ce produit de TVA.", en: "The customs tariff exempts this product from VAT." });
+  }
+  const aConfirmer: LigneCout[] = [
+    { sigle: "PF 10 %", libelle: { fr: "Prélèvement forfaitaire, importateur non immatriculé à la TVA", en: "Flat-rate levy, importer not registered for VAT" }, taux: 0.1, base, montant: Math.round(base * 0.1), source: CGI_GN("251") },
+  ];
+  notes.push(
+    {
+      fr: "Le tarif ne dit pas sur quelle valeur portent le PC et le centime additionnel : la valeur en douane est retenue, comme pour la RTL. À confirmer.",
+      en: "The tariff does not say what value PC and the additional centime are charged on: the customs value is used, as for RTL. To be confirmed.",
+    },
+    {
+      fr: "Le code des impôts suivi est l'édition 2022 ; les lois de finances de 2023 à 2026 ne sont pas encore reprises ici.",
+      en: "The tax code used is the 2022 edition; the finance laws of 2023 to 2026 are not included here yet.",
+    }
+  );
+  if (tarif.droitCommun !== undefined) {
+    notes.push({
+      fr: `Le tarif guinéen donne un droit de ${Math.round(tarif.droit * 100)} % pour ce code, contre ${Math.round(tarif.droitCommun * 100)} % au tarif commun : le taux guinéen est compté.`,
+      en: `The Guinean tariff gives a ${Math.round(tarif.droit * 100)}% duty for this code, against ${Math.round(tarif.droitCommun * 100)}% in the common tariff: the Guinean rate is used.`,
+    });
+  }
+  const totalTaxes = lignes.reduce((s, l) => s + l.montant, 0);
+  const designation = [tarif.libellePosition, tarif.contexte, tarif.designation].map((x) => x.replace(/^[-·/° ]+/, "")).filter(Boolean).join(" · ");
+  return { code, designation, valeur: base, valeurRetenue: base, lignes, totalTaxes, acompte: null, aPayer: totalTaxes, aConfirmer, texteAConfirmer: TEXTE_GUINEE, notes };
+}
+
+export const coutImportation = (d: DemandeCout) => (d.pays === "BJ" ? coutImportationBenin(d) : d.pays === "CI" ? coutImportationCoteDIvoire(d) : d.pays === "GN" ? coutImportationGuinee(d) : d.pays === "GW" ? coutImportationGuineeBissau(d) : d.pays === "NE" ? coutImportationNiger(d) : d.pays === "ML" ? coutImportationMali(d) : d.pays === "BF" ? coutImportationBurkina(d) : d.pays === "SN" ? coutImportationSenegal(d) : coutImportationTogo(d));
 
 /** Lit une demande dans des paramètres d'adresse. */
 export function lireDemande(p: { get(cle: string): string | null }): DemandeCout | null {

@@ -272,6 +272,13 @@ export function ligneTec(code: string): LigneTarif | null {
   return l ? versLigne(l, "TG") : null;
 }
 
+/** Ligne d'un tarif donné (CI, GN…) ; code avec ou sans points. */
+export function ligneTarif(code: string, tarif: CodeTarif): LigneTarif | null {
+  const c = code.replace(/[.\s]/g, "");
+  const l = c.length === 10 ? TEC.lignes.find((x) => x[0].replace(/\./g, "") === c) : undefined;
+  return l ? versLigne(l, tarif) : null;
+}
+
 /** Prélèvements portés sur toutes les lignes d'un tarif national ; sens des sigles donné seulement s'il est écrit dans un texte lu. */
 export const PRELEVEMENTS_GENERAUX: Record<CodeTarif, { fr: string; en: string }> = {
   UEMOA: {

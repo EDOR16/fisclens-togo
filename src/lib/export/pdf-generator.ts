@@ -1,8 +1,8 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { formatAmount as formatAmountUi, formatDate } from "@/lib/utils";
-import { RATIOS, type DossierBancaire } from "@/lib/comptabilite/dossier-bancaire";
-import { formatRatio, LIGNES_DOSSIER } from "@/lib/comptabilite/dossier-bancaire-lignes";
+import { capaciteEmprunt, RATIOS, type DossierBancaire, type HypothesesEmprunt } from "@/lib/comptabilite/dossier-bancaire";
+import { formatRatio, grapheDossier, LIGNES_DOSSIER, type Graphe } from "@/lib/comptabilite/dossier-bancaire-lignes";
 import type { TvaCalculationResult, PayrollCalculationResult, IsCalculationResult } from "@/lib/fiscal/togo-rules";
 
 /**
@@ -542,6 +542,9 @@ export function exportPatentePdf(
 
 export type DossierBancaireExport = DossierBancaire & {
   exercice: number;
+  /** Hypothèses de la banque saisies à l'écran ; sans elles, pas de page de capacité d'emprunt. */
+  hypotheses?: HypothesesEmprunt | null;
+  mensualiteCible?: number | null;
   entreprise: {
     nom: string | null;
     nif: string | null;
@@ -552,6 +555,104 @@ export type DossierBancaireExport = DossierBancaire & {
     ville: string | null;
   };
 };
+
+const COULEURS_RVB: Record<string, [number, number, number]> = { "#15803d": [21, 128, 61], "#4ade80": [74, 222, 128] };
+
+/** Montant court pour un axe : 12 M, 1,5 Md. */
+function axeCourt(v: number): string {
+  const a = Math.abs(v);
+  const f = (n: number) => (Math.round(n * 10) / 10).toString().replace(".", ",");
+  if (a >= 1e9) return `${f(v / 1e9)} Md`;
+  if (a >= 1e6) return `${f(v / 1e6)} M`;
+  if (a >= 1e3) return `${f(v / 1e3)} k`;
+  return f(v);
+}
+
+/** Colonnes groupées par exercice, dessinées à la main (jsPDF n'a pas de graphiques). */
+function dessinerGraphe(doc: jsPDF, g: Graphe, x: number, y: number, w: number, h: number, reference?: { valeur: number; libelle: string }) {
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10);
+  doc.setTextColor(15, 23, 42);
+  doc.text(g.titre, x, y);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(7.5);
+  doc.setTextColor(100, 116, 139);
+  const expl = doc.splitTextToSize(texteStandard(g.explication), w);
+  doc.text(expl, x, y + 4.5);
+  const top = y + 6 + expl.length * 3.4;
+  const axeG = x + 16, larg = w - 16, haut = h - (top - y) - 12;
+
+  const valeurs = g.points.flatMap((p) => g.series.map((s) => p[s.cle])).filter((v): v is number => typeof v === "number");
+  if (reference) valeurs.push(reference.valeur);
+  const max = Math.max(0, ...valeurs), min = Math.min(0, ...valeurs);
+  const etendue = max - min || 1;
+  const yDe = (v: number) => top + haut - ((v - min) / etendue) * haut;
+
+  // Grille et axe
+  doc.setFontSize(7);
+  for (let i = 0; i <= 4; i++) {
+    const v = min + (etendue * i) / 4;
+    const yy = yDe(v);
+    doc.setDrawColor(226, 232, 240);
+    doc.setLineWidth(0.2);
+    doc.line(axeG, yy, axeG + larg, yy);
+    doc.setTextColor(100, 116, 139);
+    doc.text(axeCourt(v), axeG - 1.5, yy + 1, { align: "right" });
+  }
+  doc.setDrawColor(100, 116, 139);
+  doc.setLineWidth(0.3);
+  doc.line(axeG, yDe(0), axeG + larg, yDe(0));
+
+  const groupe = larg / g.points.length;
+  const barre = Math.min(12, (groupe * 0.7) / g.series.length);
+  g.points.forEach((p, i) => {
+    const debut = axeG + i * groupe + (groupe - barre * g.series.length) / 2;
+    g.series.forEach((s, j) => {
+      const v = p[s.cle];
+      if (typeof v !== "number") return;
+      const [r, gg, b] = COULEURS_RVB[s.couleur] ?? [22, 163, 74];
+      doc.setFillColor(r, gg, b);
+      const y1 = yDe(Math.max(v, 0)), y2 = yDe(Math.min(v, 0));
+      doc.rect(debut + j * barre, y1, barre - 0.8, Math.max(y2 - y1, 0.3), "F");
+    });
+    doc.setTextColor(51, 65, 85);
+    doc.setFontSize(8);
+    doc.text(p.exercice, axeG + i * groupe + groupe / 2, top + haut + 4, { align: "center" });
+    if (g.points.every((q) => g.series.every((s) => typeof q[s.cle] !== "number")) || g.series.every((s) => typeof p[s.cle] !== "number")) {
+      doc.setFontSize(7);
+      doc.setTextColor(148, 163, 184);
+      doc.text("sans écriture", axeG + i * groupe + groupe / 2, yDe(0) - 2, { align: "center" });
+    }
+  });
+
+  if (reference) {
+    const yy = yDe(reference.valeur);
+    doc.setDrawColor(180, 83, 9);
+    doc.setLineDashPattern([1.5, 1.2], 0);
+    doc.line(axeG, yy, axeG + larg, yy);
+    doc.setLineDashPattern([], 0);
+  }
+
+  // Légende
+  let lx = axeG;
+  doc.setFontSize(7.5);
+  for (const s of g.series) {
+    const [r, gg, b] = COULEURS_RVB[s.couleur] ?? [22, 163, 74];
+    doc.setFillColor(r, gg, b);
+    doc.rect(lx, top + haut + 7, 3, 3, "F");
+    doc.setTextColor(51, 65, 85);
+    doc.text(s.libelle, lx + 4.5, top + haut + 9.6);
+    lx += doc.getTextWidth(s.libelle) + 12;
+  }
+  if (reference) {
+    doc.setDrawColor(180, 83, 9);
+    doc.setLineDashPattern([1.5, 1.2], 0);
+    doc.line(lx, top + haut + 8.5, lx + 6, top + haut + 8.5);
+    doc.setLineDashPattern([], 0);
+    doc.setTextColor(180, 83, 9);
+    doc.text(reference.libelle, lx + 8, top + haut + 9.6);
+  }
+}
 
 /** Les polices standard de jsPDF n'ont pas le signe moins typographique. */
 const texteStandard = (t: string) => t.replace(/\u2212/g, "-");
@@ -587,7 +688,7 @@ export function exportDossierBancairePdf(d: DossierBancaireExport) {
     ],
     headStyles: { fillColor: [22, 163, 74], textColor: 255 },
     columnStyles: { 1: { halign: "right" }, 2: { halign: "right" }, 3: { halign: "right" } },
-    styles: { fontSize: 8.5, cellPadding: 1.4 },
+    styles: { fontSize: 8, cellPadding: 1.15 },
   });
 
   autoTable(doc, {
@@ -599,7 +700,7 @@ export function exportDossierBancairePdf(d: DossierBancaireExport) {
     ]),
     headStyles: { fillColor: [22, 163, 74], textColor: 255 },
     columnStyles: { 0: { cellWidth: 100 }, 1: { halign: "right" }, 2: { halign: "right" }, 3: { halign: "right" } },
-    styles: { fontSize: 8, cellPadding: 1.6 },
+    styles: { fontSize: 7.5, cellPadding: 1.3 },
     rowPageBreak: "avoid",
     didParseCell: (c) => {
       if (c.section === "body" && c.column.index === 0) c.cell.styles.textColor = [60, 60, 60];
@@ -624,6 +725,38 @@ export function exportDossierBancairePdf(d: DossierBancaireExport) {
     }
     doc.text(ls, 14, y);
     y += ls.length * 4 + 2;
+  }
+
+
+  // Page des graphiques, sur le modèle du tableau de bord ORTELA.
+  const hyp = d.hypotheses ?? null;
+  const graphes = grapheDossier(exercices, hyp ?? { couverture: 1, tauxAnnuel: 0, dureeMois: 1 }).slice(0, hyp ? 3 : 2);
+  doc.addPage();
+  const lp = doc.internal.pageSize.getWidth() - 28;
+  dessinerGraphe(doc, graphes[0], 14, 20, lp, 78);
+  dessinerGraphe(doc, graphes[1], 14, 106, lp, 78);
+  if (hyp && graphes[2]) {
+    const cible = d.mensualiteCible && d.mensualiteCible > 0 ? d.mensualiteCible : null;
+    dessinerGraphe(doc, graphes[2], 14, 192, lp, 70, cible ? { valeur: cible, libelle: `Mensualité recherchée : ${formatAmount(Math.round(cible))} F` } : undefined);
+    const dernier = exercices.find((e) => e.disponible);
+    const cap = dernier ? capaciteEmprunt(dernier.excedentBrutExploitation, hyp) : null;
+    if (dernier && cap) {
+      doc.setFontSize(8.5);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(15, 23, 42);
+      const taux = (hyp.tauxAnnuel * 100).toFixed(2).replace(/\.?0+$/, "").replace(".", ",");
+      doc.text(
+        doc.splitTextToSize(
+          `Hypothèses : couverture ${String(hyp.couverture).replace(".", ",")}, taux ${taux} %, ${hyp.dureeMois} mois. ` +
+            `Sur l'EBE ${dernier.exercice} (${formatAmount(Math.round(dernier.excedentBrutExploitation))} F) : mensualité maximale ` +
+            `${formatAmount(Math.round(cap.mensualiteMax))} F, soit un prêt d'environ ${formatAmount(Math.round(cap.pretMax))} F. ` +
+            "Les échéances des emprunts déjà en cours ne sont pas déduites.",
+          lp
+        ),
+        14,
+        268
+      );
+    }
   }
 
   addFooters(doc);

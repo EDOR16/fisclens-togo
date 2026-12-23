@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { calculerEtats, type LigneEcritureEtat } from "@/lib/comptabilite/etats-financiers";
-import { dossierBancaire, evolution, ratios, chiffresExercice } from "@/lib/comptabilite/dossier-bancaire";
+import { capaciteEmprunt, chiffresExercice, dossierBancaire, evolution, HYPOTHESES_PAR_DEFAUT, ratios } from "@/lib/comptabilite/dossier-bancaire";
 import { termesEtats } from "@/lib/systeme-comptable";
 
 const termes = termesEtats("NORMAL");
@@ -96,5 +96,32 @@ describe("Dossier bancaire", () => {
     expect(evolution(100, 0)).toBeNull();
     expect(evolution(100, -50)).toBeNull();
     expect(evolution(150, 100)).toBeCloseTo(0.5);
+  });
+});
+
+describe("EBE et capacité d'emprunt", () => {
+  it("EBE : résultat d'exploitation sans dotations ni reprises", () => {
+    const l = [
+      ...ecr("2025-03-01", "521000", "701000", 10_000_000),
+      ...ecr("2025-04-01", "661000", "521000", 4_000_000),
+      ...ecr("2025-12-31", "681000", "281500", 1_000_000),
+      ...ecr("2025-12-31", "191000", "791000", 300_000),
+    ];
+    const c = chiffresExercice(2025, calculerEtats(l, "2025-01-01", "2025-12-31", plan, termes));
+    // Résultat d'exploitation 10 300 000 − 5 000 000 = 5 300 000 ; + 1 000 000 − 300 000.
+    expect(c.excedentBrutExploitation).toBe(6_000_000);
+  });
+
+  it("mensualité et prêt maximaux, comme dans le fichier ORTELA", () => {
+    // EBE retraité 2025 du fichier : 44 999 999,6 → mensualité 2 999 999,97 ; prêt 149 715 923.
+    const r = capaciteEmprunt(44_999_999.6, HYPOTHESES_PAR_DEFAUT)!;
+    expect(r.mensualiteMax).toBeCloseTo(2_999_999.9733, 2);
+    expect(r.pretMax).toBeCloseTo(149_715_923.2152, 2);
+  });
+
+  it("EBE négatif : aucune capacité ; hypothèses invalides : pas de calcul", () => {
+    expect(capaciteEmprunt(-5_000_000, HYPOTHESES_PAR_DEFAUT)).toEqual({ mensualiteMax: 0, pretMax: 0 });
+    expect(capaciteEmprunt(1_000_000, { ...HYPOTHESES_PAR_DEFAUT, couverture: 0 })).toBeNull();
+    expect(capaciteEmprunt(1_200_000, { couverture: 1, tauxAnnuel: 0, dureeMois: 10 })).toEqual({ mensualiteMax: 100_000, pretMax: 1_000_000 });
   });
 });

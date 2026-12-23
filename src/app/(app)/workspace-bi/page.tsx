@@ -1025,7 +1025,7 @@ export default function WorkspaceBIPage() {
         </TabsContent>
 
         <TabsContent value="ai" className="space-y-6">
-          <Card className="border-success/30 bg-gradient-to-br from-success/10 via-white to-success/10 shadow-sm">
+          <Card className="border-success/30 bg-gradient-to-br from-success/10 via-card to-success/10 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between pb-3 border-b">
               <div className="space-y-1">
                 <CardTitle className="text-lg font-bold flex items-center gap-2 text-success">
@@ -1097,7 +1097,7 @@ export default function WorkspaceBIPage() {
                             {insight.priority && priorityBadge(insight.priority)}
                           </div>
                         </div>
-                        <p className="text-[11px] leading-relaxed opacity-90">
+                        <p className="text-[11px] leading-relaxed text-foreground/90">
                           {insight.description}
                         </p>
                         {insight.impact && (

@@ -25,15 +25,17 @@ interface CategoryPieChartProps {
   height?: number;
 }
 
+// Couleurs distinctes, lisibles sur fond clair comme sur fond sombre.
 const PALETTE = [
-  "#0B3D2E",
-  "#166534",
-  "#15803d",
-  "#16a34a",
-  "#22c55e",
-  "#4ade80",
-  "#86efac",
-  "#bbf7d0",
+  "#16a34a", // vert
+  "#eab308", // jaune
+  "#dc2626", // rouge
+  "#4ade80", // vert clair
+  "#f97316", // orange
+  "#fde047", // jaune clair
+  "#0d9488", // vert d'eau
+  "#f87171", // rouge clair
+  "#a3e635", // vert anis
 ];
 
 const renderCustomLabel = ({ cx, cy, midAngle, outerRadius, percent }: any) => {
@@ -43,7 +45,7 @@ const renderCustomLabel = ({ cx, cy, midAngle, outerRadius, percent }: any) => {
   const x = cx + radius * Math.cos(-midAngle * RADIAN);
   const y = cy + radius * Math.sin(-midAngle * RADIAN);
   return (
-    <text x={x} y={y} fill="#444" textAnchor="middle" dominantBaseline="central" fontSize={10}>
+    <text x={x} y={y} fill="hsl(var(--foreground))" textAnchor="middle" dominantBaseline="central" fontSize={10}>
       {`${(percent * 100).toFixed(0)}%`}
     </text>
   );
@@ -95,6 +97,7 @@ export function CategoryPieChart({ data, height = 260 }: CategoryPieChartProps) 
           labelLine={false}
           label={renderCustomLabel}
           paddingAngle={3}
+          stroke="hsl(var(--card))"
         >
           {data.map((_, i) => (
             <Cell key={i} fill={PALETTE[i % PALETTE.length]} />
@@ -105,7 +108,7 @@ export function CategoryPieChart({ data, height = 260 }: CategoryPieChartProps) 
           iconType="circle"
           iconSize={8}
           wrapperStyle={{ fontSize: 10 }}
-          formatter={(v: string) => (v.length > 20 ? v.slice(0, 18) + "…" : v)}
+          formatter={(v: string) => <span className="text-foreground">{v.length > 20 ? v.slice(0, 18) + "…" : v}</span>}
         />
       </PieChart>
     </ResponsiveContainer>

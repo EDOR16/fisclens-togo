@@ -28,15 +28,22 @@ interface MarginBarChartProps {
   height?: number;
 }
 
-const COLORS = [
-  "#0B3D2E",
-  "#166534",
-  "#16a34a",
-  "#22c55e",
-  "#4ade80",
-  "#86efac",
-  "#bbf7d0",
-  "#d1fae5",
+/** Seuil déjà utilisé par l'infobulle : 25 % de marge et plus = bonne marge. */
+const SEUIL_BONNE_MARGE = 25;
+const VERT = "#16a34a";
+const JAUNE = "#eab308";
+const ROUGE = "#dc2626";
+
+/** Vert : marge ≥ 25 % ; jaune : marge positive sous 25 % ; rouge : vente à perte. */
+function couleurMarge(d: ProductMarginPoint): string {
+  if (d.marge < 0) return ROUGE;
+  return d.margePercent >= SEUIL_BONNE_MARGE ? VERT : JAUNE;
+}
+
+const LEGENDE = [
+  { libelle: `Marge ≥ ${SEUIL_BONNE_MARGE} %`, couleur: VERT },
+  { libelle: `Marge < ${SEUIL_BONNE_MARGE} %`, couleur: JAUNE },
+  { libelle: "Vendu à perte", couleur: ROUGE },
 ];
 
 const CustomTooltip = ({ active, payload }: any) => {
@@ -85,21 +92,24 @@ export function MarginBarChart({ data, height = 280 }: MarginBarChartProps) {
     fullName: d.name,
   }));
 
+  const presentes = LEGENDE.filter((l) => chartData.some((d) => couleurMarge(d) === l.couleur));
+
   return (
-    <ResponsiveContainer width="100%" height={height}>
+    <div>
+    <ResponsiveContainer width="100%" height={height - 24}>
       <BarChart
         data={chartData}
         layout="vertical"
         margin={{ top: 4, right: 20, left: 0, bottom: 4 }}
         barSize={16}
       >
-        <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f0f0f0" />
+        <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="hsl(var(--border))" />
         <XAxis
           type="number"
           tickFormatter={(v) =>
-            v >= 1_000_000 ? `${(v / 1_000_000).toFixed(1)}M` : `${(v / 1_000).toFixed(0)}k`
+            Math.abs(v) >= 1_000_000 ? `${(v / 1_000_000).toFixed(1)}M` : `${(v / 1_000).toFixed(0)}k`
           }
-          tick={{ fontSize: 9, fill: "#888" }}
+          tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground))" }}
           axisLine={false}
           tickLine={false}
         />
@@ -107,17 +117,26 @@ export function MarginBarChart({ data, height = 280 }: MarginBarChartProps) {
           type="category"
           dataKey="name"
           width={100}
-          tick={{ fontSize: 10, fill: "#444" }}
+          tick={{ fontSize: 10, fill: "hsl(var(--foreground))" }}
           axisLine={false}
           tickLine={false}
         />
-        <Tooltip content={<CustomTooltip />} cursor={{ fill: "#f9fafb" }} />
+        <Tooltip content={<CustomTooltip />} cursor={{ fill: "hsl(var(--muted))", opacity: 0.4 }} />
         <Bar dataKey="marge" name="Marge nette" radius={[0, 6, 6, 0]}>
-          {chartData.map((_, index) => (
-            <Cell key={index} fill={COLORS[index % COLORS.length]} />
+          {chartData.map((d, index) => (
+            <Cell key={index} fill={couleurMarge(d)} />
           ))}
         </Bar>
       </BarChart>
     </ResponsiveContainer>
+    <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 h-6 items-center text-[11px] text-foreground">
+      {presentes.map((l) => (
+        <span key={l.libelle} className="inline-flex items-center gap-1.5">
+          <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: l.couleur }} />
+          {l.libelle}
+        </span>
+      ))}
+    </div>
+    </div>
   );
 }

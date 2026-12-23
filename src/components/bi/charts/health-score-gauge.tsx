@@ -66,7 +66,7 @@ export function HealthScoreGauge({ score, size = 160 }: HealthScoreGaugeProps) {
           <PolarAngleAxis type="number" domain={[0, 100]} angleAxisId={0} tick={false} />
           {/* Piste de fond */}
           <RadialBar
-            background={{ fill: "#f1f5f9" }}
+            background={{ fill: "hsl(var(--muted))" }}
             dataKey="value"
             cornerRadius={8}
             angleAxisId={0}

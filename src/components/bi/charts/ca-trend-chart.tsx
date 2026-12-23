@@ -64,31 +64,32 @@ export function CaTrendChart({ data, height = 240 }: CaTrendChartProps) {
       <AreaChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
         <defs>
           <linearGradient id="gradCA" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="#0B3D2E" stopOpacity={0.25} />
-            <stop offset="95%" stopColor="#0B3D2E" stopOpacity={0} />
+            <stop offset="5%" stopColor="#16a34a" stopOpacity={0.25} />
+            <stop offset="95%" stopColor="#16a34a" stopOpacity={0} />
           </linearGradient>
           <linearGradient id="gradAchats" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.2} />
-            <stop offset="95%" stopColor="#3B82F6" stopOpacity={0} />
+            <stop offset="5%" stopColor="#eab308" stopOpacity={0.2} />
+            <stop offset="95%" stopColor="#eab308" stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-        <XAxis dataKey="mois" tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} />
-        <YAxis tickFormatter={formatFCFA} tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} />
+        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+        <XAxis dataKey="mois" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} />
+        <YAxis tickFormatter={formatFCFA} tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} />
         <Tooltip content={<CustomTooltip />} />
         <Legend
           iconType="circle"
           iconSize={8}
           wrapperStyle={{ fontSize: 10, paddingTop: 8 }}
+          formatter={(v: string) => <span className="text-foreground">{v}</span>}
         />
         <Area
           type="monotone"
           dataKey="ca"
           name="CA HT"
-          stroke="#0B3D2E"
+          stroke="#16a34a"
           strokeWidth={2.5}
           fill="url(#gradCA)"
-          dot={{ r: 3, fill: "#0B3D2E" }}
+          dot={{ r: 3, fill: "#16a34a" }}
           activeDot={{ r: 5 }}
         />
         {data[0]?.achats !== undefined && (
@@ -96,10 +97,10 @@ export function CaTrendChart({ data, height = 240 }: CaTrendChartProps) {
             type="monotone"
             dataKey="achats"
             name="Achats HT"
-            stroke="#3B82F6"
+            stroke="#eab308"
             strokeWidth={2}
             fill="url(#gradAchats)"
-            dot={{ r: 3, fill: "#3B82F6" }}
+            dot={{ r: 3, fill: "#eab308" }}
             activeDot={{ r: 5 }}
           />
         )}

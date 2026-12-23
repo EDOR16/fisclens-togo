@@ -104,14 +104,14 @@ export function ForecastChart({
         <ComposedChart data={chartData} margin={{ top: 8, right: 16, left: 4, bottom: 0 }}>
           <defs>
             <linearGradient id="gradCI" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#16a34a" stopOpacity={0.12} />
-              <stop offset="95%" stopColor="#16a34a" stopOpacity={0.04} />
+              <stop offset="5%" stopColor="#eab308" stopOpacity={0.22} />
+              <stop offset="95%" stopColor="#eab308" stopOpacity={0.08} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
           <XAxis
             dataKey="date"
-            tick={{ fontSize: 9, fill: "#888" }}
+            tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground))" }}
             axisLine={false}
             tickLine={false}
             interval={4}
@@ -119,20 +119,20 @@ export function ForecastChart({
           <YAxis
             tickFormatter={formatFCFA}
             width={60}
-            tick={{ fontSize: 9, fill: "#888" }}
+            tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground))" }}
             axisLine={false}
             tickLine={false}
           />
           <Tooltip content={<CustomTooltip serieLabel={serieLabel} />} />
-          <Legend iconSize={8} wrapperStyle={{ fontSize: 10, paddingTop: 8 }} />
+          <Legend iconSize={8} wrapperStyle={{ fontSize: 10, paddingTop: 8 }} formatter={(v: string) => <span className="text-foreground">{v}</span>} />
 
           {/* Fourchette à 95 % : aire entre borne basse et borne haute */}
           <Area
             type="monotone"
             dataKey="ci"
             name="Fourchette à 95 %"
-            stroke="#16a34a"
-            strokeOpacity={0.25}
+            stroke="#eab308"
+            strokeOpacity={0.5}
             strokeWidth={1}
             legendType="square"
             fill="url(#gradCI)"
@@ -144,10 +144,10 @@ export function ForecastChart({
             type="monotone"
             dataKey="projectedCA"
             name={serieLabel}
-            stroke="#0B3D2E"
+            stroke="#22c55e"
             strokeWidth={2.5}
             dot={false}
-            activeDot={{ r: 5, fill: "#0B3D2E" }}
+            activeDot={{ r: 5, fill: "#22c55e" }}
           />
         </ComposedChart>
       </ResponsiveContainer>

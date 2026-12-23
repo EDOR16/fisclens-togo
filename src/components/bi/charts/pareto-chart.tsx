@@ -41,6 +41,9 @@ const formatFCFA = (v: number) =>
     ? `${(v / 1_000_000).toFixed(0)}M`
     : `${(v / 1_000).toFixed(0)}k`;
 
+/** L'axe porte des millions de FCFA (valeurs divisées par 1 000 000). */
+const formatAxeMillions = (v: number) => `${v.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} M`;
+
 const CustomTooltip = ({ active, payload }: any) => {
   if (!active || !payload?.length) return null;
   const item = payload[0].payload as ParetoItem;
@@ -98,10 +101,10 @@ export function ParetoChart({ data, height = 320, labelKey = "code" }: ParetoCha
   return (
     <ResponsiveContainer width="100%" height={height}>
       <ComposedChart data={chartData} margin={{ top: 20, right: 60, left: 20, bottom: 40 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
         <XAxis
           dataKey="name"
-          tick={{ fontSize: 10, fill: "#888" }}
+          tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
           angle={-45}
           textAnchor="end"
           height={60}
@@ -110,32 +113,32 @@ export function ParetoChart({ data, height = 320, labelKey = "code" }: ParetoCha
         />
         <YAxis
           yAxisId="left"
-          tickFormatter={formatFCFA}
-          tick={{ fontSize: 10, fill: "#888" }}
+          tickFormatter={formatAxeMillions}
+          tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
           axisLine={false}
           tickLine={false}
-          label={{ value: "CA (FCFA)", angle: -90, position: "insideLeft", fontSize: 10 }}
+          label={{ value: "CA (M FCFA)", angle: -90, position: "insideLeft", fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
         />
         <YAxis
           yAxisId="right"
           orientation="right"
           domain={[0, 100]}
           tickFormatter={(v) => `${v}%`}
-          tick={{ fontSize: 10, fill: "#888" }}
+          tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
           axisLine={false}
           tickLine={false}
-          label={{ value: "% cumulé", angle: 90, position: "insideRight", fontSize: 10 }}
+          label={{ value: "% cumulé", angle: 90, position: "insideRight", fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
         />
         <Tooltip content={<CustomTooltip />} />
-        <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11 }} />
+        <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11 }} formatter={(v: string) => <span className="text-foreground">{v}</span>} />
 
         {/* Seuils 80% et 95% */}
         <ReferenceLine
           yAxisId="right"
           y={80}
-          stroke="#10b981"
+          stroke="#22c55e"
           strokeDasharray="4 4"
-          label={{ value: "80%", position: "right", fontSize: 9, fill: "#10b981" }}
+          label={{ value: "80%", position: "right", fontSize: 9, fill: "#22c55e" }}
         />
         <ReferenceLine
           yAxisId="right"
@@ -145,15 +148,15 @@ export function ParetoChart({ data, height = 320, labelKey = "code" }: ParetoCha
           label={{ value: "95%", position: "right", fontSize: 9, fill: "#f59e0b" }}
         />
 
-        <Bar yAxisId="left" dataKey="caK" name="CA (millions)" radius={[4, 4, 0, 0]}>
+        <Bar yAxisId="left" dataKey="caK" name="CA (millions)" fill="#16a34a" radius={[4, 4, 0, 0]}>
           {chartData.map((entry, idx) => (
             <Cell
               key={idx}
               fill={
                 entry.classe === "A"
-                  ? "#0B3D2E"
+                  ? "#16a34a"
                   : entry.classe === "B"
-                  ? "#FCD116"
+                  ? "#eab308"
                   : "#94a3b8"
               }
             />
@@ -165,9 +168,9 @@ export function ParetoChart({ data, height = 320, labelKey = "code" }: ParetoCha
           type="monotone"
           dataKey="poidsCumule"
           name="% cumulé"
-          stroke="#B3261E"
+          stroke="#dc2626"
           strokeWidth={2.5}
-          dot={{ r: 3, fill: "#B3261E" }}
+          dot={{ r: 3, fill: "#dc2626" }}
           activeDot={{ r: 5 }}
         />
       </ComposedChart>

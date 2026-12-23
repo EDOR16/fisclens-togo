@@ -39,19 +39,20 @@ export function HeatmapChart({ data }: HeatmapChartProps) {
   const maxCA = Math.max(...data.map((d) => d.ca));
 
   const getColor = (ca: number): string => {
-    if (ca === 0) return "#F5F5F5";
+    if (ca === 0) return "hsl(var(--muted))";
     const ratio = ca / maxCA;
-    // Palette verte : #0B3D2E (foncé) → #E8F5E9 (clair)
-    if (ratio > 0.75) return "#0B3D2E";
-    if (ratio > 0.5) return "#157A46";
-    if (ratio > 0.25) return "#4CAF50";
-    if (ratio > 0.1) return "#A5D6A7";
-    return "#E8F5E9";
+    // Du jaune (faible) au vert (fort), lisible sur fond clair comme sombre
+    if (ratio > 0.75) return "#15803d";
+    if (ratio > 0.5) return "#22c55e";
+    if (ratio > 0.25) return "#84cc16";
+    if (ratio > 0.1) return "#eab308";
+    return "#fde68a";
   };
 
   const getTextColor = (ca: number): string => {
+    if (ca === 0) return "hsl(var(--muted-foreground))";
     const ratio = ca / maxCA;
-    return ratio > 0.5 ? "#FFFFFF" : "#0B3D2E";
+    return ratio > 0.75 ? "#FFFFFF" : "#1c1917";
   };
 
   const formatShort = (v: number) => {

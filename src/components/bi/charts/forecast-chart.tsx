@@ -15,6 +15,7 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
+  ReferenceLine,
 } from "recharts";
 
 interface ForecastPoint {
@@ -98,14 +99,16 @@ export function ForecastChart({
   // (un CA journalier ne peut pas être négatif) : on le dit au lieu de le laisser deviner.
   const borneBasseRameneeAZero = borneBasseAZero && data.some((d) => d.lowerBound <= 0 && d.projectedCA > 0);
 
+  const passeSousZero = data.some((d) => d.lowerBound < 0);
+
   return (
     <div className="space-y-1">
       <ResponsiveContainer width="100%" height={height}>
         <ComposedChart data={chartData} margin={{ top: 8, right: 16, left: 4, bottom: 0 }}>
           <defs>
             <linearGradient id="gradCI" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#eab308" stopOpacity={0.22} />
-              <stop offset="95%" stopColor="#eab308" stopOpacity={0.08} />
+              <stop offset="5%" stopColor="#eab308" stopOpacity={0.35} />
+              <stop offset="95%" stopColor="#eab308" stopOpacity={0.18} />
             </linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
@@ -126,14 +129,23 @@ export function ForecastChart({
           <Tooltip content={<CustomTooltip serieLabel={serieLabel} />} />
           <Legend iconSize={8} wrapperStyle={{ fontSize: 10, paddingTop: 8 }} formatter={(v: string) => <span className="text-foreground">{v}</span>} />
 
+          {/* Zéro en rouge quand la fourchette passe en négatif (trésorerie) */}
+          {passeSousZero && (
+            <ReferenceLine
+              y={0}
+              stroke="#dc2626"
+              strokeWidth={1.5}
+            />
+          )}
+
           {/* Fourchette à 95 % : aire entre borne basse et borne haute */}
           <Area
             type="monotone"
             dataKey="ci"
             name="Fourchette à 95 %"
-            stroke="#eab308"
-            strokeOpacity={0.5}
-            strokeWidth={1}
+            stroke="#ca8a04"
+            strokeOpacity={0.9}
+            strokeWidth={1.5}
             legendType="square"
             fill="url(#gradCI)"
             activeDot={false}
@@ -144,14 +156,20 @@ export function ForecastChart({
             type="monotone"
             dataKey="projectedCA"
             name={serieLabel}
-            stroke="#22c55e"
-            strokeWidth={2.5}
+            stroke="#16a34a"
+            strokeWidth={3}
             dot={false}
-            activeDot={{ r: 5, fill: "#22c55e" }}
+            activeDot={{ r: 5, fill: "#16a34a" }}
           />
         </ComposedChart>
       </ResponsiveContainer>
 
+      {passeSousZero && (
+        <p className="text-[10px] text-muted-foreground text-right pr-4">
+          <span className="text-destructive font-semibold">Ligne rouge</span> : solde nul. Sous cette ligne, la
+          fourchette envisage un découvert.
+        </p>
+      )}
       {borneBasseRameneeAZero && (
         <p className="text-[10px] text-muted-foreground text-right pr-4">
           Borne basse ramenée à 0 : la variabilité des ventes journalières dépasse le CA moyen.

@@ -369,12 +369,6 @@ export default function WorkspaceBIPage() {
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
               Workspace BI & Data Analyse
             </h1>
-            <Badge
-              variant="outline"
-              className="ml-2 border-success text-success bg-success/10 text-[11px] flex items-center gap-1 font-mono"
-            >
-              <Database className="h-3 w-3 text-success" /> Moteur SQL Backend
-            </Badge>
           </div>
           <p className="text-sm md:text-base text-muted-foreground mt-1">
             Analysez vos données opérationnelles, générez des prévisions et prenez des décisions éclairées

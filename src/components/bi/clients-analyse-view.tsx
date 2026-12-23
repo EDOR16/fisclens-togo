@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatFcfaSmart } from "@/lib/format-money";
 import { cn } from "@/lib/utils";
 import { PieChart, UserMinus, RefreshCw, Info } from "lucide-react";
+import { ConcentrationClientsChart } from "@/components/bi/charts/concentration-clients-chart";
 
 type Niveau = "FAIBLE" | "MODEREE" | "FORTE";
 type Statut = "ACTIF" | "A_RISQUE" | "PERDU" | "INDETERMINE";
@@ -197,6 +198,26 @@ export function ClientsAnalyseView() {
             HHI = somme des carrés des parts de CA (en %), de 0 à 10 000. Seuils usuels : moins de 1 500 faible, 1 500
             à 2 500 modérée, plus de 2 500 forte.
           </p>
+
+          {c.classement && c.classement.length > 0 && (
+            <div className="space-y-1">
+              <p className="text-xs font-medium">
+                Part de chaque client dans le CA{c.classement.length > 15 ? " (15 premiers)" : ""}
+              </p>
+              <p className="text-[10px] text-muted-foreground">
+                Les numéros sont les rangs du tableau ci-dessous ; survolez une barre pour voir le client.
+              </p>
+              <ConcentrationClientsChart
+                data={c.classement.slice(0, 15).map((l, i) => ({
+                  rang: i + 1,
+                  nom: nom(l.clientId),
+                  ca: l.ca,
+                  part: l.part,
+                  partCumulee: l.partCumulee,
+                }))}
+              />
+            </div>
+          )}
 
           {c.classement && c.classement.length > 0 && (
             <Table>

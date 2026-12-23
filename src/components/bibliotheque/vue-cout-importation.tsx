@@ -6,7 +6,10 @@ const BASE = { fr: "/bibliotheque/douane", en: "/library/customs" } as const;
 const CHAMP = "min-h-11 w-full rounded-lg border bg-background px-3 py-2 text-base";
 
 const PAYS: Array<{ code: PaysCout; fr: string; en: string }> = [
+  { code: "BJ", fr: "Bénin", en: "Benin" },
   { code: "BF", fr: "Burkina Faso", en: "Burkina Faso" },
+  { code: "CI", fr: "Côte d'Ivoire", en: "Côte d'Ivoire" },
+  { code: "GN", fr: "Guinée", en: "Guinea" },
   { code: "GW", fr: "Guinée-Bissau", en: "Guinea-Bissau" },
   { code: "ML", fr: "Mali", en: "Mali" },
   { code: "NE", fr: "Niger", en: "Niger" },
@@ -18,15 +21,20 @@ const PAYS: Array<{ code: PaysCout; fr: string; en: string }> = [
 export function VueCoutImportation({ langue, params }: { langue: Langue; params: Record<string, string | undefined> }) {
   const en = langue === "en";
   const locale = en ? "en-GB" : "fr-FR";
-  const montant = (n: number) => `${n.toLocaleString(locale)} FCFA`;
+
   const pct = (t: number) => `${(Math.round(t * 1e4) / 100).toLocaleString(locale)}${en ? "" : " "}%`;
   const lire = (cle: string) => (typeof params[cle] === "string" ? (params[cle] as string).slice(0, 40) : "");
   const pays: PaysCout = PAYS_COUT.find((p) => p === params.pays) ?? "TG";
+  /** La Guinée paie en francs guinéens, les autres pays en francs CFA. */
+  const devise = pays === "GN" ? "GNF" : "FCFA";
+  const montant = (n: number) => `${n.toLocaleString(locale)} ${devise}`;
   const ml = pays === "ML";
   const aes = pays === "BF" || ml || pays === "NE";
   /** Ni origine, ni transport, ni état du véhicule dans le calcul. */
-  const simple = aes || pays === "GW";
+  const simple = aes || pays === "GW" || pays === "GN";
   const sn = pays === "SN";
+  /** Bénin et Côte d'Ivoire : origine, sans poids ni état du véhicule ; 13 chevaux au Bénin seulement. */
+  const bj = pays === "BJ" || pays === "CI";
   const nom = PAYS.find((p) => p.code === pays)![langue];
   const soumis = params.code !== undefined;
   const demande = lireDemande({ get: (cle) => lire(cle) || null });
@@ -89,7 +97,7 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
               <span className="font-medium tabular-nums">{r.code}</span> <span lang="fr">{r.designation}</span>
             </p>
           </div>
-          {!simple && (sn ? estVehiculeSenegal(r.code) && !r.lignes.some((l) => l.sigle === "DE") : estVehicule(r.code) && !demande?.etat) && (
+          {!simple && !bj && (sn ? estVehiculeSenegal(r.code) && !r.lignes.some((l) => l.sigle === "DE") : estVehicule(r.code) && !demande?.etat) && (
             <p className="text-sm text-warning" role="alert">
               {en ? "This code is a vehicle: choose its condition, as the amount depends on it." : "Ce code est un véhicule : choisissez son état, car le montant en dépend."}
             </p>
@@ -106,11 +114,13 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
             {r.acompte && ligne(r.acompte)}
             {r.acompte && total(en ? "Payable to customs, with the tax advance" : "À payer à la douane, acompte compris", r.aPayer)}
           </ul>
+          {r.aConfirmer.length > 0 && (
           <div className="space-y-2">
             <h2 className="text-lg font-semibold">{en ? "Not included in the total" : "Non compris dans le total"}</h2>
             <p className="text-sm text-muted-foreground">{r.texteAConfirmer[langue]}</p>
             <ul className="divide-y overflow-hidden rounded-xl border bg-card text-sm">{r.aConfirmer.map(ligne)}</ul>
           </div>
+          )}
           <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
             {r.notes.map((n) => (
               <li key={n.fr}>{n[langue]}</li>
@@ -126,7 +136,7 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
           <input name="code" required defaultValue={lire("code")} placeholder="1006.30.90.00" className={CHAMP} />
         </label>
         <label className="space-y-1 text-sm">
-          <span>{en ? "Customs value, in FCFA" : "Valeur en douane, en FCFA"}</span>
+          <span>{en ? `Customs value, in ${devise}` : `Valeur en douane, en ${devise}`}</span>
           <input name="valeur" required inputMode="numeric" defaultValue={lire("valeur")} placeholder="1 000 000" className={CHAMP} />
         </label>
         {simple ? null : sn ? (
@@ -146,13 +156,15 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
                 <option value="AFRIQUE_HORS_CEDEAO">{en ? "African Union, outside ECOWAS" : "Union africaine, hors CEDEAO"}</option>
               </select>
             </label>
-            <label className="space-y-1 text-sm">
-              <span>{en ? "Gross weight in kg (optional)" : "Poids brut en kg (facultatif)"}</span>
-              <input name="poids" inputMode="numeric" defaultValue={lire("poids")} className={CHAMP} />
-            </label>
+            {!bj && (
+              <label className="space-y-1 text-sm">
+                <span>{en ? "Gross weight in kg (optional)" : "Poids brut en kg (facultatif)"}</span>
+                <input name="poids" inputMode="numeric" defaultValue={lire("poids")} className={CHAMP} />
+              </label>
+            )}
           </>
         )}
-        {!simple && (
+        {!simple && !bj && (
           <label className="space-y-1 text-sm">
             <span>{en ? "Vehicles only: condition" : "Véhicules seulement : état"}</span>
             <select name="etat" defaultValue={lire("etat")} className={CHAMP}>
@@ -175,7 +187,7 @@ export function VueCoutImportation({ langue, params }: { langue: Langue; params:
           </label>
         )}
         <div className="space-y-2 self-end text-sm">
-          {!sn && !ml && pays !== "NE" && pays !== "GW" && (
+          {!sn && !ml && pays !== "NE" && pays !== "GW" && pays !== "CI" && pays !== "GN" && (
             <label className="flex min-h-10 items-center gap-3">
               <input type="checkbox" className="h-5 w-5 accent-primary" name="cv" value="1" defaultChecked={lire("cv") === "1"} />
               {en ? "Passenger car of 13 fiscal horsepower or more" : "Véhicule de tourisme de 13 chevaux ou plus"}

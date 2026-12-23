@@ -469,3 +469,78 @@ describe("coût d'une importation en Guinée-Bissau", () => {
     expect(await articlesDuCode("gw-douane-uemoa")).toHaveLength(188);
   });
 });
+
+describe("coût d'une importation au Bénin", () => {
+  const calcul = async (d: Record<string, unknown>) => {
+    const { coutImportation } = await import("@/lib/bibliotheque/cout-importation");
+    return coutImportation({ pays: "BJ", valeur: 1_000_000, origine: "HORS_AFRIQUE", ...d } as never)!;
+  };
+  const sigles = (r: { lignes: { sigle: string }[] }) => r.lignes.map((l) => l.sigle);
+  const ligne = (r: { lignes: { sigle: string; montant: number }[] }, s: string) => r.lignes.find((l) => l.sigle === s)?.montant;
+
+  it("refait le cas n° 1 de la brochure de la douane (pain d'épices)", async () => {
+    const r = await calcul({ code: "1905.20.00.00" });
+    expect(r.lignes.map((l) => [l.sigle, l.montant])).toEqual([
+      ["DD", 200_000], ["RS", 10_000], ["PCS", 8_000], ["PC", 5_000], ["PS", 2_000], ["RAU", 5_000], ["TVA", 221_400],
+    ]);
+    expect(r.acompte!.montant).toBe(12_300);
+    // Brochure : 473 700 FCFA avec l'AIB à 1 %, redevance informatique de 10 000 comprise.
+    expect(r.aPayer + r.aConfirmer.find((l) => l.sigle === "RI")!.montant).toBe(473_700);
+  });
+
+  it("ajoute la taxe sur les produits spécifiques avant la TVA", async () => {
+    const r = await calcul({ code: "2205.10.00.00" });
+    // 15 % de 1 230 000 ; TVA sur 1 414 500
+    expect(ligne(r, "TPS")).toBe(184_500);
+    expect(ligne(r, "TVA")).toBe(254_610);
+    expect(r.acompte!.montant).toBe(14_145);
+  });
+
+  it("suit l'origine, l'exonération de TVA et la taxe sur les grosses cylindrées", async () => {
+    expect(sigles(await calcul({ code: "1905.20.00.00", origine: "AFRIQUE_HORS_CEDEAO" }))).not.toContain("PS");
+    expect(sigles(await calcul({ code: "3004.90.90.00" }))).not.toContain("TVA");
+    expect(sigles(await calcul({ code: "1001.99.00.00" }))).not.toContain("TVA");
+    const riz = await calcul({ code: "1006.30.90.00" });
+    expect(sigles(riz)).toContain("TVA");
+    expect(riz.notes.some((n) => n.fr.includes("produit au Bénin"))).toBe(true);
+    expect(sigles(await calcul({ code: "8703.23.20.00", treizeChevaux: true }))).toContain("TVT");
+    expect(sigles(await calcul({ code: "8703.23.20.00" }))).not.toContain("TVT");
+  });
+});
+
+describe("coût d'une importation en Côte d'Ivoire", () => {
+  const calcul = async (d: Record<string, unknown>) => {
+    const { coutImportation } = await import("@/lib/bibliotheque/cout-importation");
+    return coutImportation({ pays: "CI", valeur: 1_000_000, origine: "HORS_AFRIQUE", ...d } as never)!;
+  };
+  it("prend droit, prélèvements et TVA dans le tarif ivoirien", async () => {
+    const r = await calcul({ code: "2203.00.10.00" });
+    // 200 000 + 10 000 + 8 000 + 5 000 + 2 000 ; TVA 18 % de 1 225 000
+    expect(r.lignes.map((l) => [l.sigle, l.montant])).toEqual([["DD", 200_000], ["RST", 10_000], ["PCS", 8_000], ["PCC", 5_000], ["PUA", 2_000], ["TVA", 220_500]]);
+    expect(r.notes.some((n) => n.fr.includes("TSB 17 (taxe spéciale sur les boissons)"))).toBe(true);
+    expect(r.acompte).toBeNull();
+  });
+  it("suit la TVA à 0 % du tarif et l'origine", async () => {
+    const r = await calcul({ code: "3004.90.90.00", origine: "AFRIQUE_HORS_CEDEAO" });
+    expect(r.lignes.map((l) => l.sigle)).toEqual(["DD", "RST", "PCS", "PCC"]);
+  });
+});
+
+describe("coût d'une importation en Guinée", () => {
+  const calcul = async (d: Record<string, unknown>) => {
+    const { coutImportation } = await import("@/lib/bibliotheque/cout-importation");
+    return coutImportation({ pays: "GN", valeur: 1_000_000, origine: "HORS_AFRIQUE", ...d } as never)!;
+  };
+  it("enchaîne droits, accise du tarif puis TVA", async () => {
+    const r = await calcul({ code: "2203.00.10.00" });
+    // 200 000 + 20 000 + 5 000 + 2 500 ; accise 47 % de 1 227 500 = 576 925 ; TVA 18 % de 1 804 425
+    expect(r.lignes.map((l) => [l.sigle, l.montant])).toEqual([["DD", 200_000], ["RTL", 20_000], ["PC", 5_000], ["CA", 2_500], ["AC", 576_925], ["TVA", 324_797]]);
+    expect(r.aConfirmer[0].montant).toBe(100_000);
+  });
+  it("laisse de côté l'accise au litre et suit l'exonération du tarif", async () => {
+    const gasoil = await calcul({ code: "2710.19.21.00" });
+    expect(gasoil.lignes.map((l) => l.sigle)).not.toContain("AC");
+    expect(gasoil.notes.some((n) => n.fr.includes("224"))).toBe(true);
+    expect((await calcul({ code: "1006.30.90.00" })).lignes.map((l) => l.sigle)).toEqual(["DD", "RTL", "PC", "CA"]);
+  });
+});

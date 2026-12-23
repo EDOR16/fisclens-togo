@@ -20,6 +20,8 @@ export type ChiffresExercice = {
   totalCharges: number;
   chargesFinancieres: number;
   resultatNet: number;
+  /** Résultat d'exploitation + dotations (68, 69) − reprises et transferts de charges (78, 79). */
+  excedentBrutExploitation: number;
   capaciteAutofinancement: number;
   actifImmobilise: number;
   stocks: number;
@@ -105,6 +107,22 @@ function chiffreAffaires(etats: EtatsFinanciers): number {
     .reduce((s, l) => s + l.montantNet, 0);
 }
 
+const somme = (sections: { lignes: { code: string; montantNet: number }[] }[], prefixes: string[]) =>
+  sections
+    .flatMap((s) => s.lignes)
+    .filter((l) => prefixes.some((p) => l.code.startsWith(p)))
+    .reduce((t, l) => t + l.montantNet, 0);
+
+/**
+ * Excédent brut d'exploitation : résultat d'exploitation, sans les dotations
+ * (68, 69) ni les reprises et transferts de charges (78, 79).
+ */
+function excedentBrut(etats: EtatsFinanciers): number {
+  const { charges, produits } = etats.compteResultat;
+  const resultatExploitation = (produits[0]?.total ?? 0) - (charges[0]?.total ?? 0);
+  return resultatExploitation + somme([charges[0]], ["68", "69"]) - somme([produits[0]], ["78", "79"]);
+}
+
 const total = (sections: { titre: string; total: number }[], i: number) => sections[i]?.total ?? 0;
 
 export function chiffresExercice(exercice: number, etats: EtatsFinanciers): ChiffresExercice {
@@ -127,6 +145,7 @@ export function chiffresExercice(exercice: number, etats: EtatsFinanciers): Chif
     totalCharges: compteResultat.totalCharges,
     chargesFinancieres: total(compteResultat.charges, 1),
     resultatNet: compteResultat.resultatNet,
+    excedentBrutExploitation: excedentBrut(etats),
     capaciteAutofinancement: tafire.capaciteAutofinancement,
     actifImmobilise,
     stocks,
@@ -199,4 +218,32 @@ export function dossierBancaire(exercices: { exercice: number; etats: EtatsFinan
     evolutionResultat: evo((c) => c.resultatNet),
     avertissements,
   };
+}
+
+/**
+ * Hypothèses de la banque pour estimer ce que l'entreprise peut emprunter.
+ * Ce sont des choix de l'utilisateur, pas des règles : chaque banque fixe les siens.
+ */
+export type HypothesesEmprunt = {
+  /** Couverture exigée : EBE ÷ annuité (DSCR). */
+  couverture: number;
+  /** Taux d'intérêt annuel, en fraction (0,075 pour 7,5 %). */
+  tauxAnnuel: number;
+  dureeMois: number;
+};
+
+/** Valeurs de départ, reprises du fichier d'analyse ORTELA ; modifiables à l'écran. */
+export const HYPOTHESES_PAR_DEFAUT: HypothesesEmprunt = { couverture: 1.25, tauxAnnuel: 0.075, dureeMois: 60 };
+
+/**
+ * Mensualité que l'EBE permet de rembourser avec la couverture demandée, et
+ * montant empruntable correspondant (prêt à mensualités constantes).
+ * Les échéances des emprunts déjà en cours ne sont pas déduites.
+ */
+export function capaciteEmprunt(ebe: number, h: HypothesesEmprunt): { mensualiteMax: number; pretMax: number } | null {
+  if (!Number.isFinite(ebe) || !(h.couverture > 0) || !(h.dureeMois > 0) || !(h.tauxAnnuel >= 0)) return null;
+  const mensualiteMax = Math.max(0, ebe / 12 / h.couverture);
+  const t = h.tauxAnnuel / 12;
+  const pretMax = t === 0 ? mensualiteMax * h.dureeMois : (mensualiteMax * (1 - Math.pow(1 + t, -h.dureeMois))) / t;
+  return { mensualiteMax, pretMax };
 }

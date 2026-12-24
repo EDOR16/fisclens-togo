@@ -18,6 +18,7 @@ const MOT_DE_PASSE = "motdepasse-solide";
 const EMPREINTE = bcrypt.hashSync(MOT_DE_PASSE, 4);
 
 let compte: any;
+let journal: any[];
 
 const requete = (chemin: string, corps: unknown, jeton?: string) =>
   new NextRequest(`http://localhost/api/v1/auth/${chemin}`, {
@@ -52,6 +53,8 @@ beforeEach(() => {
     userTenants: [{ tenantId: "t1", role: "CABINET", tenant: { id: "t1" } }],
   };
   vi.spyOn(prisma.user, "findUnique").mockImplementation((async () => (compte ? { ...compte } : null)) as never);
+  journal = [];
+  vi.spyOn(prisma.auditLog, "create").mockImplementation((async ({ data }: any) => journal.push(data)) as never);
   vi.spyOn(prisma.userTenant, "findMany").mockResolvedValue([] as never);
   vi.spyOn(prisma.user, "update").mockImplementation((async ({ data }: any) => Object.assign(compte, data)) as never);
 });
@@ -101,6 +104,31 @@ describe.each(MOYENS)("connexion par %s", (_nom, connecter) => {
   it("un compte sans 2FA exigée n'est pas envoyé vers la configuration", async () => {
     compte.require2fa = false;
     expect(await (await connecter()).json()).toMatchObject({ require2fa: false, configurer2fa: false });
+  });
+});
+
+describe("journal des connexions", () => {
+  it.each([["MOT_DE_PASSE", () => parMotDePasse()], ["GOOGLE", parGoogle]] as const)("inscrit une connexion %s", async (moyen, connecter) => {
+    await connecter();
+    expect(journal).toHaveLength(1);
+    expect(journal[0]).toMatchObject({ action: "CONNEXION", userId: "u1", tenantId: "t1" });
+    expect(JSON.parse(journal[0].details)).toEqual({ moyen, ip: "unknown" });
+  });
+
+  it("n'inscrit rien tant que le code n'est pas validé", async () => {
+    compte.twoFaSecret = authenticator.generateSecret();
+    const { challenge } = await (await parMotDePasse()).json();
+    await verifier(requete("2fa/verify", { challenge, otp: "abcdef" }));
+    await parMotDePasse(undefined, "mauvais");
+    expect(journal).toHaveLength(0);
+    await verifier(requete("2fa/verify", { challenge, otp: authenticator.generate(compte.twoFaSecret) }));
+    expect(journal.map((l) => JSON.parse(l.details).moyen)).toEqual(["DOUBLE_AUTH"]);
+  });
+
+  it("une panne du journal n'empêche pas la connexion", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(prisma.auditLog, "create").mockRejectedValue(new Error("base indisponible"));
+    expect((await parMotDePasse()).status).toBe(200);
   });
 });
 

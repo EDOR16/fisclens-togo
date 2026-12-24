@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import { formatFcfa } from "@/lib/utils";
 import {
   CheckCircle2,
-  Lock,
   ArrowRight,
   TrendingUp,
   Receipt,
@@ -158,13 +157,6 @@ export function TerminalPreview() {
             </div>
 
             <div className="space-y-2 text-[11px]">
-              <div className="flex items-center justify-between p-2 rounded bg-background/40 border">
-                <div className="flex items-center gap-2">
-                  <Lock className="h-3.5 w-3.5 text-brand-400" />
-                  <span>Chiffrement AES-256 & Signature JWT</span>
-                </div>
-                <span className="text-green-400 font-bold">CONFORME</span>
-              </div>
               <div className="flex items-center justify-between p-2 rounded bg-background/40 border">
                 <div className="flex items-center gap-2">
                   <Activity className="h-3.5 w-3.5 text-brand-400" />

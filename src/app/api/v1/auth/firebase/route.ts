@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/server/prisma";
 import { signJwt, sign2faChallenge } from "@/lib/server/jwt";
+import { journaliserConnexion } from "@/lib/server/journal-connexions";
 import { rateLimit, clientIp as getClientIp } from "@/lib/server/rate-limit";
 import { provisionTenant } from "@/lib/server/provisioning";
 import { codeExige, etatDoubleAuth } from "@/lib/server/deux-facteurs";
@@ -210,6 +211,8 @@ export async function POST(req: NextRequest) {
       role: userRole,
       tenantId,
     });
+
+    await journaliserConnexion(req, { userId, tenantId, moyen: "GOOGLE" });
 
     const response = NextResponse.json({
       message: "Connexion Google réussie",

@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/server/prisma";
 import { signJwt, sign2faChallenge } from "@/lib/server/jwt";
+import { journaliserConnexion } from "@/lib/server/journal-connexions";
 import { rateLimit, clientIp } from "@/lib/server/rate-limit";
 import { codeExige, etatDoubleAuth } from "@/lib/server/deux-facteurs";
 
@@ -178,6 +179,8 @@ export async function POST(req: NextRequest) {
       console.error("[LOGIN_JWT_ERROR]", jwtError);
       return NextResponse.json({ error: "TOKEN_GENERATION_FAILED" }, { status: 500 });
     }
+
+    await journaliserConnexion(req, { userId: user.id, tenantId, moyen: codeExige(user) ? "DOUBLE_AUTH" : "MOT_DE_PASSE" });
 
     const response = NextResponse.json({
       token,

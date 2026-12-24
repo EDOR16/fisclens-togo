@@ -77,9 +77,9 @@ export default function LoginPage() {
           </h1>
           <p className="mt-6 max-w-md text-lg text-paper/80">{t("login_sub")}</p>
           <ul className="mt-8 space-y-3 font-mono text-sm text-paper/90">
-            <li>→ TLS + mots de passe robustes <LegalRef>section 8</LegalRef></li>
-            <li>→ 2FA obligatoire pour Cabinet &amp; Admin <LegalRef>section 8</LegalRef></li>
-            <li>→ Chaque connexion est journalisée <LegalRef>audit log</LegalRef></li>
+            <li>→ Connexion chiffrée (HTTPS)</li>
+            <li>→ Double authentification pour tous, demandée aux Cabinets</li>
+            <li>→ Chaque connexion est journalisée</li>
           </ul>
         </div>
 

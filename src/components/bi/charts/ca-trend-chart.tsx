@@ -27,6 +27,8 @@ interface CaTrendPoint {
 interface CaTrendChartProps {
   data: CaTrendPoint[];
   height?: number;
+  /** Nom de la série, par exemple « Encaissé » pour les ventes de FiscLens. */
+  libelle?: string;
 }
 
 import { formatFcfaCompact, formatFcfaSmart } from "@/lib/format-money";
@@ -50,7 +52,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   );
 };
 
-export function CaTrendChart({ data, height = 240 }: CaTrendChartProps) {
+export function CaTrendChart({ data, height = 240, libelle = "CA HT" }: CaTrendChartProps) {
   if (!data.length) {
     return (
       <div
@@ -101,7 +103,7 @@ export function CaTrendChart({ data, height = 240 }: CaTrendChartProps) {
         <Tooltip content={<CustomTooltip />} />
         <Legend
           payload={[
-            { value: "CA HT", type: "circle", color: "#16a34a", id: "ca" },
+            { value: libelle, type: "circle", color: "#16a34a", id: "ca" },
             ...(avecAchats ? [{ value: "Achats HT", type: "circle" as const, color: "#eab308", id: "achats" }] : []),
           ]}
           iconType="circle"
@@ -129,7 +131,7 @@ export function CaTrendChart({ data, height = 240 }: CaTrendChartProps) {
         <Line
           type="monotone"
           dataKey="ca"
-          name="CA HT"
+          name={libelle}
           stroke="#16a34a"
           strokeWidth={4}
           style={styleRelief("#16a34a")}

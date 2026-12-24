@@ -366,6 +366,7 @@ function DossierSelector() {
 // ---------------------------------------------------------------------------
 
 const ADMIN_NAV: Array<{ label: string; href: string; icon: React.ComponentType<{ className?: string }> }> = [
+  { label: "Espace super admin",   href: "/admin",               icon: ShieldCheck },
   { label: "Dashboard Plateforme", href: "/dashboard",           icon: LayoutDashboard },
   { label: "Entreprises Clientes", href: "/admin/tenants",       icon: Building2 },
   { label: "Utilisateurs",         href: "/admin/utilisateurs",  icon: Users },
@@ -408,7 +409,8 @@ function AdminNavSection({ onClose }: { onClose: () => void }) {
         Administration
       </p>
       {ADMIN_NAV.map((item) => {
-        const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+        // « /admin » est aussi le début des autres pages : il n'est actif que sur sa propre page.
+        const isActive = pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href + "/"));
         const Icon = item.icon;
         return (
           <Link

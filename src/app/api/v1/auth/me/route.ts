@@ -58,4 +58,4 @@ export const GET = withGuard(async (req, ctx) => {
     tenants: tenants,
     require2fa: false,
   });
-});
+}, { requireTenant: false }); // le propriétaire de FiscLens peut n'avoir aucun dossier

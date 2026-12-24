@@ -79,7 +79,7 @@ describeDb(
       const hasLiasse = obligations.some((o) => o.key.startsWith("LIASSE-"));
       expect(hasLiasse).toBe(true);
 
-      // 6. Vérifier les consentements actifs (Loi 2018-26)
+      // 6. Vérifier les consentements actifs (loi n° 2019-014)
       const consents = await prisma.consentRecord.findMany({
         where: { userId: user.id },
       });

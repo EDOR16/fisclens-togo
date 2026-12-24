@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Sidebar, Topbar, SidebarProvider } from "@/components/layout/sidebar";
 import { AccesApplication } from "@/components/layout/acces-application";
+import { RappelDoubleAuth } from "@/components/layout/rappel-double-auth";
 import { OfflineBadge } from "@/components/offline-badge";
 
 export const metadata: Metadata = { title: "Application" };
@@ -23,6 +24,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         {/* Zone principale */}
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           <Topbar />
+          <RappelDoubleAuth />
 
           {/* Badge offline — flottant en haut à droite de la zone content */}
           <div className="absolute top-16 right-4 z-30 pointer-events-none sm:pointer-events-auto">

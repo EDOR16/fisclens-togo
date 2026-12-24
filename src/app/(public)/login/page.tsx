@@ -51,7 +51,9 @@ export default function LoginPage() {
 
       // Seul retour accepté : la page d'invitation de ce site.
       const retour = new URLSearchParams(window.location.search).get("redirect") ?? "";
-      window.location.href = retour.startsWith("/invitation#") ? retour : "/dashboard";
+      window.location.href = retour.startsWith("/invitation#")
+        ? retour
+        : data.configurer2fa ? "/parametres/securite" : "/dashboard";
     } finally {
       setLoading(false);
     }

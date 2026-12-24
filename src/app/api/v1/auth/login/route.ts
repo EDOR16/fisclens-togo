@@ -6,6 +6,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/server/prisma";
 import { signJwt, sign2faChallenge } from "@/lib/server/jwt";
 import { rateLimit, clientIp } from "@/lib/server/rate-limit";
+import { codeExige, etatDoubleAuth } from "@/lib/server/deux-facteurs";
 
 import { authenticator } from "otplib";
 
@@ -111,8 +112,8 @@ export async function POST(req: NextRequest) {
     const tenantId = primaryMembership ? primaryMembership.tenantId : "";
     const role = primaryMembership ? primaryMembership.role : "ADMIN_SYS";
 
-    // 5. Gestion 2FA — si requise, vérifier le code fourni ou demander le code
-    if (user.require2fa) {
+    // 5. Gestion 2FA — si configurée, vérifier le code fourni ou demander le code
+    if (codeExige(user)) {
       if (!totp) {
         return NextResponse.json({
           token: "",
@@ -156,11 +157,6 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      // Fallback de dev
-      if (!isValid && process.env.NODE_ENV !== "production" && !user.twoFaSecret) {
-        isValid = cleanOtp === "123456" || cleanOtp === "000000";
-      }
-
       if (!isValid) {
         return NextResponse.json(
           { error: "INVALID_2FA", message: "Code 2FA incorrect ou expiré" },
@@ -187,6 +183,8 @@ export async function POST(req: NextRequest) {
       token,
       tenantId,
       require2fa: false,
+      // 2FA exigée mais pas encore configurée : le client ouvre la page Sécurité.
+      configurer2fa: etatDoubleAuth(user) === "A_CONFIGURER",
       userId: user.id,
     });
 

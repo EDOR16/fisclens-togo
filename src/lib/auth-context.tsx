@@ -38,6 +38,8 @@ export type SessionUser = {
   tenantIds: string[];
   tenants: TenantSummary[];
   require2fa: boolean;
+  /** A_CONFIGURER : la 2FA est obligatoire pour ce compte mais pas encore en place. */
+  doubleAuth?: "ACTIVE" | "A_CONFIGURER" | "INACTIVE";
 };
 
 type AuthState = {

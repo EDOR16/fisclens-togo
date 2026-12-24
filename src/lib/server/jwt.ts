@@ -82,6 +82,32 @@ export async function verify2faChallenge(token: string): Promise<string | null> 
   }
 }
 
+const CONFIG_2FA_PURPOSE = "2fa_setup";
+
+/**
+ * Jeton de configuration 2FA (15 minutes) : porte le secret proposé jusqu'à la
+ * saisie du premier code. Rien n'est écrit sur le compte avant cette
+ * confirmation, donc une configuration abandonnée ne bloque pas la connexion.
+ */
+export async function signerConfig2fa(userId: string, secret: string): Promise<string> {
+  return new SignJWT({ userId, secret, purpose: CONFIG_2FA_PURPOSE })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime("15m")
+    .sign(getSecret());
+}
+
+/** Renvoie le secret si le jeton est valide et appartient à cet utilisateur. */
+export async function verifierConfig2fa(token: string, userId: string): Promise<string | null> {
+  try {
+    const { payload: p } = await jwtVerify(token, getSecret(), { algorithms: ["HS256"] });
+    if (p.purpose !== CONFIG_2FA_PURPOSE || p.userId !== userId || typeof p.secret !== "string") return null;
+    return p.secret;
+  } catch {
+    return null;
+  }
+}
+
 const INVITATION_PURPOSE = "invitation_dossier";
 export type InvitationJeton = { tenantId: string; email: string; role: string; jti: string };
 

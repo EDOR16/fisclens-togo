@@ -39,6 +39,14 @@ export const POST = withGuard(
         );
       }
 
+      // Compte créé via Google : aucun mot de passe à comparer
+      if (!user.passwordHash) {
+        return NextResponse.json(
+          { error: "NO_PASSWORD_SET", message: "Ce compte n'a pas de mot de passe. Créez-en un avec « Mot de passe oublié », puis réessayez." },
+          { status: 400 }
+        );
+      }
+
       // Vérification du mot de passe courant
       const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
       if (!isPasswordValid) {

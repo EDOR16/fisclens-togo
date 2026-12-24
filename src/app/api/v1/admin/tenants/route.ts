@@ -1,7 +1,9 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
+import { normaliserPays } from "@/lib/pays/registre";
 import { withGuard } from "@/lib/server/with-guard";
+import { idsHorsClients } from "@/lib/server/dossiers-hors-clients";
 import { prisma } from "@/lib/server/prisma";
 
 // GET /api/v1/admin/tenants — liste complète des tenants avec détails
@@ -11,7 +13,8 @@ export const GET = withGuard(
     const search = searchParams.get("search") || "";
     const plan = searchParams.get("plan") || "";
 
-    const tenants = await prisma.tenant.findMany({
+    const [tous, exclus] = await Promise.all([
+      prisma.tenant.findMany({
       where: {
         AND: [
           search
@@ -35,7 +38,11 @@ export const GET = withGuard(
           },
         },
       },
-    });
+      }),
+      idsHorsClients(),
+    ]);
+    const essais = tous.filter((t) => exclus.includes(t.id)).length;
+    const tenants = searchParams.get("essai") === "1" ? tous : tous.filter((t) => !exclus.includes(t.id));
 
     const formatted = tenants.map((t) => ({
       id: t.id,
@@ -44,12 +51,13 @@ export const GET = withGuard(
       nif: t.nif || "—",
       rccm: t.rccm || "—",
       cnssNumber: t.cnssNumber || "—",
-      centreFiscal: t.centreFiscal || "DPME Lomé",
-      formeJuridique: t.formeJuridique || "SARL",
+      centreFiscal: t.centreFiscal || "—",
+      formeJuridique: t.formeJuridique || "—",
       secteurActivite: t.secteurActivite || "—",
       phone: t.phone || "—",
       address: t.address || "—",
-      city: t.city || "Lomé",
+      city: t.city || "—",
+      pays: normaliserPays(t.pays).nom,
       exerciceOuvert: t.exerciceOuvert,
       plan: t.plan,
       userCount: t._count.userTenants,
@@ -65,7 +73,7 @@ export const GET = withGuard(
       PREMIUM: formatted.filter((t) => !t.isAdminTenant && t.plan === "PREMIUM").length,
     };
 
-    return NextResponse.json({ tenants: formatted, planStats });
+    return NextResponse.json({ tenants: formatted, planStats, essais });
   },
   { requireSuperAdmin: true }
 );

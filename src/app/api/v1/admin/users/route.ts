@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
+import { estCompteEssai } from "@/lib/admin/comptes-essai";
 import { withGuard } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
 
@@ -10,7 +11,7 @@ export const GET = withGuard(
     const { searchParams } = new URL(req.url);
     const search = searchParams.get("search") || "";
 
-    const users = await prisma.user.findMany({
+    const tous = await prisma.user.findMany({
       where: search
         ? {
             OR: [
@@ -39,6 +40,10 @@ export const GET = withGuard(
       },
     });
 
+    const essai = (u: { email: string; isSuperAdmin: boolean }) => !u.isSuperAdmin && estCompteEssai(u.email);
+    const essais = tous.filter(essai).length;
+    const users = searchParams.get("essai") === "1" ? tous : tous.filter((u) => !essai(u));
+
     const formatted = users.map((u) => ({
       id: u.id,
       name: u.name,
@@ -58,7 +63,7 @@ export const GET = withGuard(
       primaryTenant: u.userTenants[0]?.tenant?.name || "Sans dossier",
     }));
 
-    return NextResponse.json({ users: formatted, total: formatted.length });
+    return NextResponse.json({ users: formatted, total: formatted.length, essais });
   },
   { requireSuperAdmin: true }
 );

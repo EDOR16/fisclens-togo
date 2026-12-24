@@ -56,6 +56,7 @@ vi.mock("@/lib/server/prisma", () => ({
   prisma: {
     user: { findUnique: async () => ({ id: "u1", email: "a@b.tg", name: "A", isSuperAdmin: m.admin }) },
     paiementAbonnement: { findMany: async () => paiements },
+    tenant: { findMany: async () => [] },
     venteFisclens: { findMany: m.lister, create: m.creer, deleteMany: m.retirer },
   },
 }));

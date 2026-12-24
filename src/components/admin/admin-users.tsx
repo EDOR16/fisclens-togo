@@ -5,6 +5,7 @@ import {
   Users, RefreshCw, Search, ShieldCheck, Shield,
   Key, Loader2, CheckCircle2, XCircle, Building2
 } from "lucide-react";
+import { BandeauEssai } from "@/components/admin/bandeau-essai";
 import { api } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -36,6 +37,8 @@ export function AdminUsers() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [essais, setEssais] = useState(0);
+  const [voirEssais, setVoirEssais] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null);
 
@@ -44,17 +47,19 @@ export function AdminUsers() {
     try {
       const params = new URLSearchParams();
       if (search) params.set("search", search);
-      const res = await api.get<{ users: UserEntry[]; total: number }>(
+      if (voirEssais) params.set("essai", "1");
+      const res = await api.get<{ users: UserEntry[]; total: number; essais: number }>(
         `/api/v1/admin/users?${params.toString()}`
       );
       setUsers(res.users);
       setTotal(res.total);
+      setEssais(res.essais);
     } catch (e) {
       console.error(e);
     } finally {
       setLoading(false);
     }
-  }, [search]);
+  }, [search, voirEssais]);
 
   useEffect(() => {
     fetchUsers();
@@ -163,6 +168,8 @@ export function AdminUsers() {
           className="w-full pl-9 pr-4 py-2 text-xs font-mono rounded border border-[#C8BEA8] bg-card/80 focus:outline-none focus:ring-1 focus:ring-[#157A46]"
         />
       </div>
+
+      <BandeauEssai nombre={essais} quoi={essais > 1 ? "comptes d'essai" : "compte d'essai"} visible={voirEssais} onChange={setVoirEssais} />
 
       {/* Tableau */}
       <div className="receipt shadow-sm" style={{ borderRadius: "6px", padding: 0, background: "#FAF7EE" }}>

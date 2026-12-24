@@ -163,7 +163,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     document.cookie = `fl_tenant_id=${tenantId}; path=/; expires=${expires}; SameSite=Lax`;
 
     setState((s) => ({ ...s, currentTenantId: tenantId }));
-  }, []);
+    // Le rôle dépend du dossier ouvert.
+    void refreshSession();
+  }, [refreshSession]);
 
   const toggleExpertMode = useCallback(() => {
     setState((s) => {

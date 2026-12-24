@@ -285,7 +285,7 @@ model CalendarObligation {
 model ConsentRecord {
   id        String   @id @default(cuid())
   userId    String
-  type      String // CGU, CONFIDENTIALITE (Loi n°2018-26 Togo)
+  type      String // CGU, CONFIDENTIALITE (loi togolaise n° 2019-014)
   version   String   @default("1.0")
   ip        String?
   userAgent String?

@@ -33,7 +33,7 @@ const RegisterInputSchema = z.object({
   }),
   confidentialite: z.literal(true, {
     errorMap: () => ({
-      message: "Vous devez accepter la politique de confidentialité (Loi togolaise n°2018-26)",
+      message: "Vous devez accepter la politique de confidentialité (loi togolaise n° 2019-014)",
     }),
   }),
 });

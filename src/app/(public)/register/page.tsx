@@ -426,7 +426,7 @@ export default function RegisterPage() {
                     required
                   />
                   <span>
-                    {t("privacy")} <LegalRef>loi togolaise n°2018-26</LegalRef>
+                    {t("privacy")} <LegalRef>loi togolaise n° 2019-014</LegalRef>
                   </span>
                 </label>
               </div>

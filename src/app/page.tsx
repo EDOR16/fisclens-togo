@@ -572,7 +572,7 @@ export default function GrandLivreLandingPage() {
               Continuez à saisir vos pièces et factures même en cas de coupure internet. Synchronisation automatique dès le retour de la connexion.
             </p>
             <div className="pt-2 border-t border-dashed border-[#E2D9C2]">
-              <LegalRef>Loi n-2018-26 · Données locales</LegalRef>
+              <LegalRef>Gardée dans votre navigateur</LegalRef>
             </div>
           </div>
 
@@ -597,10 +597,10 @@ export default function GrandLivreLandingPage() {
             </div>
             <h3 className="font-bold text-sm text-[#0B3D2E] pt-2">Monnaie XOF au Franc Près</h3>
             <p className="text-xs text-[#33604C] leading-relaxed">
-              Zéro centime flottant, calculs entiers stricts en Francs CFA (XOF) conformément aux normes bancaires de l&apos;UEMOA.
+              Aucun centime : vos écritures sont enregistrées en francs CFA entiers.
             </p>
             <div className="pt-2 border-t border-dashed border-[#E2D9C2]">
-              <LegalRef>BCEAO · UEMOA · XOF</LegalRef>
+              <LegalRef>Franc CFA · XOF</LegalRef>
             </div>
           </div>
 
@@ -609,12 +609,12 @@ export default function GrandLivreLandingPage() {
             <div className="absolute -top-3 left-5">
               <span className="font-mono text-[10px] bg-[#B3261E] text-[#FBF7EC] px-2 py-0.5 rounded">04</span>
             </div>
-            <h3 className="font-bold text-sm text-[#0B3D2E] pt-2">Télétransmission CA3-OTR</h3>
+            <h3 className="font-bold text-sm text-[#0B3D2E] pt-2">Déclaration de TVA préparée</h3>
             <p className="text-xs text-[#33604C] leading-relaxed">
-              Export prêt pour la télé-déclaration OTR avec contrôle de cohérence entre CA déclaré et écritures de classe 7.
+              TVA calculée depuis vos écritures (comptes 443 et 70) et exportée en PDF. Vous la déposez vous-même sur les services en ligne de l&apos;OTR.
             </p>
             <div className="pt-2 border-t border-dashed border-[#E2D9C2]">
-              <LegalRef>OTR · CGI art. 74 · CA3</LegalRef>
+              <LegalRef>TVA · comptes 443 et 70</LegalRef>
             </div>
           </div>
         </div>
@@ -1053,7 +1053,7 @@ export default function GrandLivreLandingPage() {
               © {new Date().getFullYear()} <span style={{ color: "#0B3D2E", fontWeight: 800 }}>Fisc</span><span style={{ color: "#B3261E", fontWeight: 800 }}>Lens</span> Togo. Conçu conformément aux référentiels <strong>SYSCOHADA Révisé</strong>, <strong>CGI Togo</strong> et formulaires OTR.
             </p>
             <p className="font-bold text-[#0B3D2E]">
-              Protection des Données Financières · Loi n-2018-26 (Togo)
+              Protection des données personnelles · Loi n° 2019-014 (Togo)
             </p>
           </div>
         </div>

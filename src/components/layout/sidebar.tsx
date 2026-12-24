@@ -10,7 +10,7 @@ import {
   Menu, X, ShieldCheck, CreditCard, Flag, Activity, Sparkles, ChevronDown,
   Briefcase, ExternalLink, Wallet,
 } from "lucide-react";
-import { useAuth, useHasRole, type Role } from "@/lib/auth-context";
+import { useAuth, useHasRole, type Role, type SessionUser } from "@/lib/auth-context";
 import { useAppTheme } from "@/components/theme/theme-provider";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api-client";
@@ -33,19 +33,37 @@ type SidebarContextType = {
   open: () => void;
   close: () => void;
   toggle: () => void;
+  /** Le propriétaire de FiscLens regarde l'application comme un client (menu comptable). */
+  vueClient: boolean;
+  setVueClient: (v: boolean) => void;
 };
+
+const CLE_VUE_CLIENT = "fl_vue_client";
+
+/** Compte du propriétaire de FiscLens : son espace n'est ni celui d'une entreprise ni celui d'un cabinet. */
+const estProprietaire = (user: SessionUser | null) => !!user && (!!user.isSuperAdmin || user.role === "ADMIN_SYS");
 
 const SidebarContext = createContext<SidebarContextType>({
   isOpen: false,
   open: () => {},
   close: () => {},
   toggle: () => {},
+  vueClient: false,
+  setVueClient: () => {},
 });
 
 export const useSidebar = () => useContext(SidebarContext);
 
 export function SidebarProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [vueClient, setVue] = useState(false);
+
+  useEffect(() => setVue(localStorage.getItem(CLE_VUE_CLIENT) === "1"), []);
+  const setVueClient = useCallback((v: boolean) => {
+    if (v) localStorage.setItem(CLE_VUE_CLIENT, "1");
+    else localStorage.removeItem(CLE_VUE_CLIENT);
+    setVue(v);
+  }, []);
   const pathname = usePathname();
 
   // Fermer automatiquement le menu lors d'un changement de page
@@ -69,7 +87,7 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
   const toggle = useCallback(() => setIsOpen((prev) => !prev), []);
 
   return (
-    <SidebarContext.Provider value={{ isOpen, open, close, toggle }}>
+    <SidebarContext.Provider value={{ isOpen, open, close, toggle, vueClient, setVueClient }}>
       {children}
     </SidebarContext.Provider>
   );
@@ -366,13 +384,15 @@ function DossierSelector() {
 // ---------------------------------------------------------------------------
 
 const ADMIN_NAV: Array<{ label: string; href: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { label: "Espace super admin",   href: "/admin",               icon: ShieldCheck },
-  { label: "Dashboard Plateforme", href: "/dashboard",           icon: LayoutDashboard },
-  { label: "Entreprises Clientes", href: "/admin/tenants",       icon: Building2 },
-  { label: "Utilisateurs",         href: "/admin/utilisateurs",  icon: Users },
-  { label: "Audit Logs",           href: "/admin/audit-logs",    icon: Activity },
-  { label: "Abonnements & Plans",  href: "/admin/abonnements",   icon: CreditCard },
+  { label: "Gains de FiscLens",    href: "/dashboard",           icon: LayoutDashboard },
+  { label: "Workspace FiscLens",   href: "/admin/workspace",     icon: BarChart3 },
+  { label: "Paiements reçus",      href: "/admin/abonnements",   icon: CreditCard },
+  { label: "Abonnés",              href: "/admin",               icon: ShieldCheck },
+  { label: "Forfaits des clients", href: "/admin/tenants",       icon: Building2 },
+  { label: "Comptes utilisateurs", href: "/admin/utilisateurs",  icon: Users },
   { label: "Fautes signalées",     href: "/admin/signalements",  icon: Flag },
+  { label: "Journal d'activité",   href: "/admin/audit-logs",    icon: Activity },
+  { label: "Bibliothèque fiscale", href: "/bibliotheque",        icon: BookOpen },
 ];
 
 function AdminNavSection({ onClose }: { onClose: () => void }) {
@@ -403,10 +423,10 @@ function AdminNavSection({ onClose }: { onClose: () => void }) {
   }, [pathname]);
 
   return (
-    <div className="mt-4 pt-3 border-t border-sidebar-border">
+    <div className="space-y-0.5">
       <p className="px-3 mb-1.5 text-[10px] font-mono font-semibold uppercase tracking-widest text-sidebar-primary flex items-center gap-1">
         <ShieldCheck className="h-2.5 w-2.5" />
-        Administration
+        Administration de FiscLens
       </p>
       {ADMIN_NAV.map((item) => {
         // « /admin » est aussi le début des autres pages : il n'est actif que sur sa propre page.
@@ -454,7 +474,9 @@ function AdminNavSection({ onClose }: { onClose: () => void }) {
 
 export function Sidebar() {
   const { user, logout } = useAuth();
-  const { isOpen, close } = useSidebar();
+  const { isOpen, close, vueClient, setVueClient } = useSidebar();
+  const proprietaire = estProprietaire(user);
+  const espaceProprietaire = proprietaire && !vueClient;
 
   return (
     <>
@@ -492,7 +514,7 @@ export function Sidebar() {
             </div>
             <div className="leading-none">
               <span className="font-hand text-[1.35rem] font-semibold text-sidebar-foreground">FiscLens</span>
-              <span className="block mt-0.5 text-[9px] font-mono text-sidebar-muted tracking-[0.25em] uppercase">Togo · SYSCOHADA</span>
+              <span className="block mt-0.5 text-[9px] font-mono text-sidebar-muted tracking-[0.25em] uppercase">{espaceProprietaire ? "Administration" : "Togo · SYSCOHADA"}</span>
             </div>
           </Link>
 
@@ -508,21 +530,16 @@ export function Sidebar() {
         </div>
 
         {/* Sélecteur cabinet */}
-        <DossierSelector />
+        {!espaceProprietaire && <DossierSelector />}
 
         {/* Navigation */}
         <nav aria-label="Navigation principale" className="flex-1 overflow-y-auto px-2 py-3 space-y-0.5 [scrollbar-width:thin]">
-          {NAV_ITEMS.map((item) =>
-            item.children ? (
-              <NavSection key={item.href} item={item} />
-            ) : (
-              <NavLink key={item.href} item={item} />
-            )
-          )}
-
-          {/* ── Section Administration (SuperAdmin uniquement) ── */}
-          {(user?.isSuperAdmin || user?.role === "ADMIN_SYS") && (
+          {espaceProprietaire ? (
             <AdminNavSection onClose={close} />
+          ) : (
+            NAV_ITEMS.map((item) =>
+              item.children ? <NavSection key={item.href} item={item} /> : <NavLink key={item.href} item={item} />
+            )
           )}
         </nav>
 
@@ -535,9 +552,19 @@ export function Sidebar() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold truncate text-sidebar-foreground">{user.name}</p>
-                <p className="text-[11px] font-mono uppercase tracking-wider text-sidebar-muted">{ROLE_SHORT[user.role] ?? user.role}</p>
+                <p className="text-[11px] font-mono uppercase tracking-wider text-sidebar-muted">{proprietaire ? "Propriétaire" : ROLE_SHORT[user.role] ?? user.role}</p>
               </div>
             </div>
+            {proprietaire && (
+              <button
+                type="button"
+                onClick={() => setVueClient(!vueClient)}
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground transition-colors font-mono tracking-wide"
+              >
+                {vueClient ? <ShieldCheck className="h-3.5 w-3.5" /> : <ExternalLink className="h-3.5 w-3.5" />}
+                {vueClient ? "Retour administration" : "Voir le menu client"}
+              </button>
+            )}
             <button
               onClick={() => {
                 if (typeof window !== "undefined" && window.innerWidth < 768) close();
@@ -582,6 +609,7 @@ function ThemeToggle() {
 /** Retrouve la rubrique et la page courantes à partir de la navigation. */
 function useBreadcrumb(): { section?: string; page?: string } {
   const pathname = usePathname();
+  const { user } = useAuth();
   let best: { section?: string; page?: string; len: number } = { len: 0 };
   const consider = (href: string, page: string, section?: string) => {
     const path = href.split("?")[0];
@@ -589,17 +617,18 @@ function useBreadcrumb(): { section?: string; page?: string } {
       best = { section, page, len: path.length };
     }
   };
+  // À longueur égale le premier gagne : « /dashboard » est la page des gains pour le propriétaire.
+  if (estProprietaire(user)) ADMIN_NAV.forEach((a) => consider(a.href, a.label, "Administration de FiscLens"));
   for (const item of NAV_ITEMS) {
     consider(item.href, item.label);
     item.children?.forEach((c) => consider(c.href, c.label, item.label));
   }
-  ADMIN_NAV.forEach((a) => consider(a.href, a.label, "Administration"));
   return best;
 }
 
 export function Topbar({ title }: { title?: string }) {
   const { user, expertMode, toggleExpertMode } = useAuth();
-  const { toggle } = useSidebar();
+  const { toggle, vueClient } = useSidebar();
   const crumb = useBreadcrumb();
   const pageTitle = title ?? crumb.page;
 
@@ -648,15 +677,17 @@ export function Topbar({ title }: { title?: string }) {
           </button>
         )}
 
-        {/* Calendrier des échéances */}
-        <Link
-          href="/calendrier"
-          className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
-          title="Calendrier des échéances"
-          aria-label="Calendrier des échéances"
-        >
-          <CalendarDays className="h-4 w-4" />
-        </Link>
+        {/* Calendrier des échéances fiscales (sans objet pour le propriétaire) */}
+        {(!estProprietaire(user) || vueClient) && (
+          <Link
+            href="/calendrier"
+            className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+            title="Calendrier des échéances"
+            aria-label="Calendrier des échéances"
+          >
+            <CalendarDays className="h-4 w-4" />
+          </Link>
+        )}
 
         {/* Sélecteur Papier / Encre */}
         <ThemeToggle />

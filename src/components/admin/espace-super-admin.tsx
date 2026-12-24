@@ -111,7 +111,7 @@ export function VueSuperAdmin({ d }: { d: DonneesCommerciales }) {
         <Card className="min-w-0 lg:col-span-2">
           <CardHeader>
             <CardTitle className="text-base">Abonnements encaissés</CardTitle>
-            <CardDescription>Paiements validés, au mois de leur validation. Les services vendus sont dans le tableau de bord.</CardDescription>
+            <CardDescription>Paiements validés, au mois de leur validation. Les services vendus sont dans « Gains de FiscLens ».</CardDescription>
           </CardHeader>
           <CardContent>
             {caPeriode > 0 ? (
@@ -119,7 +119,7 @@ export function VueSuperAdmin({ d }: { d: DonneesCommerciales }) {
             ) : (
               <p className="rounded-lg border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
                 Aucun paiement validé sur ces {d.periodeMois} mois. La courbe apparaîtra dès le premier paiement validé dans{" "}
-                <Link href={"/admin/abonnements" as any} className="font-medium text-foreground underline underline-offset-4">Abonnements &amp; Plans</Link>.
+                <Link href={"/admin/abonnements" as any} className="font-medium text-foreground underline underline-offset-4">Paiements reçus</Link>.
               </p>
             )}
           </CardContent>
@@ -305,8 +305,8 @@ export function EspaceSuperAdmin() {
     <div className="space-y-6 pb-12">
       <div className="flex flex-col gap-3 border-b pb-5 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Espace super administrateur</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Les clients, les abonnements et les ventes de FiscLens</p>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Abonnés de FiscLens</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Qui utilise FiscLens, avec quel forfait et jusqu&apos;à quand</p>
         </div>
         <div className="flex items-center gap-2">
           <select

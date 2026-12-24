@@ -91,7 +91,7 @@ function FormulaireVente({ onAjout }: { onAjout: () => void }) {
       </div>
       {erreur && <p role="alert" className="text-sm text-destructive sm:col-span-2">{erreur}</p>}
       <p className="text-xs text-muted-foreground sm:col-span-2">
-        Les paiements validés dans Abonnements &amp; Plans sont déjà comptés : ne les saisissez pas ici.
+        Les paiements validés dans « Paiements reçus » sont déjà comptés : ne les saisissez pas ici.
       </p>
     </form>
   );
@@ -166,7 +166,7 @@ export function VueGains({ g, relire }: { g: Gains; relire: () => void }) {
           <Card className="min-w-0">
             <CardHeader>
               <CardTitle className="text-base">Dernières ventes enregistrées</CardTitle>
-              <CardDescription>Les 10 plus récentes, hors paiements d&apos;Abonnements &amp; Plans</CardDescription>
+              <CardDescription>Les 10 plus récentes, hors « Paiements reçus »</CardDescription>
             </CardHeader>
             <CardContent>
               {erreur && <p role="alert" className="mb-2 text-sm text-destructive">{erreur}</p>}

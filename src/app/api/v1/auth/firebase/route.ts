@@ -6,6 +6,7 @@ import { prisma } from "@/lib/server/prisma";
 import { signJwt, sign2faChallenge } from "@/lib/server/jwt";
 import { rateLimit, clientIp as getClientIp } from "@/lib/server/rate-limit";
 import { provisionTenant } from "@/lib/server/provisioning";
+import { codeExige, etatDoubleAuth } from "@/lib/server/deux-facteurs";
 import { CODES_PAYS_SELECTIONNABLES } from "@/lib/pays/registre";
 
 const FirebaseInputSchema = z.object({
@@ -119,13 +120,15 @@ export async function POST(req: NextRequest) {
     let userEmail = normalizedEmail;
     let tenantId = "";
     let userRole = role || "GERANT";
-    let require2fa = false;
+    let demanderCode = false;
+    let configurer2fa = false;
 
     if (existingUser) {
       // Utilisateur existant
       userId = existingUser.id;
       userEmail = existingUser.email;
-      require2fa = existingUser.require2fa;
+      demanderCode = codeExige(existingUser);
+      configurer2fa = etatDoubleAuth(existingUser) === "A_CONFIGURER";
 
       const primaryMembership = existingUser.userTenants[0];
 
@@ -146,6 +149,10 @@ export async function POST(req: NextRequest) {
           userAgent,
         });
         tenantId = newTenant.id;
+        // La création d'un dossier Cabinet vient de rendre la 2FA obligatoire.
+        if (userRole === "CABINET") {
+          configurer2fa = etatDoubleAuth({ ...existingUser, require2fa: true }) === "A_CONFIGURER";
+        }
       }
 
       // Mise à jour du nom / authProvider si nécessaire
@@ -170,7 +177,7 @@ export async function POST(req: NextRequest) {
 
       userId = newUser.id;
       userEmail = newUser.email;
-      require2fa = newUser.require2fa;
+      configurer2fa = etatDoubleAuth(newUser) === "A_CONFIGURER";
 
       const newTenant = await provisionTenant({
         tenantName: targetCompanyName,
@@ -186,8 +193,8 @@ export async function POST(req: NextRequest) {
       tenantId = newTenant.id;
     }
 
-    // 4. Gestion 2FA (si activée)
-    if (require2fa) {
+    // 4. Gestion 2FA (si configurée)
+    if (demanderCode) {
       return NextResponse.json({
         token: "",
         tenantId: "",
@@ -209,6 +216,8 @@ export async function POST(req: NextRequest) {
       token,
       tenantId,
       require2fa: false,
+      // 2FA exigée mais pas encore configurée : le client ouvre la page Sécurité.
+      configurer2fa,
     });
 
     // 6. Pose du cookie de session httpOnly fl_token

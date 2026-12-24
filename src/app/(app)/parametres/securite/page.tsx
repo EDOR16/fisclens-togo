@@ -25,6 +25,7 @@ import Image from "next/image";
 
 type SetupResponse = {
   secret: string;
+  jeton: string;
   qrCodeDataUrl: string;
   otpauthUrl: string;
 };
@@ -50,7 +51,7 @@ export default function SecuritePage() {
 
   useEffect(() => {
     if (user) {
-      setIs2faEnabled(user.require2fa);
+      setIs2faEnabled(user.doubleAuth === "ACTIVE");
     }
   }, [user]);
 
@@ -63,7 +64,7 @@ export default function SecuritePage() {
       setSetupStep("qr");
       setOtpInput("");
     } catch (err) {
-      toast.error("Impossible d'initialiser la 2FA");
+      toast.error(err instanceof ApiException ? err.message : "Impossible d'initialiser la 2FA");
     } finally {
       setIsSubmitting(false);
     }
@@ -79,7 +80,7 @@ export default function SecuritePage() {
 
     setIsSubmitting(true);
     try {
-      const res = await api.post<EnableResponse>("/auth/2fa/enable", { otp: otpInput });
+      const res = await api.post<EnableResponse>("/auth/2fa/enable", { otp: otpInput, jeton: setupData?.jeton });
       setBackupCodes(res.backupCodes);
       setSetupStep("codes");
       setIs2faEnabled(true);
@@ -116,6 +117,8 @@ export default function SecuritePage() {
     } catch (err) {
       if (err instanceof ApiException && err.status === 401) {
         toast.error("Mot de passe incorrect");
+      } else if (err instanceof ApiException && err.code === "NO_PASSWORD_SET") {
+        toast.error(err.message);
       } else {
         toast.error("Erreur lors de la désactivation");
       }
@@ -196,6 +199,17 @@ export default function SecuritePage() {
         </CardHeader>
 
         <CardContent className="space-y-4">
+          {/* Compte Cabinet : 2FA obligatoire, pas encore configurée */}
+          {!is2faEnabled && user?.doubleAuth === "A_CONFIGURER" && (
+            <div role="status" className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+              <p>
+                La double authentification est obligatoire pour les comptes Cabinet. Activez-la maintenant : tant qu&apos;elle
+                n&apos;est pas en place, votre compte n&apos;est protégé que par votre première connexion (mot de passe ou Google).
+              </p>
+            </div>
+          )}
+
           {/* État 1 : Non activé & repos */}
           {!is2faEnabled && setupStep === "idle" && (
             <div className="rounded-lg border border-dashed p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-muted/30">

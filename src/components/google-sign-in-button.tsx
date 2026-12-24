@@ -68,7 +68,7 @@ export function GoogleSignInButton(props: GoogleSignInButtonProps) {
             localStorage.setItem("fl_token", data.token);
             localStorage.setItem("fl_tenant_id", data.tenantId);
             toast.success("Connexion réussie");
-            window.location.href = "/dashboard";
+            window.location.href = data.configurer2fa ? "/parametres/securite" : "/dashboard";
         } catch (error) {
             console.error("[GOOGLE_SIGNIN_ERROR]", error);
             toast.error(error instanceof Error ? error.message : "Connexion Google impossible");

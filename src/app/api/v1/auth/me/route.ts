@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withGuard } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
+import { etatDoubleAuth } from "@/lib/server/deux-facteurs";
 
 export const dynamic = 'force-dynamic'; // Empêche le build-time execution
 
@@ -48,6 +49,11 @@ export const GET = withGuard(async (req, ctx) => {
     }));
   }
 
+  const compte = await prisma.user.findUnique({
+    where: { id: ctx.userId },
+    select: { require2fa: true, twoFaSecret: true, backupCodes: true },
+  });
+
   return NextResponse.json({
     userId: ctx.userId,
     email: ctx.user?.email || "system@fisclens.tg",
@@ -56,6 +62,7 @@ export const GET = withGuard(async (req, ctx) => {
     isSuperAdmin: ctx.isSuperAdmin || false,
     tenantIds: tenantIds,
     tenants: tenants,
-    require2fa: false,
+    require2fa: compte?.require2fa ?? false,
+    doubleAuth: compte ? etatDoubleAuth(compte) : "INACTIVE",
   });
 }, { requireTenant: false }); // le propriétaire de FiscLens peut n'avoir aucun dossier

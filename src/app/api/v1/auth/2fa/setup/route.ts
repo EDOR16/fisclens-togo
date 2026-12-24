@@ -5,6 +5,8 @@ import { authenticator } from "otplib";
 import QRCode from "qrcode";
 import { prisma } from "@/lib/server/prisma";
 import { withGuard, AuthenticatedContext } from "@/lib/server/with-guard";
+import { signerConfig2fa } from "@/lib/server/jwt";
+import { etatDoubleAuth } from "@/lib/server/deux-facteurs";
 
 /**
  * Initialise la configuration 2FA pour l'utilisateur connecté.
@@ -24,6 +26,15 @@ export const POST = withGuard(
         );
       }
 
+      // Une session ouverte ne suffit pas pour remplacer une 2FA active :
+      // la désactivation, elle, redemande le mot de passe.
+      if (etatDoubleAuth(user) === "ACTIVE") {
+        return NextResponse.json(
+          { error: "2FA_ALREADY_ACTIVE", message: "La double authentification est déjà active. Désactivez-la d'abord pour changer d'appareil." },
+          { status: 409 }
+        );
+      }
+
       // Génération du secret TOTP
       const secret = authenticator.generateSecret();
       const appName = "FiscLens Togo";
@@ -39,14 +50,10 @@ export const POST = withGuard(
         },
       });
 
-      // Sauvegarde temporaire du secret (la 2FA ne sera active qu'après validation du premier code)
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { twoFaSecret: secret },
-      });
-
+      // Le secret n'est enregistré qu'après validation du premier code (route enable).
       return NextResponse.json({
         secret,
+        jeton: await signerConfig2fa(user.id, secret),
         qrCodeDataUrl,
         otpauthUrl,
       });

@@ -7,9 +7,13 @@ import crypto from "crypto";
 import { authenticator } from "otplib";
 import { prisma } from "@/lib/server/prisma";
 import { withGuard, AuthenticatedContext } from "@/lib/server/with-guard";
+import { verifierConfig2fa } from "@/lib/server/jwt";
+import { etatDoubleAuth } from "@/lib/server/deux-facteurs";
 
 const EnableSchema = z.object({
   otp: z.string().length(6, "Le code doit contenir 6 chiffres"),
+  // Jeton rendu par /auth/2fa/setup ; il porte le secret à confirmer.
+  jeton: z.string().min(1),
 });
 
 /**
@@ -29,21 +33,36 @@ export const POST = withGuard(
         );
       }
 
-      const { otp } = parsed.data;
+      const { otp, jeton } = parsed.data;
 
       const user = await prisma.user.findUnique({
         where: { id: ctx.user.userId },
       });
 
-      if (!user || !user.twoFaSecret) {
+      if (!user) {
         return NextResponse.json(
-          { error: "NO_SECRET_FOUND", message: "Veuillez d'abord initialiser la configuration 2FA." },
+          { error: "USER_NOT_FOUND", message: "Utilisateur introuvable" },
+          { status: 404 }
+        );
+      }
+
+      if (etatDoubleAuth(user) === "ACTIVE") {
+        return NextResponse.json(
+          { error: "2FA_ALREADY_ACTIVE", message: "La double authentification est déjà active." },
+          { status: 409 }
+        );
+      }
+
+      const secret = await verifierConfig2fa(jeton, user.id);
+      if (!secret) {
+        return NextResponse.json(
+          { error: "SETUP_EXPIRED", message: "Configuration expirée. Annulez puis relancez l'activation." },
           { status: 400 }
         );
       }
 
       // Vérification du code OTP
-      const isValid = authenticator.check(otp, user.twoFaSecret);
+      const isValid = authenticator.check(otp, secret);
       if (!isValid) {
         return NextResponse.json(
           { error: "INVALID_OTP", message: "Code OTP invalide. Vérifiez l'heure de votre appareil." },
@@ -68,6 +87,7 @@ export const POST = withGuard(
         where: { id: user.id },
         data: {
           require2fa: true,
+          twoFaSecret: secret,
           backupCodes: JSON.stringify(hashedBackupCodes),
         },
       });

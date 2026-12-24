@@ -95,11 +95,6 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 3. Fallback uniquement en environnement de développement local si aucun secret n'est configuré
-    if (!isValid && process.env.NODE_ENV !== "production" && !user.twoFaSecret) {
-      isValid = cleanOtp === "123456" || cleanOtp === "000000";
-    }
-
     if (!isValid) {
       return NextResponse.json(
         { error: "INVALID_OTP", message: "Code TOTP ou code de secours incorrect" },

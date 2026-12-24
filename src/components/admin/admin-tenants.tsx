@@ -5,6 +5,7 @@ import {
   Building2, RefreshCw, Search, CheckCircle2, XCircle,
   ChevronDown, Users, FileSpreadsheet, Globe, Phone, Loader2
 } from "lucide-react";
+import { BandeauEssai } from "@/components/admin/bandeau-essai";
 import { api } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -19,11 +20,10 @@ type Tenant = {
   nif: string;
   rccm: string;
   centreFiscal: string;
-  formeJuridique: string;
   secteurActivite: string;
   phone: string;
   address: string;
-  city: string;
+  pays: string;
   exerciceOuvert: boolean;
   plan: "STARTER" | "PRO" | "PREMIUM";
   userCount: number;
@@ -46,6 +46,8 @@ export function AdminTenants() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [filterPlan, setFilterPlan] = useState("");
+  const [essais, setEssais] = useState(0);
+  const [voirEssais, setVoirEssais] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   const fetchTenants = useCallback(async () => {
@@ -54,17 +56,19 @@ export function AdminTenants() {
       const params = new URLSearchParams();
       if (search) params.set("search", search);
       if (filterPlan) params.set("plan", filterPlan);
-      const res = await api.get<{ tenants: Tenant[]; planStats: PlanStats }>(
+      if (voirEssais) params.set("essai", "1");
+      const res = await api.get<{ tenants: Tenant[]; planStats: PlanStats; essais: number }>(
         `/api/v1/admin/tenants?${params.toString()}`
       );
       setTenants(res.tenants);
       setPlanStats(res.planStats);
+      setEssais(res.essais);
     } catch (e) {
       console.error(e);
     } finally {
       setLoading(false);
     }
-  }, [search, filterPlan]);
+  }, [search, filterPlan, voirEssais]);
 
   useEffect(() => {
     fetchTenants();
@@ -167,13 +171,15 @@ export function AdminTenants() {
         })}
       </div>
 
+      <BandeauEssai nombre={essais} quoi={essais > 1 ? "dossiers d'essai ou à vous" : "dossier d'essai ou à vous"} visible={voirEssais} onChange={setVoirEssais} />
+
       {/* Filtres */}
       <div className="flex flex-col sm:flex-row gap-2">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#33604C]" />
           <input
             type="text"
-            placeholder="Rechercher par nom, NIF, ville..."
+            placeholder="Rechercher par nom ou NIF"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2 text-xs font-mono rounded border border-[#C8BEA8] bg-card/80 focus:outline-none focus:ring-1 focus:ring-[#157A46]"
@@ -223,7 +229,7 @@ export function AdminTenants() {
                   <tr className="border-b-2 border-[#B3261E] font-mono text-[10px] uppercase tracking-wider text-[#33604C]">
                     <th className="py-2 px-4">Entreprise</th>
                     <th className="py-2 px-3">Régime</th>
-                    <th className="py-2 px-3">Localisation</th>
+                    <th className="py-2 px-3">Pays</th>
                     <th className="py-2 px-3 text-center">
                       <Users className="h-3 w-3 inline" /> Users
                     </th>
@@ -244,7 +250,7 @@ export function AdminTenants() {
                         <td className="py-3 px-4">
                           <div className="font-semibold text-sm text-[#0B3D2E]">{t.name}</div>
                           <div className="text-[10px] font-mono text-muted-foreground">
-                            NIF: {t.nif} · {t.formeJuridique}
+                            NIF : {t.nif}
                           </div>
                         </td>
                         <td className="py-3 px-3">
@@ -255,7 +261,7 @@ export function AdminTenants() {
                         <td className="py-3 px-3 font-mono text-[#33604C]">
                           <div className="flex items-center gap-1">
                             <Globe className="h-3 w-3" />
-                            {t.city}
+                            {t.pays}
                           </div>
                           {t.phone !== "—" && (
                             <div className="flex items-center gap-1 text-[10px] mt-0.5">

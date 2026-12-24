@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, Smartphone, Check, X, RefreshCw } from "lucide-react";
+import { BandeauEssai } from "@/components/admin/bandeau-essai";
 import { api, ApiException } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { FORFAITS, type CodePlan } from "@/lib/plans";
@@ -32,6 +33,8 @@ const dh = (d: string) => new Date(d).toLocaleString("fr-FR", { day: "2-digit", 
 export function AdminPaiementsTmoney({ onTraite }: { onTraite?: () => void }) {
   const [paiements, setPaiements] = useState<Paiement[]>([]);
   const [voirTout, setVoirTout] = useState(false);
+  const [essais, setEssais] = useState(0);
+  const [voirEssais, setVoirEssais] = useState(false);
   const [chargement, setChargement] = useState(true);
   const [enCours, setEnCours] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -39,14 +42,17 @@ export function AdminPaiementsTmoney({ onTraite }: { onTraite?: () => void }) {
   const charger = useCallback(async () => {
     setChargement(true);
     try {
-      const r = await api.get<{ paiements: Paiement[] }>(`/admin/paiements${voirTout ? "" : "?statut=EN_ATTENTE"}`);
+      const r = await api.get<{ paiements: Paiement[]; essais: number }>("/admin/paiements", {
+        params: { statut: voirTout ? undefined : "EN_ATTENTE", essai: voirEssais ? 1 : undefined },
+      });
+      setEssais(r.essais);
       setPaiements(r.paiements);
     } catch (e) {
       setMessage(e instanceof ApiException ? e.message : "Chargement impossible");
     } finally {
       setChargement(false);
     }
-  }, [voirTout]);
+  }, [voirTout, voirEssais]);
 
   useEffect(() => {
     charger();
@@ -100,6 +106,12 @@ export function AdminPaiementsTmoney({ onTraite }: { onTraite?: () => void }) {
       </div>
 
       {message && <div className="border-b border-[#E6DEC8] px-4 py-2 text-xs text-[#0B3D2E]">{message}</div>}
+
+      {essais > 0 && (
+        <div className="border-b border-[#E6DEC8] px-4 py-2">
+          <BandeauEssai nombre={essais} quoi={essais > 1 ? "paiements d'essai" : "paiement d'essai"} visible={voirEssais} onChange={setVoirEssais} />
+        </div>
+      )}
 
       {chargement ? (
         <div className="flex justify-center py-6">

@@ -15,8 +15,7 @@ type Tenant = {
   id: string;
   name: string;
   regime: string;
-  city: string;
-  formeJuridique: string;
+  pays: string;
   plan: "STARTER" | "PRO" | "PREMIUM";
   userCount: number;
   ecritureCount: number;
@@ -262,7 +261,7 @@ export function AdminAbonnements() {
                         <div className="min-w-0 flex-1 pr-2">
                           <p className="font-semibold text-xs text-[#0B3D2E] truncate">{t.name}</p>
                           <p className="text-[10px] font-mono text-muted-foreground">
-                            {t.city} · {t.userCount} user(s)
+                            {t.pays} · {t.userCount} utilisateur(s)
                           </p>
                         </div>
                         <div className="relative shrink-0">

@@ -38,7 +38,7 @@ const lire = async (nom: string, GET: any, qs = "") => {
 
 describe("comptes d'essai", () => {
   it("reconnaît les comptes d'essai, pas les autres", () => {
-    expect(["GERANT@stcs.tg", "cabinet.test.1789@fisc-togo.tg"].every(estCompteEssai)).toBe(true);
+    expect(["GERANT@stcs.tg", "edorhonore02@gmail.com", "cabinet.test.1789@fisc-togo.tg"].every(estCompteEssai)).toBe(true);
     expect(["client@exemple.tg", "x@fisc-togo.tg.exemple.com"].some(estCompteEssai)).toBe(false);
   });
 

@@ -7,7 +7,8 @@ import React, {
   useEffect,
   useState,
 } from "react";
-import { api } from "@/lib/api-client";
+import { api, ApiException } from "@/lib/api-client";
+import { suiteEchecSession } from "@/lib/session-etat";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -44,6 +45,8 @@ type AuthState = {
   currentTenantId: string | null;
   expertMode: boolean;
   isLoading: boolean;
+  /** Le compte n'a pas pu être chargé (panne passagère) : la session n'est pas terminée. */
+  erreurSession: boolean;
 };
 
 type AuthActions = {
@@ -56,6 +59,8 @@ type AuthActions = {
 
 type AuthContextValue = AuthState & AuthActions;
 
+const statutDe = (err: unknown) => (err instanceof ApiException ? err.status : undefined);
+
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -64,19 +69,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     currentTenantId: null,
     expertMode: false,
     isLoading: true,
+    erreurSession: false,
   });
 
   const refreshSession = useCallback(async () => {
     const token = localStorage.getItem("fl_token");
 
     if (!token) {
-      setState((s) => ({ ...s, user: null, currentTenantId: null, isLoading: false }));
+      setState((s) => ({ ...s, user: null, currentTenantId: null, isLoading: false, erreurSession: false }));
       return;
     }
 
+    // Au premier chargement ou après une panne : on affiche l'attente.
+    setState((s) => (s.user ? s : { ...s, isLoading: true, erreurSession: false }));
+
     try {
-      // Correction URL API : /api/v1/auth/me
-      const user = await api.get<SessionUser>("/api/v1/auth/me");
+      const user = await api.get<SessionUser>("/api/v1/auth/me").catch((err) => {
+        const suite = suiteEchecSession(statutDe(err), !!localStorage.getItem("fl_tenant_id"));
+        if (suite !== "OUBLIER_DOSSIER") throw err;
+        localStorage.removeItem("fl_tenant_id");
+        return api.get<SessionUser>("/api/v1/auth/me");
+      });
 
       const storedTenant = localStorage.getItem("fl_tenant_id");
       const tenantId =
@@ -88,15 +101,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         localStorage.setItem("fl_tenant_id", tenantId);
       }
 
-      setState((s) => ({ ...s, user, currentTenantId: tenantId, isLoading: false }));
-    } catch {
+      setState((s) => ({ ...s, user, currentTenantId: tenantId, isLoading: false, erreurSession: false }));
+    } catch (err) {
+      // Une panne passagère ne doit pas déconnecter : on garde la session et on propose de réessayer.
+      if (suiteEchecSession(statutDe(err), false) === "REESSAYER") {
+        setState((s) => ({ ...s, isLoading: false, erreurSession: !s.user }));
+        return;
+      }
+
       localStorage.removeItem("fl_token");
       localStorage.removeItem("fl_tenant_id");
       
       document.cookie = "fl_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
       document.cookie = "fl_tenant_id=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
 
-      setState((s) => ({ ...s, user: null, currentTenantId: null, isLoading: false }));
+      setState((s) => ({ ...s, user: null, currentTenantId: null, isLoading: false, erreurSession: false }));
     }
   }, []);
 
@@ -130,7 +149,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     document.cookie = "fl_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
     document.cookie = "fl_tenant_id=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
 
-    setState({ user: null, currentTenantId: null, expertMode: false, isLoading: false });
+    setState({ user: null, currentTenantId: null, expertMode: false, isLoading: false, erreurSession: false });
   }, []);
 
   const switchTenant = useCallback((tenantId: string) => {

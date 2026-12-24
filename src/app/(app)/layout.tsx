@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Sidebar, Topbar, SidebarProvider } from "@/components/layout/sidebar";
+import { AccesApplication } from "@/components/layout/acces-application";
 import { OfflineBadge } from "@/components/offline-badge";
 
 export const metadata: Metadata = { title: "Application" };
@@ -13,6 +14,7 @@ export const metadata: Metadata = { title: "Application" };
  */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
+    <AccesApplication>
     <SidebarProvider>
       <div className="flex h-screen overflow-hidden bg-background text-foreground">
         {/* Sidebar responsive (tiroir sur mobile, fixe sur desktop) */}
@@ -34,6 +36,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
       </div>
     </SidebarProvider>
+    </AccesApplication>
   );
 }
 

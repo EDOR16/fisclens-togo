@@ -165,7 +165,7 @@ export default function SecuritePage() {
       <div>
         <h2 className="text-xl font-bold text-foreground">Sécurité & Accès</h2>
         <p className="text-sm text-muted-foreground">
-          Protégez votre compte FiscLens Togo avec l&apos;authentification multi-facteurs (SYSCOHADA & OTR conforme).
+          Protégez l&apos;accès à votre compte FiscLens.
         </p>
       </div>
 
@@ -182,7 +182,7 @@ export default function SecuritePage() {
                   Authentification à deux facteurs (TOTP)
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  Recommandé par l&apos;OTR pour sécuriser l&apos;accès aux écritures comptables et déclarations fiscales.
+                  Un code sur votre téléphone, demandé en plus de votre connexion habituelle.
                 </CardDescription>
               </div>
             </div>
@@ -428,17 +428,17 @@ export default function SecuritePage() {
         <CardHeader>
           <div className="flex items-center gap-2.5">
             <Lock className="h-4 w-4 text-muted-foreground" />
-            <CardTitle className="text-base font-semibold">Sessions & Périphériques</CardTitle>
+            <CardTitle className="text-base font-semibold">Votre session</CardTitle>
           </div>
           <CardDescription className="text-xs">
-            Appareils actuellement connectés à votre compte FiscLens Togo.
+            Sur ce navigateur uniquement. FiscLens ne tient pas la liste de vos autres appareils.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="flex items-center justify-between rounded-md border p-3 bg-muted/20">
             <div>
-              <p className="text-sm font-medium">Session actuelle (Navigateur)</p>
-              <p className="text-xs text-muted-foreground">Lomé, Togo · En cours</p>
+              <p className="text-sm font-medium">Session en cours</p>
+              <p className="text-xs text-muted-foreground">Elle prend fin à la déconnexion, ou 7 jours après la connexion.</p>
             </div>
             <Badge variant="success">Active</Badge>
           </div>

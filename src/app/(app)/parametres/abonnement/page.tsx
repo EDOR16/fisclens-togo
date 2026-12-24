@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Loader2, Smartphone, ShieldCheck, Clock, CheckCircle2, XCircle } from "lucide-react";
+import { LienWhatsApp } from "@/components/ui/lien-whatsapp";
 import { api, ApiException } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -121,8 +122,9 @@ export default function AbonnementPage() {
 
       {!etat.tmoney.actif ? (
         <Card>
-          <CardContent className="py-6 text-sm text-muted-foreground">
-            Le paiement par T-Money n'est pas encore ouvert. Contactez l'équipe FiscLens.
+          <CardContent className="space-y-3 py-6 text-sm text-muted-foreground">
+            <p>Le paiement par T-Money n'est pas encore ouvert. Contactez l'équipe FiscLens.</p>
+            <LienWhatsApp className="text-foreground" message="Bonjour, je souhaite payer mon abonnement FiscLens." />
           </CardContent>
         </Card>
       ) : (

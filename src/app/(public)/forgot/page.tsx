@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LienWhatsApp } from "@/components/ui/lien-whatsapp";
 import { Stamp } from "@/components/landing/ui";
 import { Switchers, useUI } from "@/lib/ui-providers";
 
@@ -58,6 +59,7 @@ export default function ForgotPasswordPage() {
                 Rien reçu après quelques minutes ? Vérifiez vos courriers indésirables, puis contactez
                 l&apos;administrateur de la plateforme.
               </p>
+              <LienWhatsApp className="font-mono text-xs text-[#157A46]" message="Bonjour, je n'ai pas reçu le lien pour réinitialiser mon mot de passe FiscLens." />
             </div>
           ) : (
             <form onSubmit={submit} className="mt-8 space-y-6">

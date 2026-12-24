@@ -81,3 +81,27 @@ export async function verify2faChallenge(token: string): Promise<string | null> 
     return null;
   }
 }
+
+const INVITATION_PURPOSE = "invitation_dossier";
+export type InvitationJeton = { tenantId: string; email: string; role: string; jti: string };
+
+/** Lien d'invitation à un dossier (7 jours). N'ouvre jamais de session à lui seul. */
+export async function signerInvitation({ jti, ...i }: InvitationJeton): Promise<string> {
+  return new SignJWT({ ...i, purpose: INVITATION_PURPOSE })
+    .setProtectedHeader({ alg: "HS256" })
+    .setJti(jti)
+    .setIssuedAt()
+    .setExpirationTime("7d")
+    .sign(getSecret());
+}
+
+export async function verifierInvitation(token: string): Promise<InvitationJeton | null> {
+  try {
+    const { payload: p } = await jwtVerify(token, getSecret(), { algorithms: ["HS256"] });
+    if (p.purpose !== INVITATION_PURPOSE) return null;
+    if (![p.tenantId, p.email, p.role, p.jti].every((v) => typeof v === "string" && v)) return null;
+    return { tenantId: p.tenantId as string, email: p.email as string, role: p.role as string, jti: p.jti as string };
+  } catch {
+    return null;
+  }
+}

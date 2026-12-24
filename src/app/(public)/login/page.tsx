@@ -49,7 +49,9 @@ export default function LoginPage() {
       localStorage.setItem("fl_tenant_id", data.tenantId);
       sessionStorage.removeItem("fl_2fa_challenge");
 
-      window.location.href = "/dashboard";
+      // Seul retour accepté : la page d'invitation de ce site.
+      const retour = new URLSearchParams(window.location.search).get("redirect") ?? "";
+      window.location.href = retour.startsWith("/invitation#") ? retour : "/dashboard";
     } finally {
       setLoading(false);
     }

@@ -342,21 +342,22 @@ function DossierSelector() {
   const isCabinet = useHasRole("CABINET");
   const isAdmin = useHasRole("ADMIN_SYS") || user?.isSuperAdmin;
   
-  if ((!isCabinet && !isAdmin) || !user || !user.tenants || user.tenants.length <= 1) return null;
+  // Une personne invitée peut avoir plusieurs dossiers quel que soit son rôle.
+  if (!user?.tenants || user.tenants.length <= 1) return null;
 
   return (
     <div className="px-3 py-3 border-b border-sidebar-border">
       <div className="flex items-center justify-between mb-1">
         <p className="text-[10px] font-mono font-medium text-sidebar-muted uppercase tracking-wider">
-          {isAdmin ? "Dossier sous audit" : "Dossier client"}
+          {isAdmin ? "Dossier sous audit" : isCabinet ? "Dossier client" : "Dossier"}
         </p>
-        <Link
+        {(isCabinet || isAdmin) && <Link
           href="/cabinet/portefeuille"
           className="text-[10px] font-mono text-sidebar-primary hover:underline flex items-center gap-0.5"
           title="Ouvrir le hub portefeuille"
         >
           Hub <ExternalLink className="h-2.5 w-2.5" />
-        </Link>
+        </Link>}
       </div>
       <div className="relative">
         <select

@@ -96,8 +96,8 @@ export function VueSuperAdmin({ d }: { d: DonneesCommerciales }) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Indicateur libelle="Encaissé ce mois" valeur={formatFcfaSmart(i.encaisseMois)} note={`Mois précédent : ${formatFcfaSmart(i.encaisseMoisPrecedent)}`} />
-        <Indicateur libelle="Encaissé depuis le début" valeur={formatFcfaSmart(i.encaisseTotal)} note="Paiements validés" />
+        <Indicateur libelle="Abonnements encaissés ce mois" valeur={formatFcfaSmart(i.encaisseMois)} note={`Mois précédent : ${formatFcfaSmart(i.encaisseMoisPrecedent)}`} />
+        <Indicateur libelle="Abonnements encaissés depuis le début" valeur={formatFcfaSmart(i.encaisseTotal)} note="Paiements validés, hors ventes saisies" />
         <Indicateur libelle="Revenu mensuel des abonnés à jour" valeur={formatFcfaSmart(i.revenuMensuelActif)} note="Prix du catalogue, hors devis" />
         <Indicateur
           libelle="Paiements à vérifier"
@@ -110,8 +110,8 @@ export function VueSuperAdmin({ d }: { d: DonneesCommerciales }) {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="min-w-0 lg:col-span-2">
           <CardHeader>
-            <CardTitle className="text-base">Chiffre d&apos;affaires de FiscLens</CardTitle>
-            <CardDescription>Paiements d&apos;abonnement validés, comptés au mois de leur validation</CardDescription>
+            <CardTitle className="text-base">Abonnements encaissés</CardTitle>
+            <CardDescription>Paiements validés, au mois de leur validation. Les services vendus sont dans le tableau de bord.</CardDescription>
           </CardHeader>
           <CardContent>
             {caPeriode > 0 ? (
@@ -127,7 +127,7 @@ export function VueSuperAdmin({ d }: { d: DonneesCommerciales }) {
 
         <Card className="min-w-0">
           <CardHeader>
-            <CardTitle className="text-base">Chiffre d&apos;affaires par forfait</CardTitle>
+            <CardTitle className="text-base">Abonnements encaissés par forfait</CardTitle>
             <CardDescription>Sur les {d.periodeMois} derniers mois</CardDescription>
           </CardHeader>
           <CardContent>

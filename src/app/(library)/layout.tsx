@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LienWhatsApp } from "@/components/ui/lien-whatsapp";
 import { PAYS_OHADA } from "@/lib/pays/registre";
 import { NOMS_ANGLAIS } from "@/lib/bibliotheque/noms-anglais";
 import { EnTeteBibliotheque } from "@/components/bibliotheque/navigation";
@@ -21,6 +22,9 @@ export default function LibraryLayout({ children }: { children: React.ReactNode 
           Summaries generated from the official texts cited, for information only. The legal texts are in French,
           Portuguese or Spanish and only they are authoritative. Rules marked as not yet reviewed have not been checked by a
           local tax professional: verify them before any decision.
+        </p>
+        <p className="mx-auto max-w-6xl px-4 pb-6 text-xs text-foreground">
+          <LienWhatsApp libelle="Message us on WhatsApp" message="Hello, I am contacting you about FiscLens." />
         </p>
       </footer>
     </div>

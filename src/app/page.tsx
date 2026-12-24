@@ -2,6 +2,8 @@
 
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
+import { BoutonWhatsApp, IconeWhatsApp, LienWhatsApp } from "@/components/ui/lien-whatsapp";
+import { lienWhatsApp } from "@/lib/contact";
 import { LogoAnimated } from "@/components/ui/logo-animated";
 import { Switchers, useUI } from "@/lib/ui-providers";
 import {
@@ -944,11 +946,14 @@ export default function GrandLivreLandingPage() {
             </div>
 
             <div className="pt-8">
-              <Link href="/register">
-                <button className="w-full py-3 rounded-full font-bold text-xs text-[#0B3D2E] border-2 border-[#0B3D2E] hover:bg-[#0B3D2E] hover:text-[#FBF7EC] transition-colors">
-                  Contacter l&apos;Équipe
-                </button>
-              </Link>
+              <a
+                href={lienWhatsApp("Bonjour, je souhaite un devis pour l'offre Cabinet de FiscLens.")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full items-center justify-center gap-2 py-3 rounded-full font-bold text-xs text-[#0B3D2E] border-2 border-[#0B3D2E] hover:bg-[#0B3D2E] hover:text-[#FBF7EC] transition-colors"
+              >
+                <IconeWhatsApp /> Contacter l&apos;Équipe
+              </a>
               <div className="mt-4 flex justify-center opacity-40">
                 <div className="h-6 w-36 bg-[repeating-linear-gradient(90deg,#0B3D2E,#0B3D2E_2px,transparent_2px,transparent_4px)]" />
               </div>
@@ -959,6 +964,9 @@ export default function GrandLivreLandingPage() {
         <div className="max-w-3xl mx-auto text-center space-y-2 font-mono">
           <p className={`text-xs ${ink ? "text-slate-100" : "text-[#0B3D2E]"}`}>
             <span className="font-bold">Grands comptes, banques, organismes publics :</span> offre sur mesure, sur devis.
+          </p>
+          <p className={`text-xs ${ink ? "text-slate-100" : "text-[#0B3D2E]"}`}>
+            <LienWhatsApp libelle="Une question ? WhatsApp" />
           </p>
           <p className={`text-[11px] ${ink ? "text-slate-300" : "text-[#33604C]"}`}>
             FiscLens calcule les montants et prépare les documents de travail ; le dépôt des déclarations se fait
@@ -999,7 +1007,7 @@ export default function GrandLivreLandingPage() {
       {/* 9. FOOTER "LE GRAND LIVRE"                                                */}
       {/* ========================================================================= */}
       <footer
-        className="border-t-2 border-[#0B3D2E] py-14 px-4 sm:px-6 text-xs text-[#33604C] font-mono"
+        className="border-t-2 border-[#0B3D2E] pt-14 pb-24 px-4 sm:px-6 text-xs text-[#33604C] font-mono"
         style={{
           background: "#FDFAF1",
           backgroundImage: [
@@ -1038,6 +1046,7 @@ export default function GrandLivreLandingPage() {
                 <a href="#preuve" className="hover:text-[#157A46] transition-colors">Moteur IRPP</a>
                 <a href="#tarifs" className="hover:text-[#157A46] transition-colors">Tarifs</a>
               </div>
+              <LienWhatsApp className="text-xs text-[#0B3D2E]" />
             </div>
           </div>
 
@@ -1052,6 +1061,7 @@ export default function GrandLivreLandingPage() {
           </div>
         </div>
       </footer>
+      <BoutonWhatsApp />
     </div>
   );
 }

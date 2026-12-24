@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LienWhatsApp } from "@/components/ui/lien-whatsapp";
 import { PAYS_OHADA } from "@/lib/pays/registre";
 import { EnTeteBibliotheque } from "@/components/bibliotheque/navigation";
 
@@ -19,6 +20,9 @@ export default function BibliothequeLayout({ children }: { children: React.React
         <p className="mx-auto max-w-6xl px-4 py-6 text-xs text-muted-foreground">
           Informations reprises des textes officiels cités, à titre documentaire. Tant qu&apos;une règle porte la mention
           « à valider », elle n&apos;a pas été relue par un professionnel du pays : vérifiez-la avant toute décision.
+        </p>
+        <p className="mx-auto max-w-6xl px-4 pb-6 text-xs text-foreground">
+          <LienWhatsApp libelle="Nous écrire sur WhatsApp" />
         </p>
       </footer>
     </div>

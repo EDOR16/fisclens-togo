@@ -5,6 +5,7 @@ import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/server/prisma";
 import { signJwt, verify2faChallenge } from "@/lib/server/jwt";
+import { journaliserConnexion } from "@/lib/server/journal-connexions";
 import { rateLimit, clientIp } from "@/lib/server/rate-limit";
 import { authenticator } from "otplib";
 
@@ -112,6 +113,8 @@ export async function POST(req: NextRequest) {
       role,
       tenantId,
     });
+
+    await journaliserConnexion(req, { userId: user.id, tenantId, moyen: "DOUBLE_AUTH" });
 
     const response = NextResponse.json({
       token,

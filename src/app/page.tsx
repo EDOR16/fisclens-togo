@@ -1028,9 +1028,6 @@ export default function GrandLivreLandingPage() {
                 <div className="stamp-badge" style={{ borderColor: "#157A46", color: "#157A46", fontSize: "0.55rem", transform: "rotate(-3deg)" }}>
                   SYSCOHADA Révisé
                 </div>
-                <div className="stamp-badge" style={{ borderColor: "#B3261E", color: "#B3261E", fontSize: "0.55rem", transform: "rotate(2deg)" }}>
-                  OTR Conforme
-                </div>
               </div>
             </div>
 

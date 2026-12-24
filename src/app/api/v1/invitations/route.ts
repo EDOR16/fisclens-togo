@@ -7,6 +7,7 @@ import { erreurNouveauMotDePasse } from "@/lib/auth/reinitialisation";
 import { invitationValable, journaliser } from "@/lib/server/invitations";
 import { signJwt, verifyJwt } from "@/lib/server/jwt";
 import { prisma } from "@/lib/server/prisma";
+import { journaliserConnexion } from "@/lib/server/journal-connexions";
 import { clientIp, rateLimit } from "@/lib/server/rate-limit";
 
 const Corps = z.object({
@@ -76,6 +77,7 @@ export async function POST(req: NextRequest) {
     // Compte existant : la session en cours reste la bonne. Nouveau compte : on ouvre la sienne.
     if (compte) return NextResponse.json({ ok: true, tenantId });
     const token = await signJwt({ userId, email, role, tenantId });
+    await journaliserConnexion(req, { userId, tenantId, moyen: "INVITATION" });
     const reponse = NextResponse.json({ ok: true, tenantId, token }, { status: 201 });
     reponse.cookies.set("fl_token", token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 7 * 24 * 3600 });
     return reponse;

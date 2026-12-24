@@ -7,6 +7,7 @@ import { prisma } from "@/lib/server/prisma";
 import { signJwt } from "@/lib/server/jwt";
 import { provisionTenant } from "@/lib/server/provisioning";
 import { CODES_PAYS_SELECTIONNABLES } from "@/lib/pays/registre";
+import { journaliserConnexion } from "@/lib/server/journal-connexions";
 import { rateLimit, clientIp as getClientIp } from "@/lib/server/rate-limit";
 
 const RegisterInputSchema = z.object({
@@ -126,6 +127,8 @@ export async function POST(req: NextRequest) {
       role,
       tenantId: tenant.id,
     });
+
+    await journaliserConnexion(req, { userId: user.id, tenantId: tenant.id, moyen: "INSCRIPTION" });
 
     return NextResponse.json(
       {

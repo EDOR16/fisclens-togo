@@ -77,8 +77,8 @@ const MOIS_COURTS = ["Jan", "Fév", "Mar", "Avr", "Mai", "Jun", "Jul", "Aoû", "
 const JOUR = 86_400_000;
 
 /** Numéro de mois absolu en temps universel, qui est l'heure du Togo. */
-const rangMois = (d: Date) => d.getUTCFullYear() * 12 + d.getUTCMonth();
-const libelleMois = (rang: number) => `${MOIS_COURTS[rang % 12]} ${Math.floor(rang / 12)}`;
+export const rangMois = (d: Date) => d.getUTCFullYear() * 12 + d.getUTCMonth();
+export const libelleMois = (rang: number) => `${MOIS_COURTS[rang % 12]} ${Math.floor(rang / 12)}`;
 
 export function periodeValide(v: unknown): number {
   const n = Number(v);

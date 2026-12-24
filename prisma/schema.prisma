@@ -634,3 +634,18 @@ model SignalementTexte {
   @@index([statut, createdAt])
   @@map("signalements_texte")
 }
+
+/// Vente de FiscLens encaissée hors T-Money automatique : service vendu ou abonnement payé autrement.
+model VenteFisclens {
+  id        String   @id @default(cuid())
+  type      String   @default("SERVICE") // SERVICE, ABONNEMENT
+  libelle   String
+  montant   Int // F CFA encaissés
+  moyen     String   @default("ESPECES") // ESPECES, TMONEY, FLOOZ, VIREMENT, CHEQUE
+  dateVente DateTime // jour de l'encaissement
+  creeParId String
+  createdAt DateTime @default(now())
+
+  @@index([dateVente])
+  @@map("ventes_fisclens")
+}

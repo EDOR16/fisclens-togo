@@ -18,7 +18,8 @@ import { FondRelief, nuance } from "./relief";
 interface CategoryPoint {
   category: string;
   ca: number;
-  margePercent: number;
+  /** Absent quand la marge n'est pas connue : elle n'est alors pas affichée. */
+  margePercent?: number;
 }
 
 interface CategoryPieChartProps {
@@ -64,12 +65,14 @@ const CustomTooltip = ({ active, payload }: any) => {
         <span className="text-muted-foreground">CA :</span>
         <span className="font-mono">{d.ca.toLocaleString("fr-FR")} FCFA</span>
       </div>
-      <div className="flex justify-between gap-4">
-        <span className="text-muted-foreground">Marge :</span>
-        <span className={`font-mono font-bold ${d.margePercent >= 25 ? "text-success" : "text-warning"}`}>
-          {d.margePercent}%
-        </span>
-      </div>
+      {d.margePercent !== undefined && (
+        <div className="flex justify-between gap-4">
+          <span className="text-muted-foreground">Marge :</span>
+          <span className={`font-mono font-bold ${d.margePercent >= 25 ? "text-success" : "text-warning"}`}>
+            {d.margePercent}%
+          </span>
+        </div>
+      )}
     </div>
   );
 };
@@ -130,7 +133,9 @@ export function CategoryPieChart({ data, height = 260 }: CategoryPieChartProps) 
           <li key={d.category} className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: couleur(i) }} />
             <span className="min-w-0 flex-1 truncate text-foreground" title={d.category}>{d.category}</span>
-            <span className="shrink-0 tabular-nums text-muted-foreground">marge {d.margePercent.toLocaleString("fr-FR")} %</span>
+            {d.margePercent !== undefined && (
+              <span className="shrink-0 tabular-nums text-muted-foreground">marge {d.margePercent.toLocaleString("fr-FR")} %</span>
+            )}
             <span className="shrink-0 text-right font-medium tabular-nums text-foreground">
               {formatFcfaSmart(d.ca)} · {part(d.ca).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %
             </span>

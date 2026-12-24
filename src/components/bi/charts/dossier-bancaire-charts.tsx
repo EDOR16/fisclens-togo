@@ -7,7 +7,8 @@
  */
 
 import { couleurBarre, COULEURS, legendeGraphe } from "@/lib/comptabilite/dossier-bancaire-lignes";
-import { Bar, BarChart, CartesianGrid, Cell, Legend, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Barre3D, FondRelief, normaliserBoite, PROFONDEUR } from "./relief";
 
 export type SerieGraphe = { cle: string; libelle: string; couleur: string };
 export type PointGraphe = { exercice: string } & Record<string, number | string | null>;
@@ -29,13 +30,30 @@ const Infobulle = ({ active, payload, label }: any) => {
       <p className="font-semibold text-foreground">Exercice {label}</p>
       {payload.map((p: any) => (
         <div key={p.dataKey} className="flex justify-between gap-4">
-          <span style={{ color: p.color }}>{p.name}</span>
+          <span className="text-muted-foreground">{p.name}</span>
           <span className="font-mono tabular-nums">
             {p.value === null || p.value === undefined ? "—" : `${Math.round(p.value).toLocaleString("fr-FR")} F`}
           </span>
         </div>
       ))}
     </div>
+  );
+};
+
+/** Montant court au-dessus de chaque colonne (dessous si elle est négative). */
+const Montant = ({ x, y, width, height, value }: any) => {
+  if (!Number.isFinite(value) || ![x, y, width, height].every(Number.isFinite)) return null;
+  const b = normaliserBoite({ x, y, width, height });
+  return (
+    <text
+      x={b.x + b.width / 2 + (value < 0 ? 0 : PROFONDEUR / 2)}
+      y={value < 0 ? b.y + b.height + 12 : b.y - PROFONDEUR - 5}
+      textAnchor="middle"
+      fontSize={10}
+      fill="hsl(var(--foreground))"
+    >
+      {montantCourt(value)}
+    </text>
   );
 };
 
@@ -52,8 +70,9 @@ export function GrapheColonnes({
   height?: number;
 }) {
   return (
+    <FondRelief>
     <ResponsiveContainer width="100%" height={height}>
-      <BarChart data={data} margin={{ top: 10, right: 12, left: 4, bottom: 0 }}>
+      <BarChart data={data} margin={{ top: 24, right: 16, left: 4, bottom: 0 }} barGap={PROFONDEUR + 2}>
         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
         <XAxis dataKey="exercice" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
         <YAxis tickFormatter={montantCourt} tick={{ fontSize: 11 }} width={56} stroke="hsl(var(--muted-foreground))" />
@@ -79,7 +98,8 @@ export function GrapheColonnes({
           />
         )}
         {series.map((s) => (
-          <Bar key={s.cle} dataKey={s.cle} name={s.libelle} fill={s.couleur} radius={[3, 3, 0, 0]} maxBarSize={56}>
+          <Bar key={s.cle} dataKey={s.cle} name={s.libelle} fill={s.couleur} shape={<Barre3D />} isAnimationActive={false} maxBarSize={56}>
+            <LabelList dataKey={s.cle} content={<Montant />} />
             {data.map((p) => (
               <Cell key={p.exercice} fill={couleurBarre(s, Number(p[s.cle] ?? 0), reference?.valeur)} />
             ))}
@@ -87,5 +107,6 @@ export function GrapheColonnes({
         ))}
       </BarChart>
     </ResponsiveContainer>
+    </FondRelief>
   );
 }

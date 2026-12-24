@@ -38,7 +38,8 @@ interface ForecastChartProps {
   borneBasseAZero?: boolean;
 }
 
-import { formatFcfaCompact } from "@/lib/format-money";
+import { formatFcfaCompact, formatFcfaSmart } from "@/lib/format-money";
+import { DetailsGraphe, FondRelief, styleRelief } from "./relief";
 
 const formatFCFA = (v: number) => formatFcfaCompact(v);
 
@@ -101,7 +102,27 @@ export function ForecastChart({
 
   const passeSousZero = data.some((d) => d.lowerBound < 0);
 
+  const jour = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
+  const haut = data.reduce((m, d) => (d.projectedCA > m.projectedCA ? d : m));
+  const bas = data.reduce((m, d) => (d.projectedCA < m.projectedCA ? d : m));
+  const dernier = data[data.length - 1];
+  const total = data.reduce((s, d) => s + d.projectedCA, 0);
+  // Un CA journalier s'additionne ; un solde de trésorerie, non : on donne le solde de fin.
+  const details = borneBasseAZero
+    ? [
+        { libelle: "Total prévu", valeur: formatFcfaSmart(total), note: `${data.length} jours` },
+        { libelle: "Moyenne par jour", valeur: formatFcfaSmart(total / data.length) },
+        { libelle: "Jour le plus fort", valeur: formatFcfaSmart(haut.projectedCA), note: jour(haut.date) },
+        { libelle: "Jour le plus faible", valeur: formatFcfaSmart(bas.projectedCA), note: jour(bas.date) },
+      ]
+    : [
+        { libelle: "Solde en fin de période", valeur: formatFcfaSmart(dernier.projectedCA), note: jour(dernier.date) },
+        { libelle: "Point le plus haut", valeur: formatFcfaSmart(haut.projectedCA), note: jour(haut.date) },
+        { libelle: "Point le plus bas", valeur: formatFcfaSmart(bas.projectedCA), note: jour(bas.date) },
+      ];
+
   return (
+    <FondRelief>
     <div className="space-y-1">
       <ResponsiveContainer width="100%" height={height}>
         <ComposedChart data={chartData} margin={{ top: 8, right: 16, left: 4, bottom: 0 }}>
@@ -157,7 +178,9 @@ export function ForecastChart({
             dataKey="projectedCA"
             name={serieLabel}
             stroke="#16a34a"
-            strokeWidth={3}
+            strokeWidth={4}
+            style={styleRelief("#16a34a")}
+            isAnimationActive={false}
             dot={false}
             activeDot={{ r: 5, fill: "#16a34a" }}
           />
@@ -181,5 +204,7 @@ export function ForecastChart({
         </p>
       )}
     </div>
+    <DetailsGraphe details={details} />
+    </FondRelief>
   );
 }

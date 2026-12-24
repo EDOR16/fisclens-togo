@@ -13,8 +13,12 @@ import {
   CartesianGrid,
   Tooltip,
   Cell,
+  LabelList,
+  ReferenceLine,
   ResponsiveContainer,
 } from "recharts";
+import { formatFcfaCompact, formatFcfaSmart } from "@/lib/format-money";
+import { Barre3D, DetailsGraphe, FondRelief, normaliserBoite, PROFONDEUR } from "./relief";
 
 interface ProductMarginPoint {
   name: string;
@@ -48,29 +52,41 @@ const LEGENDE = [
 
 const CustomTooltip = ({ active, payload }: any) => {
   if (!active || !payload?.length) return null;
-  const d = payload[0].payload as ProductMarginPoint;
+  const d = payload[0].payload as ProductMarginPoint & { fullName: string };
   return (
     <div className="bg-card border border-border rounded-xl shadow-lg p-3 text-xs space-y-1.5 max-w-[220px]">
-      <p className="font-semibold text-foreground truncate">{d.name}</p>
+      <p className="font-semibold text-foreground">{d.fullName}</p>
       <div className="flex justify-between gap-4">
         <span className="text-muted-foreground">CA HT :</span>
         <span className="font-mono">{d.ca.toLocaleString("fr-FR")} FCFA</span>
       </div>
       <div className="flex justify-between gap-4">
         <span className="text-muted-foreground">Marge nette :</span>
-        <span className="font-mono font-bold text-success">{d.marge.toLocaleString("fr-FR")} FCFA</span>
+        <span className="font-mono font-bold text-foreground">{d.marge.toLocaleString("fr-FR")} FCFA</span>
       </div>
       <div className="flex justify-between gap-4">
         <span className="text-muted-foreground">Taux :</span>
         <span
           className={`font-mono font-bold ${
-            d.margePercent >= 25 ? "text-success" : "text-warning"
+            d.marge < 0 ? "text-destructive" : d.margePercent >= SEUIL_BONNE_MARGE ? "text-success" : "text-warning"
           }`}
         >
           {d.margePercent}%
         </span>
       </div>
     </div>
+  );
+};
+
+/** Montant et taux de marge au bout de chaque barre. */
+const Etiquette = ({ x, y, width, height, index, points }: any) => {
+  const d = points[index] as ProductMarginPoint | undefined;
+  if (!d || ![x, y, width, height].every(Number.isFinite)) return null;
+  const b = normaliserBoite({ x, y, width, height });
+  return (
+    <text x={b.x + b.width + PROFONDEUR + 5} y={b.y + b.height / 2} dominantBaseline="central" fontSize={10} fill="hsl(var(--foreground))">
+      {`${formatFcfaCompact(d.marge)} · ${d.margePercent.toLocaleString("fr-FR")} %`}
+    </text>
   );
 };
 
@@ -94,21 +110,24 @@ export function MarginBarChart({ data, height = 280 }: MarginBarChartProps) {
 
   const presentes = LEGENDE.filter((l) => chartData.some((d) => couleurMarge(d) === l.couleur));
 
+  const totalCa = chartData.reduce((s, d) => s + d.ca, 0);
+  const totalMarge = chartData.reduce((s, d) => s + d.marge, 0);
+  const meilleur = chartData.reduce((m, d) => (d.marge > m.marge ? d : m));
+  const pertes = chartData.filter((d) => d.marge < 0).length;
+
   return (
-    <div>
+    <FondRelief>
     <ResponsiveContainer width="100%" height={height - 24}>
       <BarChart
         data={chartData}
         layout="vertical"
-        margin={{ top: 4, right: 20, left: 0, bottom: 4 }}
+        margin={{ top: 10, right: 100, left: 0, bottom: 4 }}
         barSize={16}
       >
         <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="hsl(var(--border))" />
         <XAxis
           type="number"
-          tickFormatter={(v) =>
-            Math.abs(v) >= 1_000_000 ? `${(v / 1_000_000).toFixed(1)}M` : `${(v / 1_000).toFixed(0)}k`
-          }
+          tickFormatter={formatFcfaCompact}
           tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground))" }}
           axisLine={false}
           tickLine={false}
@@ -122,10 +141,12 @@ export function MarginBarChart({ data, height = 280 }: MarginBarChartProps) {
           tickLine={false}
         />
         <Tooltip content={<CustomTooltip />} cursor={{ fill: "hsl(var(--muted))", opacity: 0.4 }} />
-        <Bar dataKey="marge" name="Marge nette" radius={[0, 6, 6, 0]}>
+        <ReferenceLine x={0} stroke="hsl(var(--muted-foreground))" />
+        <Bar dataKey="marge" name="Marge nette" shape={<Barre3D epaisseur={16} />} isAnimationActive={false}>
           {chartData.map((d, index) => (
             <Cell key={index} fill={couleurMarge(d)} />
           ))}
+          <LabelList dataKey="marge" content={<Etiquette points={chartData} />} />
         </Bar>
       </BarChart>
     </ResponsiveContainer>
@@ -137,6 +158,18 @@ export function MarginBarChart({ data, height = 280 }: MarginBarChartProps) {
         </span>
       ))}
     </div>
-    </div>
+    <DetailsGraphe
+      details={[
+        { libelle: "CA des produits affichés", valeur: formatFcfaSmart(totalCa) },
+        {
+          libelle: "Marge totale",
+          valeur: formatFcfaSmart(totalMarge),
+          note: totalCa > 0 ? `${((totalMarge / totalCa) * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} % du CA` : undefined,
+        },
+        { libelle: "Plus forte marge", valeur: formatFcfaSmart(meilleur.marge), note: meilleur.fullName },
+        { libelle: "Produits vendus à perte", valeur: String(pertes) },
+      ]}
+    />
+    </FondRelief>
   );
 }

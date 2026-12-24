@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { RadialBarChart, RadialBar, PolarAngleAxis, ResponsiveContainer } from "recharts";
+import { styleRelief } from "./relief";
 
 interface HealthScoreGaugeProps {
   score: number; // 0–100
@@ -48,31 +48,22 @@ export function HealthScoreGauge({ score, size = 160 }: HealthScoreGaugeProps) {
   const color = getScoreColor(score);
   const label = getScoreLabel(score);
 
-  const data = [{ name: "Score", value: displayed, fill: color }];
+  // Arc de 270° ouvert vers le bas ; la longueur colorée est proportionnelle au score.
+  const c = size / 2;
+  const epaisseur = Math.round(size * 0.1);
+  const r = c - epaisseur / 2 - 6;
+  const pt = (deg: number) => `${c + r * Math.cos((deg * Math.PI) / 180)},${c + r * Math.sin((deg * Math.PI) / 180)}`;
+  const arc = `M${pt(135)} A${r},${r} 0 1 1 ${pt(45)}`;
+  const ruban = { d: arc, fill: "none", strokeWidth: epaisseur, strokeLinecap: "round" as const };
 
   return (
     <div className="relative flex flex-col items-center" style={{ width: size, height: size }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <RadialBarChart
-          cx="50%"
-          cy="50%"
-          innerRadius="68%"
-          outerRadius="90%"
-          startAngle={225}
-          endAngle={-45}
-          data={data}
-          barSize={14}
-        >
-          <PolarAngleAxis type="number" domain={[0, 100]} angleAxisId={0} tick={false} />
-          {/* Piste de fond */}
-          <RadialBar
-            background={{ fill: "hsl(var(--muted))" }}
-            dataKey="value"
-            cornerRadius={8}
-            angleAxisId={0}
-          />
-        </RadialBarChart>
-      </ResponsiveContainer>
+      <svg width={size} height={size} role="img" aria-label={`Score ${score} sur 100, ${label}`}>
+        <path {...ruban} stroke="hsl(var(--muted))" style={{ filter: "drop-shadow(1px 3px 3px rgb(0 0 0 / 0.2))" }} />
+        {displayed > 0 && (
+          <path {...ruban} stroke={color} pathLength={100} strokeDasharray={`${Math.min(100, displayed)} 200`} style={styleRelief(color, 3)} />
+        )}
+      </svg>
 
       {/* Score au centre */}
       <div className="absolute inset-0 flex flex-col items-center justify-center">

@@ -10,6 +10,7 @@ const ADRESSES_ESSAI = new Set([
   "cabinet@fisclens.tg",
   "admin@autoplus.tg", // ventes générées AutoPlus Togo
   "essay1sarl@gmail.com",
+  "edorhonore02@gmail.com", // deuxième compte du propriétaire
 ]);
 /** Domaine utilisé par les tests automatiques d'inscription. */
 const DOMAINE_ESSAI = "@fisc-togo.tg";

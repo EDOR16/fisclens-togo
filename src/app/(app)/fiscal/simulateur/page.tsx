@@ -153,7 +153,7 @@ export default function SimulateurPage() {
                   <Users className="h-5 w-5 text-info" /> IRPP &amp; Salaires (Barème 8 tranches)
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  Abattement forfaitaire 28% (plafonné à 10M/an) et déductions familiales (10 000 FCFA/pers/mois).
+                  Abattement de 28 % sur les 10 premiers millions de revenu par an, puis 10 000 FCFA déduits du revenu par personne à charge et par mois.
                 </CardDescription>
               </CardHeader>
               <CardContent className="pt-4 space-y-4">
@@ -186,13 +186,19 @@ export default function SimulateurPage() {
                     <strong className="text-destructive">-{formatAmount(payrollRes.totalRetenueSalariale)} FCFA</strong>
                   </div>
                   <div className="flex justify-between">
-                    <span>Charges patronales (CNSS 15% + AMU 5% = 20%) :</span>
+                    <span>Charges patronales (CNSS 17,5 % + AMU 5 % = 22,5 %) :</span>
                     <strong className="text-warning">+{formatAmount(payrollRes.totalChargePatronale)} FCFA</strong>
                   </div>
                   <div className="flex justify-between">
                     <span>Abattement frais professionnels 28% :</span>
                     <span className="text-muted-foreground">-{formatAmount(payrollRes.abattementFraisPro)} FCFA</span>
                   </div>
+                  {payrollRes.reductionChargeFamille > 0 && (
+                    <div className="flex justify-between">
+                      <span>Personnes à charge ({chargesFamille} × 10 000) :</span>
+                      <span className="text-muted-foreground">-{formatAmount(payrollRes.reductionChargeFamille)} FCFA</span>
+                    </div>
+                  )}
                   <div className="flex justify-between">
                     <span>Base imposable mensuelle IRPP :</span>
                     <span className="font-mono">{formatAmount(payrollRes.baseImposableIrpp)} FCFA</span>

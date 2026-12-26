@@ -98,13 +98,29 @@ describe("barèmes à tranches", () => {
 
   it("IRPP sur un salaire de 500 000 F avec 2 charges de famille", () => {
     const p = calculateTogoPayroll({ salaireBrut: 500_000, nombreChargesFamille: 2 });
-    // cotisations salariales 9 % = 45 000 ; abattement 28 % de 455 000 = 127 400 ; base arrondie au millier = 327 000
+    // cotisations salariales 9 % = 45 000 ; abattement 28 % de 455 000 = 127 400
     expect(p.abattementFraisPro).toBe(127_400);
-    expect(p.baseImposableIrpp).toBe(327_000);
-    // tranches mensuelles : 75 000 à 250 000 à 3 % = 5 250 ; 250 000 à 327 000 à 10 % = 7 700
-    expect(p.irppBrut).toBe(12_950);
-    // réduction pour 2 charges : 2 × 10 000 = 20 000, plus que l'impôt : IRPP net = 0
-    expect(p.irppNet).toBe(0);
+    // art. 73 : 2 × 10 000 déduits du revenu ; 455 000 − 127 400 − 20 000 = 307 600, arrondi au millier
+    expect(p.reductionChargeFamille).toBe(20_000);
+    expect(p.baseImposableIrpp).toBe(307_000);
+    // tranches mensuelles : 75 000 à 250 000 à 3 % = 5 250 ; 250 000 à 307 000 à 10 % = 5 700
+    expect(p.irppNet).toBe(10_950);
+    expect(p.netAPayer).toBe(500_000 - 45_000 - 10_950);
+  });
+
+  it("IRPP : sept personnes à charge comptent pour six, et le revenu ne devient pas négatif", () => {
+    const six = calculateTogoPayroll({ salaireBrut: 500_000, nombreChargesFamille: 6 });
+    expect(calculateTogoPayroll({ salaireBrut: 500_000, nombreChargesFamille: 7 })).toEqual(six);
+    expect(calculateTogoPayroll({ salaireBrut: 50_000, nombreChargesFamille: 6 })).toMatchObject({ baseImposableIrpp: 0, irppNet: 0 });
+  });
+
+  it("IRPP d'un haut salaire : les 28 % portent sur 10 000 000 F de revenu par an au plus (art. 26)", () => {
+    const p = calculateTogoPayroll({ salaireBrut: 2_000_000 });
+    // 2 000 000 − 9 % = 1 820 000 ; 28 % de 833 333 = 233 333 ; base = 1 586 000
+    expect(p.abattementFraisPro).toBe(233_333);
+    expect(p.baseImposableIrpp).toBe(1_586_000);
+    // 5 250 + 25 000 + 37 500 + 50 000 + 62 500 + 30 % de 336 000
+    expect(p.irppNet).toBe(281_050);
   });
 
   it("TPU : barème forfaitaire et régime déclaratif", () => {

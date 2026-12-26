@@ -102,7 +102,7 @@ export type PayrollCalculationInput = {
   /** Date des paramètres à appliquer (AAAA-MM-JJ), défaut : aujourd'hui. */
   dateEffet?: string;
   avantagesEnNature?: number;
-  nombreChargesFamille?: number; // CGI art. 72-73 : 10 000 FCFA/pers/mois, max 6
+  nombreChargesFamille?: number; // CGI art. 72-73 : 10 000 FCFA/pers/mois déduits du revenu, max 6
 };
 
 export type PayrollCalculationResult = {
@@ -116,9 +116,8 @@ export type PayrollCalculationResult = {
   coutTotalEmployeur: number;
   brutApresCotisations: number;
   abattementFraisPro: number;    // 28% sur fraction ≤ 10M FCFA/an (CGI art. 26)
+  reductionChargeFamille: number; // déduite du revenu, avant le barème (CGI art. 72-73)
   baseImposableIrpp: number;
-  irppBrut: number;
-  reductionChargeFamille: number;
   irppNet: number;
   netAPayer: number;
 };
@@ -136,26 +135,25 @@ export function calculateTogoPayroll(input: PayrollCalculationInput): PayrollCal
   const coutTotalEmployeur = salaireBrut + totalChargePatronale;
 
   const brutApresCotisations = salaireBrut - totalRetenueSalariale;
-  const maxAbattementMensuel = Math.round(parametreTogo("IRPP_ABATTEMENT_PLAFOND_ANNUEL", input.dateEffet) / 12);
-  const abattementFraisPro = Math.min(
-    Math.round(brutApresCotisations * parametreTogo("IRPP_ABATTEMENT_FRAIS_PRO", input.dateEffet)),
-    maxAbattementMensuel
-  );
+  // CGI art. 26 : 28 % « sur la fraction du revenu n'excédant pas 10 000 000 F ».
+  // Le plafond porte sur le revenu, pas sur la déduction (2 800 000 F par an au plus).
+  const revenuPlafonne = Math.min(brutApresCotisations, parametreTogo("IRPP_ABATTEMENT_PLAFOND_ANNUEL", input.dateEffet) / 12);
+  const abattementFraisPro = Math.round(revenuPlafonne * parametreTogo("IRPP_ABATTEMENT_FRAIS_PRO", input.dateEffet));
 
-  const baseImposableIrpp = Math.max(0, Math.floor((brutApresCotisations - abattementFraisPro) / 1000) * 1000);
+  // CGI art. 72-73 : « avant le calcul de l'impôt », le revenu net est réduit de
+  // 10 000 F par personne à charge et par mois. C'est le revenu qui baisse, pas l'impôt.
+  const charges = Math.min(input.nombreChargesFamille || 0, parametreTogo("IRPP_CHARGES_MAX", input.dateEffet));
+  const reductionChargeFamille = charges * parametreTogo("IRPP_REDUCTION_PAR_CHARGE_MENSUELLE", input.dateEffet);
+  const baseImposableIrpp = Math.max(0, Math.floor((brutApresCotisations - abattementFraisPro - reductionChargeFamille) / 1000) * 1000);
 
-  let irppBrut = 0;
+  let irppNet = 0;
   for (const t of baremeIrppMensuel(input.dateEffet)) {
     if (baseImposableIrpp > t.min) {
       const taxable = Math.min(baseImposableIrpp, t.max) - t.min;
-      irppBrut += taxable * t.taux;
+      irppNet += taxable * t.taux;
     }
   }
-  irppBrut = Math.round(irppBrut);
-
-  const charges = Math.min(input.nombreChargesFamille || 0, parametreTogo("IRPP_CHARGES_MAX", input.dateEffet));
-  const reductionChargeFamille = charges * parametreTogo("IRPP_REDUCTION_PAR_CHARGE_MENSUELLE", input.dateEffet);
-  const irppNet = Math.max(0, irppBrut - reductionChargeFamille);
+  irppNet = Math.round(irppNet);
   const netAPayer = salaireBrut - totalRetenueSalariale - irppNet;
 
   return {
@@ -169,9 +167,8 @@ export function calculateTogoPayroll(input: PayrollCalculationInput): PayrollCal
     coutTotalEmployeur,
     brutApresCotisations,
     abattementFraisPro,
-    baseImposableIrpp,
-    irppBrut,
     reductionChargeFamille,
+    baseImposableIrpp,
     irppNet,
     netAPayer,
   };

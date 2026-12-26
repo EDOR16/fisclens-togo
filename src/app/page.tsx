@@ -114,9 +114,9 @@ export default function GrandLivreLandingPage() {
     const tvaCollectee = Math.round(caMensuel * 0.18); // 18% standard
     const beneficeEstime = Math.max(0, caAnnuel * (margeEstimee / 100));
     const isTheorique = Math.round(beneficeEstime * 0.27); // IS 27%
-    const imf = Math.max(200_000, Math.min(5_000_000, Math.round(caAnnuel * 0.01))); // IMF 1% plancher 200k, plafond 5M [CGI Togo]
+    const imf = Math.max(20_000, Math.round(caAnnuel * 0.01)); // minimum forfaitaire : 1 % du CA HT, 20 000 F au moins, sans plafond [CGI art. 120]
     const impotDu = Math.max(isTheorique, imf);
-    const regleRetenue = isTheorique >= imf ? "IS (27%)" : "IMF (1% plancher)";
+    const regleRetenue = isTheorique >= imf ? "IS (27%)" : "IMF (1% du CA)";
 
     return {
       caAnnuel,
@@ -339,7 +339,7 @@ export default function GrandLivreLandingPage() {
                 <div className="flex items-center justify-between">
                   <span>
                     IMF (1% du CA annuel)
-                    <LegalRef warn>plancher 200k F, plafond 5M F</LegalRef>
+                    <LegalRef warn>CGI art. 120 · minimum 20 000 F</LegalRef>
                   </span>
                   <span className="font-bold text-sm">
                     {formatFcfa(calc.imf)}

@@ -253,10 +253,10 @@ export const PARAMETRES: ReadonlyArray<ParametreDate> = [
       { jusqua: null, valeur: 0.35 },
     ],
   },
-  { pays: "TG", cle: "IRPP_ABATTEMENT_FRAIS_PRO", valeur: 0.28, unite: "TAUX", debut: "2024-01-01", fin: null, reference: "CGI Togo, abattement pour frais professionnels", validePar: null },
-  { pays: "TG", cle: "IRPP_ABATTEMENT_PLAFOND_ANNUEL", valeur: 10_000_000, unite: "MONTANT", debut: "2024-01-01", fin: null, reference: "CGI Togo, plafond de l'abattement", validePar: null },
-  { pays: "TG", cle: "IRPP_REDUCTION_PAR_CHARGE_MENSUELLE", valeur: 10_000, unite: "MONTANT", debut: "2024-01-01", fin: null, reference: "CGI Togo, réduction pour charges de famille", validePar: null },
-  { pays: "TG", cle: "IRPP_CHARGES_MAX", valeur: 6, unite: "NOMBRE", debut: "2024-01-01", fin: null, reference: "CGI Togo, réduction pour charges de famille", validePar: null },
+  { pays: "TG", cle: "IRPP_ABATTEMENT_FRAIS_PRO", valeur: 0.28, unite: "TAUX", debut: "2024-01-01", fin: null, reference: "CGI Togo art. 26", validePar: null },
+  { pays: "TG", cle: "IRPP_ABATTEMENT_PLAFOND_ANNUEL", valeur: 10_000_000, unite: "MONTANT", debut: "2024-01-01", fin: null, reference: "CGI Togo art. 26 (fraction du revenu soumise aux 28 %)", validePar: null },
+  { pays: "TG", cle: "IRPP_REDUCTION_PAR_CHARGE_MENSUELLE", valeur: 10_000, unite: "MONTANT", debut: "2024-01-01", fin: null, reference: "CGI Togo art. 73 (déduit du revenu)", validePar: null },
+  { pays: "TG", cle: "IRPP_CHARGES_MAX", valeur: 6, unite: "NOMBRE", debut: "2024-01-01", fin: null, reference: "CGI Togo art. 72", validePar: null },
 
   // TPU (CGI art. 131-139)
   { pays: "TG", cle: "TPU_SEUIL_FORFAIT", valeur: 30_000_000, unite: "MONTANT", debut: "2024-01-01", fin: null, reference: "CGI Togo art. 131-139", validePar: null },

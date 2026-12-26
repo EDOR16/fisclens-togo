@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/table";
 import { Users, Calculator, Download, Play, Info, RefreshCw, CheckCircle2, FileSpreadsheet, Building } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { calculateTogoPayroll } from "@/lib/fiscal/togo-rules";
+import { calculateTogoPayroll, TAUX_SOCIAUX_TOGO } from "@/lib/fiscal/togo-rules";
 import { useAuth } from "@/lib/auth-context";
 
 type TabType = "simulation" | "runs" | "annuelle";
@@ -45,6 +45,10 @@ type IrppApiData = {
     nbEcritures: number;
   }>;
 };
+
+const pourcent = (taux: number) => `${(taux * 100).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} %`;
+const CNSS_PAT = pourcent(TAUX_SOCIAUX_TOGO.CNSS_PATRONALE);
+const AMU_PAT = pourcent(TAUX_SOCIAUX_TOGO.AMU_PATRONALE);
 
 // Barème progressif annuel CGI art. 74 (Loi n°2022-022 du 27/12/2022) — en FCFA/an
 const TRANCHES_ANNUELLES = [
@@ -108,8 +112,7 @@ export default function IrppPage() {
 
   const baseAnnuelle = result.baseImposableIrpp * 12;
   const tranches = computeBaremeTranches(baseAnnuelle);
-  const irppBrutAnnuel = tranches.reduce((sum, t) => sum + t.impot, 0);
-  const reductionAnnuelle = Math.min(nbCharges, 6) * 10_000 * 12;
+  const irppAnnuel = tranches.reduce((sum, t) => sum + t.impot, 0);
 
   async function exporterEtat() {
     if (!apiData?.hasPayrollEcritures) {
@@ -147,7 +150,7 @@ export default function IrppPage() {
             )}
           </div>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Calcul IRPP progressif, CNSS (4% sal. + 15% pat.), AMU (5% sal. + 5% pat.) et traçabilité comptable (661/664/447/431)
+            Calcul IRPP progressif, CNSS (4 % sal. + {CNSS_PAT} pat.), AMU (5 % sal. + {AMU_PAT} pat.) et traçabilité comptable (661/664/447/431)
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -271,9 +274,9 @@ export default function IrppPage() {
               <div className="rounded-lg bg-info/10 border border-info/30 p-3 space-y-1.5 text-xs text-info">
                 <p className="font-semibold flex items-center gap-1"><Info className="h-3.5 w-3.5" /> Règles appliquées (CGI Togo &amp; Décret AMU)</p>
                 <p>• CNSS salarié : <strong>4%</strong> + AMU salarié : <strong>5%</strong> = <strong>9%</strong> prélevé sur brut</p>
-                <p>• Charge patronale : CNSS <strong>15%</strong> + AMU <strong>5%</strong> = <strong>20%</strong></p>
-                <p>• Abattement frais professionnels : <strong>28%</strong> (plafond 833 333 FCFA/mois)</p>
-                <p>• Réduction charge de famille : <strong>10 000 FCFA/pers./mois</strong> (max 6 pers.)</p>
+                <p>• Charge patronale : CNSS <strong>{CNSS_PAT}</strong> + AMU <strong>{AMU_PAT}</strong> = <strong>{pourcent(TAUX_SOCIAUX_TOGO.TOTAL_PATRONAL)}</strong></p>
+                <p>• Abattement frais professionnels : <strong>28 %</strong> du revenu, dans la limite de 833 333 FCFA de revenu par mois (art. 26)</p>
+                <p>• Personnes à charge : <strong>10 000 FCFA par personne et par mois</strong>, déduits du revenu avant le barème (6 au plus, art. 72 et 73)</p>
               </div>
             </CardContent>
           </Card>
@@ -310,22 +313,18 @@ export default function IrppPage() {
                 <span>− Abattement forfaitaire (28%)</span>
                 <span className="font-mono">−{formatAmount(result.abattementFraisPro)}</span>
               </div>
-              <div className="flex justify-between text-sm py-1.5 border-b text-muted-foreground">
-                <span>= Base imposable IRPP</span>
-                <span className="font-mono">{formatAmount(result.baseImposableIrpp)}</span>
-              </div>
-              <div className="flex justify-between text-sm py-1.5 border-b text-muted-foreground">
-                <span>IRPP brut (barème progressif)</span>
-                <span className="font-mono">{formatAmount(result.irppBrut)}</span>
-              </div>
               {result.reductionChargeFamille > 0 && (
-                <div className="flex justify-between text-sm py-1.5 border-b text-success">
-                  <span>− Réduction charge famille ({Math.min(nbCharges, 6)} pers. × 10 000)</span>
+                <div className="flex justify-between text-sm py-1.5 border-b text-muted-foreground">
+                  <span>− Personnes à charge ({Math.min(nbCharges, 6)} × 10 000)</span>
                   <span className="font-mono">−{formatAmount(result.reductionChargeFamille)}</span>
                 </div>
               )}
+              <div className="flex justify-between text-sm py-1.5 border-b text-muted-foreground">
+                <span>= Base imposable IRPP (millier inférieur)</span>
+                <span className="font-mono">{formatAmount(result.baseImposableIrpp)}</span>
+              </div>
               <div className="flex justify-between text-sm py-1.5 border-b text-destructive font-medium">
-                <span>− IRPP net retenu à la source</span>
+                <span>− IRPP retenu à la source (barème progressif)</span>
                 <span className="font-mono">−{formatAmount(result.irppNet)}</span>
               </div>
 
@@ -337,7 +336,7 @@ export default function IrppPage() {
               <div className="mt-4 pt-3 border-t space-y-1">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Coût total employeur</p>
                 <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>+ Charges patronales CNSS (15%) + AMU (5%)</span>
+                  <span>+ Charges patronales CNSS ({CNSS_PAT}) + AMU ({AMU_PAT})</span>
                   <span className="font-mono">+{formatAmount(result.totalChargePatronale)}</span>
                 </div>
                 <div className="flex justify-between text-sm font-semibold text-foreground">
@@ -383,22 +382,10 @@ export default function IrppPage() {
                       </TableCell>
                     </TableRow>
                   ))}
-                  <TableRow className="bg-muted/30 font-semibold text-sm">
-                    <TableCell colSpan={3}>IRPP brut total (annuel)</TableCell>
-                    <TableCell className="text-right font-mono text-primary">{formatAmount(irppBrutAnnuel)}</TableCell>
-                  </TableRow>
-                  {reductionAnnuelle > 0 && (
-                    <TableRow className="text-success text-sm">
-                      <TableCell colSpan={3}>
-                        − Réduction charges de famille ({Math.min(nbCharges, 6)} pers. × 10 000 × 12 mois)
-                      </TableCell>
-                      <TableCell className="text-right font-mono">−{formatAmount(reductionAnnuelle)}</TableCell>
-                    </TableRow>
-                  )}
                   <TableRow className="bg-primary/10 font-bold text-base">
-                    <TableCell colSpan={3}>IRPP NET ANNUEL (≈ {formatAmount(result.irppNet * 12)} FCFA)</TableCell>
+                    <TableCell colSpan={3}>IRPP ANNUEL (soit {formatAmount(result.irppNet)} FCFA par mois)</TableCell>
                     <TableCell className="text-right font-mono text-success">
-                      {formatAmount(Math.max(0, irppBrutAnnuel - reductionAnnuelle))} FCFA
+                      {formatAmount(irppAnnuel)} FCFA
                     </TableCell>
                   </TableRow>
                 </TableBody>

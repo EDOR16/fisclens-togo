@@ -65,6 +65,7 @@ export function lireMontant(brut: string): number | null {
   const d = s.match(/[.,](\d{2})$/);
   if (d) { decimales = Number(d[1]) / 100; s = s.slice(0, -3); }
   if (!/^\d+$/.test(s) && !/^\d{1,3}(?:([ .,])\d{3})(?:\1\d{3})*$/.test(s)) return null;
+  if (/^0\d/.test(s)) return null; // « 000 250 » : morceau d'un nombre mal coupé
   const n = Number(chiffresSeuls(s));
   return Number.isSafeInteger(n) ? Math.round(n + decimales) : null;
 }
@@ -129,7 +130,7 @@ function memeNom(a?: string | null, b?: string | null): boolean {
   return court.every((w) => long.has(w));
 }
 
-function lireParties(lignes: string[]): { emetteur: PartieFacture; client: PartieFacture } {
+function lireParties(lignes: string[]): { emetteur: PartieFacture; client: PartieFacture; nifDouteux: boolean } {
   const emetteur: PartieFacture = { nom: null, nif: null, rccm: null };
   const client: PartieFacture = { nom: null, nif: null, rccm: null };
   let ligneClient = -1;
@@ -162,12 +163,13 @@ function lireParties(lignes: string[]): { emetteur: PartieFacture; client: Parti
   }
 
   // NIF et RCCM : rattachés au client s'ils suivent de près son étiquette
+  let nifDouteux = false; // NIF donné au fournisseur alors qu'il est écrit près du client
   const ranger = (champ: "nif" | "rccm", valeurs: string[], i: number) => {
     valeurs.forEach((v, rang) => {
       const pres = ligneClient >= 0 && i >= ligneClient && i <= ligneClient + 5;
       const auClient = pres && (!clientADroite || valeurs.length === 1 ? !!emetteur[champ] || !clientADroite : rang > 0);
       if (auClient && !client[champ]) client[champ] = v;
-      else if (!emetteur[champ]) emetteur[champ] = v;
+      else if (!emetteur[champ]) { emetteur[champ] = v; if (champ === "nif") nifDouteux = pres; }
       else if (!client[champ] && emetteur[champ] !== v) client[champ] = v;
     });
   };
@@ -179,7 +181,7 @@ function lireParties(lignes: string[]): { emetteur: PartieFacture; client: Parti
     const rccms = [...l.matchAll(/\bR\.?C\.?C\.?M\b\.?\s*(?:n[°o])?\s*[:.#]?\s*([A-Z0-9][A-Z0-9\-/ ]{5,28}[A-Z0-9])/gi)].map((m) => colonnes(m[1])[0].replace(/\s*\bNIF\b.*$/i, "").trim());
     if (rccms.length) ranger("rccm", rccms, i);
   });
-  return { emetteur, client };
+  return { emetteur, client, nifDouteux };
 }
 
 // ─── Numéro et date ─────────────────────────────────────────────────────────
@@ -272,7 +274,7 @@ function lireArticle(ligne: string): ArticleLu | null {
   // Quantité en tête : « 20  Sacs de riz  17 500  350 000 »
   const enTete = /^\d{1,4}$/.test(mots[0]) ? Number(mots[0]) : null;
   const jetons = mots.slice(debutNombres);
-  const designation = (retire: number, sauf: number) => mots.slice(retire, debutNombres + sauf).join(" ").replace(/^[\-–•.\s]+|[\s:;.,]+$/g, "");
+  const designation = (retire: number, sauf: number) => mots.slice(retire, debutNombres + sauf).join(" ").replace(/^[\-–•.\s]+|[\s:;.,]+$/g, "").replace(/^\p{Ll}{1,2}\s+(?=\p{Lu})/u, "");
   const valide = (d: string) => /[A-Za-zÀ-ÿ]{3,}/.test(d);
 
   for (let sauf = 0; sauf < jetons.length; sauf++)
@@ -307,6 +309,22 @@ const NATURES: Array<[NatureAchat, RegExp]> = [
   ["SERVICE", /\b(PRESTATIONS?|SERVICES?|FORMATION|NETTOYAGE|GARDIENNAGE)\b/],
 ];
 
+/**
+ * Ticket : « 2 x Riz 5kg » puis le total de la ligne, sans prix unitaire.
+ * Retenu seulement si la somme des lignes donne exactement un total hors taxe lu.
+ */
+function lireArticlesTicket(lignes: string[], totauxHT: number[]): ArticleLu[] {
+  const articles: ArticleLu[] = [];
+  lignes.forEach((l, i) => {
+    const m = l.match(/^(\d{1,4})\s*[xX×*]\s*(.*\p{L}{3,}.*)$/u);
+    if (!m) return;
+    const bout = m[2].match(/^(.*?\S)\s{2,}(\d[\d .]*)$/);
+    const totalHT = lireMontant(bout ? bout[2] : (lignes[i + 1] ?? ""));
+    const quantity = Number(m[1]);
+    if (quantity && totalHT && totalHT % quantity === 0) articles.push({ designation: (bout ? bout[1] : m[2]).trim(), quantity, puHT: totalHT / quantity, totalHT });
+  });
+  return totauxHT.includes(articles.reduce((s, a) => s + a.totalHT, 0)) ? articles : [];
+}
 function lireNature(emetteur: string | null, articles: ArticleLu[], lignes: string[]): NatureAchat {
   const objet = lignes.filter((l) => /\b(objet|nature|motif)\b\s*:/i.test(l));
   // Les articles et l'objet priment ; le nom du fournisseur départage ensuite
@@ -323,7 +341,7 @@ function lireNature(emetteur: string | null, articles: ArticleLu[], lignes: stri
 function lireModePaiement(lignes: string[]): ModePaiement {
   const t = cle(lignes.filter((l) => /reglement|reglee?\b|\bpayee?\b|paiement|acquitt|encaiss/i.test(sansAccent(l)) && !/net\s+a\s+payer/i.test(sansAccent(l))).join(" "));
   if (/\b(A CREDIT|A TERME|\d+ JOURS|FIN DE MOIS|NON PAYEE?)\b/.test(t)) return "CREDIT";
-  if (/\b(T ?MONEY|FLOOZ|MIXX|MOBILE MONEY|MOMO|WAVE|ORANGE MONEY)\b/.test(t)) return "MOBILE";
+  if (/\b(T ?MONEY|FL[O0]{2,3}Z|MIXX|MOBILE MONEY|MOMO|WAVE|ORANGE MONEY)\b/.test(t)) return "MOBILE";
   if (/\b(ESPECES?|CASH|COMPTANT|CAISSE)\b/.test(t)) return "ESPECES";
   if (/\b(VIREMENT|CHEQUE|CARTE BANCAIRE|BANQUE)\b/.test(t)) return "BANQUE";
   return "CREDIT";
@@ -346,9 +364,10 @@ export function lireFacture(texte: string, ctx: ContexteLecture = {}): LectureFa
   const attention = (message: string) => alertes.push({ niveau: "ATTENTION", message });
   const bloquant = (message: string) => alertes.push({ niveau: "BLOQUANT", message });
 
-  const { emetteur, client } = lireParties(lignes);
-  const articles = lireArticles(lignes);
+  const { emetteur, client, nifDouteux } = lireParties(lignes);
   const { lus, taux } = lireTotaux(lignes);
+  let articles = lireArticles(lignes);
+  if (!articles.length) articles = lireArticlesTicket(lignes, lus.HT);
   const tout = cle(texte);
   const sansTVA = /NE FACTURE PAS LA TVA|TVA NON APPLICABLE/.test(tout) ? "NE_FACTURE_PAS" as const : /\bEXONEREE?\b|\bEXO TVA\b|\bEXONERATION\b/.test(tout) ? "EXONERE" as const : null;
 
@@ -389,6 +408,12 @@ export function lireFacture(texte: string, ctx: ContexteLecture = {}): LectureFa
 
   // 4. Achat ou vente : le NIF de l'entreprise connectée tranche
   let sens: "ACHAT" | "VENTE" = "ACHAT", sensOrigine: LectureFacture["sensOrigine"] = "DEFAUT";
+  // Un seul NIF lu, le nôtre, écrit près du client : c'est celui du fournisseur qui manque, pas une vente
+  if (memeNif(ctx.nif, emetteur.nif) && !client.nif && (memeNom(ctx.nom, client.nom) || (nifDouteux && !memeNom(ctx.nom, emetteur.nom)))) {
+    client.nif = emetteur.nif;
+    emetteur.nif = null;
+    attention("Un seul NIF a été lu, celui de votre entreprise, à côté du client : facture supposée d'achat. Vérifiez le sens.");
+  }
   if (memeNif(ctx.nif, emetteur.nif)) [sens, sensOrigine] = ["VENTE", "NIF"];
   else if (memeNif(ctx.nif, client.nif)) [sens, sensOrigine] = ["ACHAT", "NIF"];
   else if (memeNom(ctx.nom, emetteur.nom)) [sens, sensOrigine] = ["VENTE", "NOM"];

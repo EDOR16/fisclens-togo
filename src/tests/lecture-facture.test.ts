@@ -23,7 +23,7 @@ RIB Banque Exemple 00123 45678
 
 describe("Nombres et dates", () => {
   it.each([["1 234 567", 1234567], ["1.234.567", 1234567], ["59 000,00", 59000], ["118000.00", 118000], ["1\u202f000", 1000]])("lit %s", (t, n) => expect(lireMontant(t)).toBe(n));
-  it.each(["12 34", "1 2345", "abc", ""])("refuse %s", (t) => expect(lireMontant(t)).toBeNull());
+  it.each(["12 34", "1 2345", "000 250", "abc", ""])("refuse %s", (t) => expect(lireMontant(t)).toBeNull());
   it.each([["05/11/2026", "2026-11-05"], ["5-1-26", "2026-01-05"], ["2026-09-05", "2026-09-05"], ["Lomé, le 1er août 2026", "2026-08-01"], ["12 février 2026", "2026-02-12"], ["3 juillet 2026", "2026-07-03"], ["3 juin 2026", "2026-06-03"]])("lit la date %s", (t, d) => expect(lireDate(t)).toBe(d));
   it("refuse une date impossible", () => expect(lireDate("31/02/2026")).toBeNull());
 });
@@ -78,6 +78,26 @@ describe("Mises en page variées", () => {
   it("quantité en tête de ligne et désignation contenant un mot proche de chiffres", () => {
     const f = lire("EXEMPLE SARL\nFacture N° 9\n02/12/2026\n3   BOIS 20 mm   20 000   60 000\nNet à payer 60 000");
     expect(f.articles).toEqual([{ designation: "BOIS 20 mm", quantity: 3, puHT: 20000, totalHT: 60000 }]);
+  });
+  it("ne prend pas un achat pour une vente quand le NIF du fournisseur est illisible", () => {
+    const f = lireFacture("QUINCAILLERIE EXEMPLE SARL   FACTURE N° 000457\nNIF,   00111\nnf   Doit : SOCIETE MODELE SARL\nNIF : 1000333444\nTotal HT 100 000\nTVA 18% 18 000\nTotal TTC 118 000", { nif: "1000333444", nom: "Société Modèle", pays: "TG" });
+    expect(f.sens).toBe("ACHAT");
+    expect(f.emetteur.nif).toBeNull();
+    expect(f.client.nif).toBe("1000333444");
+    const autreNom = lireFacture("QUINCAILLERIE EXEMPLE SARL\nnf   Doit : SOCIETE MODELE SARL\nNIF : 1000333444\nTotal TTC 118 000", { nif: "1000333444", nom: "Établissement Z", pays: "TG" });
+    expect(autreNom.sens).toBe("ACHAT");
+    expect(autreNom.alertes.some((x) => /Vérifiez le sens/.test(x.message))).toBe(true);
+  });
+  it("garde la vente quand notre NIF est en tête et le client sans NIF", () => {
+    expect(lireFacture("SOCIETE MODELE SARL\nNIF : 1000333444\nClient : KOFFI EXEMPLE\nTotal TTC 118 000", { nif: "1000333444", nom: "Établissement Z", pays: "TG" }).sens).toBe("VENTE");
+  });
+  it("lit un ticket sans prix unitaire seulement si la somme retombe sur le hors taxe", () => {
+    const t = (ht: string) => lire(`SUPERETTE EXEMPLE ETS\n2 x Riz parfume 5kg\n9 000\nTOTAL HT   ${ht}`).articles;
+    expect(t("9 000")).toEqual([{ designation: "Riz parfume 5kg", quantity: 2, puHT: 4500, totalHT: 9000 }]);
+    expect(t("12 000")).toEqual([]);
+  });
+  it("ne coupe pas 250 000 en 250 quand la quantité vaut 1", () => {
+    expect(lire("EXEMPLE SARL\nTenue de comptabilité 2026   1   250 000   250 000\nTotal HT 250 000").articles).toEqual([{ designation: "Tenue de comptabilité 2026", quantity: 1, puHT: 250000, totalHT: 250000 }]);
   });
   it("ignore l'échéance et la commande pour la date", () => {
     expect(lire("EXEMPLE SARL\nÉchéance : 31/12/2026\nDate facture : 02/12/2026").date.valeur).toBe("2026-12-02");

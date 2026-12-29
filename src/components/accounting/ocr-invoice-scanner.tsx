@@ -40,7 +40,7 @@ import {
   validateTogoNif,
 } from "@/lib/server/ocr-invoice";
 import type { ModePaiement, NatureAchat } from "@/lib/factures/lecture-facture";
-import { extraireTexte } from "@/lib/factures/extraire-texte";
+import { extraireTexte, preparerPiece } from "@/lib/factures/extraire-texte";
 
 interface OcrInvoiceScannerProps {
   onTransferToManual?: (data: {
@@ -130,14 +130,11 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
     setIsScanning(true);
     setScanStep("Lecture du document sur votre appareil...");
     try {
-      const url = await new Promise<string>((ok, ko) => {
-        const reader = new FileReader();
-        reader.onload = () => ok(reader.result as string);
-        reader.onerror = () => ko(new Error("Fichier illisible"));
-        reader.readAsDataURL(file);
-      });
-      setPreviewImage(url);
+      setPreviewImage(null);
+      const piece = await preparerPiece(file);
+      setPreviewImage(piece);
       setDocumentName(file.name);
+      if (!piece) toast.warning("Document trop lourd pour être joint", { description: "Il sera lu, mais pas conservé avec l'écriture." });
       const text = await extraireTexte(file, setScanStep);
       if (!(await triggerAnalysis({ text }))) saisirAMain();
     } catch (err: any) {

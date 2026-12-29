@@ -826,7 +826,7 @@ export default function GrandLivreLandingPage() {
 
               <div className="border-t border-dashed border-[#0B3D2E]/20 pt-4 space-y-2 text-xs">
                 <div className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#157A46]" /> Scanner de factures (IA) & saisie des écritures
+                  <Check className="h-4 w-4 text-[#157A46]" /> Lecture de factures & saisie des écritures
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-[#157A46]" /> Journaux, grand livre & balance

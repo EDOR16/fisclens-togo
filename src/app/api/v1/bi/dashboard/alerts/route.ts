@@ -76,7 +76,8 @@ export const GET = withTenantGuard(async (req: NextRequest, { tenantId }: GuardC
     });
 
     for (const product of products) {
-      if (product.costAchatHT > product.priceVentHT) {
+      // Prix à 0 = non renseigné : aucune comparaison possible.
+      if (product.priceVentHT > 0 && product.costAchatHT > product.priceVentHT) {
         negativeMarginAlerts.push({
           type: "MARGE_NEG",
           severity: "WARNING",

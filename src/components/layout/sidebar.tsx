@@ -126,7 +126,7 @@ const NAV_ITEMS: NavItem[] = [
     icon: BookOpen,
     children: [
       { label: "Recettes & dépenses", href: "/comptabilite/recettes-depenses", icon: Wallet, systemes: ["SMT"] },
-      { label: "Scanner Facture (IA)", href: "/comptabilite/saisie?tab=ocr", icon: Sparkles, roles: ["GERANT", "COMPTABLE"] },
+      { label: "Lire une facture", href: "/comptabilite/saisie?tab=ocr", icon: Sparkles, roles: ["GERANT", "COMPTABLE"] },
       { label: "Saisie d'écritures", href: "/comptabilite/saisie?tab=manual", icon: ChevronRight, roles: ["GERANT", "COMPTABLE"] },
       { label: "Journaux", href: "/comptabilite/journaux", icon: ChevronRight },
       { label: "Grand livre", href: "/comptabilite/grand-livre", icon: ChevronRight },

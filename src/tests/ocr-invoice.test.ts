@@ -76,8 +76,8 @@ describe("🔍 Moteur OCR & Imputation SYSCOHADA (Togo / OTR)", () => {
 
     const proposal = generateSyscohadaProposal(parsed);
     expect(proposal.isBalanced).toBe(true);
-    // Doit imputer le compte 605100 (Énergie) et 571100 (Caisse)
-    expect(proposal.lines.some((l) => l.accountCode === "605100")).toBe(true);
+    // Doit imputer le compte 605200 (Électricité) et 571100 (Caisse)
+    expect(proposal.lines.some((l) => l.accountCode === "605200")).toBe(true);
     expect(proposal.lines.some((l) => l.accountCode === "571100")).toBe(true);
   });
 });

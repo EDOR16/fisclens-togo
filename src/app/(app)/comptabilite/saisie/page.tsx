@@ -604,7 +604,7 @@ if (foundPreferred) {
           )}
         >
           <Sparkles className="h-4 w-4 text-success" />
-          Scanner Facture (OCR + IA)
+          Lire une facture
           <span className="ml-1 rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-bold text-success dark:bg-emerald-950 dark:text-emerald-300">
             Nouveau
           </span>

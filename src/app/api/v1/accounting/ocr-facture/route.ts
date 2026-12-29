@@ -2,13 +2,14 @@ export const dynamic = "force-dynamic";
 import { normalizeTogoRegion } from "@/lib/bi/togo-regions";
 import { PLAFOND_NON_RENSEIGNE } from "@/lib/controle/risque-clients";
 import { createHash } from "crypto";
+import type { Prisma } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import { withGuard, WRITE_ROLES } from "@/lib/server/with-guard";
 import { prisma } from "@/lib/server/prisma";
 import { jsonSafe } from "@/lib/server/json";
 import { appliquerRegles, loadRegles, loadSections } from "@/lib/server/analytique";
 import {
-  analyzeInvoiceImageOrText,
+  analyserFacture,
   ExtractedArticle,
   SyscohadaProposedLine,
 } from "@/lib/server/ocr-invoice";
@@ -16,19 +17,40 @@ import {
 // ─── Comptes SYSCOHADA par défaut à auto-provisionner si absents ──────────────
 const STANDARD_ACCOUNTS_MAP: Record<string, { libelle: string; classe: number }> = {
   "601100": { libelle: "Achats marchandises locaux", classe: 6 },
-  "605100": { libelle: "Électricité (CEET / Cash Power)", classe: 6 },
-  "606100": { libelle: "Fournitures de bureau", classe: 6 },
+  "605100": { libelle: "Fournitures non stockables, eau", classe: 6 },
+  "605200": { libelle: "Fournitures non stockables, électricité", classe: 6 },
+  "605300": { libelle: "Fournitures non stockables, autres énergies", classe: 6 },
+  "605500": { libelle: "Fournitures de bureau non stockables", classe: 6 },
+  "618100": { libelle: "Autres frais de transport", classe: 6 },
+  "622100": { libelle: "Locations et charges locatives", classe: 6 },
+  "624100": { libelle: "Entretien, réparations et maintenance", classe: 6 },
+  "625100": { libelle: "Primes d'assurance", classe: 6 },
+  "627100": { libelle: "Publicité, publications, relations publiques", classe: 6 },
   "628100": { libelle: "Frais télécoms (TogoCom/Moov)", classe: 6 },
-  "631100": { libelle: "Prestations de services extérieures", classe: 6 },
+  "632400": { libelle: "Honoraires", classe: 6 },
+  "638000": { libelle: "Autres charges externes", classe: 6 },
+  "445300": { libelle: "État, TVA récupérable sur transport", classe: 4 },
+  "445400": { libelle: "État, TVA récupérable sur services extérieurs", classe: 4 },
+  "552100": { libelle: "Monnaie électronique, téléphone portable", classe: 5 },
   "701100": { libelle: "Ventes de marchandises", classe: 7 },
   "706100": { libelle: "Prestations de services vendues", classe: 7 },
-  "445200": { libelle: "État, TVA déductible s/achats (18%)", classe: 4 },
-  "443100": { libelle: "État, TVA facturée s/ventes (18%)", classe: 4 },
+  "445200": { libelle: "État, TVA récupérable sur achats", classe: 4 },
+  "443100": { libelle: "État, TVA facturée sur ventes", classe: 4 },
   "401100": { libelle: "Fournisseurs d'exploitation locaux", classe: 4 },
   "411100": { libelle: "Clients - Ventes de biens ou prestations", classe: 4 },
   "571100": { libelle: "Caisse principale Lomé", classe: 5 },
   "521100": { libelle: "Banque locale (FCFA)", classe: 5 },
 };
+
+/** Article déjà connu sous cette désignation, sinon un code libre (« Riz 25 kg » et « Riz 50 kg » restent distincts). */
+async function trouverArticle(tx: Prisma.TransactionClient, tenantId: string, designation: string) {
+  const memeNom = await tx.productRef.findFirst({ where: { tenantId, designation: { equals: designation, mode: "insensitive" } } });
+  if (memeNom) return { product: memeNom, code: memeNom.code };
+  const base = `PRD-${designation.slice(0, 10).toUpperCase().replace(/[^A-Z0-9]/g, "") || "ART"}`;
+  const pris = await tx.productRef.findUnique({ where: { tenantId_code: { tenantId, code: base } }, select: { id: true } });
+  const code = pris ? `${base}-${createHash("sha256").update(designation.toLowerCase()).digest("hex").slice(0, 6).toUpperCase()}` : base;
+  return { product: null, code };
+}
 
 export const POST = withGuard(async (req: NextRequest, { tenantId, user }) => {
   try {
@@ -39,19 +61,22 @@ export const POST = withGuard(async (req: NextRequest, { tenantId, user }) => {
     // ACTION 1 : ANALYSE OCR + PROPOSITION COMPTABLE SYSCOHADA
     // ──────────────────────────────────────────────────────────────────────────
     if (action === "ANALYZE") {
-      const { sampleKey, base64Data, mimeType, text } = body;
-
-      const result = await analyzeInvoiceImageOrText({
+      const { sampleKey, text } = body;
+      const dossier = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { nif: true, name: true, pays: true } });
+      const result = analyserFacture({
         sampleKey,
-        base64Data,
-        mimeType,
-        text,
+        text: typeof text === "string" ? text.slice(0, 60_000) : undefined,
+        contexte: { nif: dossier?.nif, nom: dossier?.name, pays: dossier?.pays },
       });
 
-      return NextResponse.json({
-        success: true,
-        result,
-      });
+      if (!result) {
+        return NextResponse.json(
+          { error: "FACTURE_ILLISIBLE", message: "Aucun texte n'a pu être lu sur ce document. Reprenez la photo bien à plat et en pleine lumière, ou saisissez la facture à la main." },
+          { status: 422 }
+        );
+      }
+
+      return NextResponse.json({ success: true, result });
     }
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -92,6 +117,13 @@ export const POST = withGuard(async (req: NextRequest, { tenantId, user }) => {
       if (!lines || lines.length < 2) {
         return NextResponse.json(
           { error: "INVALID_LINES", message: "Au moins 2 lignes sont requises pour une écriture comptable" },
+          { status: 400 }
+        );
+      }
+
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? "") || !piece?.trim()) {
+        return NextResponse.json(
+          { error: "PIECE_INCOMPLETE", message: "La date et le numéro de la facture sont obligatoires" },
           { status: 400 }
         );
       }
@@ -231,7 +263,7 @@ export const POST = withGuard(async (req: NextRequest, { tenantId, user }) => {
         // C. Synchronisation avec le Workspace BI (Ventes / Achats par article)
         let biSyncedCount = 0;
         if (syncWithBI && invoiceMeta && invoiceMeta.articles && invoiceMeta.articles.length > 0) {
-          const tauxTva = invoiceMeta.tauxTVA ?? 18;
+          const tauxTva = invoiceMeta.tauxTVA ?? 0;
 
           if (invoiceMeta.type === "VENTE") {
             // 1. Client Ref
@@ -255,10 +287,8 @@ export const POST = withGuard(async (req: NextRequest, { tenantId, user }) => {
 
             // 2. Sales records
             for (const art of invoiceMeta.articles) {
-              const prodCode = `PRD-${art.designation.slice(0, 10).toUpperCase().replace(/[^A-Z0-9]/g, "") || "ART"}`;
-              let product = await tx.productRef.findUnique({
-                where: { tenantId_code: { tenantId, code: prodCode } },
-              });
+              const { product: existant, code: prodCode } = await trouverArticle(tx, tenantId, art.designation);
+              let product = existant;
 
               if (!product) {
                 product = await tx.productRef.create({
@@ -268,8 +298,8 @@ export const POST = withGuard(async (req: NextRequest, { tenantId, user }) => {
                     designation: art.designation,
                     category: art.category || "Général",
                     priceVentHT: art.puHT,
-                    costAchatHT: Math.round(art.puHT * 0.7), // marge estimée 30%
-                    margineCible: 30,
+                    costAchatHT: 0, // coût inconnu : non renseigné, jamais estimé
+                    margineCible: 0,
                   },
                 });
               }
@@ -298,10 +328,8 @@ export const POST = withGuard(async (req: NextRequest, { tenantId, user }) => {
           } else if (invoiceMeta.type === "ACHAT") {
             // Achats (Purchases)
             for (const art of invoiceMeta.articles) {
-              const prodCode = `PRD-${art.designation.slice(0, 10).toUpperCase().replace(/[^A-Z0-9]/g, "") || "ACH"}`;
-              let product = await tx.productRef.findUnique({
-                where: { tenantId_code: { tenantId, code: prodCode } },
-              });
+              const { product: existant, code: prodCode } = await trouverArticle(tx, tenantId, art.designation);
+              let product = existant;
 
               if (!product) {
                 product = await tx.productRef.create({
@@ -310,11 +338,14 @@ export const POST = withGuard(async (req: NextRequest, { tenantId, user }) => {
                     code: prodCode,
                     designation: art.designation,
                     category: art.category || "Approvisionnement",
-                    priceVentHT: Math.round(art.puHT * 1.3),
+                    priceVentHT: 0, // prix de vente inconnu : non renseigné
                     costAchatHT: art.puHT,
-                    margineCible: 30,
+                    margineCible: 0,
                   },
                 });
+              } else if (Number(product.costAchatHT) === 0) {
+                // Coût jusque-là inconnu : on retient celui de la facture d'achat
+                await tx.productRef.update({ where: { id: product.id }, data: { costAchatHT: art.puHT } });
               }
 
               const mntHT = art.totalHT || art.quantity * art.puHT;
@@ -355,7 +386,7 @@ export const POST = withGuard(async (req: NextRequest, { tenantId, user }) => {
               total: totalDebit,
               status,
               biSyncedCount,
-              source: "OCR_AI_SCANNER",
+              source: "LECTURE_FACTURE",
             }),
           },
         });

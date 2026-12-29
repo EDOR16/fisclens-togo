@@ -12,14 +12,10 @@ import {
   FileText,
   Building2,
   Receipt,
-  Layers,
   Check,
   Loader2,
   TrendingUp,
-  RefreshCw,
   Edit3,
-  ArrowRight,
-  ShieldCheck,
   ShoppingBag,
   Zap,
   Laptop,
@@ -32,10 +28,19 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableFoo
 import { formatAmount } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import {
+  blocages,
+  COMPTES_ACHAT,
+  ExtractedArticle,
+  ExtractedInvoice,
+  FACTURE_VIDE,
+  generateSyscohadaProposal,
   InvoiceAnalysisResult,
   TOGO_SAMPLE_INVOICES,
   SyscohadaProposedLine,
+  validateTogoNif,
 } from "@/lib/server/ocr-invoice";
+import type { ModePaiement, NatureAchat } from "@/lib/factures/lecture-facture";
+import { extraireTexte, preparerPiece } from "@/lib/factures/extraire-texte";
 
 interface OcrInvoiceScannerProps {
   onTransferToManual?: (data: {
@@ -47,12 +52,33 @@ interface OcrInvoiceScannerProps {
   onEntrySaved?: () => void;
 }
 
+const CHAMP = "h-8 w-full rounded-md border border-input bg-card px-2 text-xs text-foreground";
+const REGLEMENTS: Record<ModePaiement, string> = { CREDIT: "À crédit", ESPECES: "Espèces", BANQUE: "Banque", MOBILE: "T-Money, Flooz" };
+
+/** Montant modifiable en FCFA entiers. */
+function ChampMontant({ libelle, valeur, onChange }: { libelle: string; valeur: number; onChange: (n: number) => void }) {
+  return (
+    <label className="space-y-1">
+      <span className="block text-[10px] uppercase text-muted-foreground">{libelle}</span>
+      <input
+        inputMode="numeric"
+        value={valeur ? formatAmount(valeur) : ""}
+        placeholder="À saisir"
+        onChange={(e) => onChange(Number(e.target.value.replace(/\D/g, "").slice(0, 13)))}
+        className={cn(CHAMP, "text-right font-mono font-semibold")}
+      />
+    </label>
+  );
+}
+
 export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoiceScannerProps) {
   const [isScanning, setIsScanning] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [scanStep, setScanStep] = useState<string>("");
   const [analysis, setAnalysis] = useState<InvoiceAnalysisResult | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [documentName, setDocumentName] = useState<string | null>(null);
+  const [texteColle, setTexteColle] = useState("");
   const [syncWithBi, setSyncWithBi] = useState<boolean>(true);
 
   // Édition des lignes de la proposition
@@ -62,58 +88,85 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
   // ─── Analyse d'un échantillon ou d'une image ─────────────────────────────
-  const triggerAnalysis = async (params: { sampleKey?: string; base64Data?: string; mimeType?: string; text?: string }) => {
+  const afficher = (result: InvoiceAnalysisResult) => {
+    setAnalysis(result);
+    setEditableLines(result.proposal.lines);
+  };
+
+  const triggerAnalysis = async (params: { sampleKey?: string; text?: string }): Promise<boolean> => {
     setIsScanning(true);
-    setScanStep("Lecture optique et détection de la facture...");
-
+    setScanStep("Recherche des mentions et contrôle des montants...");
     try {
-      setTimeout(() => setScanStep("Extraction NIF OTR, TVA 18% & Tiers..."), 500);
-      setTimeout(() => setScanStep("Imputation des comptes SYSCOHADA & Contrôle d'équilibre..."), 1100);
-
       const res = await authFetch("/api/v1/accounting/ocr-facture", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "ANALYZE",
-          ...params,
-        }),
+        body: JSON.stringify({ action: "ANALYZE", ...params }),
       });
-
       const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.message || "Erreur lors de l'analyse OCR");
-      }
-
-      setAnalysis(data.result);
-      setEditableLines(data.result.proposal.lines);
-      toast.success("Facture analysée avec succès !", {
-        description: `Pièce : ${data.result.invoice.numeroPiece} (${data.result.invoice.tiers})`,
-      });
+      if (!res.ok || !data.success) throw new Error(data.message || "Erreur lors de la lecture de la facture");
+      afficher(data.result);
+      const manque = blocages(data.result.invoice).length;
+      if (manque) toast.warning("Facture lue en partie", { description: `${manque} point(s) à compléter avant l'enregistrement.` });
+      else toast.success("Facture lue", { description: "Vérifiez les données avant d'enregistrer." });
+      return true;
     } catch (err: any) {
-      toast.error("Échec de l'analyse OCR", { description: err.message });
+      toast.error("Facture non lue", { description: err.message });
+      return false;
     } finally {
       setIsScanning(false);
       setScanStep("");
     }
   };
 
-  // Traitement d'un fichier utilisateur (Image ou PDF)
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  /** Pièce illisible : formulaire vide, la pièce reste jointe. */
+  const saisirAMain = () =>
+    afficher({ invoice: FACTURE_VIDE, proposal: generateSyscohadaProposal(FACTURE_VIDE), alertes: [], mentions: [], modelUsed: "Saisie à la main" });
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const base64 = event.target?.result as string;
-      setPreviewImage(base64);
-      const pureBase64 = base64.split(",")[1];
-      triggerAnalysis({
-        base64Data: pureBase64,
-        mimeType: file.type,
-      });
-    };
-    reader.readAsDataURL(file);
+  // Lecture du fichier dans le navigateur : seul le texte part au serveur FiscLens
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setIsScanning(true);
+    setScanStep("Lecture du document sur votre appareil...");
+    try {
+      setPreviewImage(null);
+      const piece = await preparerPiece(file);
+      setPreviewImage(piece);
+      setDocumentName(file.name);
+      if (!piece) toast.warning("Document trop lourd pour être joint", { description: "Il sera lu, mais pas conservé avec l'écriture." });
+      const text = await extraireTexte(file, setScanStep);
+      if (!(await triggerAnalysis({ text }))) saisirAMain();
+    } catch (err: any) {
+      toast.error("Document non lu", { description: err.message });
+      saisirAMain();
+    } finally {
+      setIsScanning(false);
+      setScanStep("");
+    }
   };
+
+  /** Toute correction recalcule l'écriture proposée. */
+  const corriger = (modif: Partial<ExtractedInvoice>) => {
+    if (!analysis) return;
+    const invoice = { ...analysis.invoice, ...modif };
+    invoice.journal = invoice.type === "ACHAT" ? "ACHATS" : "VENTES";
+    invoice.isNifValid = validateTogoNif(invoice.nif);
+    if ("montantHT" in modif || "montantTVA" in modif) invoice.tauxTVA = invoice.montantHT > 0 ? Math.round((invoice.montantTVA / invoice.montantHT) * 1000) / 10 : 0;
+    afficher({ ...analysis, invoice, proposal: generateSyscohadaProposal(invoice) });
+  };
+  const changerSens = (type: ExtractedInvoice["type"]) => {
+    const autre = analysis?.parties && (type === "ACHAT" ? analysis.parties.emetteur : analysis.parties.client);
+    corriger(autre ? { type, tiers: autre.nom ?? "", nif: autre.nif ?? undefined } : { type });
+  };
+  const corrigerArticle = (rang: number, modif: Partial<ExtractedArticle>) =>
+    corriger({
+      articles: analysis!.invoice.articles.map((a, i) => {
+        if (i !== rang) return a;
+        const n = { ...a, ...modif };
+        return { ...n, totalHT: Math.round(n.quantity * n.puHT) };
+      }),
+    });
 
   // Sélection d'un échantillon démo togolais
   const handleSelectSample = (sampleKey: keyof typeof TOGO_SAMPLE_INVOICES) => {
@@ -125,11 +178,16 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
   const totalDebit = editableLines.reduce((s, l) => s + (Number(l.debit) || 0), 0);
   const totalCredit = editableLines.reduce((s, l) => s + (Number(l.credit) || 0), 0);
   const isBalanced = totalDebit > 0 && totalDebit === totalCredit;
+  const manques = analysis ? blocages(analysis.invoice) : [];
   const balanceDiff = Math.abs(totalDebit - totalCredit);
 
   // ─── Enregistrement en base de données ───────────────────────────────────
   const handleSave = async (status: "BROUILLON" | "VALIDE") => {
     if (!analysis) return;
+    if (manques.length) {
+      toast.error("Facture incomplète", { description: manques.join(" · ") });
+      return;
+    }
     if (!isBalanced) {
       toast.error("Impossible d'enregistrer une écriture déséquilibrée", {
         description: `Écart de ${balanceDiff.toLocaleString()} FCFA entre Débit et Crédit.`,
@@ -150,7 +208,7 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
           libelle: analysis.proposal.libelle,
           lines: editableLines,
           documentUrl: previewImage || undefined,
-          documentName: `Facture_${analysis.proposal.piece}.png`,
+          documentName: previewImage ? documentName || `Facture_${analysis.proposal.piece}` : undefined,
           status,
           syncWithBI: syncWithBi,
           invoiceMeta: {
@@ -159,7 +217,7 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
             nif: analysis.invoice.nif,
             zoneGeo: analysis.invoice.zoneGeo,
             tauxTVA: analysis.invoice.tauxTVA,
-            articles: analysis.invoice.articles,
+            articles: analysis.invoice.articles.filter((a) => a.designation.trim() && a.quantity > 0),
           },
         }),
       });
@@ -199,22 +257,25 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
                 <Sparkles className="h-4 w-4" />
               </span>
               <h3 className="text-base font-bold text-[#0B3D2E] dark:text-[#E6DEC8]">
-                Scanner Intelligent de Factures (OCR & Imputation SYSCOHADA)
+                Lecture de factures et écriture SYSCOHADA
               </h3>
               <Badge variant="secondary" className="bg-success/15 text-success dark:bg-emerald-950 dark:text-emerald-300 font-mono text-[10px]">
-                Conformité Togo & OTR
+                Sans IA payante
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground max-w-2xl">
-              Photographiez ou déposez vos factures : l&apos;IA extrait automatiquement le Fournisseur/Client, le NIF, la TVA 18% et les articles.
-              Elle dresse la proposition d&apos;écriture pour le comptable et alimente en direct vos statistiques de rentabilité (Workspace BI).
+              Déposez une facture : FiscLens y cherche le fournisseur, le NIF, la date, la TVA, les montants et les articles,
+              puis prépare l&apos;écriture et les données d&apos;analyse. Vous vérifiez et corrigez avant d&apos;enregistrer.
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              La lecture se fait par des règles de calcul. Vos factures ne sont envoyées à aucun service d&apos;IA.
             </p>
           </div>
 
           {/* Boutons d'échantillons en 1 clic */}
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-              Exemples rapides :
+              Exemples fictifs :
             </span>
             <Button
               variant="outline"
@@ -274,7 +335,7 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
             ) : (
               <div>
                 <p className="text-sm font-medium">
-                  Glissez-déposez la photo ou le scan de la facture
+                  Choisissez la photo ou le PDF de la facture
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
                   Formats supportés : JPEG, PNG, WebP, PDF (Factures d&apos;achats, ventes, quittances d&apos;électricité, etc.)
@@ -325,6 +386,27 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
                 Parcourir les fichiers
               </Button>
             </div>
+
+            <details className="w-full max-w-xl pt-2 text-left">
+              <summary className="cursor-pointer text-xs font-medium text-muted-foreground">Ou coller le texte d&apos;une facture</summary>
+              <textarea
+                value={texteColle}
+                onChange={(e) => setTexteColle(e.target.value)}
+                rows={6}
+                aria-label="Texte de la facture"
+                className="mt-2 w-full rounded-md border border-input bg-card p-2 font-mono text-xs text-foreground"
+              />
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="mt-2"
+                disabled={isScanning || !texteColle.trim()}
+                onClick={() => { setPreviewImage(null); void triggerAnalysis({ text: texteColle }); }}
+              >
+                Lire ce texte
+              </Button>
+            </details>
           </div>
         </CardContent>
       </Card>
@@ -333,141 +415,135 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
       {analysis && (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* COLONNE GAUCHE (5 cols) : FACTURE EXTRAITE & ARTICLES */}
-          <div className="lg:col-span-5 space-y-4">
+          <div className="min-w-0 lg:col-span-5 space-y-4">
             <Card className="border-t-4 border-t-success">
               <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Badge
-                      variant="outline"
-                      className={cn(
-                        "font-bold text-xs uppercase",
-                        analysis.invoice.type === "ACHAT"
-                          ? "bg-warning/15 text-warning dark:bg-amber-950 dark:text-amber-300"
-                          : "bg-info/15 text-info dark:bg-blue-950 dark:text-blue-300"
-                      )}
-                    >
-                      Facture d&apos;{analysis.invoice.type}
-                    </Badge>
-                    <span className="font-mono text-xs font-semibold text-muted-foreground">
-                      {analysis.invoice.numeroPiece}
-                    </span>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex rounded-md border border-input p-0.5" role="group" aria-label="Sens de la facture">
+                    {(["ACHAT", "VENTE"] as const).map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        aria-pressed={analysis.invoice.type === t}
+                        onClick={() => changerSens(t)}
+                        className={cn("rounded px-3 py-1 text-xs font-semibold", analysis.invoice.type === t ? "bg-success text-success-foreground" : "text-muted-foreground")}
+                      >
+                        {t === "ACHAT" ? "Achat" : "Vente"}
+                      </button>
+                    ))}
                   </div>
-                  <Badge variant="secondary" className="text-[10px] font-mono">
-                    {analysis.modelUsed}
-                  </Badge>
+                  <Badge variant="secondary" className="text-[10px]">{analysis.modelUsed}</Badge>
                 </div>
-                <CardTitle className="text-base mt-2 flex items-center gap-2">
+                <CardTitle className="mt-2 flex items-center gap-2 text-base">
                   <Building2 className="h-4 w-4 text-muted-foreground" />
-                  {analysis.invoice.tiers}
+                  Données de la facture
                 </CardTitle>
-                <CardDescription className="text-xs">
-                  Date d&apos;opération : <span className="font-semibold text-foreground">{analysis.invoice.date}</span>
-                </CardDescription>
+                <CardDescription className="text-xs">Comparez avec la pièce et corrigez si besoin : l&apos;écriture suit.</CardDescription>
               </CardHeader>
 
               <CardContent className="space-y-4 text-xs">
-                {/* Badge NIF Togo OTR */}
-                <div
-                  className={cn(
-                    "flex items-center justify-between p-2.5 rounded-lg border",
-                    analysis.invoice.isNifValid
-                      ? "bg-success/10 border-success/30 text-success dark:bg-emerald-950/20 dark:border-emerald-800 dark:text-emerald-300"
-                      : "bg-warning/10 border-warning/30 text-warning dark:bg-amber-950/20 dark:border-amber-800 dark:text-amber-300"
+                {(manques.length > 0 || analysis.alertes.some((a) => a.niveau === "ATTENTION")) && (
+                  <ul className="space-y-1.5" aria-live="polite">
+                    {manques.map((m) => (
+                      <li key={m} className="flex gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-2 text-destructive">
+                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {m}
+                      </li>
+                    ))}
+                    {analysis.alertes.filter((a) => a.niveau === "ATTENTION").map((a) => (
+                      <li key={a.message} className="flex gap-2 rounded-md border border-warning/30 bg-warning/10 p-2 text-foreground">
+                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" /> {a.message}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="col-span-2 space-y-1">
+                    <span className="block text-muted-foreground">{analysis.invoice.type === "ACHAT" ? "Fournisseur" : "Client"}</span>
+                    <input className={CHAMP} value={analysis.invoice.tiers} placeholder="À saisir" onChange={(e) => corriger({ tiers: e.target.value })} />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="block text-muted-foreground">Numéro de facture</span>
+                    <input className={cn(CHAMP, "font-mono")} value={analysis.invoice.numeroPiece} placeholder="À saisir" onChange={(e) => corriger({ numeroPiece: e.target.value })} />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="block text-muted-foreground">Date</span>
+                    <input type="date" className={CHAMP} value={analysis.invoice.date} onChange={(e) => corriger({ date: e.target.value })} />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="block text-muted-foreground">NIF {analysis.invoice.type === "ACHAT" ? "du fournisseur" : "du client"}</span>
+                    <input className={cn(CHAMP, "font-mono")} value={analysis.invoice.nif ?? ""} placeholder="Non lu" onChange={(e) => corriger({ nif: e.target.value || undefined })} />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="block text-muted-foreground">Règlement</span>
+                    <select className={CHAMP} value={analysis.invoice.modePaiement} onChange={(e) => corriger({ modePaiement: e.target.value as ModePaiement })}>
+                      {Object.entries(REGLEMENTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                    </select>
+                  </label>
+                  {analysis.invoice.type === "ACHAT" && (
+                    <label className="col-span-2 space-y-1">
+                      <span className="block text-muted-foreground">Nature de l&apos;achat</span>
+                      <select className={CHAMP} value={analysis.invoice.natureAchat} onChange={(e) => corriger({ natureAchat: e.target.value as NatureAchat })}>
+                        {Object.entries(COMPTES_ACHAT).map(([k, v]) => <option key={k} value={k}>{v.compte} · {v.libelle}</option>)}
+                      </select>
+                    </label>
                   )}
-                >
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="h-4 w-4 shrink-0" />
-                    <div>
-                      <p className="font-bold">
-                        NIF Togo : {analysis.invoice.nif || "Non identifié"}
-                      </p>
-                      <p className="text-[10px] text-muted-foreground">
-                        {analysis.invoice.isNifValid
-                          ? "Format NIF conforme à l'Office Togolais des Recettes (OTR)"
-                          : "Attention : NIF absent ou format à faire valider par le comptable"}
-                      </p>
-                    </div>
-                  </div>
-                  <Badge variant={analysis.invoice.isNifValid ? "default" : "outline"} className="text-[10px]">
-                    {analysis.invoice.isNifValid ? "Vérifié" : "À vérifier"}
-                  </Badge>
                 </div>
 
-                {/* Synthèse des montants */}
-                <div className="grid grid-cols-3 gap-2 rounded-lg border bg-muted/20 p-3 text-center">
-                  <div>
-                    <span className="text-[10px] text-muted-foreground uppercase">Total HT</span>
-                    <p className="font-mono font-bold text-sm">{formatAmount(analysis.invoice.montantHT)} F</p>
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-muted-foreground uppercase">TVA ({analysis.invoice.tauxTVA}%)</span>
-                    <p className="font-mono font-bold text-sm text-success">
-                      {formatAmount(analysis.invoice.montantTVA)} F
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-muted-foreground uppercase">Total TTC</span>
-                    <p className="font-mono font-extrabold text-sm text-primary">
-                      {formatAmount(analysis.invoice.montantTTC)} F
-                    </p>
-                  </div>
+                <div className="grid grid-cols-3 gap-2 rounded-lg border bg-muted/20 p-3">
+                  <ChampMontant libelle="Hors taxe" valeur={analysis.invoice.montantHT} onChange={(n) => corriger({ montantHT: n })} />
+                  <ChampMontant libelle={`TVA (${analysis.invoice.tauxTVA.toLocaleString("fr-FR")} %)`} valeur={analysis.invoice.montantTVA} onChange={(n) => corriger({ montantTVA: n })} />
+                  <ChampMontant libelle="Total TTC" valeur={analysis.invoice.montantTTC} onChange={(n) => corriger({ montantTTC: n })} />
                 </div>
 
-                {/* Articles détaillés (qui alimentent le Workspace BI) */}
-                <div className="space-y-2 pt-2">
+                {/* Articles, qui alimentent le Workspace BI */}
+                <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-xs flex items-center gap-1.5">
+                    <span className="flex items-center gap-1.5 font-semibold">
                       <TrendingUp className="h-3.5 w-3.5 text-success" />
-                      Lignes d&apos;articles (Alimentation Workspace BI)
+                      Articles pour l&apos;analyse ({analysis.invoice.articles.length})
                     </span>
-                    <Badge variant="outline" className="text-[10px] font-mono">
-                      {analysis.invoice.articles.length} article(s)
-                    </Badge>
+                    <Button type="button" variant="ghost" size="sm" className="h-7 text-xs" onClick={() => corriger({ articles: [...analysis.invoice.articles, { designation: "", quantity: 1, puHT: 0, totalHT: 0 }] })}>
+                      Ajouter
+                    </Button>
                   </div>
-
-                  <div className="rounded-md border overflow-hidden">
-                    <Table>
-                      <TableHeader>
-                        <TableRow className="bg-muted/30">
-                          <TableHead className="text-[10px] py-1.5">Désignation</TableHead>
-                          <TableHead className="text-[10px] py-1.5 text-center">Qté</TableHead>
-                          <TableHead className="text-[10px] py-1.5 text-right">PU HT</TableHead>
-                          <TableHead className="text-[10px] py-1.5 text-right">Total HT</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {analysis.invoice.articles.map((art, idx) => (
-                          <TableRow key={idx} className="text-[11px]">
-                            <TableCell className="py-1.5 font-medium">
-                              {art.designation}
-                              {art.category && (
-                                <span className="block text-[9px] text-muted-foreground font-mono">
-                                  {art.category}
-                                </span>
-                              )}
-                            </TableCell>
-                            <TableCell className="py-1.5 text-center font-mono">{art.quantity}</TableCell>
-                            <TableCell className="py-1.5 text-right font-mono tabular-nums">
-                              {formatAmount(art.puHT)}
-                            </TableCell>
-                            <TableCell className="py-1.5 text-right font-mono font-semibold tabular-nums">
-                              {formatAmount(art.totalHT)}
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
+                  {analysis.invoice.articles.length === 0 && <p className="text-muted-foreground">Aucun article lu : l&apos;écriture reste possible, mais l&apos;analyse par article ne sera pas alimentée.</p>}
+                  {analysis.invoice.articles.map((art, i) => (
+                    <div key={i} className="grid grid-cols-[1fr_3.5rem_5.5rem_1.75rem] items-center gap-1.5">
+                      <input aria-label="Désignation" className={CHAMP} value={art.designation} onChange={(e) => corrigerArticle(i, { designation: e.target.value })} />
+                      <input aria-label="Quantité" type="number" min={1} className={cn(CHAMP, "text-right font-mono")} value={art.quantity} onChange={(e) => corrigerArticle(i, { quantity: Math.max(0, Math.round(Number(e.target.value))) })} />
+                      <input aria-label="Prix unitaire hors taxe" inputMode="numeric" className={cn(CHAMP, "text-right font-mono")} value={art.puHT ? formatAmount(art.puHT) : ""} onChange={(e) => corrigerArticle(i, { puHT: Number(e.target.value.replace(/\D/g, "").slice(0, 13)) })} />
+                      <button type="button" aria-label="Retirer l'article" className="h-8 text-muted-foreground hover:text-destructive" onClick={() => corriger({ articles: analysis.invoice.articles.filter((_, k) => k !== i) })}>×</button>
+                    </div>
+                  ))}
                 </div>
+
+                {analysis.mentions.length > 0 && (
+                  <details className="rounded-lg border p-3">
+                    <summary className="cursor-pointer font-semibold">
+                      Mentions de la facture normalisée : {analysis.mentions.filter((m) => m.etat === "PRESENTE").length} lues sur {analysis.mentions.length}
+                    </summary>
+                    <ul className="mt-2 space-y-1">
+                      {analysis.mentions.map((m) => (
+                        <li key={m.code} className="flex items-center justify-between gap-2">
+                          <span>{m.libelle}</span>
+                          <span className={cn("shrink-0 font-semibold", m.etat === "PRESENTE" ? "text-success" : "text-warning")}>
+                            {m.etat === "PRESENTE" ? "Lue" : m.etat === "ABSENTE" ? "Non lue" : "À vérifier sur la pièce"}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-2 text-[11px] text-muted-foreground">Liste de l&apos;article 64 du livre des procédures fiscales du Togo. « Non lue » ne veut pas dire absente : vérifiez la pièce.</p>
+                  </details>
+                )}
               </CardContent>
             </Card>
           </div>
 
           {/* COLONNE DROITE (7 cols) : PROPOSITION ÉCRITURE SYSCOHADA & ACTIONS */}
-          <div className="lg:col-span-7 space-y-4">
-            <Card className="border-t-4 border-t-primary">
-              <CardHeader className="pb-3 flex flex-row items-center justify-between">
+          <div className="min-w-0 lg:col-span-7 space-y-4">
+            <Card className="min-w-0 border-t-4 border-t-primary">
+              <CardHeader className="pb-3 flex flex-row flex-wrap items-center justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2">
                     <CardTitle className="text-base">Proposition d&apos;écriture SYSCOHADA</CardTitle>
@@ -476,7 +552,7 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
                     </Badge>
                   </div>
                   <CardDescription className="text-xs mt-1">
-                    Générée automatiquement par l&apos;IA selon le référentiel comptable ouest-africain.
+                    Préparée d&apos;après les données de gauche, à valider par votre comptable.
                   </CardDescription>
                 </div>
 
@@ -556,12 +632,12 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
                   />
                   <label htmlFor="syncWithBi" className="text-xs text-muted-foreground cursor-pointer">
                     <span className="font-semibold text-foreground">Synchroniser directement avec le Workspace BI :</span>{" "}
-                    Enregistrer les articles, volumes et marges pour mettre à jour les statistiques de vente et de trésorerie sans ressaisie Excel.
+                    Enregistrer les articles, volumes et marges pour mettre à jour les statistiques sans ressaisie Excel.
                   </label>
                 </div>
 
                 {/* Boutons d'actions métier */}
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+                <div className="flex flex-wrap items-center gap-3 pt-2">
                   {onTransferToManual && (
                     <Button
                       type="button"
@@ -582,18 +658,18 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
                     </Button>
                   )}
 
-                  <div className="flex items-center gap-2 ml-auto">
+                  <div className="flex flex-wrap items-center gap-2">
                     {/* Bouton Brouillon : pour commerçant / boutiquier */}
                     <Button
                       type="button"
                       variant="secondary"
                       size="sm"
-                      disabled={isSaving || !isBalanced}
+                      disabled={isSaving || !isBalanced || manques.length > 0}
                       onClick={() => handleSave("BROUILLON")}
                       className="text-xs"
                     >
                       {isSaving ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <FileText className="h-3.5 w-3.5 mr-1.5" />}
-                      Enregistrer en Brouillon (Comptable)
+                      Enregistrer en brouillon
                     </Button>
 
                     {/* Bouton Valider : certifier l'écriture */}
@@ -601,7 +677,7 @@ export function OcrInvoiceScanner({ onTransferToManual, onEntrySaved }: OcrInvoi
                       type="button"
                       variant="default"
                       size="sm"
-                      disabled={isSaving || !isBalanced}
+                      disabled={isSaving || !isBalanced || manques.length > 0}
                       onClick={() => handleSave("VALIDE")}
                       className="bg-success hover:bg-sidebar text-success-foreground text-xs font-semibold"
                     >

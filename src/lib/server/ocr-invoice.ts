@@ -1,7 +1,8 @@
 /**
- * Moteur d'OCR & Extraction Intelligente de Factures — Contexte Togo / SYSCOHADA
- * Supporte : Qwen / Dashscope (Vision & Chat) + DeepSeek + Parser heuristique togolais robuste
+ * Factures : proposition d'écriture SYSCOHADA à partir d'une facture lue par règles
+ * (voir src/lib/factures/lecture-facture.ts). Aucun service d'IA, aucune donnée envoyée à un tiers.
  */
+import { formatNifTogoPlausible, lireFacture, type Alerte, type ContexteLecture, type LectureFacture, type MentionLegale, type ModePaiement, type NatureAchat } from "@/lib/factures/lecture-facture";
 
 export interface ExtractedArticle {
   designation: string;
@@ -25,9 +26,9 @@ export interface ExtractedInvoice {
   tauxTVA: number; // ex: 18 ou 0
   montantTVA: number;
   montantTTC: number;
-  modePaiement: "CREDIT" | "ESPECES" | "BANQUE";
+  modePaiement: ModePaiement;
   articles: ExtractedArticle[];
-  natureAchat?: "MARCHANDISE" | "ENERGIE" | "TELECOM" | "FOURNITURE" | "SERVICE";
+  natureAchat?: NatureAchat;
 }
 
 export interface SyscohadaProposedLine {
@@ -52,29 +53,45 @@ export interface SyscohadaProposal {
 export interface InvoiceAnalysisResult {
   invoice: ExtractedInvoice;
   proposal: SyscohadaProposal;
-  rawText?: string;
+  alertes: Alerte[];
+  mentions: MentionLegale[];
+  /** Les deux parties lues, pour changer de sens sans relire la pièce. */
+  parties?: Pick<LectureFacture, "emetteur" | "client">;
   modelUsed: string;
-  confidence: number;
 }
 
-// ─── Vérification NIF Togo (OTR) ──────────────────────────────────────────────
-// Le NIF au Togo comporte généralement 9 à 10 chiffres (ex: 1000123456 ou 100123456)
+// Contrôle de forme seulement : l'OTR ne publie pas de clé de contrôle du NIF.
 export function validateTogoNif(nif?: string): boolean {
-  if (!nif) return false;
-  const clean = nif.replace(/[\s\-\.]/g, "");
-  return /^\d{9,10}[A-Z]?$/i.test(clean);
+  return formatNifTogoPlausible(nif);
 }
+
+/** Compte de charge et compte de TVA récupérable selon la nature de l'achat (SYSCOHADA révisé). */
+export const COMPTES_ACHAT: Record<NatureAchat, { libelle: string; compte: string; tva: string }> = {
+  MARCHANDISE: { libelle: "Achats de marchandises", compte: "601100", tva: "445200" },
+  ENERGIE: { libelle: "Électricité", compte: "605200", tva: "445200" },
+  EAU: { libelle: "Eau", compte: "605100", tva: "445200" },
+  CARBURANT: { libelle: "Carburant et autres énergies", compte: "605300", tva: "445200" },
+  FOURNITURE: { libelle: "Fournitures de bureau", compte: "605500", tva: "445200" },
+  TRANSPORT: { libelle: "Autres frais de transport", compte: "618100", tva: "445300" },
+  LOYER: { libelle: "Locations et charges locatives", compte: "622100", tva: "445400" },
+  ENTRETIEN: { libelle: "Entretien, réparations et maintenance", compte: "624100", tva: "445400" },
+  ASSURANCE: { libelle: "Primes d'assurance", compte: "625100", tva: "445400" },
+  PUBLICITE: { libelle: "Publicité, publications, relations publiques", compte: "627100", tva: "445400" },
+  TELECOM: { libelle: "Frais de télécommunications", compte: "628100", tva: "445400" },
+  HONORAIRES: { libelle: "Honoraires et conseils", compte: "632400", tva: "445400" },
+  SERVICE: { libelle: "Autres charges externes", compte: "638000", tva: "445400" },
+};
 
 // ─── Génération de la proposition SYSCOHADA ──────────────────────────────────
 export function generateSyscohadaProposal(inv: ExtractedInvoice): SyscohadaProposal {
   const lines: SyscohadaProposedLine[] = [];
   const anomalies: string[] = [];
 
-  // Contrôle TVA togolaise (18%)
-  const expectedTva = inv.tauxTVA === 18 ? Math.round(inv.montantHT * 0.18) : 0;
-  if (inv.tauxTVA === 18 && Math.abs(expectedTva - inv.montantTVA) > 50) {
+  // Contrôle du taux
+  const expectedTva = Math.round((inv.montantHT * inv.tauxTVA) / 100);
+  if (inv.tauxTVA > 0 && Math.abs(expectedTva - inv.montantTVA) > Math.max(1, inv.montantHT * 0.0005)) {
     anomalies.push(
-      `Écart de TVA détecté : calculé à 18% = ${expectedTva.toLocaleString()} FCFA, facture = ${inv.montantTVA.toLocaleString()} FCFA`
+      `Écart de TVA détecté : calculé à ${inv.tauxTVA} % = ${expectedTva.toLocaleString("fr-FR")} FCFA, facture = ${inv.montantTVA.toLocaleString("fr-FR")} FCFA`
     );
   }
 
@@ -95,26 +112,15 @@ export function generateSyscohadaProposal(inv: ExtractedInvoice): SyscohadaPropo
   } else if (inv.modePaiement === "BANQUE") {
     tiersAccount = "521100";
     tiersLibelle = `Banque — Virement/Chèque ${inv.tiers}`;
+  } else if (inv.modePaiement === "MOBILE") {
+    tiersAccount = "552100";
+    tiersLibelle = `Monnaie électronique — Règlement ${inv.tiers}`;
   }
 
   if (inv.type === "ACHAT") {
-    // Choix du compte de charge SYSCOHADA selon la nature
-    let chargeCode = "601100";
-    let chargeLibelle = `Achats marchandises — ${inv.tiers}`;
-
-    if (inv.natureAchat === "ENERGIE") {
-      chargeCode = "605100";
-      chargeLibelle = `Électricité (CEET / Cash Power) — ${inv.tiers}`;
-    } else if (inv.natureAchat === "TELECOM") {
-      chargeCode = "628100";
-      chargeLibelle = `Frais télécoms (TogoCom/Moov) — ${inv.tiers}`;
-    } else if (inv.natureAchat === "FOURNITURE") {
-      chargeCode = "606100";
-      chargeLibelle = `Fournitures de bureau — ${inv.tiers}`;
-    } else if (inv.natureAchat === "SERVICE") {
-      chargeCode = "631100";
-      chargeLibelle = `Prestations de services — ${inv.tiers}`;
-    }
+    const nature = COMPTES_ACHAT[inv.natureAchat ?? "MARCHANDISE"];
+    const chargeCode = nature.compte;
+    const chargeLibelle = `${nature.libelle} — ${inv.tiers}`;
 
     // 1. Débit Compte de charge HT
     lines.push({
@@ -124,11 +130,11 @@ export function generateSyscohadaProposal(inv: ExtractedInvoice): SyscohadaPropo
       credit: 0,
     });
 
-    // 2. Débit TVA Déductible si applicable (445200)
+    // 2. Débit TVA récupérable si applicable
     if (inv.montantTVA > 0) {
       lines.push({
-        accountCode: "445200",
-        libelle: `État, TVA déductible s/achats (18%) — Fact. ${inv.numeroPiece}`,
+        accountCode: nature.tva,
+        libelle: `État, TVA récupérable (${inv.tauxTVA} %) — Fact. ${inv.numeroPiece}`,
         debit: inv.montantTVA,
         credit: 0,
       });
@@ -163,7 +169,7 @@ export function generateSyscohadaProposal(inv: ExtractedInvoice): SyscohadaPropo
     if (inv.montantTVA > 0) {
       lines.push({
         accountCode: "443100",
-        libelle: `État, TVA facturée s/ventes (18%) — Fact. ${inv.numeroPiece}`,
+        libelle: `État, TVA facturée s/ventes (${inv.tauxTVA} %) — Fact. ${inv.numeroPiece}`,
         debit: 0,
         credit: inv.montantTVA,
       });
@@ -256,280 +262,56 @@ export const TOGO_SAMPLE_INVOICES: Record<string, ExtractedInvoice> = {
   },
 };
 
-// ─── Heuristic / RegEx Parser de Facture ──────────────────────────────────────
-export function parseInvoiceFromText(text: string): ExtractedInvoice {
-  const isVente = /(client|facture\s+de\s+vente|doit\s*:|vendu\s+a)/i.test(text);
-  const type: "ACHAT" | "VENTE" = isVente ? "VENTE" : "ACHAT";
-  const journal = isVente ? "VENTES" : "ACHATS";
+// ─── Lecture d'un texte de facture ───────────────────────────────────────────
 
-  // NIF
-  const nifMatch = text.match(/NIF\s*[:\.\s#]*([0-9A-Z\s]{8,15})/i);
-  const rawNif = nifMatch ? nifMatch[1].trim().replace(/\s+/g, "") : undefined;
-  const isNifValid = validateTogoNif(rawNif);
-
-  // N° Pièce
-  const pieceMatch = text.match(/(?:facture|pi[eè]ce|invoice|quittance|n[°o])\s*[:\.\s#]*([A-Z0-9\-\/]{3,20})/i);
-  const numeroPiece = pieceMatch ? pieceMatch[1].trim() : `FAC-${Date.now().toString().slice(-6)}`;
-
-  // Date
-  const dateMatch = text.match(/(\d{4}[-\/]\d{2}[-\/]\d{2}|\d{2}[-\/]\d{2}[-\/]\d{4})/);
-  let date = new Date().toISOString().slice(0, 10);
-  if (dateMatch) {
-    const rawDate = dateMatch[1].replace(/\//g, "-");
-    if (/^\d{2}-\d{2}-\d{4}$/.test(rawDate)) {
-      const [d, m, y] = rawDate.split("-");
-      date = `${y}-${m}-${d}`;
-    } else {
-      date = rawDate;
-    }
-  }
-
-  // Tiers (Fournisseur ou Client)
-  let tiers = type === "ACHAT" ? "Fournisseur local" : "Client comptoir";
-  const tiersMatch = text.match(/(?:fournisseur|doit|client|soci[eé]t[eé]|ets|ets\.)\s*[:\.\-]?\s*([A-Za-z0-9\s&'\.]{3,50})/i);
-  if (tiersMatch) {
-    tiers = tiersMatch[1].trim().split("\n")[0].trim();
-  }
-
-  // Détection de la nature d'achat
-  let natureAchat: ExtractedInvoice["natureAchat"] = "MARCHANDISE";
-  if (/(ceet|cash\s*power|electricite|[eé]nergie)/i.test(text + " " + tiers)) {
-    natureAchat = "ENERGIE";
-  } else if (/(togocom|moov|internet|t[eé]l[eé]phone|fibre)/i.test(text + " " + tiers)) {
-    natureAchat = "TELECOM";
-  } else if (/(papeterie|bureau|fourniture|rame|stylo)/i.test(text + " " + tiers)) {
-    natureAchat = "FOURNITURE";
-  } else if (/(honoraires|consultance|r[eé]paration|prestation|entretien)/i.test(text + " " + tiers)) {
-    natureAchat = "SERVICE";
-  }
-
-  // Montants
-  const ttcMatch = text.match(/(?:total\s*ttc|net\s*a\s*payer|montant\s*ttc)\s*[:\.\s]*([0-9\s\.,]+)/i);
-  const htMatch = text.match(/(?:total\s*ht|montant\s*ht)\s*[:\.\s]*([0-9\s\.,]+)/i);
-  const tvaMatch = text.match(/(?:tva|montant\s*tva)\s*(?:18%?)?\s*[:\.\s]*([0-9\s\.,]+)/i);
-
-  const cleanNum = (str?: string) => {
-    if (!str) return 0;
-    const clean = str.replace(/[^\d]/g, "");
-    return parseInt(clean, 10) || 0;
-  };
-
-  let montantTTC = cleanNum(ttcMatch?.[1]);
-  let montantHT = cleanNum(htMatch?.[1]);
-  let montantTVA = cleanNum(tvaMatch?.[1]);
-
-  if (montantTTC > 0 && montantHT === 0) {
-    // Calcul inverse à partir du TTC (TVA 18%)
-    montantHT = Math.round(montantTTC / 1.18);
-    montantTVA = montantTTC - montantHT;
-  } else if (montantHT > 0 && montantTTC === 0) {
-    montantTVA = Math.round(montantHT * 0.18);
-    montantTTC = montantHT + montantTVA;
-  } else if (montantHT === 0 && montantTTC === 0) {
-    // Fallback par défaut
-    montantHT = 100000;
-    montantTVA = 18000;
-    montantTTC = 118000;
-  }
-
-  // Mode de règlement
-  let modePaiement: ExtractedInvoice["modePaiement"] = "CREDIT";
-  if (/(esp[eè]ces|caisse|cash)/i.test(text)) {
-    modePaiement = "ESPECES";
-  } else if (/(virement|ch[eè]que|banque|ecobank|orabank|boa|t-money|flooz)/i.test(text)) {
-    modePaiement = "BANQUE";
-  }
-
+/** Une donnée non lue vaut "" ou 0 et s'accompagne toujours d'une alerte bloquante. */
+export function factureDepuisLecture(l: LectureFacture): ExtractedInvoice {
+  const tiers = l.sens === "ACHAT" ? l.emetteur : l.client;
   return {
-    type,
-    journal,
-    numeroPiece,
-    date,
-    tiers,
-    nif: rawNif,
-    isNifValid,
-    montantHT,
-    tauxTVA: montantTVA > 0 ? 18 : 0,
-    montantTVA,
-    montantTTC,
-    modePaiement,
-    natureAchat,
-    articles: [
-      {
-        designation: `Opération ${natureAchat.toLowerCase()} ${tiers}`,
-        quantity: 1,
-        puHT: montantHT,
-        totalHT: montantHT,
-        category: natureAchat,
-      },
-    ],
+    type: l.sens,
+    journal: l.sens === "ACHAT" ? "ACHATS" : "VENTES",
+    numeroPiece: l.numero.valeur ?? "",
+    date: l.date.valeur ?? "",
+    tiers: tiers.nom ?? "",
+    nif: tiers.nif ?? undefined,
+    isNifValid: formatNifTogoPlausible(tiers.nif),
+    montantHT: l.montantHT.valeur ?? 0,
+    tauxTVA: l.tauxTVA.valeur ?? 0,
+    montantTVA: l.montantTVA.valeur ?? 0,
+    montantTTC: l.montantTTC.valeur ?? 0,
+    modePaiement: l.modePaiement,
+    natureAchat: l.nature,
+    articles: l.articles,
   };
 }
 
-// ─── Analyse Complète avec Qwen/DeepSeek ou Fallback ─────────────────────────
-export async function analyzeInvoiceImageOrText(options: {
-  text?: string;
-  base64Data?: string;
-  mimeType?: string;
-  sampleKey?: string;
-}): Promise<InvoiceAnalysisResult> {
-  // 1. Si échantillon démo demandé
-  if (options.sampleKey && TOGO_SAMPLE_INVOICES[options.sampleKey]) {
-    const inv = TOGO_SAMPLE_INVOICES[options.sampleKey];
-    const proposal = generateSyscohadaProposal(inv);
-    return {
-      invoice: inv,
-      proposal,
-      modelUsed: "Démo Intelligente OTR / SYSCOHADA",
-      confidence: 99,
-    };
-  }
-
-  // 2. Tentative avec Qwen AI (Alibaba DashScope) ou DeepSeek
-  const qwenKey = process.env.QWEN_API_KEY;
-  const deepseekKey = process.env.DEEPSEEK_API_KEY;
-
-  if (qwenKey || deepseekKey) {
-    try {
-      const isQwen = Boolean(qwenKey);
-      const endpoint = isQwen
-        ? "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions"
-        : "https://api.deepseek.com/v1/chat/completions";
-      const apiKey = isQwen ? qwenKey : deepseekKey;
-      const model = isQwen ? (process.env.QWEN_MODEL || "qwen-plus") : (process.env.DEEPSEEK_MODEL || "deepseek-chat");
-
-      const systemPrompt = `Tu es un système OCR et d'intelligence comptable spécialisé dans les factures commerciales au Togo (OHADA / SYSCOHADA / OTR).
-Tu dois analyser le document ou texte de facture et retourner STRICTEMENT un JSON valide au format suivant :
-{
-  "type": "ACHAT" ou "VENTE",
-  "numeroPiece": "string (n° facture)",
-  "date": "YYYY-MM-DD",
-  "tiers": "string (nom fournisseur ou client)",
-  "nif": "string ou null (numéro NIF Togo 9-10 chiffres)",
-  "centreFiscal": "string ou null (ex: DPME Lomé, DGE, DPI Agoè)",
-  "zoneGeo": "string ou null (ex: Lomé, Kara, Agoè-Nyivé)",
-  "montantHT": integer (en FCFA entiers),
-  "tauxTVA": integer (18 ou 0),
-  "montantTVA": integer (en FCFA entiers),
-  "montantTTC": integer (en FCFA entiers),
-  "modePaiement": "CREDIT" ou "ESPECES" ou "BANQUE",
-  "natureAchat": "MARCHANDISE" ou "ENERGIE" ou "TELECOM" ou "FOURNITURE" ou "SERVICE",
-  "articles": [
-    {
-      "designation": "string",
-      "quantity": number,
-      "puHT": number,
-      "totalHT": number,
-      "category": "string"
-    }
-  ]
+export function parseInvoiceFromText(text: string, contexte?: ContexteLecture): ExtractedInvoice {
+  return factureDepuisLecture(lireFacture(text, contexte));
 }
-Assure-toi que montantHT + montantTVA == montantTTC. Si la TVA est de 18%, montantTVA = round(montantHT * 0.18).`;
 
-      let messages: any[] = [{ role: "system", content: systemPrompt }];
+/** Null si aucun texte n'est fourni : on ne propose jamais une facture inventée. */
+export function analyserFacture(options: { text?: string; sampleKey?: string; contexte?: ContexteLecture }): InvoiceAnalysisResult | null {
+  const exemple = options.sampleKey ? TOGO_SAMPLE_INVOICES[options.sampleKey] : undefined;
+  if (exemple) return { invoice: exemple, proposal: generateSyscohadaProposal(exemple), alertes: [], mentions: [], modelUsed: "Exemple fictif" };
+  if (!options.text || !/[A-Za-z]{3}/.test(options.text) || !/\d/.test(options.text)) return null;
+  const lecture = lireFacture(options.text, options.contexte);
+  const invoice = factureDepuisLecture(lecture);
+  return { invoice, proposal: generateSyscohadaProposal(invoice), alertes: lecture.alertes, mentions: lecture.mentions, parties: { emetteur: lecture.emetteur, client: lecture.client }, modelUsed: "Lecture par règles, sans IA" };
+}
 
-      if (options.base64Data && isQwen) {
-        // Envoi multimodal si image présente
-        const mime = options.mimeType || "image/jpeg";
-        messages.push({
-          role: "user",
-          content: [
-            {
-              type: "text",
-              text: "Extrais toutes les données comptables et les articles de cette facture commerciale togolaise :",
-            },
-            {
-              type: "image_url",
-              image_url: {
-                url: `data:${mime};base64,${options.base64Data}`,
-              },
-            },
-          ],
-        });
-      } else {
-        messages.push({
-          role: "user",
-          content: `Voici le texte extrait ou contenu de la facture commerciale : \n${options.text || "Facture commerciale Grand Marché Lomé"}`,
-        });
-      }
+/** Facture vide, à remplir à la main quand la pièce n'a pas pu être lue. */
+export const FACTURE_VIDE: ExtractedInvoice = {
+  type: "ACHAT", journal: "ACHATS", numeroPiece: "", date: "", tiers: "", isNifValid: false,
+  montantHT: 0, tauxTVA: 0, montantTVA: 0, montantTTC: 0, modePaiement: "CREDIT", natureAchat: "MARCHANDISE", articles: [],
+};
 
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model,
-          messages,
-          response_format: { type: "json_object" },
-          temperature: 0.1,
-        }),
-      });
-
-      if (res.ok) {
-        const jsonRes = await res.json();
-        const content = jsonRes.choices?.[0]?.message?.content;
-        if (content) {
-          const parsed = JSON.parse(content);
-          const invoice: ExtractedInvoice = {
-            type: parsed.type === "VENTE" ? "VENTE" : "ACHAT",
-            journal: parsed.type === "VENTE" ? "VENTES" : "ACHATS",
-            numeroPiece: parsed.numeroPiece || `FAC-${Date.now().toString().slice(-6)}`,
-            date: parsed.date || new Date().toISOString().slice(0, 10),
-            tiers: parsed.tiers || "Tiers",
-            nif: parsed.nif || undefined,
-            isNifValid: validateTogoNif(parsed.nif),
-            centreFiscal: parsed.centreFiscal || "DPME Lomé",
-            zoneGeo: parsed.zoneGeo || "Lomé",
-            montantHT: Number(parsed.montantHT) || 0,
-            tauxTVA: Number(parsed.tauxTVA) || 18,
-            montantTVA: Number(parsed.montantTVA) || 0,
-            montantTTC: Number(parsed.montantTTC) || 0,
-            modePaiement: parsed.modePaiement || "CREDIT",
-            natureAchat: parsed.natureAchat || "MARCHANDISE",
-            articles: Array.isArray(parsed.articles) && parsed.articles.length > 0
-              ? parsed.articles.map((a: any) => ({
-                  designation: a.designation || "Article",
-                  quantity: Number(a.quantity) || 1,
-                  puHT: Number(a.puHT) || 0,
-                  totalHT: Number(a.totalHT) || 0,
-                  category: a.category || "Divers",
-                }))
-              : [
-                  {
-                    designation: `Opération ${parsed.tiers || "Commerciale"}`,
-                    quantity: 1,
-                    puHT: Number(parsed.montantHT) || 0,
-                    totalHT: Number(parsed.montantHT) || 0,
-                    category: "Divers",
-                  },
-                ],
-          };
-
-          const proposal = generateSyscohadaProposal(invoice);
-          return {
-            invoice,
-            proposal,
-            modelUsed: `${isQwen ? "Qwen Vision / NLP" : "DeepSeek AI"} (Modèle Togolais)`,
-            confidence: 96,
-            rawText: content,
-          };
-        }
-      }
-    } catch (err) {
-      console.warn("[OCR_AI_FALLBACK_TRIGGERED]", err);
-    }
-  }
-
-  // 3. Fallback Heuristique Régulier
-  const fallbackInvoice = parseInvoiceFromText(options.text || "");
-  const proposal = generateSyscohadaProposal(fallbackInvoice);
-
-  return {
-    invoice: fallbackInvoice,
-    proposal,
-    modelUsed: "Moteur Heuristique & Regex SYSCOHADA (Local)",
-    confidence: 85,
-  };
+/** Ce qui empêche d'enregistrer la facture dans son état actuel. */
+export function blocages(inv: ExtractedInvoice): string[] {
+  const b: string[] = [];
+  if (!inv.tiers.trim()) b.push(inv.type === "ACHAT" ? "Nom du fournisseur manquant" : "Nom du client manquant");
+  if (!inv.numeroPiece.trim()) b.push("Numéro de facture manquant");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(inv.date)) b.push("Date de facture manquante");
+  if (inv.montantTTC <= 0) b.push("Montant total manquant");
+  else if (inv.montantHT + inv.montantTVA !== inv.montantTTC) b.push("Hors taxe + TVA ne donne pas le total TTC");
+  return b;
 }
